@@ -432,6 +432,7 @@ interface FactoryStoreState {
   future: FactoryGraph[];
 
   activeSubGraphPath: string[];
+  selectedNodeIds: string[];
   selectedNodeId: string | null;
   selectedEdgeId: string | null;
 
@@ -455,6 +456,8 @@ interface FactoryStoreState {
   setSearchQuery: (query: string) => void;
   setWizardOpen: (open: boolean) => void;
   selectNode: (id: string | null) => void;
+  setSelectedNodeIds: (ids: string[]) => void;
+  applyNodeSelectionChanges: (changes: Array<{ id: string; selected: boolean }>) => void;
   selectEdge: (id: string | null) => void;
 
   // Sub-Graph Navigation & Manual Port Editing
@@ -477,6 +480,7 @@ interface FactoryStoreState {
   addMachineByRecipe: (recipeId: string, position?: { x: number; y: number }) => void;
   updateNode: (nodeId: string, patch: Partial<FactoryNode>) => void;
   deleteNode: (nodeId: string) => void;
+  deleteNodes: (nodeIds: string[]) => void;
   addEdge: (edge: FactoryEdge) => void;
   deleteEdge: (edgeId: string) => void;
   insertGraphFragment: (fragment: FactoryGraph, wrapAsSubGraphLabel?: string) => void;
@@ -564,6 +568,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     future: [],
 
     activeSubGraphPath: [],
+    selectedNodeIds: [],
     selectedNodeId: null,
     selectedEdgeId: null,
 
@@ -595,6 +600,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           selectedBeltTierId: defaultBelt,
           selectedPipeTierId: defaultPipe,
           activeSubGraphPath: [],
+          selectedNodeIds: [],
           selectedNodeId: null,
           selectedEdgeId: null,
           ...(resetGraph ? { graph: nextGraph, past: [], future: [] } : {}),
@@ -624,12 +630,50 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     setAllowAlternates: (allow) => set({ allowAlternates: allow }),
     setSearchQuery: (query) => set({ searchQuery: query }),
     setWizardOpen: (open) => set({ wizardOpen: open }),
-    selectNode: (id) => set({ selectedNodeId: id, selectedEdgeId: id ? null : get().selectedEdgeId }),
-    selectEdge: (id) => set({ selectedEdgeId: id, selectedNodeId: id ? null : get().selectedNodeId }),
+    selectNode: (id) =>
+      set((s) => ({
+        selectedNodeIds: id ? [id] : [],
+        selectedNodeId: id,
+        selectedEdgeId: id ? null : s.selectedEdgeId,
+      })),
+
+    setSelectedNodeIds: (ids) => {
+      const unique = Array.from(new Set(ids));
+      set((s) => ({
+        selectedNodeIds: unique,
+        selectedNodeId: unique.length === 1 ? unique[0] : null,
+        selectedEdgeId: unique.length > 0 ? null : s.selectedEdgeId,
+      }));
+    },
+
+    applyNodeSelectionChanges: (changes) => {
+      if (changes.length === 0) return;
+      set((s) => {
+        const next = new Set(s.selectedNodeIds);
+        for (const ch of changes) {
+          if (ch.selected) next.add(ch.id);
+          else next.delete(ch.id);
+        }
+        const arr = Array.from(next);
+        return {
+          selectedNodeIds: arr,
+          selectedNodeId: arr.length === 1 ? arr[0] : null,
+          selectedEdgeId: arr.length > 0 ? null : s.selectedEdgeId,
+        };
+      });
+    },
+
+    selectEdge: (id) =>
+      set((s) => ({
+        selectedEdgeId: id,
+        selectedNodeIds: id ? [] : s.selectedNodeIds,
+        selectedNodeId: id ? null : s.selectedNodeId,
+      })),
 
     enterSubGraph: (subGraphId) => {
       set((s) => ({
         activeSubGraphPath: [...s.activeSubGraphPath, subGraphId],
+        selectedNodeIds: [],
         selectedNodeId: null,
         selectedEdgeId: null,
       }));
@@ -638,6 +682,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     navigateToBreadcrumb: (depth) => {
       set((s) => ({
         activeSubGraphPath: s.activeSubGraphPath.slice(0, depth),
+        selectedNodeIds: [],
         selectedNodeId: null,
         selectedEdgeId: null,
       }));
@@ -796,7 +841,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         }),
         true
       );
-      set({ selectedNodeId: node.id, selectedEdgeId: null });
+      set({ selectedNodeIds: [node.id], selectedNodeId: node.id, selectedEdgeId: null });
     },
 
     addMachineByRecipe: (recipeId, position) => {
@@ -839,16 +884,26 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     deleteNode: (nodeId) => {
+      get().deleteNodes([nodeId]);
+    },
+
+    deleteNodes: (nodeIds) => {
+      const idSet = new Set(nodeIds);
+      if (idSet.size === 0) return;
       get().updateActiveScope(
         (scope) => ({
-          nodes: scope.nodes.filter((n) => n.id !== nodeId),
-          edges: scope.edges.filter((e) => e.source !== nodeId && e.target !== nodeId),
+          nodes: scope.nodes.filter((n) => !idSet.has(n.id)),
+          edges: scope.edges.filter((e) => !idSet.has(e.source) && !idSet.has(e.target)),
         }),
         true
       );
-      if (get().selectedNodeId === nodeId) {
-        set({ selectedNodeId: null });
-      }
+      set((s) => {
+        const remaining = s.selectedNodeIds.filter((id) => !idSet.has(id));
+        return {
+          selectedNodeIds: remaining,
+          selectedNodeId: remaining.length === 1 ? remaining[0] : null,
+        };
+      });
     },
 
     addEdge: (edge) => {
@@ -940,7 +995,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
 
     clearCanvas: () => {
       get().commitGraph({ nodes: [], edges: [] });
-      set({ activeSubGraphPath: [], selectedNodeId: null, selectedEdgeId: null });
+      set({ activeSubGraphPath: [], selectedNodeIds: [], selectedNodeId: null, selectedEdgeId: null });
     },
 
     loadDeadlockDemo: () => {
@@ -948,7 +1003,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       if (!profile) return;
       const demo = buildDeadlockDemoGraph(profile);
       get().commitGraph(demo);
-      set({ activeSubGraphPath: [], selectedNodeId: null, selectedEdgeId: null });
+      set({ activeSubGraphPath: [], selectedNodeIds: [], selectedNodeId: null, selectedEdgeId: null });
     },
 
     applyDiagnosticFix: (action, targetEdgeId, itemId, targetNodeId) => {
@@ -969,6 +1024,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         past: past.slice(0, -1),
         graph: previous,
         future: [graph, ...future.slice(0, MAX_HISTORY - 1)],
+        selectedNodeIds: [],
         selectedNodeId: null,
         selectedEdgeId: null,
       });
@@ -983,6 +1039,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         past: [...past.slice(-(MAX_HISTORY - 1)), graph],
         graph: next,
         future: future.slice(1),
+        selectedNodeIds: [],
         selectedNodeId: null,
         selectedEdgeId: null,
       });
@@ -1017,6 +1074,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
         future: [],
         activeSubGraphPath: [],
+        selectedNodeIds: [],
         selectedNodeId: null,
         selectedEdgeId: null,
         selectedBeltTierId: doc.selectedBeltTierId ?? s.selectedBeltTierId,

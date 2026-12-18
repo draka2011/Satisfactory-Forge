@@ -27,11 +27,15 @@ export function LedgerDrawer() {
   const profile = useFactoryStore((s) => s.profile);
   const graph = useFactoryStore((s) => s.graph);
   const activePath = useFactoryStore((s) => s.activeSubGraphPath);
+  const selectedNodeIds = useFactoryStore((s) => s.selectedNodeIds);
   const selectedNodeId = useFactoryStore((s) => s.selectedNodeId);
   const solverResult = useFactoryStore((s) => s.solverResult);
 
   const updateNode = useFactoryStore((s) => s.updateNode);
   const deleteNode = useFactoryStore((s) => s.deleteNode);
+  const deleteNodes = useFactoryStore((s) => s.deleteNodes);
+  const wrapNodesInSubGraph = useFactoryStore((s) => s.wrapNodesInSubGraph);
+  const setSelectedNodeIds = useFactoryStore((s) => s.setSelectedNodeIds);
   const enterSubGraph = useFactoryStore((s) => s.enterSubGraph);
   const selectEdge = useFactoryStore((s) => s.selectEdge);
   const exposePortOnCurrentSubGraph = useFactoryStore((s) => s.exposePortOnCurrentSubGraph);
@@ -107,14 +111,59 @@ export function LedgerDrawer() {
         color: 'var(--theme-text)',
       }}
     >
+      {/* Multi-Selection Batch Actions */}
+      {selectedNodeIds.length >= 2 && (
+        <section
+          className="p-3 border-b border-[var(--theme-border)] space-y-2 text-xs"
+          style={{ backgroundColor: 'var(--theme-surface-alt)' }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-[var(--theme-primary)]">
+              {selectedNodeIds.length} Buildings Selected
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedNodeIds([])}
+              className="text-[10px] underline text-[var(--theme-text-muted)] cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                wrapNodesInSubGraph(
+                  selectedNodeIds,
+                  `Outpost ${Math.floor(Math.random() * 90 + 10)}`
+                );
+                setSelectedNodeIds([]);
+              }}
+              className="inline-flex items-center justify-center gap-1 rounded px-2 py-1.5 text-[11px] font-bold text-white cursor-pointer"
+              style={{ backgroundColor: 'var(--theme-primary)' }}
+            >
+              <Layers className="w-3.5 h-3.5" /> Wrap Outpost
+            </button>
+            <button
+              type="button"
+              onClick={() => deleteNodes(selectedNodeIds)}
+              className="inline-flex items-center justify-center gap-1 rounded border border-red-500/40 bg-red-500/15 px-2 py-1.5 text-[11px] font-bold text-red-400 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" /> Delete All
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* Selected Building / Node Inspector */}
-      {!selectedNode && (
+      {!selectedNode && selectedNodeIds.length === 0 && (
         <section
           className="p-3 border-b border-[var(--theme-border)] text-[11px] text-[var(--theme-text-muted)] leading-relaxed"
           style={{ backgroundColor: 'var(--theme-surface-alt)' }}
         >
-          Click any building on the canvas to configure its settings, or drag from any input/output
-          port onto empty canvas to spawn a connected recipe.
+          Click a building to configure settings, <strong>Shift+Click</strong> or use{' '}
+          <strong>Select Box</strong> to multi-select, or drag from any port onto empty canvas to
+          spawn a connected recipe.
         </section>
       )}
 

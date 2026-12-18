@@ -165,4 +165,29 @@ describe('Phase 3 Hard Gate: Profile Switching, Bilingual Search, and Save/Load 
       expect(extSolved.nodes[sg.id].outputRates[ironPlate.id]).toBeCloseTo(20, 4);
     }
   });
+
+  it('Selection state: single-click switches cleanly, Shift+Click / Box-Select toggles multi-selection atomically', () => {
+    const store = useFactoryStore.getState();
+    store.setSelectedNodeIds([]);
+
+    // Plain click A -> only A selected
+    store.selectNode('node_a');
+    expect(useFactoryStore.getState().selectedNodeIds).toEqual(['node_a']);
+    expect(useFactoryStore.getState().selectedNodeId).toBe('node_a');
+
+    // Plain click B -> replaces A with B (never sticks A!)
+    store.selectNode('node_b');
+    expect(useFactoryStore.getState().selectedNodeIds).toEqual(['node_b']);
+    expect(useFactoryStore.getState().selectedNodeId).toBe('node_b');
+
+    // Shift+Click adds C -> ['node_b', 'node_c'], single-node inspector clears
+    store.applyNodeSelectionChanges([{ id: 'node_c', selected: true }]);
+    expect(useFactoryStore.getState().selectedNodeIds).toEqual(['node_b', 'node_c']);
+    expect(useFactoryStore.getState().selectedNodeId).toBeNull();
+
+    // Shift+Click removes B -> ['node_c'], single-node inspector returns to C
+    store.applyNodeSelectionChanges([{ id: 'node_b', selected: false }]);
+    expect(useFactoryStore.getState().selectedNodeIds).toEqual(['node_c']);
+    expect(useFactoryStore.getState().selectedNodeId).toBe('node_c');
+  });
 });

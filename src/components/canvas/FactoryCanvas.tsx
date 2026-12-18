@@ -6,14 +6,15 @@ import {
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
+  SelectionMode,
   useReactFlow,
   type Connection,
   type EdgeChange,
   type FinalConnectionState,
   type NodeChange,
   type OnConnectStartParams,
-  type OnSelectionChangeParams,
 } from '@xyflow/react';
+import { BoxSelect, Hand } from 'lucide-react';
 import type { FactoryEdge, FactoryNode, MachineNode } from '../../types/graph';
 import type { ModProfile, ProfileRecipe } from '../../types/profile';
 import { genId, getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
@@ -152,19 +153,21 @@ function FactoryCanvasInner() {
   const graph = useFactoryStore((s) => s.graph);
   const activePath = useFactoryStore((s) => s.activeSubGraphPath);
   const solverResult = useFactoryStore((s) => s.solverResult);
-  const selectedNodeId = useFactoryStore((s) => s.selectedNodeId);
+  const selectedNodeIds = useFactoryStore((s) => s.selectedNodeIds);
   const selectedEdgeId = useFactoryStore((s) => s.selectedEdgeId);
   const maxUnlockedTier = useFactoryStore((s) => s.maxUnlockedTier);
   const allowAlternates = useFactoryStore((s) => s.allowAlternates);
 
   const selectNode = useFactoryStore((s) => s.selectNode);
+  const setSelectedNodeIds = useFactoryStore((s) => s.setSelectedNodeIds);
+  const applyNodeSelectionChanges = useFactoryStore((s) => s.applyNodeSelectionChanges);
   const selectEdge = useFactoryStore((s) => s.selectEdge);
   const enterSubGraph = useFactoryStore((s) => s.enterSubGraph);
   const updateActiveScope = useFactoryStore((s) => s.updateActiveScope);
   const addEdge = useFactoryStore((s) => s.addEdge);
   const wrapNodesInSubGraph = useFactoryStore((s) => s.wrapNodesInSubGraph);
 
-  const [multiSelectedIds, setMultiSelectedIds] = useState<string[]>([]);
+  const [interactionMode, setInteractionMode] = useState<'pan' | 'box'>('pan');
   const [quickConnect, setQuickConnect] = useState<QuickConnectContext | null>(null);
   const connectStartRef = useRef<{
     nodeId: string;
@@ -174,13 +177,15 @@ function FactoryCanvasInner() {
 
   const scope = useMemo(() => getScopeAtPath(graph, activePath), [graph, activePath]);
 
+  const selectedIdSet = useMemo(() => new Set(selectedNodeIds), [selectedNodeIds]);
+
   const rfNodes: FactoryFlowNode[] = useMemo(() => {
     if (!profile) return [];
     return scope.nodes.map((node) => ({
       id: node.id,
       type: node.kind,
       position: node.position,
-      selected: node.id === selectedNodeId || multiSelectedIds.includes(node.id),
+      selected: selectedIdSet.has(node.id),
       data: {
         factoryNode: node,
         profile,
@@ -188,7 +193,7 @@ function FactoryCanvasInner() {
         onEnterSubGraph: enterSubGraph,
       },
     }));
-  }, [scope.nodes, profile, solverResult, selectedNodeId, multiSelectedIds, enterSubGraph]);
+  }, [scope.nodes, profile, solverResult, selectedIdSet, enterSubGraph]);
 
   const rfEdges: FlowEdgeType[] = useMemo(() => {
     if (!profile) return [];
@@ -213,17 +218,8 @@ function FactoryCanvasInner() {
     (changes: NodeChange[]) => {
       const posUpdates = new Map<string, { x: number; y: number }>();
       const removals = new Set<string>();
+      const selectUpdates: Array<{ id: string; selected: boolean }> = [];
       let isDragEnd = false;
-
-      // Properly handle controlled selection changes so clicking a building ALWAYS selects it!
-      let hasSelectionChange = false;
-      const nextSelected = new Set<string>(
-        multiSelectedIds.length > 0
-          ? multiSelectedIds
-          : selectedNodeId
-            ? [selectedNodeId]
-            : []
-      );
 
       for (const ch of changes) {
         if (ch.type === 'position' && ch.position) {
@@ -231,23 +227,14 @@ function FactoryCanvasInner() {
           if (ch.dragging === false) isDragEnd = true;
         } else if (ch.type === 'remove') {
           removals.add(ch.id);
-          nextSelected.delete(ch.id);
-          hasSelectionChange = true;
+          selectUpdates.push({ id: ch.id, selected: false });
         } else if (ch.type === 'select') {
-          hasSelectionChange = true;
-          if (ch.selected) nextSelected.add(ch.id);
-          else nextSelected.delete(ch.id);
+          selectUpdates.push({ id: ch.id, selected: ch.selected });
         }
       }
 
-      if (hasSelectionChange) {
-        const ids = Array.from(nextSelected);
-        setMultiSelectedIds(ids);
-        if (ids.length === 1) {
-          selectNode(ids[0]);
-        } else if (ids.length === 0) {
-          selectNode(null);
-        }
+      if (selectUpdates.length > 0) {
+        applyNodeSelectionChanges(selectUpdates);
       }
 
       if (posUpdates.size === 0 && removals.size === 0) return;
@@ -265,7 +252,7 @@ function FactoryCanvasInner() {
         removals.size > 0 || isDragEnd
       );
     },
-    [updateActiveScope, multiSelectedIds, selectedNodeId, selectNode]
+    [updateActiveScope, applyNodeSelectionChanges]
   );
 
   const onEdgesChange = useCallback(
@@ -274,11 +261,8 @@ function FactoryCanvasInner() {
       for (const ch of changes) {
         if (ch.type === 'remove') {
           removals.add(ch.id);
-        } else if (ch.type === 'select') {
-          if (ch.selected) {
-            selectEdge(ch.id);
-            setMultiSelectedIds([]);
-          }
+        } else if (ch.type === 'select' && ch.selected) {
+          selectEdge(ch.id);
         }
       }
       if (removals.size === 0) return;
@@ -431,7 +415,6 @@ function FactoryCanvasInner() {
         true
       );
       selectNode(newNodeId);
-      setMultiSelectedIds([newNodeId]);
       setQuickConnect(null);
     },
     [quickConnect, profile, updateActiveScope, selectNode]
@@ -515,40 +498,58 @@ function FactoryCanvasInner() {
         true
       );
       selectNode(newNode.id);
-      setMultiSelectedIds([newNode.id]);
       setQuickConnect(null);
     },
     [quickConnect, profile, updateActiveScope, selectNode]
   );
 
-  const onSelectionChange = useCallback(
-    (params: OnSelectionChangeParams) => {
-      const ids = params.nodes.map((n) => n.id);
-      setMultiSelectedIds(ids);
-      if (ids.length === 1) {
-        selectNode(ids[0]);
-      } else if (params.edges.length === 1) {
-        selectEdge(params.edges[0].id);
-      } else if (ids.length === 0 && params.edges.length === 0) {
-        selectNode(null);
-        selectEdge(null);
-      }
-    },
-    [selectNode, selectEdge]
-  );
-
   const handleGroupSelection = useCallback(() => {
-    if (multiSelectedIds.length < 2) return;
-    wrapNodesInSubGraph(multiSelectedIds, `Outpost ${Math.floor(Math.random() * 90 + 10)}`);
-    setMultiSelectedIds([]);
-  }, [multiSelectedIds, wrapNodesInSubGraph]);
+    if (selectedNodeIds.length < 2) return;
+    wrapNodesInSubGraph(selectedNodeIds, `Outpost ${Math.floor(Math.random() * 90 + 10)}`);
+    setSelectedNodeIds([]);
+  }, [selectedNodeIds, wrapNodesInSubGraph, setSelectedNodeIds]);
 
   return (
     <div ref={containerRef} className="relative flex-1 h-full w-full overflow-hidden">
       <SubGraphBreadcrumbs
-        selectedNodeIds={multiSelectedIds}
+        selectedNodeIds={selectedNodeIds}
         onGroupSelection={handleGroupSelection}
       />
+
+      {/* Pan vs Box Multi-Select Tool Toggle */}
+      <div
+        className="absolute bottom-3 left-14 z-20 flex items-center rounded-lg border p-0.5 shadow-lg"
+        style={{
+          backgroundColor: 'var(--theme-surface)',
+          borderColor: 'var(--theme-border)',
+          color: 'var(--theme-text)',
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setInteractionMode('pan')}
+          className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+            interactionMode === 'pan' ? 'text-white' : 'text-[var(--theme-text-muted)]'
+          }`}
+          style={interactionMode === 'pan' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+          title="Pan Mode (Click selects 1 building; Shift+Click or Shift+Drag multi-selects)"
+        >
+          <Hand className="w-3.5 h-3.5" />
+          <span>Pan</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setInteractionMode('box')}
+          className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+            interactionMode === 'box' ? 'text-white' : 'text-[var(--theme-text-muted)]'
+          }`}
+          style={interactionMode === 'box' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+          title="Box Multi-Select Tool (Drag a rectangle to select multiple buildings)"
+        >
+          <BoxSelect className="w-3.5 h-3.5" />
+          <span>Select Box</span>
+        </button>
+      </div>
 
       <DeadlockInspectorPopover />
 
@@ -574,23 +575,26 @@ function FactoryCanvasInner() {
         onConnect={onConnect}
         onConnectStart={onConnectStart}
         onConnectEnd={onConnectEnd}
-        onNodeClick={(_e, node) => {
+        multiSelectionKeyCode="Shift"
+        selectionKeyCode="Shift"
+        selectionOnDrag={interactionMode === 'box'}
+        panOnDrag={interactionMode === 'pan' ? true : [1, 2]}
+        selectionMode={SelectionMode.Partial}
+        onNodeClick={(e, node) => {
           setQuickConnect(null);
-          setMultiSelectedIds([node.id]);
-          selectNode(node.id);
+          if (!e.shiftKey) {
+            selectNode(node.id);
+          }
         }}
         onEdgeClick={(_e, edge) => {
           setQuickConnect(null);
-          setMultiSelectedIds([]);
           selectEdge(edge.id);
         }}
         onPaneClick={() => {
           setQuickConnect(null);
-          setMultiSelectedIds([]);
-          selectNode(null);
+          setSelectedNodeIds([]);
           selectEdge(null);
         }}
-        onSelectionChange={onSelectionChange}
         onlyRenderVisibleElements
         fitView
         minZoom={0.15}
