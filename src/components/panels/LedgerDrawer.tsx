@@ -355,9 +355,10 @@ export function LedgerDrawer() {
           className="p-3 border-b border-[var(--theme-border)] text-[11px] text-[var(--theme-text-muted)] leading-relaxed"
           style={{ backgroundColor: 'var(--theme-surface-alt)' }}
         >
-          <strong>Right-click</strong> canvas to add a node by item &amp; recipe, click any building
-          to edit settings, <strong>Shift+Click</strong> / <strong>Select Box</strong> to
-          multi-select, or drag from any port onto empty canvas to spawn &amp; wire a recipe.
+          <strong>Right-click</strong> canvas to add a node, <strong>Right-drag</strong> (or{' '}
+          <strong>Shift+Click</strong> / <strong>Select Box</strong>) to multi-select, click any
+          building to edit settings, or drag from any port onto empty canvas to spawn &amp; wire a
+          recipe.
         </section>
       )}
 

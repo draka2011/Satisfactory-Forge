@@ -293,3 +293,31 @@ export function alignNodesInScope(
     ),
   };
 }
+
+/**
+ * Returns IDs of all nodes whose bounding box intersects a flow-space marquee rectangle
+ * (partial intersection, matching React Flow's SelectionMode.Partial).
+ */
+export function selectNodesInRect(
+  nodes: FactoryNode[],
+  rect: { x1: number; y1: number; x2: number; y2: number },
+  measuredDims?: Record<string, { width: number; height: number }>
+): string[] {
+  const minX = Math.min(rect.x1, rect.x2);
+  const maxX = Math.max(rect.x1, rect.x2);
+  const minY = Math.min(rect.y1, rect.y2);
+  const maxY = Math.max(rect.y1, rect.y2);
+  const hits: string[] = [];
+
+  for (const n of nodes) {
+    const { width, height } = estimateNodeSize(n, measuredDims);
+    const nx1 = n.position.x;
+    const ny1 = n.position.y;
+    const nx2 = nx1 + width;
+    const ny2 = ny1 + height;
+    if (nx2 >= minX && nx1 <= maxX && ny2 >= minY && ny1 <= maxY) {
+      hits.push(n.id);
+    }
+  }
+  return hits;
+}

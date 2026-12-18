@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FactoryGraph } from '../../types/graph';
 import { useFactoryStore } from '../../store/factoryStore';
-import { alignNodesInScope, computeAlignmentGuides } from '../alignment';
+import { alignNodesInScope, computeAlignmentGuides, selectNodesInRect } from '../alignment';
 import { tidyLayoutGraph } from '../layout';
 
 describe('Coarse Building Grid, Alignment Guides & Arrangement-Preserving Tidy Layout', () => {
@@ -142,5 +142,17 @@ describe('Coarse Building Grid, Alignment Guides & Arrangement-Preserving Tidy L
     store.updateCanvasSettings({ gridSize: 240 });
     expect(useFactoryStore.getState().canvasSettings.gridSize).toBe(240);
     store.updateCanvasSettings({ gridSize: 100 });
+  });
+
+  it('5. selectNodesInRect supports right-click drag marquee partial intersection in any drag direction', () => {
+    const nodes: FactoryGraph['nodes'] = [
+      { id: 'n1', kind: 'machine', position: { x: 0, y: 0 }, recipeId: 'r1', machineCount: 1, overclock: 1, somersloops: 0 },
+      { id: 'n2', kind: 'machine', position: { x: 400, y: 200 }, recipeId: 'r1', machineCount: 1, overclock: 1, somersloops: 0 },
+      { id: 'n3', kind: 'machine', position: { x: 1000, y: 1000 }, recipeId: 'r1', machineCount: 1, overclock: 1, somersloops: 0 },
+    ];
+
+    // Dragged bottom-right to top-left (inverted coordinates), clipping n1 and n2 but missing n3
+    const hits = selectNodesInRect(nodes, { x1: 450, y1: 250, x2: 200, y2: 100 });
+    expect(hits).toEqual(['n1', 'n2']);
   });
 });

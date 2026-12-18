@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Background,
   BackgroundVariant,
@@ -27,6 +27,7 @@ import { genId, getScopeAtPath, useFactoryStore } from '../../store/factoryStore
 import {
   computeAlignmentGuides,
   estimateNodeSize,
+  selectNodesInRect,
   type AlignmentGuide,
   type NodeRect,
 } from '../../utils/alignment';
@@ -211,9 +212,34 @@ function FactoryCanvasInner() {
   const [interactionMode, setInteractionMode] = useState<'pan' | 'box'>('pan');
   const [measuredDims, setMeasuredDims] = useState<Record<string, { width: number; height: number }>>({});
   const [activeGuides, setActiveGuides] = useState<AlignmentGuide[]>([]);
+  const [rightMarquee, setRightMarquee] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    count: number;
+  } | null>(null);
   const [quickConnect, setQuickConnect] = useState<QuickConnectContext | null>(null);
   const [addNodeMenu, setAddNodeMenu] = useState<CanvasAddNodeContext | null>(null);
   const dragStartGraphRef = useRef<FactoryGraph | null>(null);
+  const rightDragRef = useRef<{
+    startClientX: number;
+    startClientY: number;
+    shiftKey: boolean;
+    baseSelectedIds: string[];
+    isDragging: boolean;
+    cleanup: () => void;
+  } | null>(null);
+  const suppressNextContextMenuRef = useRef(false);
+  const measuredDimsRef = useRef(measuredDims);
+  measuredDimsRef.current = measuredDims;
+
+  useEffect(() => {
+    return () => {
+      rightDragRef.current?.cleanup();
+      rightDragRef.current = null;
+    };
+  }, []);
   const connectStartRef = useRef<{
     nodeId: string;
     handleId?: string;
@@ -754,6 +780,10 @@ function FactoryCanvasInner() {
   const onPaneContextMenu = useCallback(
     (event: MouseEvent | React.MouseEvent) => {
       event.preventDefault();
+      if (suppressNextContextMenuRef.current || rightDragRef.current?.isDragging) {
+        suppressNextContextMenuRef.current = false;
+        return;
+      }
       if (!profile) return;
       setQuickConnect(null);
 
@@ -976,15 +1006,156 @@ function FactoryCanvasInner() {
     [rfNodes, setCenter, fitBounds, getZoom]
   );
 
+  const handleContainerPointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.button !== 2) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          '.react-flow__controls, .react-flow__minimap, [data-canvas-overlay="true"]'
+        )
+      ) {
+        return;
+      }
+
+      // Clean up any stale drag listener first
+      rightDragRef.current?.cleanup();
+
+      const startClientX = event.clientX;
+      const startClientY = event.clientY;
+      const shiftKey = event.shiftKey;
+      const baseSelectedIds = useFactoryStore.getState().selectedNodeIds;
+      const DRAG_THRESHOLD_PX = 6;
+
+      const onPointerMove = (ev: PointerEvent) => {
+        const state = rightDragRef.current;
+        if (!state) return;
+
+        if (!state.isDragging) {
+          if (Math.hypot(ev.clientX - startClientX, ev.clientY - startClientY) < DRAG_THRESHOLD_PX) {
+            return;
+          }
+          state.isDragging = true;
+          suppressNextContextMenuRef.current = true;
+          setQuickConnect(null);
+          setAddNodeMenu(null);
+        }
+
+        const rect = containerRef.current?.getBoundingClientRect();
+        if (!rect) return;
+
+        const x1 = Math.max(0, Math.min(rect.width, startClientX - rect.left));
+        const y1 = Math.max(0, Math.min(rect.height, startClientY - rect.top));
+        const x2 = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+        const y2 = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+
+        const flowA = screenToFlowPosition({ x: startClientX, y: startClientY });
+        const flowB = screenToFlowPosition({ x: ev.clientX, y: ev.clientY });
+        const curState = useFactoryStore.getState();
+        const curScope = getScopeAtPath(curState.graph, curState.activeSubGraphPath);
+        const hits = selectNodesInRect(
+          curScope.nodes,
+          { x1: flowA.x, y1: flowA.y, x2: flowB.x, y2: flowB.y },
+          measuredDimsRef.current
+        );
+        const nextIds = shiftKey ? Array.from(new Set([...baseSelectedIds, ...hits])) : hits;
+        setSelectedNodeIds(nextIds);
+
+        setRightMarquee({
+          left: Math.min(x1, x2),
+          top: Math.min(y1, y2),
+          width: Math.abs(x2 - x1),
+          height: Math.abs(y2 - y1),
+          count: nextIds.length,
+        });
+      };
+
+      const finish = () => {
+        const wasDragging = rightDragRef.current?.isDragging ?? false;
+        cleanup();
+        rightDragRef.current = null;
+        setRightMarquee(null);
+        if (wasDragging) {
+          suppressNextContextMenuRef.current = true;
+          // Auto-clear suppression if browser didn't emit a trailing contextmenu event
+          window.setTimeout(() => {
+            suppressNextContextMenuRef.current = false;
+          }, 150);
+        }
+      };
+
+      const cleanup = () => {
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', finish);
+        window.removeEventListener('pointercancel', finish);
+        window.removeEventListener('blur', finish);
+      };
+
+      rightDragRef.current = {
+        startClientX,
+        startClientY,
+        shiftKey,
+        baseSelectedIds,
+        isDragging: false,
+        cleanup,
+      };
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', finish);
+      window.addEventListener('pointercancel', finish);
+      window.addEventListener('blur', finish);
+    },
+    [screenToFlowPosition, setSelectedNodeIds]
+  );
+
+  const handleContainerContextMenu = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    if (suppressNextContextMenuRef.current || rightDragRef.current?.isDragging) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressNextContextMenuRef.current = false;
+    }
+  }, []);
+
   return (
-    <div ref={containerRef} className="relative flex-1 h-full w-full overflow-hidden">
-      <SubGraphBreadcrumbs
-        selectedNodeIds={selectedNodeIds}
-        onGroupSelection={handleGroupSelection}
-      />
+    <div
+      ref={containerRef}
+      onPointerDown={handleContainerPointerDown}
+      onContextMenu={handleContainerContextMenu}
+      className="relative flex-1 h-full w-full overflow-hidden"
+    >
+      <div data-canvas-overlay="true">
+        <SubGraphBreadcrumbs
+          selectedNodeIds={selectedNodeIds}
+          onGroupSelection={handleGroupSelection}
+        />
+      </div>
+
+      {/* Right-Click Drag Multi-Select Marquee */}
+      {rightMarquee && (
+        <div
+          className="pointer-events-none absolute z-25 rounded border-2"
+          style={{
+            left: rightMarquee.left,
+            top: rightMarquee.top,
+            width: rightMarquee.width,
+            height: rightMarquee.height,
+            borderColor: 'var(--theme-accent)',
+            backgroundColor: 'color-mix(in srgb, var(--theme-accent) 14%, transparent)',
+          }}
+        >
+          {rightMarquee.count > 0 && (
+            <span
+              className="absolute bottom-1 right-1 rounded px-1.5 py-0.5 text-[10px] font-bold text-white shadow"
+              style={{ backgroundColor: 'var(--theme-accent)' }}
+            >
+              {rightMarquee.count} selected
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Pan vs Box Multi-Select Tool Toggle + Touch-Friendly Add Node Button */}
-      <div className="absolute bottom-3 left-14 z-20 flex items-center gap-1.5">
+      <div data-canvas-overlay="true" className="absolute bottom-3 left-14 z-20 flex items-center gap-1.5">
         <div
           className="flex items-center rounded-lg border p-0.5 shadow-lg"
           style={{
@@ -1000,7 +1171,7 @@ function FactoryCanvasInner() {
               interactionMode === 'pan' ? 'text-white' : 'text-[var(--theme-text-muted)]'
             }`}
             style={interactionMode === 'pan' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
-            title="Pan Mode (Click selects 1 building; Shift+Click or Shift+Drag multi-selects)"
+            title="Pan Mode (Left-drag pans; Right-drag or Shift+Drag box-selects; Quick Right-click adds a node)"
           >
             <Hand className="w-3.5 h-3.5" />
             <span>Pan</span>
@@ -1034,32 +1205,34 @@ function FactoryCanvasInner() {
         </button>
       </div>
 
-      <DeadlockInspectorPopover />
+      <div data-canvas-overlay="true">
+        <DeadlockInspectorPopover />
 
-      {quickConnect && profile && (
-        <QuickConnectMenu
-          context={quickConnect}
-          profile={profile}
-          maxUnlockedTier={maxUnlockedTier}
-          allowAlternates={allowAlternates}
-          onSelectRecipe={handleQuickSelectRecipe}
-          onSelectQuickNode={handleQuickSelectNode}
-          onClose={() => setQuickConnect(null)}
-        />
-      )}
+        {quickConnect && profile && (
+          <QuickConnectMenu
+            context={quickConnect}
+            profile={profile}
+            maxUnlockedTier={maxUnlockedTier}
+            allowAlternates={allowAlternates}
+            onSelectRecipe={handleQuickSelectRecipe}
+            onSelectQuickNode={handleQuickSelectNode}
+            onClose={() => setQuickConnect(null)}
+          />
+        )}
 
-      {addNodeMenu && profile && (
-        <CanvasAddNodeMenu
-          context={addNodeMenu}
-          profile={profile}
-          maxUnlockedTier={maxUnlockedTier}
-          allowAlternates={allowAlternates}
-          onSelectRecipe={handleAddNodeRecipe}
-          onSelectRawSource={handleAddNodeRawSource}
-          onSelectQuickNode={handleAddQuickNodeAtCursor}
-          onClose={() => setAddNodeMenu(null)}
-        />
-      )}
+        {addNodeMenu && profile && (
+          <CanvasAddNodeMenu
+            context={addNodeMenu}
+            profile={profile}
+            maxUnlockedTier={maxUnlockedTier}
+            allowAlternates={allowAlternates}
+            onSelectRecipe={handleAddNodeRecipe}
+            onSelectRawSource={handleAddNodeRawSource}
+            onSelectQuickNode={handleAddQuickNodeAtCursor}
+            onClose={() => setAddNodeMenu(null)}
+          />
+        )}
+      </div>
 
       <ReactFlow
         nodes={rfNodes}
@@ -1074,7 +1247,7 @@ function FactoryCanvasInner() {
         multiSelectionKeyCode="Shift"
         selectionKeyCode="Shift"
         selectionOnDrag={interactionMode === 'box'}
-        panOnDrag={interactionMode === 'pan' ? true : [1, 2]}
+        panOnDrag={interactionMode === 'pan' ? [0, 1] : [1]}
         selectionMode={SelectionMode.Partial}
         onNodeClick={(e, node) => {
           setQuickConnect(null);
