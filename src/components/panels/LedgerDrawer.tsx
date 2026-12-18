@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  AlignCenterHorizontal,
+  AlignCenterVertical,
+  AlignHorizontalDistributeCenter,
+  AlignStartHorizontal,
+  AlignStartVertical,
+  AlignVerticalDistributeCenter,
   ArrowRightLeft,
   Copy,
   Cpu,
   Flame,
   Layers,
+  LayoutGrid,
   Lock,
   Package,
   PanelRightClose,
@@ -82,6 +89,8 @@ export function LedgerDrawer() {
   const deleteNode = useFactoryStore((s) => s.deleteNode);
   const deleteNodes = useFactoryStore((s) => s.deleteNodes);
   const duplicateSelection = useFactoryStore((s) => s.duplicateSelection);
+  const alignSelectedNodes = useFactoryStore((s) => s.alignSelectedNodes);
+  const tidyLayoutActiveScope = useFactoryStore((s) => s.tidyLayoutActiveScope);
   const wrapNodesInSubGraph = useFactoryStore((s) => s.wrapNodesInSubGraph);
   const setSelectedNodeIds = useFactoryStore((s) => s.setSelectedNodeIds);
   const enterSubGraph = useFactoryStore((s) => s.enterSubGraph);
@@ -265,6 +274,77 @@ export function LedgerDrawer() {
             >
               <Trash2 className="w-3 h-3" /> Delete
             </button>
+          </div>
+          <div className="pt-1 border-t border-[var(--theme-border)] space-y-1">
+            <div className="flex items-center justify-between text-[10px] text-[var(--theme-text-muted)]">
+              <span className="font-semibold uppercase tracking-wider">Align &amp; Tidy</span>
+              <button
+                type="button"
+                onClick={() => tidyLayoutActiveScope()}
+                className="inline-flex items-center gap-1 font-bold text-[var(--theme-accent)] hover:underline cursor-pointer"
+                title="Gently tidy and de-overlap only the selected buildings"
+              >
+                <LayoutGrid className="w-3 h-3" /> Tidy Selected
+              </button>
+            </div>
+            <div className="grid grid-cols-6 gap-1">
+              <button
+                type="button"
+                onClick={() => alignSelectedNodes('left')}
+                className="flex items-center justify-center rounded border py-1 hover:border-[var(--theme-primary)] cursor-pointer"
+                style={{ borderColor: 'var(--theme-border)', backgroundColor: 'var(--theme-surface)' }}
+                title="Align Left Edges"
+              >
+                <AlignStartVertical className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => alignSelectedNodes('centerX')}
+                className="flex items-center justify-center rounded border py-1 hover:border-[var(--theme-primary)] cursor-pointer"
+                style={{ borderColor: 'var(--theme-border)', backgroundColor: 'var(--theme-surface)' }}
+                title="Align Vertical Centers (Column)"
+              >
+                <AlignCenterVertical className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => alignSelectedNodes('top')}
+                className="flex items-center justify-center rounded border py-1 hover:border-[var(--theme-primary)] cursor-pointer"
+                style={{ borderColor: 'var(--theme-border)', backgroundColor: 'var(--theme-surface)' }}
+                title="Align Top Edges"
+              >
+                <AlignStartHorizontal className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => alignSelectedNodes('centerY')}
+                className="flex items-center justify-center rounded border py-1 hover:border-[var(--theme-primary)] cursor-pointer"
+                style={{ borderColor: 'var(--theme-border)', backgroundColor: 'var(--theme-surface)' }}
+                title="Align Horizontal Middles (Row)"
+              >
+                <AlignCenterHorizontal className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={selectedNodeIds.length < 3}
+                onClick={() => alignSelectedNodes('distributeH')}
+                className="flex items-center justify-center rounded border py-1 hover:border-[var(--theme-primary)] disabled:opacity-35 cursor-pointer"
+                style={{ borderColor: 'var(--theme-border)', backgroundColor: 'var(--theme-surface)' }}
+                title="Distribute Evenly Horizontally (3+ selected)"
+              >
+                <AlignHorizontalDistributeCenter className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={selectedNodeIds.length < 3}
+                onClick={() => alignSelectedNodes('distributeV')}
+                className="flex items-center justify-center rounded border py-1 hover:border-[var(--theme-primary)] disabled:opacity-35 cursor-pointer"
+                style={{ borderColor: 'var(--theme-border)', backgroundColor: 'var(--theme-surface)' }}
+                title="Distribute Evenly Vertically (3+ selected)"
+              >
+                <AlignVerticalDistributeCenter className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </section>
       )}

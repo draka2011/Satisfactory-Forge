@@ -41,7 +41,7 @@ import {
 import { isSfmdDocument } from '../utils/sfmdImporter';
 import { usePwaInstall } from '../utils/pwa';
 
-const GRID_PRESETS = [10, 16, 20, 32, 48] as const;
+const GRID_PRESETS = [40, 80, 100, 160, 200] as const;
 
 const CONNECTION_STYLE_OPTIONS: Array<{
   id: ConnectionStyle;
@@ -84,6 +84,7 @@ export function TopBar() {
   const importSfmdDocument = useFactoryStore((s) => s.importSfmdDocument);
   const clearCanvas = useFactoryStore((s) => s.clearCanvas);
   const loadDeadlockDemo = useFactoryStore((s) => s.loadDeadlockDemo);
+  const tidyLayoutActiveScope = useFactoryStore((s) => s.tidyLayoutActiveScope);
   const autoLayoutActiveScope = useFactoryStore((s) => s.autoLayoutActiveScope);
   const colorMode = useFactoryStore((s) => s.colorMode);
   const toggleColorMode = useFactoryStore((s) => s.toggleColorMode);
@@ -439,15 +440,37 @@ export function TopBar() {
 
         <input
           type="range"
-          min={8}
-          max={64}
-          step={2}
+          min={20}
+          max={320}
+          step={10}
           value={canvasSettings.gridSize}
           onChange={(e) => updateCanvasSettings({ gridSize: Number(e.target.value) })}
           className="w-full accent-[var(--theme-primary)]"
         />
 
-        <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+        <div className="grid grid-cols-2 gap-1 pt-0.5">
+          {(['lines', 'dots'] as const).map((st) => {
+            const active = canvasSettings.gridStyle === st;
+            return (
+              <button
+                key={st}
+                type="button"
+                onClick={() => updateCanvasSettings({ gridStyle: st })}
+                className={`rounded-md border py-1 text-[11px] font-semibold cursor-pointer ${
+                  active ? 'text-white' : 'hover:border-[var(--theme-primary)]'
+                }`}
+                style={{
+                  backgroundColor: active ? 'var(--theme-primary)' : 'var(--theme-surface-alt)',
+                  borderColor: active ? 'var(--theme-primary)' : 'var(--theme-border)',
+                }}
+              >
+                {st === 'lines' ? 'Grid Lines' : 'Grid Dots'}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-0.5 text-[11px]">
           <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -464,8 +487,56 @@ export function TopBar() {
               onChange={(e) => updateCanvasSettings({ showGrid: e.target.checked })}
               className="accent-[var(--theme-primary)]"
             />
-            <span>Show dots</span>
+            <span>Show grid</span>
           </label>
+          <label className="col-span-2 inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={canvasSettings.showAlignmentGuides}
+              onChange={(e) => updateCanvasSettings({ showAlignmentGuides: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+            <span>Live alignment guides while dragging</span>
+          </label>
+        </div>
+      </div>
+
+      {/* Layout Actions */}
+      <div className="space-y-1.5 pt-2 border-t border-[var(--theme-border)]">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+          Layout Arrange
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              tidyLayoutActiveScope();
+              setSettingsOpen(false);
+            }}
+            className="rounded-md border px-2 py-1.5 text-[11px] font-bold text-white cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-primary)',
+              borderColor: 'var(--theme-primary)',
+            }}
+            title="Gently nudges buildings into clean rows/columns & resolves overlaps while keeping your arrangement"
+          >
+            Tidy (Keep Layout)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              autoLayoutActiveScope();
+              setSettingsOpen(false);
+            }}
+            className="rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-surface-alt)',
+              borderColor: 'var(--theme-border)',
+            }}
+            title="Rebuilds the entire canvas from scratch into a fresh Left-to-Right Dagre tree"
+          >
+            Rebuild LR (Reset)
+          </button>
         </div>
       </div>
 
@@ -736,9 +807,9 @@ export function TopBar() {
 
           <button
             type="button"
-            onClick={autoLayoutActiveScope}
+            onClick={() => tidyLayoutActiveScope()}
             className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
-            title="Auto-Arrange Canvas Layout (Dagre)"
+            title="Tidy Layout (nudges your buildings into aligned rows/columns & resolves overlaps while preserving your arrangement; tidies selection if 2+ selected)"
           >
             <LayoutGrid className="w-4 h-4" />
           </button>
@@ -1087,7 +1158,7 @@ export function TopBar() {
                 <button
                   type="button"
                   onClick={() => {
-                    autoLayoutActiveScope();
+                    tidyLayoutActiveScope();
                     setMobileMenuOpen(false);
                   }}
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 font-semibold cursor-pointer"
@@ -1095,8 +1166,9 @@ export function TopBar() {
                     backgroundColor: 'var(--theme-surface-alt)',
                     borderColor: 'var(--theme-border)',
                   }}
+                  title="Nudges buildings into clean rows/columns while keeping your arrangement"
                 >
-                  <LayoutGrid className="w-3.5 h-3.5" /> Auto-Arrange
+                  <LayoutGrid className="w-3.5 h-3.5" /> Tidy Layout
                 </button>
                 <button
                   type="button"

@@ -24,7 +24,14 @@ import {
   type ProfileRecipe,
 } from '../../types/profile';
 import { genId, getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
+import {
+  computeAlignmentGuides,
+  estimateNodeSize,
+  type AlignmentGuide,
+  type NodeRect,
+} from '../../utils/alignment';
 import type { ObstacleRect } from '../../utils/edgeRouting';
+import { AlignmentGuidesOverlay } from './AlignmentGuidesOverlay';
 import { factoryNodeTypes, type FactoryFlowNode } from './nodes';
 import { factoryEdgeTypes, type FlowEdgeType } from './FlowEdge';
 import { SubGraphBreadcrumbs } from './SubGraphBreadcrumbs';
@@ -203,6 +210,7 @@ function FactoryCanvasInner() {
 
   const [interactionMode, setInteractionMode] = useState<'pan' | 'box'>('pan');
   const [measuredDims, setMeasuredDims] = useState<Record<string, { width: number; height: number }>>({});
+  const [activeGuides, setActiveGuides] = useState<AlignmentGuide[]>([]);
   const [quickConnect, setQuickConnect] = useState<QuickConnectContext | null>(null);
   const [addNodeMenu, setAddNodeMenu] = useState<CanvasAddNodeContext | null>(null);
   const dragStartGraphRef = useRef<FactoryGraph | null>(null);
@@ -359,6 +367,66 @@ function FactoryCanvasInner() {
         if (!dragStartGraphRef.current) {
           dragStartGraphRef.current = useFactoryStore.getState().graph;
         }
+
+        // Compute full-canvas alignment sightlines (& magnetic snap when free-dragging)
+        if (!isDragEnd && canvasSettings.showAlignmentGuides) {
+          const curScope = getScopeAtPath(
+            useFactoryStore.getState().graph,
+            useFactoryStore.getState().activeSubGraphPath
+          );
+          const others: NodeRect[] = [];
+          for (const n of curScope.nodes) {
+            if (posUpdates.has(n.id)) continue;
+            const sz = estimateNodeSize(n, measuredDims);
+            others.push({ id: n.id, x: n.position.x, y: n.position.y, width: sz.width, height: sz.height });
+          }
+
+          if (posUpdates.size === 1) {
+            const [[dragId, dragPos]] = Array.from(posUpdates.entries());
+            const dragNode = curScope.nodes.find((n) => n.id === dragId);
+            if (dragNode) {
+              const sz = estimateNodeSize(dragNode, measuredDims);
+              const alignRes = computeAlignmentGuides(
+                { id: dragId, x: dragPos.x, y: dragPos.y, width: sz.width, height: sz.height },
+                others,
+                {
+                  magneticSnap: !canvasSettings.snapToGrid,
+                  threshold: canvasSettings.snapToGrid ? 4 : 12,
+                }
+              );
+              if (!canvasSettings.snapToGrid) {
+                posUpdates.set(dragId, { x: alignRes.snappedX, y: alignRes.snappedY });
+              }
+              setActiveGuides(alignRes.guides);
+            }
+          } else {
+            // Multi-node drag: compute guides for the moving group's bounding box
+            let minX = Infinity;
+            let minY = Infinity;
+            let maxX = -Infinity;
+            let maxY = -Infinity;
+            for (const [dragId, dragPos] of posUpdates.entries()) {
+              const dragNode = curScope.nodes.find((n) => n.id === dragId);
+              if (!dragNode) continue;
+              const sz = estimateNodeSize(dragNode, measuredDims);
+              if (dragPos.x < minX) minX = dragPos.x;
+              if (dragPos.y < minY) minY = dragPos.y;
+              if (dragPos.x + sz.width > maxX) maxX = dragPos.x + sz.width;
+              if (dragPos.y + sz.height > maxY) maxY = dragPos.y + sz.height;
+            }
+            if (Number.isFinite(minX)) {
+              const alignRes = computeAlignmentGuides(
+                { id: '__group__', x: minX, y: minY, width: maxX - minX, height: maxY - minY },
+                others,
+                { magneticSnap: false, threshold: 4 }
+              );
+              setActiveGuides(alignRes.guides);
+            }
+          }
+        } else if (isDragEnd) {
+          setActiveGuides([]);
+        }
+
         if (isDragEnd) {
           const preDragSnapshot = dragStartGraphRef.current;
           dragStartGraphRef.current = null;
@@ -368,7 +436,14 @@ function FactoryCanvasInner() {
         }
       }
     },
-    [moveNodesInActiveScope, deleteNodes, applyNodeSelectionChanges]
+    [
+      moveNodesInActiveScope,
+      deleteNodes,
+      applyNodeSelectionChanges,
+      canvasSettings.showAlignmentGuides,
+      canvasSettings.snapToGrid,
+      measuredDims,
+    ]
   );
 
   const onEdgesChange = useCallback(
@@ -493,10 +568,10 @@ function FactoryCanvasInner() {
         Object.keys(profile.items)[0];
 
       const newNodeId = genId('machine');
-      const pos = {
-        x: Math.round(quickConnect.flowPosition.x - (isConsumer ? 0 : 250)),
-        y: Math.round(quickConnect.flowPosition.y - 60),
-      };
+      const pos = snapPos(
+        quickConnect.flowPosition.x - (isConsumer ? 0 : 250),
+        quickConnect.flowPosition.y - 60
+      );
       const newMachine: MachineNode = {
         id: newNodeId,
         kind: 'machine',
@@ -535,7 +610,7 @@ function FactoryCanvasInner() {
       selectNode(newNodeId);
       setQuickConnect(null);
     },
-    [quickConnect, profile, updateActiveScope, selectNode]
+    [quickConnect, profile, updateActiveScope, selectNode, snapPos]
   );
 
   const handleQuickSelectNode = useCallback(
@@ -553,10 +628,10 @@ function FactoryCanvasInner() {
       if (!quickConnect || !profile) return;
       const isConsumer = quickConnect.handleType === 'source';
       const itemId = quickConnect.itemId ?? Object.keys(profile.items)[0];
-      const pos = {
-        x: Math.round(quickConnect.flowPosition.x - (isConsumer ? 0 : 180)),
-        y: Math.round(quickConnect.flowPosition.y - 32),
-      };
+      const pos = snapPos(
+        quickConnect.flowPosition.x - (isConsumer ? 0 : 180),
+        quickConnect.flowPosition.y - 32
+      );
 
       let newNode: FactoryNode;
       let newNodeHandle: string | undefined;
@@ -652,7 +727,7 @@ function FactoryCanvasInner() {
       selectNode(newNode.id);
       setQuickConnect(null);
     },
-    [quickConnect, profile, updateActiveScope, selectNode]
+    [quickConnect, profile, updateActiveScope, selectNode, snapPos]
   );
 
   const handleGroupSelection = useCallback(() => {
@@ -1030,13 +1105,43 @@ function FactoryCanvasInner() {
         deleteKeyCode={['Delete', 'Backspace']}
         proOptions={{ hideAttribution: true }}
       >
-        {canvasSettings.showGrid && (
-          <Background
-            variant={BackgroundVariant.Dots}
-            gap={canvasSettings.gridSize}
-            size={1.25}
-            color="var(--theme-border)"
-          />
+        {canvasSettings.showGrid &&
+          (canvasSettings.gridStyle === 'lines' ? (
+            <>
+              <Background
+                id="sf-grid-minor"
+                variant={BackgroundVariant.Lines}
+                gap={canvasSettings.gridSize}
+                lineWidth={1}
+                color={
+                  colorMode === 'dark'
+                    ? 'rgba(148, 163, 184, 0.14)'
+                    : 'rgba(100, 116, 139, 0.18)'
+                }
+              />
+              <Background
+                id="sf-grid-major"
+                variant={BackgroundVariant.Lines}
+                gap={canvasSettings.gridSize * 4}
+                lineWidth={1.5}
+                color={
+                  colorMode === 'dark'
+                    ? 'rgba(148, 163, 184, 0.28)'
+                    : 'rgba(71, 85, 105, 0.30)'
+                }
+              />
+            </>
+          ) : (
+            <Background
+              id="sf-grid-dots"
+              variant={BackgroundVariant.Dots}
+              gap={canvasSettings.gridSize}
+              size={2}
+              color="var(--theme-border)"
+            />
+          ))}
+        {canvasSettings.showAlignmentGuides && (
+          <AlignmentGuidesOverlay guides={activeGuides} />
         )}
         <Controls position="bottom-left" />
         <MiniMap

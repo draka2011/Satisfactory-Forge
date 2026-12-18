@@ -19,7 +19,8 @@ import { applyInsertOverflowSink, applyInsertPriorityMerger } from '../solver/fi
 import { solverClient } from '../solver/workerClient';
 import { assetUrl } from '../utils/assets';
 import { getCookie, setCookie } from '../utils/cookies';
-import { autoLayoutGraph } from '../utils/layout';
+import { alignNodesInScope, type AlignMode } from '../utils/alignment';
+import { autoLayoutGraph, tidyLayoutGraph } from '../utils/layout';
 import { getMaxProfileTier } from '../utils/search';
 import { parseSfmdToFactoryGraph, type SfmdDocument, type SfmdImportResult } from '../utils/sfmdImporter';
 import { DEFAULT_LAYOUT_OPTIONS, type LayoutOptions } from '../layout/types';
@@ -30,7 +31,8 @@ const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
 const COLOR_MODE_KEY = 'sf_forge_color_mode';
 const PANES_STATE_KEY = 'sf_forge_panes_v1';
-const CANVAS_SETTINGS_KEY = 'sf_forge_canvas_settings_v1';
+const CANVAS_SETTINGS_KEY = 'sf_forge_canvas_settings_v2';
+const LEGACY_CANVAS_SETTINGS_KEY = 'sf_forge_canvas_settings_v1';
 const LAYOUT_OPTIONS_KEY = 'sf_forge_layout_options_v1';
 const GAME_RULES_KEY = 'sf_forge_game_rules_v1';
 const ACTIVE_PROFILE_COOKIE = 'sf_forge_active_profile';
@@ -45,19 +47,24 @@ const profileCache = new Map<ModProfileId, ModProfile>();
 
 export type ColorMode = 'dark' | 'light';
 export type ConnectionStyle = 'curved' | 'angled' | 'avoidance';
+export type GridStyle = 'lines' | 'dots';
 export type ActiveView = 'flow' | 'layout';
 
 export interface CanvasSettings {
   gridSize: number;
   snapToGrid: boolean;
   showGrid: boolean;
+  gridStyle: GridStyle;
+  showAlignmentGuides: boolean;
   connectionStyle: ConnectionStyle;
 }
 
 const DEFAULT_CANVAS_SETTINGS: CanvasSettings = {
-  gridSize: 20,
+  gridSize: 100,
   snapToGrid: true,
   showGrid: true,
+  gridStyle: 'lines',
+  showAlignmentGuides: true,
   connectionStyle: 'curved',
 };
 
@@ -65,23 +72,49 @@ function loadCanvasSettings(): CanvasSettings {
   try {
     const storage = getBrowserStorage();
     if (!storage) return { ...DEFAULT_CANVAS_SETTINGS };
-    const raw = storage.getItem(CANVAS_SETTINGS_KEY);
-    if (!raw) return { ...DEFAULT_CANVAS_SETTINGS };
-    const parsed = JSON.parse(raw) as Partial<CanvasSettings>;
-    const gridSize =
-      typeof parsed.gridSize === 'number' && Number.isFinite(parsed.gridSize)
-        ? Math.max(8, Math.min(64, Math.round(parsed.gridSize)))
-        : DEFAULT_CANVAS_SETTINGS.gridSize;
-    const connectionStyle: ConnectionStyle =
-      parsed.connectionStyle === 'angled' || parsed.connectionStyle === 'avoidance'
-        ? parsed.connectionStyle
-        : 'curved';
-    return {
-      gridSize,
-      snapToGrid: parsed.snapToGrid !== false,
-      showGrid: parsed.showGrid !== false,
-      connectionStyle,
-    };
+    const rawV2 = storage.getItem(CANVAS_SETTINGS_KEY);
+    if (rawV2) {
+      const parsed = JSON.parse(rawV2) as Partial<CanvasSettings>;
+      const gridSize =
+        typeof parsed.gridSize === 'number' && Number.isFinite(parsed.gridSize)
+          ? Math.max(20, Math.min(320, Math.round(parsed.gridSize)))
+          : DEFAULT_CANVAS_SETTINGS.gridSize;
+      const connectionStyle: ConnectionStyle =
+        parsed.connectionStyle === 'angled' || parsed.connectionStyle === 'avoidance'
+          ? parsed.connectionStyle
+          : 'curved';
+      return {
+        gridSize,
+        snapToGrid: parsed.snapToGrid !== false,
+        showGrid: parsed.showGrid !== false,
+        gridStyle: parsed.gridStyle === 'dots' ? 'dots' : 'lines',
+        showAlignmentGuides: parsed.showAlignmentGuides !== false,
+        connectionStyle,
+      };
+    }
+
+    // One-time migration from v1 (where grid maxed at 64px / defaulted to 20px): preserve user's
+    // connectionStyle/snap/visibility while upgrading to the new Modeler-scale 100px grid + crisp lines.
+    const rawV1 = storage.getItem(LEGACY_CANVAS_SETTINGS_KEY);
+    if (rawV1) {
+      const parsed = JSON.parse(rawV1) as Partial<CanvasSettings>;
+      const connectionStyle: ConnectionStyle =
+        parsed.connectionStyle === 'angled' || parsed.connectionStyle === 'avoidance'
+          ? parsed.connectionStyle
+          : 'curved';
+      const migrated: CanvasSettings = {
+        gridSize: DEFAULT_CANVAS_SETTINGS.gridSize,
+        snapToGrid: parsed.snapToGrid !== false,
+        showGrid: parsed.showGrid !== false,
+        gridStyle: 'lines',
+        showAlignmentGuides: true,
+        connectionStyle,
+      };
+      saveCanvasSettings(migrated);
+      return migrated;
+    }
+
+    return { ...DEFAULT_CANVAS_SETTINGS };
   } catch {
     return { ...DEFAULT_CANVAS_SETTINGS };
   }
@@ -472,14 +505,14 @@ export function buildStarterGraph(profile: ModProfile): FactoryGraph {
     {
       id: 'starter_src',
       kind: 'source',
-      position: { x: 60, y: 140 },
+      position: { x: 0, y: 100 },
       itemId: rawItem,
       ratePerMin: Math.round(rawRate * 100) / 100,
     },
     {
       id: 'starter_m1',
       kind: 'machine',
-      position: { x: 300, y: 110 },
+      position: { x: 300, y: 100 },
       recipeId: step1.id,
       machineCount: 1,
       overclock: 1.0,
@@ -503,7 +536,7 @@ export function buildStarterGraph(profile: ModProfile): FactoryGraph {
       {
         id: 'starter_m2',
         kind: 'machine',
-        position: { x: 620, y: 110 },
+        position: { x: 700, y: 100 },
         recipeId: step2.id,
         machineCount: 1,
         overclock: 1.0,
@@ -512,7 +545,7 @@ export function buildStarterGraph(profile: ModProfile): FactoryGraph {
       {
         id: 'starter_sink',
         kind: 'sink',
-        position: { x: 940, y: 140 },
+        position: { x: 1100, y: 100 },
         itemId: outItem,
       }
     );
@@ -538,7 +571,7 @@ export function buildStarterGraph(profile: ModProfile): FactoryGraph {
     nodes.push({
       id: 'starter_sink',
       kind: 'sink',
-      position: { x: 620, y: 140 },
+      position: { x: 700, y: 100 },
       itemId: midItem,
     });
     edges.push({
@@ -845,6 +878,11 @@ interface FactoryStoreState {
   updateEdge: (edgeId: string, patch: Partial<FactoryEdge>) => void;
   deleteEdge: (edgeId: string) => void;
   insertGraphFragment: (fragment: FactoryGraph, wrapAsSubGraphLabel?: string) => void;
+  tidyLayoutActiveScope: (measuredDims?: Record<string, { width: number; height: number }>) => void;
+  alignSelectedNodes: (
+    mode: AlignMode,
+    measuredDims?: Record<string, { width: number; height: number }>
+  ) => void;
   autoLayoutActiveScope: () => void;
   copySelection: () => void;
   pasteClipboard: () => void;
@@ -1169,7 +1207,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         ...patch,
         gridSize:
           patch.gridSize !== undefined && Number.isFinite(patch.gridSize)
-            ? Math.max(8, Math.min(64, Math.round(patch.gridSize)))
+            ? Math.max(20, Math.min(320, Math.round(patch.gridSize)))
             : current.gridSize,
       };
       saveCanvasSettings(next);
@@ -1899,8 +1937,41 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       }, true);
     },
 
+    tidyLayoutActiveScope: (measuredDims) => {
+      const s = get();
+      const targetIds = s.selectedNodeIds.length >= 2 ? s.selectedNodeIds : undefined;
+      get().updateActiveScope(
+        (scope) =>
+          tidyLayoutGraph(scope, {
+            gridSize: s.canvasSettings.gridSize,
+            snapToGrid: s.canvasSettings.snapToGrid,
+            measuredDims,
+            targetNodeIds: targetIds,
+          }),
+        true
+      );
+    },
+
+    alignSelectedNodes: (mode, measuredDims) => {
+      const s = get();
+      if (s.selectedNodeIds.length < 2) return;
+      get().updateActiveScope(
+        (scope) =>
+          alignNodesInScope(
+            scope,
+            s.selectedNodeIds,
+            mode,
+            s.canvasSettings.gridSize,
+            s.canvasSettings.snapToGrid,
+            measuredDims
+          ),
+        true
+      );
+    },
+
     autoLayoutActiveScope: () => {
-      get().updateActiveScope((scope) => autoLayoutGraph(scope), true);
+      const gridSize = get().canvasSettings.gridSize;
+      get().updateActiveScope((scope) => autoLayoutGraph(scope, gridSize), true);
     },
 
     copySelection: () => {
@@ -2084,8 +2155,11 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         selectedNodeId: null,
         selectedEdgeId: null,
       }));
-      if (res.suggestedConnectionStyle) {
-        get().updateCanvasSettings({ connectionStyle: res.suggestedConnectionStyle });
+      if (res.suggestedConnectionStyle || res.suggestedGridSize !== undefined) {
+        get().updateCanvasSettings({
+          ...(res.suggestedConnectionStyle ? { connectionStyle: res.suggestedConnectionStyle } : {}),
+          ...(res.suggestedGridSize !== undefined ? { gridSize: res.suggestedGridSize } : {}),
+        });
       }
       if (res.suggestedGameRules) {
         get().updateGameRules(res.suggestedGameRules);

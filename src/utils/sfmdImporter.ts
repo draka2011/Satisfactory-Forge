@@ -67,6 +67,7 @@ export interface SfmdImportResult {
   importedNodeCount: number;
   importedEdgeCount: number;
   suggestedConnectionStyle?: ConnectionStyle;
+  suggestedGridSize?: number;
   suggestedGameRules?: Partial<GameRulesSettings>;
 }
 
@@ -881,12 +882,19 @@ export function parseSfmdToFactoryGraph(
   if (typeof doc.NoBuildCost === 'boolean') suggestedGameRules.noBuildCost = doc.NoBuildCost;
   const hasSuggestedRules = Object.keys(suggestedGameRules).length > 0;
 
+  let suggestedGridSize: number | undefined;
+  const rawGridX = parseNumeric(doc.BuildingGridX);
+  if (doc.UseBuildingGrid && rawGridX !== null && rawGridX >= 20) {
+    suggestedGridSize = Math.max(20, Math.min(320, Math.round(rawGridX)));
+  }
+
   return {
     graph: parsed.graph,
     warnings,
     importedNodeCount: parsed.totalLeafAndSubNodes,
     importedEdgeCount: parsed.totalEdges,
     suggestedConnectionStyle,
+    ...(suggestedGridSize !== undefined ? { suggestedGridSize } : {}),
     ...(hasSuggestedRules ? { suggestedGameRules } : {}),
   };
 }
