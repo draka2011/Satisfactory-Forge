@@ -249,7 +249,7 @@ export function TopBar() {
 
   return (
     <header
-      className="min-h-13 shrink-0 flex items-center justify-between gap-2 px-2 sm:px-3 lg:px-4 py-1.5 border-b select-none relative z-30"
+      className="min-h-13 shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-2 sm:px-3 lg:px-4 py-1.5 border-b select-none relative z-30"
       style={{
         backgroundColor: 'var(--theme-surface)',
         borderColor: 'var(--theme-border)',
@@ -257,7 +257,7 @@ export function TopBar() {
       }}
     >
       {/* Left: Catalog Toggle, Brand, Profile Switcher, and ALWAYS-VISIBLE Flow | Layout Switcher */}
-      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
           onClick={toggleLeftPane}
@@ -280,7 +280,7 @@ export function TopBar() {
           >
             SF
           </div>
-          <div className="leading-tight hidden xl:block">
+          <div className="leading-tight hidden 2xl:block">
             <div className="text-sm font-bold font-display tracking-tight">Satisfactory Forge</div>
             <div className="text-[10px] text-[var(--theme-text-muted)]">
               {solving
@@ -298,7 +298,7 @@ export function TopBar() {
           disabled={profileLoading}
           value={profileId}
           onChange={(e) => loadProfile(e.target.value as ModProfileId, true)}
-          className="2xl:hidden rounded-lg border px-2 py-1.5 text-xs font-semibold outline-none max-w-[116px] sm:max-w-[140px] shrink-0 cursor-pointer"
+          className="2xl:hidden rounded-lg border px-2 py-1.5 text-xs font-semibold outline-none max-w-[116px] sm:max-w-[132px] shrink-0 cursor-pointer"
           style={{
             backgroundColor: 'var(--theme-bg)',
             borderColor: 'var(--theme-border)',
@@ -387,15 +387,15 @@ export function TopBar() {
         </div>
       </div>
 
-      {/* Center: Logistics Tier Selectors (visible on xl+; also in Layout toolbar and tablet More menu) */}
+      {/* Center: Logistics Tier Selectors (visible on xl+; also in Settings popover on lg, Layout toolbar, and tablet More menu) */}
       {profile && (
         <div className="hidden xl:flex items-center gap-2 text-xs shrink-0">
-          <label className="flex items-center gap-1.5">
+          <label className="flex items-center gap-1">
             <span className="text-[var(--theme-text-muted)] font-medium">Belt:</span>
             <select
               value={selectedBeltTierId}
               onChange={(e) => setSelectedBeltTierId(e.target.value)}
-              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[165px]"
+              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[135px] 2xl:max-w-[165px]"
               style={{
                 backgroundColor: 'var(--theme-surface-alt)',
                 borderColor: 'var(--theme-border)',
@@ -410,12 +410,12 @@ export function TopBar() {
             </select>
           </label>
 
-          <label className="flex items-center gap-1.5">
+          <label className="flex items-center gap-1">
             <span className="text-[var(--theme-text-muted)] font-medium">Pipe:</span>
             <select
               value={selectedPipeTierId}
               onChange={(e) => setSelectedPipeTierId(e.target.value)}
-              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[155px]"
+              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[125px] 2xl:max-w-[155px]"
               style={{
                 backgroundColor: 'var(--theme-surface-alt)',
                 borderColor: 'var(--theme-border)',
@@ -538,6 +538,51 @@ export function TopBar() {
                   <span className="font-bold font-display text-xs">Canvas Settings</span>
                   <span className="text-[10px] text-[var(--theme-text-muted)]">Auto-saved</span>
                 </div>
+                {profile && (
+                  <div className="xl:hidden space-y-2 pb-2 border-b border-[var(--theme-border)]">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+                      Max Belt &amp; Pipe Tiers
+                    </div>
+                    <label className="flex items-center justify-between gap-2">
+                      <span className="text-[var(--theme-text-muted)]">Belt:</span>
+                      <select
+                        value={selectedBeltTierId}
+                        onChange={(e) => setSelectedBeltTierId(e.target.value)}
+                        className="flex-1 rounded-md border px-2 py-1 text-xs font-medium outline-none"
+                        style={{
+                          backgroundColor: 'var(--theme-surface-alt)',
+                          borderColor: 'var(--theme-border)',
+                          color: 'var(--theme-text)',
+                        }}
+                      >
+                        {profile.logistics.belts.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name} ({b.ratePerMin}/m)
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex items-center justify-between gap-2">
+                      <span className="text-[var(--theme-text-muted)]">Pipe:</span>
+                      <select
+                        value={selectedPipeTierId}
+                        onChange={(e) => setSelectedPipeTierId(e.target.value)}
+                        className="flex-1 rounded-md border px-2 py-1 text-xs font-medium outline-none"
+                        style={{
+                          backgroundColor: 'var(--theme-surface-alt)',
+                          borderColor: 'var(--theme-border)',
+                          color: 'var(--theme-text)',
+                        }}
+                      >
+                        {profile.logistics.pipes.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.ratePerMin} m³/m)
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
                 {renderCanvasSettingsControls()}
               </div>
             )}

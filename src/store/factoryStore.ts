@@ -161,7 +161,11 @@ function getBrowserStorage(): Storage | null {
 
 function isCompactViewport(): boolean {
   try {
-    return typeof window !== 'undefined' && window.innerWidth < 1024;
+    if (typeof window === 'undefined') return false;
+    const narrow = window.innerWidth < 1024;
+    const coarseTouch =
+      typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    return narrow || coarseTouch;
   } catch {
     return false;
   }
