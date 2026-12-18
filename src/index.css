@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+:root {
+  --theme-primary: #f97316;
+  --theme-surface: #161b24;
+  --theme-surface-alt: #1e2532;
+  --theme-bg: #0e1219;
+  --theme-accent: #38bdf8;
+  --theme-border: #2d3748;
+  --theme-text: #f1f5f9;
+  --theme-text-muted: #94a3b8;
+  --theme-font-display: 'Inter', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: var(--theme-font-display);
+}
+
+/* XYFlow theme integration */
+.react-flow {
+  background-color: var(--theme-bg);
+}
+
+.react-flow__controls {
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.react-flow__controls-button {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-bottom: 1px solid var(--theme-border);
+  fill: currentColor;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--theme-surface-alt);
+}
+
+.react-flow__minimap {
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+}
+
+.react-flow__handle {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--theme-surface);
+  transition: transform 0.12s ease;
+}
+
+.react-flow__handle:hover {
+  transform: scale(1.3);
+}
+
+@keyframes pulse-danger {
+  0%, 100% {
+    stroke-opacity: 1;
+  }
+  50% {
+    stroke-opacity: 0.45;
+  }
+}
+
+.edge-deadlock-pulse {
+  animation: pulse-danger 1.2s ease-in-out infinite;
+}

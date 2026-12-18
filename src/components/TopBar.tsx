@@ -1,0 +1,257 @@
+import React, { useRef } from 'react';
+import {
+  AlertOctagon,
+  Download,
+  Redo2,
+  Sparkles,
+  Trash2,
+  Undo2,
+  Upload,
+} from 'lucide-react';
+import type { ModProfileId } from '../types/profile';
+import type { SavedFactoryDocument } from '../types/graph';
+import { useFactoryStore } from '../store/factoryStore';
+
+const PROFILE_OPTIONS: Array<{ id: ModProfileId; label: string; dotColor: string }> = [
+  { id: 'vanilla', label: 'Vanilla 1.2', dotColor: '#f97316' },
+  { id: 'sf_plus', label: 'SF+', dotColor: '#14b8a6' },
+  { id: 'pep', label: 'PEP', dotColor: '#0ea5e9' },
+  { id: 'fantisfactory', label: 'FantisFactory', dotColor: '#b45309' },
+];
+
+export function TopBar() {
+  const profileId = useFactoryStore((s) => s.profileId);
+  const profile = useFactoryStore((s) => s.profile);
+  const profileLoading = useFactoryStore((s) => s.profileLoading);
+  const selectedBeltTierId = useFactoryStore((s) => s.selectedBeltTierId);
+  const selectedPipeTierId = useFactoryStore((s) => s.selectedPipeTierId);
+  const pastLen = useFactoryStore((s) => s.past.length);
+  const futureLen = useFactoryStore((s) => s.future.length);
+  const solverResult = useFactoryStore((s) => s.solverResult);
+  const solving = useFactoryStore((s) => s.solving);
+
+  const loadProfile = useFactoryStore((s) => s.loadProfile);
+  const setSelectedBeltTierId = useFactoryStore((s) => s.setSelectedBeltTierId);
+  const setSelectedPipeTierId = useFactoryStore((s) => s.setSelectedPipeTierId);
+  const undo = useFactoryStore((s) => s.undo);
+  const redo = useFactoryStore((s) => s.redo);
+  const setWizardOpen = useFactoryStore((s) => s.setWizardOpen);
+  const exportDocument = useFactoryStore((s) => s.exportDocument);
+  const importDocument = useFactoryStore((s) => s.importDocument);
+  const clearCanvas = useFactoryStore((s) => s.clearCanvas);
+  const loadDeadlockDemo = useFactoryStore((s) => s.loadDeadlockDemo);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleSave = () => {
+    const doc = exportDocument();
+    const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `satisfactory_forge_${doc.profileId}_${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleLoadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const doc = JSON.parse(text) as SavedFactoryDocument;
+      await importDocument(doc);
+    } catch (err) {
+      alert(`Failed to load factory JSON: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  return (
+    <header
+      className="h-13 shrink-0 flex items-center justify-between gap-3 px-4 border-b select-none"
+      style={{
+        backgroundColor: 'var(--theme-surface)',
+        borderColor: 'var(--theme-border)',
+        color: 'var(--theme-text)',
+      }}
+    >
+      {/* Left: Brand & Profile Switcher */}
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <div
+            className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-white text-sm shadow"
+            style={{ backgroundColor: 'var(--theme-primary)' }}
+          >
+            SF
+          </div>
+          <div className="leading-tight">
+            <div className="text-sm font-bold font-display tracking-tight">Satisfactory Forge</div>
+            <div className="text-[10px] text-[var(--theme-text-muted)]">
+              {solving
+                ? 'Solving…'
+                : solverResult
+                  ? `HiGHS ${solverResult.solveTimeMs.toFixed(1)} ms`
+                  : 'Ready'}
+            </div>
+          </div>
+        </div>
+
+        {/* Profile Switcher Pills */}
+        <div
+          className="flex items-center rounded-lg p-0.5 border"
+          style={{
+            backgroundColor: 'var(--theme-bg)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          {PROFILE_OPTIONS.map((opt) => {
+            const active = profileId === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                disabled={profileLoading}
+                onClick={() => loadProfile(opt.id, true)}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                  active ? 'text-white shadow-sm' : 'text-[var(--theme-text-muted)] hover:opacity-80'
+                }`}
+                style={active ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+              >
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: active ? '#ffffff' : opt.dotColor }}
+                />
+                <span>{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Center: Logistics Tier Selectors (populated 100% from ModProfile!) */}
+      {profile && (
+        <div className="hidden lg:flex items-center gap-2 text-xs">
+          <label className="flex items-center gap-1.5">
+            <span className="text-[var(--theme-text-muted)] font-medium">Belt:</span>
+            <select
+              value={selectedBeltTierId}
+              onChange={(e) => setSelectedBeltTierId(e.target.value)}
+              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[175px]"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-text)',
+              }}
+            >
+              {profile.logistics.belts.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name} ({b.ratePerMin}/m)
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex items-center gap-1.5">
+            <span className="text-[var(--theme-text-muted)] font-medium">Pipe:</span>
+            <select
+              value={selectedPipeTierId}
+              onChange={(e) => setSelectedPipeTierId(e.target.value)}
+              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[160px]"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-text)',
+              }}
+            >
+              {profile.logistics.pipes.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.ratePerMin} m³/m)
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+
+      {/* Right: Actions */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => setWizardOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold text-white shadow hover:brightness-110 transition cursor-pointer"
+          style={{ backgroundColor: 'var(--theme-primary)' }}
+          title="Auto-Expand Production Chain Wizard"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Auto-Expand</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={loadDeadlockDemo}
+          className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:bg-red-500/15 text-red-400 border-red-500/40 cursor-pointer"
+          title="Load a cyclic loopback deadlock sample for the active profile"
+        >
+          <AlertOctagon className="w-3.5 h-3.5" />
+          <span className="hidden xl:inline">Deadlock Demo</span>
+        </button>
+
+        <div className="h-5 w-px bg-[var(--theme-border)] mx-0.5" />
+
+        <button
+          type="button"
+          disabled={pastLen === 0}
+          onClick={undo}
+          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] disabled:opacity-35 cursor-pointer"
+          title="Undo"
+        >
+          <Undo2 className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          disabled={futureLen === 0}
+          onClick={redo}
+          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] disabled:opacity-35 cursor-pointer"
+          title="Redo"
+        >
+          <Redo2 className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleSave}
+          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
+          title="Save Factory JSON"
+        >
+          <Download className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
+          title="Load Factory JSON"
+        >
+          <Upload className="w-4 h-4" />
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={handleLoadFile}
+          className="hidden"
+        />
+
+        <button
+          type="button"
+          onClick={clearCanvas}
+          className="p-1.5 rounded-md border border-transparent hover:border-red-500/40 hover:text-red-400 cursor-pointer"
+          title="Clear Canvas"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </div>
+    </header>
+  );
+}

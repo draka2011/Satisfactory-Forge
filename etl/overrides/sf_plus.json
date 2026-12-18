@@ -1,0 +1,93 @@
+{
+  "id": "sf_plus",
+  "name": "Satisfactory Plus",
+  "version": "2026.4",
+  "theme": {
+    "primary": "#14b8a6",
+    "surface": "#111b1f",
+    "accent": "#f59e0b",
+    "bg": "#0a1114",
+    "surfaceAlt": "#18272d",
+    "border": "#243b44",
+    "text": "#ecfeff",
+    "textMuted": "#88a9b3",
+    "isLight": false,
+    "fontDisplay": "'Inter', system-ui, sans-serif"
+  },
+  "logistics": {
+    "belts": [
+      { "id": "belt_mk1", "name": "Conveyor Belt Mk.1", "ratePerMin": 60 },
+      { "id": "belt_mk2", "name": "Conveyor Belt Mk.2", "ratePerMin": 120 },
+      { "id": "belt_mk3", "name": "Conveyor Belt Mk.3", "ratePerMin": 270 },
+      { "id": "belt_mk4", "name": "Conveyor Belt Mk.4", "ratePerMin": 480 },
+      { "id": "belt_mk5", "name": "Conveyor Belt Mk.5", "ratePerMin": 780 },
+      { "id": "belt_mk6", "name": "Conveyor Belt Mk.6", "ratePerMin": 1200 }
+    ],
+    "pipes": [
+      { "id": "pipe_mk1", "name": "Pipeline Mk.1", "ratePerMin": 300 },
+      { "id": "pipe_mk2", "name": "Pipeline Mk.2", "ratePerMin": 600 }
+    ]
+  },
+  "machines": {
+    "Smelter": { "category": "production", "powerMW": 4, "somersloopSlots": 0 },
+    "Constructor": { "category": "production", "powerMW": 4, "somersloopSlots": 1 },
+    "Assembler": { "category": "production", "powerMW": 15, "somersloopSlots": 2 },
+    "Foundry": { "category": "production", "powerMW": 16, "somersloopSlots": 2 },
+    "Refinery": { "category": "production", "powerMW": 30, "somersloopSlots": 2 },
+    "Packager": { "category": "production", "powerMW": 10, "somersloopSlots": 0 },
+    "A.I. Fluid Packer": { "category": "production", "powerMW": 15, "somersloopSlots": 0 },
+    "Manufacturer": { "category": "production", "powerMW": 55, "somersloopSlots": 4 },
+    "Blender": { "category": "production", "powerMW": 75, "somersloopSlots": 4 },
+    "Particle Accelerator": { "category": "production", "powerMW": 0, "powerMinMW": 250, "powerMaxMW": 1500, "somersloopSlots": 4 },
+    "Converter": { "category": "production", "powerMW": 0, "powerMinMW": 100, "powerMaxMW": 400, "somersloopSlots": 2 },
+    "Quantum Encoder": { "category": "production", "powerMW": 0, "powerMinMW": 0, "powerMaxMW": 5000, "somersloopSlots": 4 },
+    "Crusher": { "category": "production", "powerMW": 12, "somersloopSlots": 1 },
+    "Sorter": { "category": "production", "powerMW": 18, "somersloopSlots": 2 },
+    "Wet Washer": { "category": "production", "powerMW": 28, "somersloopSlots": 2 },
+    "Chemical Reactor": { "category": "production", "powerMW": 45, "somersloopSlots": 2 },
+    "Flexible Blast Furnace": { "category": "production", "powerMW": 40, "somersloopSlots": 2 },
+    "Reformer": { "category": "production", "powerMW": 35, "somersloopSlots": 2 },
+    "Composter": { "category": "production", "powerMW": 10, "somersloopSlots": 1 },
+    "Cooking Hub": { "category": "production", "powerMW": 12, "somersloopSlots": 1 },
+    "Crop Plot": { "category": "extraction", "powerMW": 4, "somersloopSlots": 0 },
+    "Tree Plot": { "category": "extraction", "powerMW": 6, "somersloopSlots": 0 },
+    "Mycelia Plot": { "category": "extraction", "powerMW": 6, "somersloopSlots": 0 },
+    "Water Extractor": { "category": "extraction", "powerMW": 20, "somersloopSlots": 0 },
+    "Oil Extractor": { "category": "extraction", "powerMW": 40, "somersloopSlots": 0 },
+    "Boiler Mk1": { "category": "boiler", "powerMW": 10, "somersloopSlots": 0 },
+    "Boiler Mk2": { "category": "boiler", "powerMW": 25, "somersloopSlots": 0 },
+    "Steam Turbine Mk.1": { "category": "power", "powerMW": 0, "powerGeneratedMW": 100, "somersloopSlots": 0 },
+    "Steam Turbine Mk.2": { "category": "power", "powerMW": 0, "powerGeneratedMW": 300, "somersloopSlots": 0 },
+    "Wind Turbine Mk.1": { "category": "power", "powerMW": 0, "powerGeneratedMW": 20, "somersloopSlots": 0 },
+    "Wind Turbine Mk.2": { "category": "power", "powerMW": 0, "powerGeneratedMW": 60, "somersloopSlots": 0 },
+    "Fuel-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0 },
+    "Nuclear Power Plant": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0 },
+    "AWESOME Sink": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0 }
+  },
+  "extraRecipes": [
+    {
+      "id": "sf_boiler_mk1_steam",
+      "name": "Steam Boiling (Coal, Mk.1)",
+      "machineName": "Boiler Mk1",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        { "itemName": "Coal", "amount": 1 },
+        { "itemName": "Water", "amount": 4 }
+      ],
+      "outputs": [{ "itemName": "Steam", "amount": 4 }]
+    },
+    {
+      "id": "sf_steam_turbine_mk1",
+      "name": "Steam Turbine Mk.1 Power",
+      "machineName": "Steam Turbine Mk.1",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 100,
+      "inputs": [{ "itemName": "Steam", "amount": 1 }],
+      "outputs": []
+    }
+  ]
+}

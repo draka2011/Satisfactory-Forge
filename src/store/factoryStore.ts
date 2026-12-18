@@ -1,0 +1,968 @@
+import { create } from 'zustand';
+import {
+  SAVE_SCHEMA_VERSION,
+  type FactoryEdge,
+  type FactoryGraph,
+  type FactoryNode,
+  type MachineNode,
+  type SavedFactoryDocument,
+  type SubGraphNode,
+  type SubGraphPort,
+} from '../types/graph';
+import type { ModProfile, ModProfileId } from '../types/profile';
+import type { SolverResult } from '../types/solver';
+import { applyInsertOverflowSink, applyInsertPriorityMerger } from '../solver/fixes';
+import { solverClient } from '../solver/workerClient';
+import { assetUrl } from '../utils/assets';
+
+const MAX_HISTORY = 50;
+const profileCache = new Map<ModProfileId, ModProfile>();
+
+export async function fetchModProfile(id: ModProfileId): Promise<ModProfile> {
+  const cached = profileCache.get(id);
+  if (cached) return cached;
+  const resp = await fetch(assetUrl(`profiles/${id}/profile.json`));
+  if (!resp.ok) {
+    throw new Error(`Failed to load profile "${id}" (HTTP ${resp.status})`);
+  }
+  const data = (await resp.json()) as ModProfile;
+  // Normalize all icon paths against Vite BASE_URL once at load time (zero UI branching!)
+  for (const item of Object.values(data.items)) {
+    item.icon = assetUrl(item.icon);
+  }
+  for (const machine of Object.values(data.machines)) {
+    machine.icon = assetUrl(machine.icon);
+  }
+  profileCache.set(id, data);
+  return data;
+}
+
+export function applyProfileTheme(profile: ModProfile) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  const t = profile.theme;
+  root.style.setProperty('--theme-primary', t.primary);
+  root.style.setProperty('--theme-surface', t.surface);
+  root.style.setProperty('--theme-accent', t.accent);
+  root.style.setProperty('--theme-bg', t.bg ?? '#0e1219');
+  root.style.setProperty('--theme-surface-alt', t.surfaceAlt ?? t.surface);
+  root.style.setProperty('--theme-border', t.border ?? '#2d3748');
+  root.style.setProperty('--theme-text', t.text ?? '#f1f5f9');
+  root.style.setProperty('--theme-text-muted', t.textMuted ?? '#94a3b8');
+  if (t.fontDisplay) {
+    root.style.setProperty('--theme-font-display', t.fontDisplay);
+  }
+}
+
+export function getScopeAtPath(graph: FactoryGraph, path: string[]): FactoryGraph {
+  let current: FactoryGraph = graph;
+  for (const sgId of path) {
+    const sg = current.nodes.find(
+      (n): n is SubGraphNode => n.kind === 'subgraph' && n.id === sgId
+    );
+    if (!sg) return current;
+    current = { nodes: sg.nodes, edges: sg.edges };
+  }
+  return current;
+}
+
+export function getBreadcrumbLabels(
+  graph: FactoryGraph,
+  path: string[]
+): Array<{ id: string | null; label: string }> {
+  const crumbs: Array<{ id: string | null; label: string }> = [
+    { id: null, label: 'Root Factory' },
+  ];
+  let current: FactoryGraph = graph;
+  for (const sgId of path) {
+    const sg = current.nodes.find(
+      (n): n is SubGraphNode => n.kind === 'subgraph' && n.id === sgId
+    );
+    if (!sg) break;
+    crumbs.push({ id: sg.id, label: sg.label });
+    current = { nodes: sg.nodes, edges: sg.edges };
+  }
+  return crumbs;
+}
+
+function updateScopeAtPath(
+  graph: FactoryGraph,
+  path: string[],
+  updater: (scope: FactoryGraph) => FactoryGraph
+): FactoryGraph {
+  if (path.length === 0) {
+    return updater(graph);
+  }
+  const [head, ...rest] = path;
+  return {
+    ...graph,
+    nodes: graph.nodes.map((n) => {
+      if (n.kind !== 'subgraph' || n.id !== head) return n;
+      const updatedChild = updateScopeAtPath({ nodes: n.nodes, edges: n.edges }, rest, updater);
+      return {
+        ...n,
+        nodes: updatedChild.nodes,
+        edges: updatedChild.edges,
+      };
+    }),
+  };
+}
+
+let idSeq = 1;
+export function genId(prefix: string): string {
+  return `${prefix}_${Date.now().toString(36)}_${idSeq++}`;
+}
+
+/**
+ * Builds a clean profile-agnostic starter factory (1 basic smelting/crafting chain)
+ * purely by inspecting the active ModProfile's Tier 0/1 recipes.
+ */
+export function buildStarterGraph(profile: ModProfile): FactoryGraph {
+  const recipes = Object.values(profile.recipes).filter(
+    (r) => !r.isAlternate && r.inputs.length === 1 && r.outputs.length === 1 && r.tier <= 1
+  );
+  // Find a 2-step chain: raw -> intermediate -> product
+  const producedItems = new Set(recipes.map((r) => r.outputs[0].itemId));
+  const step1 =
+    recipes.find((r) => !producedItems.has(r.inputs[0].itemId)) ?? recipes[0];
+  if (!step1) return { nodes: [], edges: [] };
+
+  const step2 = recipes.find(
+    (r) => r.id !== step1.id && r.inputs[0].itemId === step1.outputs[0].itemId
+  );
+
+  const rawItem = step1.inputs[0].itemId;
+  const midItem = step1.outputs[0].itemId;
+  const rawRate = (step1.inputs[0].amount / step1.durationSec) * 60;
+
+  const nodes: FactoryNode[] = [
+    {
+      id: 'starter_src',
+      kind: 'source',
+      position: { x: 60, y: 140 },
+      itemId: rawItem,
+      ratePerMin: Math.round(rawRate * 100) / 100,
+    },
+    {
+      id: 'starter_m1',
+      kind: 'machine',
+      position: { x: 300, y: 110 },
+      recipeId: step1.id,
+      machineCount: 1,
+      overclock: 1.0,
+      somersloops: 0,
+    },
+  ];
+  const edges: FactoryEdge[] = [
+    {
+      id: 'starter_e1',
+      source: 'starter_src',
+      target: 'starter_m1',
+      sourceHandle: `out-${rawItem}`,
+      targetHandle: `in-${rawItem}`,
+      itemId: rawItem,
+    },
+  ];
+
+  if (step2) {
+    const outItem = step2.outputs[0].itemId;
+    nodes.push(
+      {
+        id: 'starter_m2',
+        kind: 'machine',
+        position: { x: 620, y: 110 },
+        recipeId: step2.id,
+        machineCount: 1,
+        overclock: 1.0,
+        somersloops: 0,
+      },
+      {
+        id: 'starter_sink',
+        kind: 'sink',
+        position: { x: 940, y: 140 },
+        itemId: outItem,
+      }
+    );
+    edges.push(
+      {
+        id: 'starter_e2',
+        source: 'starter_m1',
+        target: 'starter_m2',
+        sourceHandle: `out-${midItem}`,
+        targetHandle: `in-${midItem}`,
+        itemId: midItem,
+      },
+      {
+        id: 'starter_e3',
+        source: 'starter_m2',
+        target: 'starter_sink',
+        sourceHandle: `out-${outItem}`,
+        targetHandle: `in-${outItem}`,
+        itemId: outItem,
+      }
+    );
+  } else {
+    nodes.push({
+      id: 'starter_sink',
+      kind: 'sink',
+      position: { x: 620, y: 140 },
+      itemId: midItem,
+    });
+    edges.push({
+      id: 'starter_e2',
+      source: 'starter_m1',
+      target: 'starter_sink',
+      sourceHandle: `out-${midItem}`,
+      targetHandle: `in-${midItem}`,
+      itemId: midItem,
+    });
+  }
+
+  return { nodes, edges };
+}
+
+/**
+ * Builds a profile-agnostic cyclic deadlock demo from the active ModProfile
+ * (finds any multi-output recipe whose byproduct can loop back into an upstream recipe,
+ * or creates a multi-output byproduct backup example) so users can test the Deadlock Inspector on any profile.
+ */
+export function buildDeadlockDemoGraph(profile: ModProfile): FactoryGraph {
+  const recipes = Object.values(profile.recipes);
+
+  // Look for a 2-recipe cycle (e.g. Alumina Solution -> Aluminum Scrap water loop, or Acid-Base -> Deacon water loop)
+  for (const r1 of recipes) {
+    if (r1.inputs.length < 2 || r1.outputs.length < 1) continue;
+    for (const r2 of recipes) {
+      if (r2.id === r1.id || r2.outputs.length < 2) continue;
+      const forwardItem = r1.outputs.find((o) =>
+        r2.inputs.some((i) => i.itemId === o.itemId)
+      );
+      if (!forwardItem) continue;
+      const loopItem = r2.outputs.find(
+        (o) =>
+          o.itemId !== forwardItem.itemId &&
+          r1.inputs.some((i) => i.itemId === o.itemId)
+      );
+      if (!loopItem) continue;
+
+      const r1LoopIn = r1.inputs.find((i) => i.itemId === loopItem.itemId)!;
+      const r1LoopRate = (r1LoopIn.amount / r1.durationSec) * 60;
+      const r2LoopRate = (loopItem.amount / r2.durationSec) * 60;
+      // Scale counts so r1 feeds r2 smoothly
+      const fwdOutRate = (forwardItem.amount / r1.durationSec) * 60;
+      const fwdInRate =
+        (r2.inputs.find((i) => i.itemId === forwardItem.itemId)!.amount / r2.durationSec) * 60;
+      const r1Count = Math.max(1, Math.round((fwdInRate / fwdOutRate) * 10) / 10);
+
+      const nodes: FactoryNode[] = [];
+      const edges: FactoryEdge[] = [];
+
+      // Regular non-priority merger for the loopback item -> causes CYCLIC_DEADLOCK!
+      const mergerId = 'demo_merger';
+      nodes.push({
+        id: mergerId,
+        kind: 'merger',
+        position: { x: 240, y: 240 },
+        label: 'Loopback Merger',
+        itemId: loopItem.itemId,
+      });
+
+      // Fresh source for loopback item (unthrottled so it chokes the non-priority merger!)
+      const freshRate = Math.max(r1LoopRate * r1Count, r2LoopRate * 1.5);
+      nodes.push({
+        id: 'demo_src_loop',
+        kind: 'source',
+        position: { x: 20, y: 240 },
+        itemId: loopItem.itemId,
+        ratePerMin: Math.round(freshRate),
+      });
+      edges.push({
+        id: 'demo_e_fresh',
+        source: 'demo_src_loop',
+        target: mergerId,
+        itemId: loopItem.itemId,
+      });
+      edges.push({
+        id: 'demo_e_merged',
+        source: mergerId,
+        target: 'demo_m1',
+        targetHandle: `in-${loopItem.itemId}`,
+        itemId: loopItem.itemId,
+      });
+
+      // Other inputs to r1
+      let yOff = 40;
+      for (const inp of r1.inputs) {
+        if (inp.itemId === loopItem.itemId) continue;
+        const sid = `demo_src_r1_${inp.itemId}`;
+        nodes.push({
+          id: sid,
+          kind: 'source',
+          position: { x: 20, y: yOff },
+          itemId: inp.itemId,
+          ratePerMin: Math.ceil((inp.amount / r1.durationSec) * 60 * r1Count),
+        });
+        edges.push({
+          id: `demo_e_${sid}`,
+          source: sid,
+          target: 'demo_m1',
+          targetHandle: `in-${inp.itemId}`,
+          itemId: inp.itemId,
+        });
+        yOff += 100;
+      }
+
+      // Machines r1 and r2
+      nodes.push(
+        {
+          id: 'demo_m1',
+          kind: 'machine',
+          position: { x: 460, y: 120 },
+          recipeId: r1.id,
+          machineCount: r1Count,
+          overclock: 1,
+          somersloops: 0,
+        },
+        {
+          id: 'demo_m2',
+          kind: 'machine',
+          position: { x: 780, y: 120 },
+          recipeId: r2.id,
+          machineCount: 1,
+          overclock: 1,
+          somersloops: 0,
+        }
+      );
+
+      // Forward edge r1 -> r2
+      edges.push({
+        id: 'demo_e_fwd',
+        source: 'demo_m1',
+        sourceHandle: `out-${forwardItem.itemId}`,
+        target: 'demo_m2',
+        targetHandle: `in-${forwardItem.itemId}`,
+        itemId: forwardItem.itemId,
+      });
+
+      // Sink any secondary byproduct of r1 so only the cyclic loopback deadlocks
+      for (const out of r1.outputs) {
+        if (out.itemId === forwardItem.itemId) continue;
+        const sk = `demo_sink_r1_${out.itemId}`;
+        nodes.push({
+          id: sk,
+          kind: 'sink',
+          position: { x: 760, y: 340 },
+          itemId: out.itemId,
+        });
+        edges.push({
+          id: `demo_e_${sk}`,
+          source: 'demo_m1',
+          sourceHandle: `out-${out.itemId}`,
+          target: sk,
+          itemId: out.itemId,
+        });
+      }
+
+      // Other inputs to r2
+      let y2 = 340;
+      for (const inp of r2.inputs) {
+        if (inp.itemId === forwardItem.itemId) continue;
+        const sid = `demo_src_r2_${inp.itemId}`;
+        nodes.push({
+          id: sid,
+          kind: 'source',
+          position: { x: 500, y: y2 },
+          itemId: inp.itemId,
+          ratePerMin: Math.ceil((inp.amount / r2.durationSec) * 60),
+        });
+        edges.push({
+          id: `demo_e_${sid}`,
+          source: sid,
+          target: 'demo_m2',
+          targetHandle: `in-${inp.itemId}`,
+          itemId: inp.itemId,
+        });
+        y2 += 90;
+      }
+
+      // Recycled loopback edge r2 -> merger
+      edges.push({
+        id: 'demo_e_recycled',
+        source: 'demo_m2',
+        sourceHandle: `out-${loopItem.itemId}`,
+        target: mergerId,
+        itemId: loopItem.itemId,
+      });
+
+      // Sink primary output of r2
+      for (const out of r2.outputs) {
+        if (out.itemId === loopItem.itemId) continue;
+        const sk = `demo_sink_r2_${out.itemId}`;
+        nodes.push({
+          id: sk,
+          kind: 'sink',
+          position: { x: 1080, y: 120 },
+          itemId: out.itemId,
+        });
+        edges.push({
+          id: `demo_e_${sk}`,
+          source: 'demo_m2',
+          sourceHandle: `out-${out.itemId}`,
+          target: sk,
+          itemId: out.itemId,
+        });
+      }
+
+      return { nodes, edges };
+    }
+  }
+
+  return buildStarterGraph(profile);
+}
+
+interface FactoryStoreState {
+  profileId: ModProfileId;
+  profile: ModProfile | null;
+  profileLoading: boolean;
+  profileError: string | null;
+
+  factoryName: string;
+  graph: FactoryGraph;
+  past: FactoryGraph[];
+  future: FactoryGraph[];
+
+  activeSubGraphPath: string[];
+  selectedNodeId: string | null;
+  selectedEdgeId: string | null;
+
+  selectedBeltTierId: string;
+  selectedPipeTierId: string;
+  maxUnlockedTier: number;
+  allowAlternates: boolean;
+  searchQuery: string;
+
+  solverResult: SolverResult | null;
+  solving: boolean;
+  wizardOpen: boolean;
+
+  // Actions
+  loadProfile: (id: ModProfileId, resetGraph?: boolean) => Promise<void>;
+  setFactoryName: (name: string) => void;
+  setSelectedBeltTierId: (tierId: string) => void;
+  setSelectedPipeTierId: (tierId: string) => void;
+  setMaxUnlockedTier: (tier: number) => void;
+  setAllowAlternates: (allow: boolean) => void;
+  setSearchQuery: (query: string) => void;
+  setWizardOpen: (open: boolean) => void;
+  selectNode: (id: string | null) => void;
+  selectEdge: (id: string | null) => void;
+
+  // Sub-Graph Navigation
+  enterSubGraph: (subGraphId: string) => void;
+  navigateToBreadcrumb: (depth: number) => void;
+  wrapNodesInSubGraph: (nodeIds: string[], label: string) => void;
+
+  // Graph Mutations (with Undo/Redo)
+  commitGraph: (nextGraph: FactoryGraph) => void;
+  updateActiveScope: (updater: (scope: FactoryGraph) => FactoryGraph, recordHistory?: boolean) => void;
+  addNode: (node: FactoryNode) => void;
+  addMachineByRecipe: (recipeId: string, position?: { x: number; y: number }) => void;
+  updateNode: (nodeId: string, patch: Partial<FactoryNode>) => void;
+  deleteNode: (nodeId: string) => void;
+  addEdge: (edge: FactoryEdge) => void;
+  deleteEdge: (edgeId: string) => void;
+  insertGraphFragment: (fragment: FactoryGraph, wrapAsSubGraphLabel?: string) => void;
+  clearCanvas: () => void;
+  loadDeadlockDemo: () => void;
+
+  // 1-Click Deadlock Fixes
+  applyDiagnosticFix: (
+    action: 'INSERT_PRIORITY_MERGER' | 'INSERT_OVERFLOW_SINK',
+    targetEdgeId: string,
+    itemId: string,
+    targetNodeId?: string
+  ) => void;
+
+  // History
+  undo: () => void;
+  redo: () => void;
+
+  // Save/Load
+  exportDocument: () => SavedFactoryDocument;
+  importDocument: (doc: SavedFactoryDocument) => Promise<void>;
+
+  // Solver Trigger
+  runSolve: () => void;
+}
+
+let solveTimer: ReturnType<typeof setTimeout> | null = null;
+let solveSeq = 0;
+
+export const useFactoryStore = create<FactoryStoreState>((set, get) => {
+  const scheduleSolve = () => {
+    if (solveTimer) clearTimeout(solveTimer);
+    solveTimer = setTimeout(async () => {
+      const state = get();
+      if (!state.profile) return;
+      const mySeq = ++solveSeq;
+      set({ solving: true });
+      try {
+        const res = await solverClient.solve(state.graph, state.profile, {
+          selectedBeltTierId: state.selectedBeltTierId,
+          selectedPipeTierId: state.selectedPipeTierId,
+        });
+        if (mySeq === solveSeq) {
+          set({ solverResult: res, solving: false });
+        }
+      } catch (err) {
+        if (mySeq === solveSeq) {
+          set({
+            solving: false,
+            solverResult: {
+              solveTimeMs: 0,
+              status: 'error',
+              error: err instanceof Error ? err.message : String(err),
+              nodes: {},
+              edges: {},
+              sccs: [],
+              power: {
+                consumedMinMW: 0,
+                consumedAvgMW: 0,
+                consumedMaxMW: 0,
+                generatedMW: 0,
+                boilerGeneratedMW: 0,
+                netAvgMW: 0,
+                totalSomersloops: 0,
+              },
+              bom: [],
+              sinkPointsPerMin: 0,
+              diagnosticsByEdge: {},
+            },
+          });
+        }
+      }
+    }, 35);
+  };
+
+  return {
+    profileId: 'vanilla',
+    profile: null,
+    profileLoading: false,
+    profileError: null,
+
+    factoryName: 'Untitled Factory',
+    graph: { nodes: [], edges: [] },
+    past: [],
+    future: [],
+
+    activeSubGraphPath: [],
+    selectedNodeId: null,
+    selectedEdgeId: null,
+
+    selectedBeltTierId: 'belt_mk5',
+    selectedPipeTierId: 'pipe_mk2',
+    maxUnlockedTier: 10,
+    allowAlternates: true,
+    searchQuery: '',
+
+    solverResult: null,
+    solving: false,
+    wizardOpen: false,
+
+    loadProfile: async (id, resetGraph = true) => {
+      set({ profileLoading: true, profileError: null });
+      try {
+        const profile = await fetchModProfile(id);
+        applyProfileTheme(profile);
+        const defaultBelt =
+          profile.logistics.belts[profile.logistics.belts.length - 1]?.id ?? 'belt_mk5';
+        const defaultPipe =
+          profile.logistics.pipes[profile.logistics.pipes.length - 1]?.id ?? 'pipe_mk2';
+        const nextGraph = resetGraph ? buildStarterGraph(profile) : get().graph;
+
+        set({
+          profileId: id,
+          profile,
+          profileLoading: false,
+          selectedBeltTierId: defaultBelt,
+          selectedPipeTierId: defaultPipe,
+          activeSubGraphPath: [],
+          selectedNodeId: null,
+          selectedEdgeId: null,
+          ...(resetGraph ? { graph: nextGraph, past: [], future: [] } : {}),
+        });
+        scheduleSolve();
+      } catch (err) {
+        set({
+          profileLoading: false,
+          profileError: err instanceof Error ? err.message : String(err),
+        });
+      }
+    },
+
+    setFactoryName: (name) => set({ factoryName: name }),
+
+    setSelectedBeltTierId: (tierId) => {
+      set({ selectedBeltTierId: tierId });
+      scheduleSolve();
+    },
+
+    setSelectedPipeTierId: (tierId) => {
+      set({ selectedPipeTierId: tierId });
+      scheduleSolve();
+    },
+
+    setMaxUnlockedTier: (tier) => set({ maxUnlockedTier: tier }),
+    setAllowAlternates: (allow) => set({ allowAlternates: allow }),
+    setSearchQuery: (query) => set({ searchQuery: query }),
+    setWizardOpen: (open) => set({ wizardOpen: open }),
+    selectNode: (id) => set({ selectedNodeId: id, selectedEdgeId: id ? null : get().selectedEdgeId }),
+    selectEdge: (id) => set({ selectedEdgeId: id, selectedNodeId: id ? null : get().selectedNodeId }),
+
+    enterSubGraph: (subGraphId) => {
+      set((s) => ({
+        activeSubGraphPath: [...s.activeSubGraphPath, subGraphId],
+        selectedNodeId: null,
+        selectedEdgeId: null,
+      }));
+    },
+
+    navigateToBreadcrumb: (depth) => {
+      set((s) => ({
+        activeSubGraphPath: s.activeSubGraphPath.slice(0, depth),
+        selectedNodeId: null,
+        selectedEdgeId: null,
+      }));
+    },
+
+    wrapNodesInSubGraph: (nodeIds, label) => {
+      const idSet = new Set(nodeIds);
+      if (idSet.size === 0) return;
+
+      get().updateActiveScope((scope) => {
+        const innerNodes = scope.nodes.filter((n) => idSet.has(n.id));
+        if (innerNodes.length === 0) return scope;
+
+        const outerNodes = scope.nodes.filter((n) => !idSet.has(n.id));
+        const innerEdges: FactoryEdge[] = [];
+        const outerEdges: FactoryEdge[] = [];
+        const inputPorts: SubGraphPort[] = [];
+        const outputPorts: SubGraphPort[] = [];
+
+        const sgId = genId('outpost');
+        const avgX = innerNodes.reduce((a, n) => a + n.position.x, 0) / innerNodes.length;
+        const avgY = innerNodes.reduce((a, n) => a + n.position.y, 0) / innerNodes.length;
+
+        for (const e of scope.edges) {
+          const srcIn = idSet.has(e.source);
+          const tgtIn = idSet.has(e.target);
+          if (srcIn && tgtIn) {
+            innerEdges.push(e);
+          } else if (!srcIn && tgtIn) {
+            const portId = genId('inport');
+            const itemName = get().profile?.items[e.itemId]?.name ?? e.itemId;
+            inputPorts.push({
+              id: portId,
+              label: itemName,
+              itemId: e.itemId,
+              internalNodeId: e.target,
+              internalHandleId: e.targetHandle,
+            });
+            outerEdges.push({
+              ...e,
+              target: sgId,
+              targetHandle: portId,
+            });
+          } else if (srcIn && !tgtIn) {
+            const portId = genId('outport');
+            const itemName = get().profile?.items[e.itemId]?.name ?? e.itemId;
+            outputPorts.push({
+              id: portId,
+              label: itemName,
+              itemId: e.itemId,
+              internalNodeId: e.source,
+              internalHandleId: e.sourceHandle,
+            });
+            outerEdges.push({
+              ...e,
+              source: sgId,
+              sourceHandle: portId,
+            });
+          } else {
+            outerEdges.push(e);
+          }
+        }
+
+        const subGraph: SubGraphNode = {
+          id: sgId,
+          kind: 'subgraph',
+          label: label || 'Factory Outpost',
+          position: { x: avgX, y: avgY },
+          nodes: innerNodes,
+          edges: innerEdges,
+          inputPorts,
+          outputPorts,
+        };
+
+        return {
+          nodes: [...outerNodes, subGraph],
+          edges: outerEdges,
+        };
+      }, true);
+    },
+
+    commitGraph: (nextGraph) => {
+      set((s) => ({
+        past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
+        graph: nextGraph,
+        future: [],
+      }));
+      scheduleSolve();
+    },
+
+    updateActiveScope: (updater, recordHistory = true) => {
+      const s = get();
+      const nextGraph = updateScopeAtPath(s.graph, s.activeSubGraphPath, updater);
+      if (recordHistory) {
+        set({
+          past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
+          graph: nextGraph,
+          future: [],
+        });
+      } else {
+        set({ graph: nextGraph });
+      }
+      scheduleSolve();
+    },
+
+    addNode: (node) => {
+      get().updateActiveScope(
+        (scope) => ({
+          ...scope,
+          nodes: [...scope.nodes, node],
+        }),
+        true
+      );
+      set({ selectedNodeId: node.id, selectedEdgeId: null });
+    },
+
+    addMachineByRecipe: (recipeId, position) => {
+      const scope = getScopeAtPath(get().graph, get().activeSubGraphPath);
+      const offset = (scope.nodes.length % 6) * 40;
+      const node: MachineNode = {
+        id: genId('machine'),
+        kind: 'machine',
+        recipeId,
+        machineCount: 1,
+        overclock: 1.0,
+        somersloops: 0,
+        position: position ?? { x: 260 + offset, y: 120 + offset },
+      };
+      get().addNode(node);
+    },
+
+    updateNode: (nodeId, patch) => {
+      get().updateActiveScope(
+        (scope) => ({
+          ...scope,
+          nodes: scope.nodes.map((n) =>
+            n.id === nodeId ? ({ ...n, ...patch } as FactoryNode) : n
+          ),
+        }),
+        true
+      );
+    },
+
+    deleteNode: (nodeId) => {
+      get().updateActiveScope(
+        (scope) => ({
+          nodes: scope.nodes.filter((n) => n.id !== nodeId),
+          edges: scope.edges.filter((e) => e.source !== nodeId && e.target !== nodeId),
+        }),
+        true
+      );
+      if (get().selectedNodeId === nodeId) {
+        set({ selectedNodeId: null });
+      }
+    },
+
+    addEdge: (edge) => {
+      get().updateActiveScope((scope) => {
+        const exists = scope.edges.some(
+          (e) =>
+            e.source === edge.source &&
+            e.target === edge.target &&
+            e.itemId === edge.itemId &&
+            e.sourceHandle === edge.sourceHandle &&
+            e.targetHandle === edge.targetHandle
+        );
+        if (exists) return scope;
+        return {
+          ...scope,
+          edges: [...scope.edges, edge],
+        };
+      }, true);
+    },
+
+    deleteEdge: (edgeId) => {
+      get().updateActiveScope(
+        (scope) => ({
+          ...scope,
+          edges: scope.edges.filter((e) => e.id !== edgeId),
+        }),
+        true
+      );
+      if (get().selectedEdgeId === edgeId) {
+        set({ selectedEdgeId: null });
+      }
+    },
+
+    insertGraphFragment: (fragment, wrapAsSubGraphLabel) => {
+      get().updateActiveScope((scope) => {
+        const offsetX = scope.nodes.length > 0 ? 120 : 40;
+        const maxY =
+          scope.nodes.length > 0
+            ? Math.max(...scope.nodes.map((n) => n.position.y)) + 200
+            : 40;
+
+        if (wrapAsSubGraphLabel) {
+          // Expose inputs from any source-less inputs or outputs from terminal nodes
+          const outputPorts: SubGraphPort[] = [];
+          const inputPorts: SubGraphPort[] = [];
+          const sinkNodes = fragment.nodes.filter((n) => n.kind === 'sink');
+          for (const sk of sinkNodes) {
+            if (sk.kind === 'sink' && sk.itemId) {
+              const incoming = fragment.edges.find((e) => e.target === sk.id);
+              if (incoming) {
+                outputPorts.push({
+                  id: genId('outport'),
+                  label: get().profile?.items[sk.itemId]?.name ?? sk.itemId,
+                  itemId: sk.itemId,
+                  internalNodeId: incoming.source,
+                  internalHandleId: incoming.sourceHandle,
+                });
+              }
+            }
+          }
+
+          const sg: SubGraphNode = {
+            id: genId('wizard_sg'),
+            kind: 'subgraph',
+            label: wrapAsSubGraphLabel,
+            position: { x: offsetX + 180, y: maxY },
+            nodes: fragment.nodes,
+            edges: fragment.edges,
+            inputPorts,
+            outputPorts,
+          };
+          return {
+            nodes: [...scope.nodes, sg],
+            edges: scope.edges,
+          };
+        }
+
+        const shiftedNodes = fragment.nodes.map((n) => ({
+          ...n,
+          position: { x: n.position.x + offsetX, y: n.position.y + maxY },
+        }));
+        return {
+          nodes: [...scope.nodes, ...shiftedNodes],
+          edges: [...scope.edges, ...fragment.edges],
+        };
+      }, true);
+    },
+
+    clearCanvas: () => {
+      get().commitGraph({ nodes: [], edges: [] });
+      set({ activeSubGraphPath: [], selectedNodeId: null, selectedEdgeId: null });
+    },
+
+    loadDeadlockDemo: () => {
+      const profile = get().profile;
+      if (!profile) return;
+      const demo = buildDeadlockDemoGraph(profile);
+      get().commitGraph(demo);
+      set({ activeSubGraphPath: [], selectedNodeId: null, selectedEdgeId: null });
+    },
+
+    applyDiagnosticFix: (action, targetEdgeId, itemId, targetNodeId) => {
+      const current = get().graph;
+      const next =
+        action === 'INSERT_PRIORITY_MERGER'
+          ? applyInsertPriorityMerger(current, targetEdgeId, targetNodeId)
+          : applyInsertOverflowSink(current, targetEdgeId, itemId, targetNodeId);
+      get().commitGraph(next);
+      set({ selectedEdgeId: null });
+    },
+
+    undo: () => {
+      const { past, graph, future } = get();
+      if (past.length === 0) return;
+      const previous = past[past.length - 1];
+      set({
+        past: past.slice(0, -1),
+        graph: previous,
+        future: [graph, ...future.slice(0, MAX_HISTORY - 1)],
+        selectedNodeId: null,
+        selectedEdgeId: null,
+      });
+      scheduleSolve();
+    },
+
+    redo: () => {
+      const { past, graph, future } = get();
+      if (future.length === 0) return;
+      const next = future[0];
+      set({
+        past: [...past.slice(-(MAX_HISTORY - 1)), graph],
+        graph: next,
+        future: future.slice(1),
+        selectedNodeId: null,
+        selectedEdgeId: null,
+      });
+      scheduleSolve();
+    },
+
+    exportDocument: () => {
+      const s = get();
+      return {
+        schemaVersion: SAVE_SCHEMA_VERSION,
+        profileId: s.profileId,
+        name: s.factoryName,
+        savedAt: new Date().toISOString(),
+        selectedBeltTierId: s.selectedBeltTierId,
+        selectedPipeTierId: s.selectedPipeTierId,
+        maxUnlockedTier: s.maxUnlockedTier,
+        allowAlternates: s.allowAlternates,
+        graph: s.graph,
+      };
+    },
+
+    importDocument: async (doc) => {
+      if (!doc || typeof doc !== 'object' || !doc.graph || !doc.profileId) {
+        throw new Error('Invalid factory save document format.');
+      }
+      if (doc.profileId !== get().profileId || !get().profile) {
+        await get().loadProfile(doc.profileId, false);
+      }
+      set((s) => ({
+        factoryName: doc.name || 'Imported Factory',
+        graph: doc.graph,
+        past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
+        future: [],
+        activeSubGraphPath: [],
+        selectedNodeId: null,
+        selectedEdgeId: null,
+        selectedBeltTierId: doc.selectedBeltTierId ?? s.selectedBeltTierId,
+        selectedPipeTierId: doc.selectedPipeTierId ?? s.selectedPipeTierId,
+        maxUnlockedTier: doc.maxUnlockedTier ?? s.maxUnlockedTier,
+        allowAlternates: doc.allowAlternates ?? s.allowAlternates,
+      }));
+      scheduleSolve();
+    },
+
+    runSolve: () => {
+      scheduleSolve();
+    },
+  };
+});

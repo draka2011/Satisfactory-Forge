@@ -1,0 +1,387 @@
+import { useMemo } from 'react';
+import {
+  AlertTriangle,
+  Flame,
+  Layers,
+  Package,
+  ShieldAlert,
+  Sliders,
+  Sparkles,
+  Trash2,
+  Zap,
+} from 'lucide-react';
+import type { MachineNode, SinkNode, SourceNode, SubGraphNode } from '../../types/graph';
+import { getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
+import { searchItems } from '../../utils/search';
+
+export function LedgerDrawer() {
+  const profile = useFactoryStore((s) => s.profile);
+  const graph = useFactoryStore((s) => s.graph);
+  const activePath = useFactoryStore((s) => s.activeSubGraphPath);
+  const selectedNodeId = useFactoryStore((s) => s.selectedNodeId);
+  const solverResult = useFactoryStore((s) => s.solverResult);
+
+  const updateNode = useFactoryStore((s) => s.updateNode);
+  const deleteNode = useFactoryStore((s) => s.deleteNode);
+  const enterSubGraph = useFactoryStore((s) => s.enterSubGraph);
+  const selectEdge = useFactoryStore((s) => s.selectEdge);
+
+  const scope = useMemo(() => getScopeAtPath(graph, activePath), [graph, activePath]);
+  const selectedNode = useMemo(
+    () => scope.nodes.find((n) => n.id === selectedNodeId) ?? null,
+    [scope.nodes, selectedNodeId]
+  );
+
+  const allItems = useMemo(() => (profile ? searchItems(profile, '') : []), [profile]);
+
+  const activeDiagnostics = useMemo(() => {
+    if (!solverResult) return [];
+    const list: Array<{ edgeId: string; code: string; message: string; severity: 'error' | 'warning' }> = [];
+    for (const [edgeId, diags] of Object.entries(solverResult.diagnosticsByEdge)) {
+      for (const d of diags) {
+        list.push({ edgeId, code: d.code, message: d.message, severity: d.severity });
+      }
+    }
+    return list;
+  }, [solverResult]);
+
+  if (!profile) return null;
+
+  const power = solverResult?.power;
+  const hasVariablePower =
+    power && Math.abs(power.consumedMaxMW - power.consumedMinMW) > 0.1;
+
+  return (
+    <aside
+      className="w-80 shrink-0 flex flex-col border-l h-full overflow-y-auto"
+      style={{
+        backgroundColor: 'var(--theme-surface)',
+        borderColor: 'var(--theme-border)',
+        color: 'var(--theme-text)',
+      }}
+    >
+      {/* Selected Node Inspector */}
+      {selectedNode && (
+        <section className="p-3 border-b border-[var(--theme-border)] space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--theme-primary)]">
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Node Inspector</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => deleteNode(selectedNode.id)}
+              className="p-1 rounded hover:bg-red-500/20 text-red-400 cursor-pointer"
+              title="Delete Node"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {selectedNode.kind === 'machine' && (() => {
+            const mNode = selectedNode as MachineNode;
+            const recipe = profile.recipes[mNode.recipeId];
+            const machine = recipe ? profile.machines[recipe.machineId] : undefined;
+            const maxSloops = machine?.somersloopSlots ?? 0;
+
+            return (
+              <div className="space-y-2 text-xs">
+                <div className="font-bold font-display">{recipe?.name ?? mNode.recipeId}</div>
+                <div className="text-[11px] text-[var(--theme-text-muted)]">
+                  {machine?.name} ({machine?.category})
+                </div>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] text-[var(--theme-text-muted)]">Machine Count</span>
+                  <input
+                    type="number"
+                    min={0.1}
+                    max={500}
+                    step={0.5}
+                    value={mNode.machineCount}
+                    onChange={(e) =>
+                      updateNode(mNode.id, {
+                        machineCount: Math.max(0.1, Number(e.target.value) || 1),
+                      })
+                    }
+                    className="w-full rounded border px-2 py-1 text-xs font-mono"
+                    style={{
+                      backgroundColor: 'var(--theme-bg)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <div className="flex justify-between text-[11px] text-[var(--theme-text-muted)]">
+                    <span>Overclock</span>
+                    <span className="font-mono font-semibold text-[var(--theme-text)]">
+                      {Math.round(mNode.overclock * 100)}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={250}
+                    step={1}
+                    value={Math.round(mNode.overclock * 100)}
+                    onChange={(e) =>
+                      updateNode(mNode.id, { overclock: Number(e.target.value) / 100 })
+                    }
+                    className="w-full accent-[var(--theme-primary)]"
+                  />
+                </label>
+
+                {maxSloops > 0 && (
+                  <label className="block space-y-1">
+                    <div className="flex justify-between text-[11px] text-[var(--theme-text-muted)]">
+                      <span className="inline-flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-fuchsia-400" /> Somersloops
+                      </span>
+                      <span className="font-mono font-semibold text-fuchsia-400">
+                        {mNode.somersloops} / {maxSloops}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={maxSloops}
+                      step={1}
+                      value={mNode.somersloops}
+                      onChange={(e) =>
+                        updateNode(mNode.id, { somersloops: Number(e.target.value) })
+                      }
+                      className="w-full accent-fuchsia-500"
+                    />
+                  </label>
+                )}
+              </div>
+            );
+          })()}
+
+          {selectedNode.kind === 'source' && (() => {
+            const sNode = selectedNode as SourceNode;
+            return (
+              <div className="space-y-2 text-xs">
+                <label className="block space-y-1">
+                  <span className="text-[11px] text-[var(--theme-text-muted)]">Source Item</span>
+                  <select
+                    value={sNode.itemId}
+                    onChange={(e) => updateNode(sNode.id, { itemId: e.target.value })}
+                    className="w-full rounded border px-2 py-1 text-xs"
+                    style={{
+                      backgroundColor: 'var(--theme-bg)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  >
+                    {allItems.map((it) => (
+                      <option key={it.id} value={it.id}>
+                        {it.name}
+                        {it.aliases?.[0] ? ` [${it.aliases[0]}]` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-[11px] text-[var(--theme-text-muted)]">
+                    Supply Rate (/min or m³/min)
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={10}
+                    value={sNode.ratePerMin}
+                    onChange={(e) =>
+                      updateNode(sNode.id, { ratePerMin: Math.max(0, Number(e.target.value) || 0) })
+                    }
+                    className="w-full rounded border px-2 py-1 text-xs font-mono"
+                    style={{
+                      backgroundColor: 'var(--theme-bg)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  />
+                </label>
+              </div>
+            );
+          })()}
+
+          {selectedNode.kind === 'sink' && (() => {
+            const skNode = selectedNode as SinkNode;
+            return (
+              <div className="space-y-2 text-xs">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(skNode.isOverflowSink)}
+                    onChange={(e) => updateNode(skNode.id, { isOverflowSink: e.target.checked })}
+                    className="accent-[var(--theme-primary)]"
+                  />
+                  <span>Treat as Overflow Sink (only drains excess)</span>
+                </label>
+              </div>
+            );
+          })()}
+
+          {selectedNode.kind === 'subgraph' && (() => {
+            const sgNode = selectedNode as SubGraphNode;
+            return (
+              <div className="space-y-2 text-xs">
+                <label className="block space-y-1">
+                  <span className="text-[11px] text-[var(--theme-text-muted)]">Outpost Name</span>
+                  <input
+                    type="text"
+                    value={sgNode.label}
+                    onChange={(e) => updateNode(sgNode.id, { label: e.target.value })}
+                    className="w-full rounded border px-2 py-1 text-xs"
+                    style={{
+                      backgroundColor: 'var(--theme-bg)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => enterSubGraph(sgNode.id)}
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-bold text-white cursor-pointer"
+                  style={{ backgroundColor: 'var(--theme-primary)' }}
+                >
+                  <Layers className="w-3.5 h-3.5" /> Open Outpost Sub-Graph
+                </button>
+              </div>
+            );
+          })()}
+        </section>
+      )}
+
+      {/* Power & Boiler Ledger */}
+      <section className="p-3 border-b border-[var(--theme-border)] space-y-2">
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--theme-primary)]">
+          <Zap className="w-3.5 h-3.5" />
+          <span>Power & Boiler Ledger</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div
+            className="rounded-lg border p-2"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <div className="text-[10px] text-[var(--theme-text-muted)]">Consumed (Avg)</div>
+            <div className="text-sm font-mono font-bold">
+              {(power?.consumedAvgMW ?? 0).toFixed(1)} MW
+            </div>
+            {hasVariablePower && power && (
+              <div className="text-[9px] font-mono text-[var(--theme-text-muted)]">
+                Min {power.consumedMinMW.toFixed(0)} / Max {power.consumedMaxMW.toFixed(0)} MW
+              </div>
+            )}
+          </div>
+
+          <div
+            className="rounded-lg border p-2"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <div className="text-[10px] text-[var(--theme-text-muted)]">Generated</div>
+            <div className="text-sm font-mono font-bold text-emerald-500">
+              +{(power?.generatedMW ?? 0).toFixed(1)} MW
+            </div>
+            {(power?.boilerGeneratedMW ?? 0) > 0 && (
+              <div className="text-[9px] inline-flex items-center gap-0.5 text-amber-400">
+                <Flame className="w-2.5 h-2.5" /> Boilers: {power!.boilerGeneratedMW.toFixed(0)} MW
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between text-[11px] px-1">
+          <span className="text-[var(--theme-text-muted)]">Net Balance:</span>
+          <span
+            className={`font-mono font-bold ${
+              (power?.netAvgMW ?? 0) >= 0 ? 'text-emerald-500' : 'text-[var(--theme-primary)]'
+            }`}
+          >
+            {(power?.netAvgMW ?? 0) >= 0 ? '+' : ''}
+            {(power?.netAvgMW ?? 0).toFixed(1)} MW
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between text-[11px] px-1">
+          <span className="text-[var(--theme-text-muted)]">Somersloops / Sink Pts:</span>
+          <span className="font-mono">
+            <span className="text-fuchsia-400 font-semibold">{power?.totalSomersloops ?? 0}</span>
+            {' • '}
+            <span>{Math.round(solverResult?.sinkPointsPerMin ?? 0).toLocaleString()} pts/m</span>
+          </span>
+        </div>
+      </section>
+
+      {/* Diagnostics Alert List */}
+      {activeDiagnostics.length > 0 && (
+        <section className="p-3 border-b border-[var(--theme-border)] space-y-1.5">
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-400">
+            <ShieldAlert className="w-3.5 h-3.5" />
+            <span>Diagnostics ({activeDiagnostics.length})</span>
+          </div>
+          <div className="space-y-1 max-h-36 overflow-y-auto">
+            {activeDiagnostics.map((d, i) => (
+              <button
+                key={`${d.edgeId}_${i}`}
+                type="button"
+                onClick={() => selectEdge(d.edgeId)}
+                className={`w-full text-left rounded-md border px-2 py-1.5 text-[11px] flex items-start gap-1.5 cursor-pointer ${
+                  d.severity === 'error'
+                    ? 'bg-red-500/15 border-red-500/40 text-red-300'
+                    : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                }`}
+              >
+                {d.severity === 'error' ? (
+                  <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                )}
+                <span className="leading-snug">{d.message}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Full Build-Cost BOM */}
+      <section className="p-3 flex-1 space-y-2">
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--theme-primary)]">
+          <Package className="w-3.5 h-3.5" />
+          <span>Build-Cost BOM ({solverResult?.bom.length ?? 0})</span>
+        </div>
+
+        {!solverResult || solverResult.bom.length === 0 ? (
+          <div className="text-[11px] text-[var(--theme-text-muted)]">
+            Place machines on the canvas to calculate total construction materials.
+          </div>
+        ) : (
+          <div className="space-y-1">
+            {solverResult.bom.map((entry) => {
+              const item = profile.items[entry.itemId];
+              return (
+                <div
+                  key={entry.itemId}
+                  className="flex items-center justify-between gap-2 rounded px-2 py-1 text-xs border"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-alt)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    {item?.icon && (
+                      <img src={item.icon} alt="" className="w-4 h-4 rounded object-contain shrink-0" />
+                    )}
+                    <span className="truncate">{item?.name ?? entry.itemId}</span>
+                  </div>
+                  <span className="font-mono font-bold shrink-0">{entry.amount}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </aside>
+  );
+}

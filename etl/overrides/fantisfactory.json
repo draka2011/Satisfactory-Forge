@@ -1,0 +1,167 @@
+{
+  "id": "fantisfactory",
+  "name": "FantisFactory",
+  "version": "1.2.0-FF",
+  "theme": {
+    "primary": "#b45309",
+    "surface": "#f4ecd8",
+    "accent": "#6d28d9",
+    "bg": "#e9dec3",
+    "surfaceAlt": "#ede2c6",
+    "border": "#c4ad83",
+    "text": "#291e12",
+    "textMuted": "#6b573e",
+    "isLight": true,
+    "fontDisplay": "'Georgia', 'Times New Roman', serif"
+  },
+  "logistics": {
+    "belts": [
+      { "id": "belt_mk1", "name": "Timber Rollerway Mk.1 [Conveyor Belt Mk.1]", "ratePerMin": 60 },
+      { "id": "belt_mk2", "name": "Iron-Shod Rollerway Mk.2 [Conveyor Belt Mk.2]", "ratePerMin": 120 },
+      { "id": "belt_mk3", "name": "Brass Trackway Mk.3 [Conveyor Belt Mk.3]", "ratePerMin": 270 },
+      { "id": "belt_mk4", "name": "Clockwork Trackway Mk.4 [Conveyor Belt Mk.4]", "ratePerMin": 480 },
+      { "id": "belt_mk5", "name": "Mithril Trackway Mk.5 [Conveyor Belt Mk.5]", "ratePerMin": 780 },
+      { "id": "belt_mk6", "name": "Astral Conveyance Mk.6 [Conveyor Belt Mk.6]", "ratePerMin": 1200 }
+    ],
+    "pipes": [
+      { "id": "pipe_mk1", "name": "Copper Aqueduct Mk.1 [Pipeline Mk.1]", "ratePerMin": 300 },
+      { "id": "pipe_mk2", "name": "Mithril Conduit Mk.2 [Pipeline Mk.2]", "ratePerMin": 600 }
+    ]
+  },
+  "machines": {
+    "Stone Bloomery": { "category": "production", "powerMW": 4, "somersloopSlots": 0 },
+    "Guild Shaping Mill": { "category": "production", "powerMW": 4, "somersloopSlots": 1 },
+    "Cobble & Gear Mason": { "category": "production", "powerMW": 15, "somersloopSlots": 2 },
+    "Brass Foundry": { "category": "production", "powerMW": 16, "somersloopSlots": 2 },
+    "Distillation Alembic": { "category": "production", "powerMW": 30, "somersloopSlots": 2 },
+    "Alchemical Bottler": { "category": "production", "powerMW": 10, "somersloopSlots": 0 },
+    "Clockwork Grand Assembler": { "category": "production", "powerMW": 55, "somersloopSlots": 4 },
+    "Pressurized Alchemical Calcinator": { "category": "production", "powerMW": 75, "somersloopSlots": 4 },
+    "Runic Resonance Monolith": { "category": "production", "powerMW": 0, "powerMinMW": 250, "powerMaxMW": 1500, "somersloopSlots": 4 },
+    "Celestial Transmutation Altar": { "category": "production", "powerMW": 0, "powerMinMW": 100, "powerMaxMW": 400, "somersloopSlots": 2 },
+    "Arcane Singularity Forge": { "category": "production", "powerMW": 0, "powerMinMW": 0, "powerMaxMW": 2000, "somersloopSlots": 4 },
+    "Firetube Steam Boiler": { "category": "boiler", "powerMW": 0, "somersloopSlots": 0, "aliases": ["Steam Boiler Mk.1"] },
+    "Mithril Watertube Boiler Mk.2": { "category": "boiler", "powerMW": 0, "somersloopSlots": 0, "aliases": ["Mithril Boiler"] },
+    "Runic Aether-Core Boiler Mk.3": { "category": "boiler", "powerMW": 0, "somersloopSlots": 0, "aliases": ["Arcane Boiler"] },
+    "Brass Steam Turbine": { "category": "power", "powerMW": 0, "powerGeneratedMW": 150, "somersloopSlots": 0, "aliases": ["Coal-Powered Generator", "Steam Turbine Mk.1"] },
+    "Mithril Compound Turbine": { "category": "power", "powerMW": 0, "powerGeneratedMW": 600, "somersloopSlots": 0, "aliases": ["Mithril Steam Turbine"] },
+    "Astral Steam Dynamo": { "category": "power", "powerMW": 0, "powerGeneratedMW": 1250, "somersloopSlots": 0, "aliases": ["Steam Dynamo Mk.3"] },
+    "Timber Windmill": { "category": "power", "powerMW": 0, "powerGeneratedMW": 20, "somersloopSlots": 0, "aliases": ["Windmill Mk.1"] },
+    "Masonry Windmill": { "category": "power", "powerMW": 0, "powerGeneratedMW": 60, "somersloopSlots": 0, "aliases": ["Windmill Mk.2"] },
+    "Aether Wind Spire": { "category": "power", "powerMW": 0, "powerGeneratedMW": 160, "somersloopSlots": 0, "aliases": ["Windmill Mk.3"] },
+    "Hearth Burner": { "category": "power", "powerMW": 0, "powerGeneratedMW": 30, "somersloopSlots": 0, "aliases": ["Biomass Burner"] },
+    "Alchemical Fuel Dynamo": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0, "aliases": ["Fuel-Powered Generator"] },
+    "Mana Core Reactor": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0, "aliases": ["Nuclear Power Plant"] },
+    "Arcane Tribute Altar": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0, "aliases": ["AWESOME Sink"] }
+  },
+  "extraRecipes": [
+    {
+      "id": "ff_turbine_brass_steam",
+      "name": "Brass Steam Turbine Power",
+      "machineName": "Brass Steam Turbine",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 150,
+      "inputs": [{ "itemName": "High-Pressure Steam", "amount": 6 }],
+      "outputs": []
+    },
+    {
+      "id": "ff_turbine_mithril_steam",
+      "name": "Mithril Compound Turbine Power",
+      "machineName": "Mithril Compound Turbine",
+      "durationSec": 5,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 600,
+      "inputs": [{ "itemName": "Superheated Steam", "amount": 12 }],
+      "outputs": []
+    },
+    {
+      "id": "ff_dynamo_astral_steam",
+      "name": "Astral Steam Dynamo Power",
+      "machineName": "Astral Steam Dynamo",
+      "durationSec": 2,
+      "tier": 7,
+      "isAlternate": false,
+      "powerGeneratedMW": 1250,
+      "inputs": [{ "itemName": "Superheated Steam", "amount": 10 }],
+      "outputs": []
+    },
+    {
+      "id": "ff_windmill_timber",
+      "name": "Timber Windmill Harvest",
+      "machineName": "Timber Windmill",
+      "durationSec": 1,
+      "tier": 1,
+      "isAlternate": false,
+      "powerGeneratedMW": 20,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "ff_windmill_masonry",
+      "name": "Masonry Windmill Harvest",
+      "machineName": "Masonry Windmill",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 60,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "ff_windmill_aether",
+      "name": "Aether Wind Spire Harvest",
+      "machineName": "Aether Wind Spire",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 160,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "ff_fuel_dynamo",
+      "name": "Alchemical Fuel Dynamo Power",
+      "machineName": "Alchemical Fuel Dynamo",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        { "itemName": "Distilled Aether Spirits", "amount": 1 }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "ff_hearth_burner",
+      "name": "Hearth Burner Kindling Power",
+      "machineName": "Hearth Burner",
+      "durationSec": 15,
+      "tier": 0,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [
+        { "itemName": "Pressed Kindling", "amount": 1 }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "ff_mana_reactor_uranium",
+      "name": "Mana Core Reactor (Enriched Mana Rod)",
+      "machineName": "Mana Core Reactor",
+      "durationSec": 300,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        { "itemName": "Enriched Mana Rod", "amount": 1 },
+        { "itemName": "Pure Spring Water", "amount": 1200 }
+      ],
+      "outputs": [
+        { "itemName": "Spent Void-Ash", "amount": 50 }
+      ]
+    }
+  ]
+}

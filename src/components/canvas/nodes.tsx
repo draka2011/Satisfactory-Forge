@@ -1,0 +1,532 @@
+import React from 'react';
+import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
+import {
+  AlertTriangle,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Box,
+  Cpu,
+  Flame,
+  GitFork,
+  GitMerge,
+  Layers,
+  ShieldAlert,
+  Sparkles,
+  Trash2,
+  Zap,
+} from 'lucide-react';
+import type {
+  FactoryNode,
+  MachineNode,
+  MergerNode,
+  PriorityMergerNode,
+  SinkNode,
+  SourceNode,
+  SplitterNode,
+  SubGraphNode,
+} from '../../types/graph';
+import type { ModProfile } from '../../types/profile';
+import type { SolvedNodeState } from '../../types/solver';
+import { formatItemRateUnit, getDisplayAlias } from '../../utils/search';
+import { snapRational } from '../../solver/rational';
+
+export interface FactoryFlowNodeData extends Record<string, unknown> {
+  factoryNode: FactoryNode;
+  profile: ModProfile;
+  solved?: SolvedNodeState;
+  onEnterSubGraph?: (id: string) => void;
+}
+
+export type FactoryFlowNode = Node<FactoryFlowNodeData>;
+
+function statusRingClass(status?: SolvedNodeState['status']): string {
+  switch (status) {
+    case 'deadlocked':
+      return 'ring-2 ring-red-500 border-red-500';
+    case 'backed_up':
+      return 'ring-2 ring-rose-500 border-rose-500';
+    case 'starved':
+      return 'ring-1 ring-amber-400 border-amber-400';
+    case 'ok':
+      return 'border-[var(--theme-border)]';
+    default:
+      return 'border-[var(--theme-border)] opacity-90';
+  }
+}
+
+function StatusBadge({ status, utilPct }: { status?: SolvedNodeState['status']; utilPct?: number }) {
+  if (status === 'deadlocked') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold bg-red-600 text-white">
+        <ShieldAlert className="w-3 h-3" /> DEADLOCK
+      </span>
+    );
+  }
+  if (status === 'backed_up') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold bg-rose-600 text-white">
+        <AlertTriangle className="w-3 h-3" /> BACKED UP
+      </span>
+    );
+  }
+  if (status === 'starved') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold bg-amber-500 text-slate-950">
+        {utilPct !== undefined ? `${utilPct}%` : 'STARVED'}
+      </span>
+    );
+  }
+  if (status === 'ok') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold bg-emerald-600/90 text-white">
+        {utilPct !== undefined ? `${utilPct}%` : 'OK'}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold bg-slate-600/40 text-[var(--theme-text-muted)]">
+      IDLE
+    </span>
+  );
+}
+
+export const MachineNodeView = React.memo(function MachineNodeView({
+  data,
+  selected,
+}: NodeProps<FactoryFlowNode>) {
+  const node = data.factoryNode as MachineNode;
+  const { profile, solved } = data;
+  const recipe = profile.recipes[node.recipeId];
+  const machine = recipe ? profile.machines[recipe.machineId] : undefined;
+  const utilPct = Math.round((solved?.utilization ?? 0) * 100);
+  const alias = recipe ? getDisplayAlias(recipe.aliases) : null;
+  const sloopOut = solved?.somersloopOutputMultiplier ?? 1;
+
+  const isPowerOrBoiler = machine?.category === 'power' || machine?.category === 'boiler';
+
+  return (
+    <div
+      className={`min-w-[235px] max-w-[270px] rounded-lg border shadow-lg transition-shadow ${statusRingClass(
+        solved?.status
+      )} ${selected ? 'ring-2 ring-[var(--theme-primary)] shadow-xl' : ''}`}
+      style={{
+        backgroundColor: 'var(--theme-surface)',
+        color: 'var(--theme-text)',
+      }}
+    >
+      {/* Header */}
+      <div
+        className="flex items-center gap-2 px-2.5 py-1.5 rounded-t-lg border-b"
+        style={{
+          backgroundColor: 'var(--theme-surface-alt)',
+          borderColor: 'var(--theme-border)',
+        }}
+      >
+        {machine?.icon ? (
+          <img src={machine.icon} alt="" className="w-6 h-6 rounded object-contain shrink-0" />
+        ) : (
+          <Cpu className="w-4 h-4 shrink-0 text-[var(--theme-primary)]" />
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-bold truncate font-display leading-tight">
+            {node.label || recipe?.name || 'Unknown Recipe'}
+          </div>
+          <div className="text-[10px] truncate text-[var(--theme-text-muted)]">
+            {machine?.name ?? 'Machine'}
+            {alias ? ` • [${alias}]` : ''}
+          </div>
+        </div>
+        <StatusBadge status={solved?.status} utilPct={utilPct} />
+      </div>
+
+      {/* Metrics Bar */}
+      <div className="flex items-center justify-between gap-2 px-2.5 py-1 text-[10px] border-b border-[var(--theme-border)]/60">
+        <span className="font-semibold">
+          {node.machineCount}× @ {Math.round(node.overclock * 100)}%
+        </span>
+        <div className="flex items-center gap-1.5">
+          {node.somersloops > 0 && (
+            <span className="inline-flex items-center gap-0.5 text-fuchsia-400 font-semibold">
+              <Sparkles className="w-3 h-3" /> {node.somersloops} ({sloopOut.toFixed(1)}×)
+            </span>
+          )}
+          {solved && solved.powerGeneratedMW > 0 ? (
+            <span className="inline-flex items-center gap-0.5 text-emerald-500 font-semibold">
+              {machine?.category === 'boiler' ? (
+                <Flame className="w-3 h-3" />
+              ) : (
+                <Zap className="w-3 h-3" />
+              )}
+              +{solved.powerGeneratedMW.toFixed(1)} MW
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-0.5 text-[var(--theme-text-muted)]">
+              <Zap className="w-3 h-3 text-[var(--theme-primary)]" />
+              {(solved?.powerConsumedMW.avg ?? 0).toFixed(1)} MW
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Inputs & Outputs with Typed Handles */}
+      <div className="px-2.5 py-2 space-y-1.5 text-[11px]">
+        {recipe && recipe.inputs.length > 0 && (
+          <div className="space-y-1">
+            {recipe.inputs.map((inp) => {
+              const item = profile.items[inp.itemId];
+              const reqRate = (inp.amount / recipe.durationSec) * 60 * node.machineCount * node.overclock;
+              const actual = solved?.inputRates[inp.itemId] ?? 0;
+              return (
+                <div key={`in-${inp.itemId}`} className="relative flex items-center gap-1.5 pl-1">
+                  <Handle
+                    type="target"
+                    position={Position.Left}
+                    id={`in-${inp.itemId}`}
+                    style={{
+                      left: -16,
+                      background:
+                        item?.form === 'solid'
+                          ? 'var(--theme-primary)'
+                          : 'var(--theme-accent)',
+                    }}
+                  />
+                  {item?.icon && (
+                    <img src={item.icon} alt="" className="w-4 h-4 rounded object-contain shrink-0" />
+                  )}
+                  <span className="truncate flex-1">{item?.name ?? inp.itemId}</span>
+                  <span className="font-mono text-[10px] text-[var(--theme-text-muted)] shrink-0">
+                    {snapRational(actual).formatted}/{snapRational(reqRate).formatted}
+                    {formatItemRateUnit(item)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {recipe && recipe.outputs.length > 0 && (
+          <div className="space-y-1 pt-1 border-t border-[var(--theme-border)]/40">
+            {recipe.outputs.map((out) => {
+              const item = profile.items[out.itemId];
+              const maxRate =
+                (out.amount / recipe.durationSec) * 60 * node.machineCount * node.overclock * sloopOut;
+              const actual = solved?.outputRates[out.itemId] ?? 0;
+              return (
+                <div key={`out-${out.itemId}`} className="relative flex items-center gap-1.5 pr-1">
+                  <span className="font-mono text-[10px] text-[var(--theme-primary)] font-semibold shrink-0">
+                    {snapRational(actual).formatted}/{snapRational(maxRate).formatted}
+                    {formatItemRateUnit(item)}
+                  </span>
+                  <span className="truncate flex-1 text-right">{item?.name ?? out.itemId}</span>
+                  {item?.icon && (
+                    <img src={item.icon} alt="" className="w-4 h-4 rounded object-contain shrink-0" />
+                  )}
+                  <Handle
+                    type="source"
+                    position={Position.Right}
+                    id={`out-${out.itemId}`}
+                    style={{
+                      right: -16,
+                      background:
+                        item?.form === 'solid'
+                          ? 'var(--theme-primary)'
+                          : 'var(--theme-accent)',
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {isPowerOrBoiler && recipe && recipe.outputs.length === 0 && (
+          <div className="text-[10px] text-emerald-500 font-medium text-center pt-0.5">
+            Power Generation Output
+          </div>
+        )}
+      </div>
+
+      {/* Utilization bar */}
+      <div className="h-1 w-full bg-black/20 rounded-b-lg overflow-hidden">
+        <div
+          className="h-full transition-all duration-200"
+          style={{
+            width: `${Math.min(100, Math.max(0, utilPct))}%`,
+            backgroundColor:
+              solved?.status === 'deadlocked' || solved?.status === 'backed_up'
+                ? '#ef4444'
+                : solved?.status === 'starved'
+                  ? '#f59e0b'
+                  : 'var(--theme-primary)',
+          }}
+        />
+      </div>
+    </div>
+  );
+});
+
+export const SourceNodeView = React.memo(function SourceNodeView({
+  data,
+  selected,
+}: NodeProps<FactoryFlowNode>) {
+  const node = data.factoryNode as SourceNode;
+  const item = data.profile.items[node.itemId];
+  const outRate = data.solved?.outputRates[node.itemId] ?? 0;
+
+  return (
+    <div
+      className={`min-w-[175px] rounded-lg border shadow-md px-3 py-2 ${
+        selected ? 'ring-2 ring-[var(--theme-primary)]' : 'border-[var(--theme-border)]'
+      }`}
+      style={{ backgroundColor: 'var(--theme-surface)', color: 'var(--theme-text)' }}
+    >
+      <div className="flex items-center gap-2">
+        <ArrowUpFromLine className="w-4 h-4 text-emerald-500 shrink-0" />
+        {item?.icon && <img src={item.icon} alt="" className="w-5 h-5 rounded object-contain shrink-0" />}
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-bold truncate">{node.label || item?.name || 'Source'}</div>
+          <div className="text-[10px] font-mono text-[var(--theme-text-muted)]">
+            {snapRational(outRate).formatted} / {snapRational(node.ratePerMin).formatted}
+            {formatItemRateUnit(item)}
+          </div>
+        </div>
+      </div>
+      <Handle
+        type="source"
+        position={Position.Right}
+        id={`out-${node.itemId}`}
+        style={{ background: '#10b981' }}
+      />
+    </div>
+  );
+});
+
+export const SinkNodeView = React.memo(function SinkNodeView({
+  data,
+  selected,
+}: NodeProps<FactoryFlowNode>) {
+  const node = data.factoryNode as SinkNode;
+  const item = node.itemId ? data.profile.items[node.itemId] : undefined;
+  const totalIn = Object.values(data.solved?.inputRates ?? {}).reduce((a, b) => a + b, 0);
+
+  return (
+    <div
+      className={`min-w-[175px] rounded-lg border shadow-md px-3 py-2 ${
+        selected ? 'ring-2 ring-[var(--theme-primary)]' : 'border-[var(--theme-border)]'
+      }`}
+      style={{ backgroundColor: 'var(--theme-surface)', color: 'var(--theme-text)' }}
+    >
+      <Handle
+        type="target"
+        position={Position.Left}
+        id={node.itemId ? `in-${node.itemId}` : 'in-any'}
+        style={{ background: node.isOverflowSink ? '#f59e0b' : 'var(--theme-accent)' }}
+      />
+      <div className="flex items-center gap-2">
+        {node.isOverflowSink ? (
+          <Trash2 className="w-4 h-4 text-amber-500 shrink-0" />
+        ) : (
+          <ArrowDownToLine className="w-4 h-4 text-[var(--theme-accent)] shrink-0" />
+        )}
+        {item?.icon && <img src={item.icon} alt="" className="w-5 h-5 rounded object-contain shrink-0" />}
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-bold truncate">
+            {node.label || (node.isOverflowSink ? 'Overflow Sink' : 'Sink')}
+          </div>
+          <div className="text-[10px] font-mono text-[var(--theme-text-muted)]">
+            {snapRational(totalIn).formatted}
+            {formatItemRateUnit(item)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export const LogisticsNodeView = React.memo(function LogisticsNodeView({
+  data,
+  selected,
+}: NodeProps<FactoryFlowNode>) {
+  const node = data.factoryNode as SplitterNode | MergerNode | PriorityMergerNode;
+  const totalFlow = Object.values(data.solved?.inputRates ?? {}).reduce((a, b) => a + b, 0);
+  const isSplitter = node.kind === 'splitter';
+  const isPriority = node.kind === 'priority_merger';
+
+  return (
+    <div
+      className={`min-w-[148px] rounded-lg border shadow-md px-2.5 py-2 ${statusRingClass(
+        data.solved?.status
+      )} ${selected ? 'ring-2 ring-[var(--theme-primary)]' : ''}`}
+      style={{ backgroundColor: 'var(--theme-surface)', color: 'var(--theme-text)' }}
+    >
+      {isSplitter ? (
+        <>
+          <Handle type="target" position={Position.Left} id="in-0" style={{ background: 'var(--theme-primary)' }} />
+          <Handle type="source" position={Position.Right} id="out-0" style={{ top: '24%', background: 'var(--theme-primary)' }} />
+          <Handle type="source" position={Position.Right} id="out-1" style={{ top: '50%', background: 'var(--theme-primary)' }} />
+          <Handle type="source" position={Position.Right} id="out-2" style={{ top: '76%', background: 'var(--theme-primary)' }} />
+        </>
+      ) : isPriority ? (
+        <>
+          <Handle
+            type="target"
+            position={Position.Left}
+            id="in-priority"
+            style={{ top: '30%', background: '#10b981' }}
+          />
+          <Handle
+            type="target"
+            position={Position.Left}
+            id="in-secondary"
+            style={{ top: '72%', background: '#94a3b8' }}
+          />
+          <Handle type="source" position={Position.Right} id="out-0" style={{ background: 'var(--theme-primary)' }} />
+        </>
+      ) : (
+        <>
+          <Handle type="target" position={Position.Left} id="in-0" style={{ top: '24%', background: 'var(--theme-primary)' }} />
+          <Handle type="target" position={Position.Left} id="in-1" style={{ top: '50%', background: 'var(--theme-primary)' }} />
+          <Handle type="target" position={Position.Left} id="in-2" style={{ top: '76%', background: 'var(--theme-primary)' }} />
+          <Handle type="source" position={Position.Right} id="out-0" style={{ background: 'var(--theme-primary)' }} />
+        </>
+      )}
+
+      <div className="flex items-center gap-2">
+        {isSplitter ? (
+          <GitFork className="w-4 h-4 text-[var(--theme-primary)] shrink-0" />
+        ) : (
+          <GitMerge
+            className={`w-4 h-4 shrink-0 ${isPriority ? 'text-emerald-500' : 'text-[var(--theme-accent)]'}`}
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="text-[11px] font-bold truncate">
+            {node.label ||
+              (isSplitter ? 'Splitter' : isPriority ? 'Priority Merger' : 'Merger')}
+          </div>
+          <div className="text-[10px] font-mono text-[var(--theme-text-muted)]">
+            {snapRational(totalFlow).formatted}/min
+          </div>
+        </div>
+      </div>
+
+      {isPriority && (
+        <div className="mt-1 flex justify-between text-[9px] font-semibold">
+          <span className="text-emerald-500">PRI ↑</span>
+          <span className="text-[var(--theme-text-muted)]">SEC ↓</span>
+        </div>
+      )}
+    </div>
+  );
+});
+
+export const SubGraphNodeView = React.memo(function SubGraphNodeView({
+  data,
+  selected,
+}: NodeProps<FactoryFlowNode>) {
+  const node = data.factoryNode as SubGraphNode;
+  const { profile, solved, onEnterSubGraph } = data;
+
+  return (
+    <div
+      onDoubleClick={() => onEnterSubGraph?.(node.id)}
+      className={`min-w-[250px] rounded-xl border-2 border-dashed shadow-lg cursor-pointer ${statusRingClass(
+        solved?.status
+      )} ${selected ? 'ring-2 ring-[var(--theme-primary)]' : ''}`}
+      style={{
+        backgroundColor: 'var(--theme-surface-alt)',
+        color: 'var(--theme-text)',
+      }}
+    >
+      {/* Header */}
+      <div
+        className="flex items-center gap-2 px-3 py-2 rounded-t-xl border-b"
+        style={{
+          backgroundColor: 'var(--theme-surface)',
+          borderColor: 'var(--theme-border)',
+        }}
+      >
+        <Layers className="w-4 h-4 text-[var(--theme-primary)] shrink-0" />
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-bold font-display truncate">{node.label}</div>
+          <div className="text-[10px] text-[var(--theme-text-muted)]">
+            Outpost • {node.nodes.length} nodes (double-click to enter)
+          </div>
+        </div>
+        <StatusBadge status={solved?.status} />
+      </div>
+
+      {/* Aggregate Power */}
+      <div className="flex items-center justify-between px-3 py-1.5 text-[10px] border-b border-[var(--theme-border)]/50">
+        <span className="inline-flex items-center gap-1">
+          <Zap className="w-3 h-3 text-[var(--theme-primary)]" />
+          {(solved?.nestedPowerConsumedMW?.avg ?? 0).toFixed(1)} MW
+        </span>
+        {(solved?.nestedPowerGeneratedMW ?? 0) > 0 && (
+          <span className="text-emerald-500 font-semibold">
+            +{(solved?.nestedPowerGeneratedMW ?? 0).toFixed(1)} MW Gen
+          </span>
+        )}
+      </div>
+
+      {/* Exposed Boundary Ports */}
+      <div className="px-3 py-2 space-y-1.5 text-[11px]">
+        {node.inputPorts.length === 0 && node.outputPorts.length === 0 && (
+          <div className="flex items-center justify-center gap-1 text-[10px] text-[var(--theme-text-muted)] py-1">
+            <Box className="w-3.5 h-3.5" /> Self-contained Sub-Graph
+          </div>
+        )}
+
+        {node.inputPorts.map((port) => {
+          const item = profile.items[port.itemId];
+          const rate = solved?.inputRates[port.itemId] ?? 0;
+          return (
+            <div key={port.id} className="relative flex items-center gap-1.5">
+              <Handle
+                type="target"
+                position={Position.Left}
+                id={port.id}
+                style={{ left: -18, background: 'var(--theme-accent)' }}
+              />
+              <span className="truncate flex-1">{port.label}</span>
+              <span className="font-mono text-[10px] text-[var(--theme-text-muted)]">
+                {snapRational(rate).formatted}
+                {formatItemRateUnit(item)}
+              </span>
+            </div>
+          );
+        })}
+
+        {node.outputPorts.map((port) => {
+          const item = profile.items[port.itemId];
+          const rate = solved?.outputRates[port.itemId] ?? 0;
+          return (
+            <div key={port.id} className="relative flex items-center gap-1.5">
+              <span className="font-mono text-[10px] text-[var(--theme-primary)] font-semibold">
+                {snapRational(rate).formatted}
+                {formatItemRateUnit(item)}
+              </span>
+              <span className="truncate flex-1 text-right">{port.label}</span>
+              <Handle
+                type="source"
+                position={Position.Right}
+                id={port.id}
+                style={{ right: -18, background: 'var(--theme-primary)' }}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+});
+
+export const factoryNodeTypes = {
+  machine: MachineNodeView,
+  source: SourceNodeView,
+  sink: SinkNodeView,
+  splitter: LogisticsNodeView,
+  merger: LogisticsNodeView,
+  priority_merger: LogisticsNodeView,
+  subgraph: SubGraphNodeView,
+};

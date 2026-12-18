@@ -1,0 +1,295 @@
+import { useMemo } from 'react';
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Filter,
+  GitFork,
+  GitMerge,
+  Layers,
+  Plus,
+  Search,
+} from 'lucide-react';
+import { genId, useFactoryStore } from '../../store/factoryStore';
+import {
+  filterRecipes,
+  formatItemRateUnit,
+  getDisplayAlias,
+  getMaxProfileTier,
+} from '../../utils/search';
+import { snapRational } from '../../solver/rational';
+
+export function PaletteSidebar() {
+  const profile = useFactoryStore((s) => s.profile);
+  const searchQuery = useFactoryStore((s) => s.searchQuery);
+  const maxUnlockedTier = useFactoryStore((s) => s.maxUnlockedTier);
+  const allowAlternates = useFactoryStore((s) => s.allowAlternates);
+
+  const setSearchQuery = useFactoryStore((s) => s.setSearchQuery);
+  const setMaxUnlockedTier = useFactoryStore((s) => s.setMaxUnlockedTier);
+  const setAllowAlternates = useFactoryStore((s) => s.setAllowAlternates);
+  const addNode = useFactoryStore((s) => s.addNode);
+  const addMachineByRecipe = useFactoryStore((s) => s.addMachineByRecipe);
+
+  const maxTier = useMemo(() => (profile ? getMaxProfileTier(profile) : 10), [profile]);
+
+  const filteredRecipes = useMemo(() => {
+    if (!profile) return [];
+    return filterRecipes(profile, searchQuery, maxUnlockedTier, allowAlternates);
+  }, [profile, searchQuery, maxUnlockedTier, allowAlternates]);
+
+  if (!profile) {
+    return (
+      <aside
+        className="w-76 shrink-0 border-r p-4 text-xs text-[var(--theme-text-muted)]"
+        style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
+      >
+        Loading profile catalog…
+      </aside>
+    );
+  }
+
+  const firstItemId = Object.keys(profile.items)[0] ?? 'unknown';
+
+  const quickAddNode = (
+    kind: 'source' | 'sink' | 'splitter' | 'merger' | 'priority_merger' | 'subgraph'
+  ) => {
+    const x = 160 + Math.round(Math.random() * 140);
+    const y = 120 + Math.round(Math.random() * 140);
+    if (kind === 'source') {
+      addNode({
+        id: genId('source'),
+        kind: 'source',
+        position: { x, y },
+        itemId: firstItemId,
+        ratePerMin: 120,
+      });
+    } else if (kind === 'sink') {
+      addNode({
+        id: genId('sink'),
+        kind: 'sink',
+        position: { x, y },
+        label: 'Sink',
+      });
+    } else if (kind === 'splitter') {
+      addNode({ id: genId('splitter'), kind: 'splitter', position: { x, y } });
+    } else if (kind === 'merger') {
+      addNode({ id: genId('merger'), kind: 'merger', position: { x, y } });
+    } else if (kind === 'priority_merger') {
+      addNode({
+        id: genId('pmerger'),
+        kind: 'priority_merger',
+        position: { x, y },
+        label: 'Priority Merger',
+      });
+    } else {
+      addNode({
+        id: genId('outpost'),
+        kind: 'subgraph',
+        position: { x, y },
+        label: 'New Outpost',
+        nodes: [],
+        edges: [],
+        inputPorts: [],
+        outputPorts: [],
+      });
+    }
+  };
+
+  return (
+    <aside
+      className="w-76 shrink-0 flex flex-col border-r h-full overflow-hidden"
+      style={{
+        backgroundColor: 'var(--theme-surface)',
+        borderColor: 'var(--theme-border)',
+        color: 'var(--theme-text)',
+      }}
+    >
+      {/* Quick-Add Logistics & Outpost Primitives */}
+      <div className="p-3 border-b border-[var(--theme-border)]">
+        <div className="text-[10px] uppercase tracking-wider font-bold text-[var(--theme-text-muted)] mb-2">
+          Add Logistics & Outpost
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          <button
+            type="button"
+            onClick={() => quickAddNode('source')}
+            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <ArrowUpFromLine className="w-3.5 h-3.5 text-emerald-500" />
+            Source
+          </button>
+          <button
+            type="button"
+            onClick={() => quickAddNode('sink')}
+            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <ArrowDownToLine className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
+            Sink
+          </button>
+          <button
+            type="button"
+            onClick={() => quickAddNode('splitter')}
+            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <GitFork className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
+            Split
+          </button>
+          <button
+            type="button"
+            onClick={() => quickAddNode('merger')}
+            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <GitMerge className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
+            Merge
+          </button>
+          <button
+            type="button"
+            onClick={() => quickAddNode('priority_merger')}
+            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-emerald-500 cursor-pointer"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <GitMerge className="w-3.5 h-3.5 text-emerald-500" />
+            Pri-Mrg
+          </button>
+          <button
+            type="button"
+            onClick={() => quickAddNode('subgraph')}
+            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <Layers className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
+            Outpost
+          </button>
+        </div>
+      </div>
+
+      {/* Bilingual Search & Milestone / Tier Filter */}
+      <div className="p-3 border-b border-[var(--theme-border)] space-y-2.5">
+        <div className="relative">
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)]" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search recipes, items, or [aliases]…"
+            className="w-full rounded-md border pl-8 pr-2.5 py-1.5 text-xs outline-none focus:border-[var(--theme-primary)]"
+            style={{
+              backgroundColor: 'var(--theme-bg)',
+              borderColor: 'var(--theme-border)',
+              color: 'var(--theme-text)',
+            }}
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex items-center gap-1.5 font-medium text-[var(--theme-text-muted)]">
+            <Filter className="w-3.5 h-3.5" />
+            <span>Tier ≤ {maxUnlockedTier}</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={maxTier}
+            value={Math.min(maxUnlockedTier, maxTier)}
+            onChange={(e) => setMaxUnlockedTier(Number(e.target.value))}
+            className="w-24 accent-[var(--theme-primary)]"
+          />
+          <label className="flex items-center gap-1 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={allowAlternates}
+              onChange={(e) => setAllowAlternates(e.target.checked)}
+              className="accent-[var(--theme-primary)]"
+            />
+            <span className="text-[11px]">Alts</span>
+          </label>
+        </div>
+      </div>
+
+      {/* Recipe Catalog */}
+      <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
+        <div className="px-1 text-[10px] font-semibold text-[var(--theme-text-muted)] flex justify-between">
+          <span>RECIPES ({filteredRecipes.length})</span>
+          <span>Click to add</span>
+        </div>
+
+        {filteredRecipes.slice(0, 120).map((recipe) => {
+          const machine = profile.machines[recipe.machineId];
+          const primaryOut = recipe.outputs[0];
+          const primaryItem = primaryOut ? profile.items[primaryOut.itemId] : undefined;
+          const alias = getDisplayAlias(recipe.aliases) ?? getDisplayAlias(primaryItem?.aliases);
+          const outRate = primaryOut
+            ? (primaryOut.amount / recipe.durationSec) * 60
+            : 0;
+
+          return (
+            <button
+              key={recipe.id}
+              type="button"
+              onClick={() => addMachineByRecipe(recipe.id)}
+              className="w-full text-left rounded-lg border p-2 transition-colors hover:border-[var(--theme-primary)] group cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <div className="flex items-center gap-2">
+                {primaryItem?.icon || machine?.icon ? (
+                  <img
+                    src={primaryItem?.icon ?? machine?.icon}
+                    alt=""
+                    className="w-6 h-6 rounded object-contain shrink-0"
+                  />
+                ) : null}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs font-semibold truncate">{recipe.name}</span>
+                    {recipe.isAlternate && (
+                      <span className="rounded px-1 text-[9px] font-bold bg-amber-500/20 text-amber-400 shrink-0">
+                        ALT
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[10px] text-[var(--theme-text-muted)] truncate">
+                    {machine?.name} • T{recipe.tier}
+                    {alias ? ` • [${alias}]` : ''}
+                  </div>
+                </div>
+                <Plus className="w-4 h-4 text-[var(--theme-text-muted)] group-hover:text-[var(--theme-primary)] shrink-0" />
+              </div>
+
+              <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--theme-text-muted)] font-mono">
+                <span className="truncate">
+                  {recipe.inputs
+                    .map(
+                      (i) =>
+                        `${snapRational((i.amount / recipe.durationSec) * 60).formatted} ${
+                          profile.items[i.itemId]?.name ?? i.itemId
+                        }`
+                    )
+                    .join(' + ') || 'No inputs'}
+                </span>
+                {primaryOut && (
+                  <span className="text-[var(--theme-primary)] font-semibold shrink-0 ml-1">
+                    → {snapRational(outRate).formatted}
+                    {formatItemRateUnit(primaryItem)}
+                  </span>
+                )}
+              </div>
+            </button>
+          );
+        })}
+
+        {filteredRecipes.length > 120 && (
+          <div className="text-center text-[10px] text-[var(--theme-text-muted)] py-2">
+            Showing 120 of {filteredRecipes.length} recipes — refine search to narrow results.
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,142 @@
+{
+  "id": "vanilla",
+  "name": "Vanilla 1.2",
+  "version": "1.2.0",
+  "theme": {
+    "primary": "#f97316",
+    "surface": "#161b24",
+    "accent": "#38bdf8",
+    "bg": "#0e1219",
+    "surfaceAlt": "#1e2532",
+    "border": "#2d3748",
+    "text": "#f1f5f9",
+    "textMuted": "#94a3b8",
+    "isLight": false,
+    "fontDisplay": "'Inter', system-ui, sans-serif"
+  },
+  "logistics": {
+    "belts": [
+      { "id": "belt_mk1", "name": "Conveyor Belt Mk.1", "ratePerMin": 60 },
+      { "id": "belt_mk2", "name": "Conveyor Belt Mk.2", "ratePerMin": 120 },
+      { "id": "belt_mk3", "name": "Conveyor Belt Mk.3", "ratePerMin": 270 },
+      { "id": "belt_mk4", "name": "Conveyor Belt Mk.4", "ratePerMin": 480 },
+      { "id": "belt_mk5", "name": "Conveyor Belt Mk.5", "ratePerMin": 780 },
+      { "id": "belt_mk6", "name": "Conveyor Belt Mk.6", "ratePerMin": 1200 }
+    ],
+    "pipes": [
+      { "id": "pipe_mk1", "name": "Pipeline Mk.1", "ratePerMin": 300 },
+      { "id": "pipe_mk2", "name": "Pipeline Mk.2", "ratePerMin": 600 }
+    ]
+  },
+  "machines": {
+    "Smelter": { "category": "production", "powerMW": 4, "somersloopSlots": 0 },
+    "Constructor": { "category": "production", "powerMW": 4, "somersloopSlots": 1 },
+    "Assembler": { "category": "production", "powerMW": 15, "somersloopSlots": 2 },
+    "Foundry": { "category": "production", "powerMW": 16, "somersloopSlots": 2 },
+    "Refinery": { "category": "production", "powerMW": 30, "somersloopSlots": 2 },
+    "Packager": { "category": "production", "powerMW": 10, "somersloopSlots": 0 },
+    "Manufacturer": { "category": "production", "powerMW": 55, "somersloopSlots": 4 },
+    "Blender": { "category": "production", "powerMW": 75, "somersloopSlots": 4 },
+    "Particle Accelerator": { "category": "production", "powerMW": 0, "powerMinMW": 250, "powerMaxMW": 1500, "somersloopSlots": 4 },
+    "Converter": { "category": "production", "powerMW": 0, "powerMinMW": 100, "powerMaxMW": 400, "somersloopSlots": 2 },
+    "Quantum Encoder": { "category": "production", "powerMW": 0, "powerMinMW": 0, "powerMaxMW": 2000, "somersloopSlots": 4 },
+    "Miner Mk.1": { "category": "extraction", "powerMW": 5, "somersloopSlots": 0 },
+    "Miner Mk.2": { "category": "extraction", "powerMW": 15, "somersloopSlots": 0 },
+    "Miner Mk.3": { "category": "extraction", "powerMW": 45, "somersloopSlots": 0 },
+    "Water Extractor": { "category": "extraction", "powerMW": 20, "somersloopSlots": 0 },
+    "Oil Extractor": { "category": "extraction", "powerMW": 40, "somersloopSlots": 0 },
+    "Resource Well Pressurizer": { "category": "extraction", "powerMW": 150, "somersloopSlots": 0 },
+    "Biomass Burner": { "category": "power", "powerMW": 0, "powerGeneratedMW": 30, "somersloopSlots": 0 },
+    "Coal-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 75, "somersloopSlots": 0 },
+    "Fuel-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0 },
+    "Nuclear Power Plant": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0 },
+    "AWESOME Sink": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0 }
+  },
+  "extraRecipes": [
+    {
+      "id": "gen_coal_power",
+      "name": "Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        { "itemName": "Coal", "amount": 1 },
+        { "itemName": "Water", "amount": 3 }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_fuel_power",
+      "name": "Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        { "itemName": "Fuel", "amount": 1 }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_turbofuel_power",
+      "name": "Turbofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 8,
+      "tier": 5,
+      "isAlternate": true,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        { "itemName": "Turbofuel", "amount": 1 }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_nuclear_uranium",
+      "name": "Uranium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 300,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        { "itemName": "Uranium Fuel Rod", "amount": 1 },
+        { "itemName": "Water", "amount": 1200 }
+      ],
+      "outputs": [
+        { "itemName": "Uranium Waste", "amount": 50 }
+      ]
+    },
+    {
+      "id": "gen_nuclear_plutonium",
+      "name": "Plutonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 600,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        { "itemName": "Plutonium Fuel Rod", "amount": 1 },
+        { "itemName": "Water", "amount": 2400 }
+      ],
+      "outputs": [
+        { "itemName": "Plutonium Waste", "amount": 10 }
+      ]
+    },
+    {
+      "id": "gen_biomass_solid",
+      "name": "Solid Biofuel Power",
+      "machineName": "Biomass Burner",
+      "durationSec": 15,
+      "tier": 0,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [
+        { "itemName": "Solid Biofuel", "amount": 1 }
+      ],
+      "outputs": []
+    }
+  ]
+}

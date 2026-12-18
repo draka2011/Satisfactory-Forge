@@ -1,0 +1,88 @@
+export type ModProfileId = 'vanilla' | 'sf_plus' | 'pep' | 'fantisfactory';
+
+export type ItemForm = 'solid' | 'fluid' | 'gas';
+
+export type MachineCategory =
+  | 'production'
+  | 'extraction'
+  | 'power'
+  | 'boiler'
+  | 'logistics';
+
+export interface ProfileTheme {
+  primary: string;
+  surface: string;
+  accent: string;
+  fontDisplay?: string;
+  bg?: string;
+  surfaceAlt?: string;
+  border?: string;
+  text?: string;
+  textMuted?: string;
+  isLight?: boolean;
+}
+
+export interface ProfileItem {
+  id: string;
+  name: string;
+  aliases?: string[];
+  form: ItemForm;
+  sinkPoints: number;
+  stackSize: number;
+  icon: string;
+}
+
+export interface ProfileMachine {
+  id: string;
+  name: string;
+  aliases?: string[];
+  category: MachineCategory;
+  powerMW: number;
+  powerMinMW?: number;
+  powerMaxMW?: number;
+  powerGeneratedMW?: number;
+  somersloopSlots: number;
+  buildCost: Array<{ itemId: string; amount: number }>;
+  icon: string;
+}
+
+export interface RecipeIngredient {
+  itemId: string;
+  amount: number;
+}
+
+export interface ProfileRecipe {
+  id: string;
+  name: string;
+  aliases?: string[];
+  machineId: string;
+  durationSec: number;
+  isAlternate: boolean;
+  tier: number;
+  inputs: RecipeIngredient[];
+  outputs: RecipeIngredient[];
+  powerMinMW?: number;
+  powerMaxMW?: number;
+  powerGeneratedMW?: number;
+  unlockedBy?: string;
+}
+
+export interface LogisticsTier {
+  id: string;
+  name: string;
+  ratePerMin: number;
+}
+
+export interface ModProfile {
+  id: ModProfileId;
+  name: string;
+  version: string;
+  theme: ProfileTheme;
+  items: Record<string, ProfileItem>;
+  machines: Record<string, ProfileMachine>;
+  recipes: Record<string, ProfileRecipe>;
+  logistics: {
+    belts: LogisticsTier[];
+    pipes: LogisticsTier[];
+  };
+}

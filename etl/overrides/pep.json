@@ -1,0 +1,294 @@
+{
+  "id": "pep",
+  "name": "PEP (Platform Expansion Program)",
+  "version": "1.1.5",
+  "theme": {
+    "primary": "#0ea5e9",
+    "surface": "#121826",
+    "accent": "#a855f7",
+    "bg": "#090d16",
+    "surfaceAlt": "#1b2438",
+    "border": "#2a3854",
+    "text": "#f0f9ff",
+    "textMuted": "#8ea5c4",
+    "isLight": false,
+    "fontDisplay": "'Inter', system-ui, sans-serif"
+  },
+  "logistics": {
+    "belts": [
+      { "id": "belt_mk1", "name": "Conveyor Belt Mk.1", "ratePerMin": 60 },
+      { "id": "belt_mk2", "name": "Conveyor Belt Mk.2", "ratePerMin": 120 },
+      { "id": "belt_mk3", "name": "Conveyor Belt Mk.3", "ratePerMin": 270 },
+      { "id": "belt_mk4", "name": "Conveyor Belt Mk.4", "ratePerMin": 480 },
+      { "id": "belt_mk5", "name": "Conveyor Belt Mk.5", "ratePerMin": 780 },
+      { "id": "belt_mk6", "name": "Conveyor Belt Mk.6", "ratePerMin": 1200 }
+    ],
+    "pipes": [
+      { "id": "pipe_mk1", "name": "Pipeline Mk.1", "ratePerMin": 300 },
+      { "id": "pipe_mk2", "name": "Pipeline Mk.2", "ratePerMin": 600 }
+    ]
+  },
+  "machines": {
+    "Smelter": { "category": "production", "powerMW": 4, "somersloopSlots": 0 },
+    "Constructor": { "category": "production", "powerMW": 4, "somersloopSlots": 1 },
+    "Assembler": { "category": "production", "powerMW": 15, "somersloopSlots": 2 },
+    "Foundry": { "category": "production", "powerMW": 16, "somersloopSlots": 2 },
+    "Refinery": { "category": "production", "powerMW": 30, "somersloopSlots": 2 },
+    "Packager": { "category": "production", "powerMW": 10, "somersloopSlots": 0 },
+    "Manufacturer": { "category": "production", "powerMW": 55, "somersloopSlots": 4 },
+    "Blender": { "category": "production", "powerMW": 75, "somersloopSlots": 4 },
+    "Particle Accelerator": { "category": "production", "powerMW": 0, "powerMinMW": 250, "powerMaxMW": 1500, "somersloopSlots": 4 },
+    "Converter": { "category": "production", "powerMW": 0, "powerMinMW": 100, "powerMaxMW": 400, "somersloopSlots": 2 },
+    "Quantum Encoder": { "category": "production", "powerMW": 0, "powerMinMW": 0, "powerMaxMW": 2000, "somersloopSlots": 4 },
+    "Atmosphere Collector": {
+      "category": "extraction",
+      "powerMW": 20,
+      "somersloopSlots": 0,
+      "buildCost": [
+        { "itemName": "Copper Sheet", "amount": 20 },
+        { "itemName": "Reinforced Iron Plate", "amount": 10 },
+        { "itemName": "Rotor", "amount": 10 }
+      ]
+    },
+    "Science Processor": {
+      "category": "production",
+      "powerMW": 30,
+      "somersloopSlots": 2,
+      "buildCost": [
+        { "itemName": "Reinforced Iron Plate", "amount": 15 },
+        { "itemName": "Rotor", "amount": 10 },
+        { "itemName": "Cable", "amount": 25 }
+      ]
+    },
+    "Miner Mk.1": { "category": "extraction", "powerMW": 5, "somersloopSlots": 0 },
+    "Miner Mk.2": { "category": "extraction", "powerMW": 15, "somersloopSlots": 0 },
+    "Miner Mk.3": { "category": "extraction", "powerMW": 45, "somersloopSlots": 0 },
+    "Biomass Burner": { "category": "power", "powerMW": 0, "powerGeneratedMW": 30, "somersloopSlots": 0 },
+    "Coal-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 75, "somersloopSlots": 0 },
+    "Fuel-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0 },
+    "Nuclear Power Plant": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0 },
+    "AWESOME Sink": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0 }
+  },
+  "extraRecipes": [
+    {
+      "id": "pep_harvest_water",
+      "name": "Harvest Water (Atmosphere)",
+      "machineName": "Atmosphere Collector",
+      "durationSec": 2,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Water", "amount": 4, "form": "fluid" }]
+    },
+    {
+      "id": "pep_harvest_nitrogen",
+      "name": "Harvest Nitrogen Gas (Atmosphere)",
+      "machineName": "Atmosphere Collector",
+      "durationSec": 2,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Nitrogen Gas", "amount": 4, "form": "gas" }]
+    },
+    {
+      "id": "pep_coal_liquefaction",
+      "name": "Coal Liquefaction (PEP)",
+      "machineName": "Refinery",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        { "itemName": "Coal", "amount": 6 },
+        { "itemName": "Water", "amount": 6, "form": "fluid" }
+      ],
+      "outputs": [
+        { "itemName": "Crude Oil", "amount": 6, "form": "fluid" }
+      ]
+    },
+    {
+      "id": "pep_vegan_inhaler",
+      "name": "Vegan Medicinal Inhaler (PEP)",
+      "machineName": "Assembler",
+      "durationSec": 12,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Biomass", "amount": 42 }],
+      "outputs": [{ "itemName": "Medicinal Inhaler", "amount": 3 }]
+    },
+    {
+      "id": "pep_cooked_science_t1",
+      "name": "Cooked Science (Tier 1)",
+      "machineName": "Science Processor",
+      "durationSec": 12,
+      "tier": 1,
+      "isAlternate": false,
+      "inputs": [
+        { "itemName": "Reinforced Iron Plate", "amount": 2 },
+        { "itemName": "Copper Sheet", "amount": 4 }
+      ],
+      "outputs": [{ "itemName": "Cooked Science", "amount": 2 }]
+    },
+    {
+      "id": "pep_cooked_science_t2",
+      "name": "Cooked Science (Tier 2)",
+      "machineName": "Science Processor",
+      "durationSec": 12,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        { "itemName": "Modular Frame", "amount": 2 },
+        { "itemName": "Steel Beam", "amount": 4 }
+      ],
+      "outputs": [{ "itemName": "Cooked Science", "amount": 5 }]
+    },
+    {
+      "id": "pep_frag_iron",
+      "name": "Iron Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Iron Ore", "amount": 20 }],
+      "outputs": [{ "itemName": "Iron Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_copper",
+      "name": "Copper Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Copper Ore", "amount": 20 }],
+      "outputs": [{ "itemName": "Copper Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_limestone",
+      "name": "Limestone Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Limestone", "amount": 20 }],
+      "outputs": [{ "itemName": "Limestone Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_coal",
+      "name": "Coal Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Coal", "amount": 20 }],
+      "outputs": [{ "itemName": "Coal Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_caterium",
+      "name": "Caterium Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Caterium Ore", "amount": 20 }],
+      "outputs": [{ "itemName": "Caterium Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_quartz",
+      "name": "Raw Quartz Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Raw Quartz", "amount": 20 }],
+      "outputs": [{ "itemName": "Raw Quartz Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_sulfur",
+      "name": "Sulfur Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Sulfur", "amount": 20 }],
+      "outputs": [{ "itemName": "Sulfur Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_bauxite",
+      "name": "Bauxite Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Bauxite", "amount": 20 }],
+      "outputs": [{ "itemName": "Bauxite Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_uranium",
+      "name": "Uranium Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Uranium", "amount": 20 }],
+      "outputs": [{ "itemName": "Uranium Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_sam",
+      "name": "SAM Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "SAM", "amount": 20 }],
+      "outputs": [{ "itemName": "SAM Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "pep_frag_biomass",
+      "name": "Biomass Node Fragment",
+      "machineName": "Constructor",
+      "durationSec": 4,
+      "tier": 1,
+      "isAlternate": false,
+      "inputs": [{ "itemName": "Biomass", "amount": 20 }],
+      "outputs": [{ "itemName": "Biomass Node Fragment", "amount": 1 }]
+    },
+    {
+      "id": "gen_coal_power",
+      "name": "Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        { "itemName": "Coal", "amount": 1 },
+        { "itemName": "Water", "amount": 3, "form": "fluid" }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_fuel_power",
+      "name": "Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [{ "itemName": "Fuel", "amount": 1, "form": "fluid" }],
+      "outputs": []
+    },
+    {
+      "id": "gen_nuclear_uranium",
+      "name": "Uranium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 300,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        { "itemName": "Uranium Fuel Rod", "amount": 1 },
+        { "itemName": "Water", "amount": 1200, "form": "fluid" }
+      ],
+      "outputs": [{ "itemName": "Uranium Waste", "amount": 50 }]
+    }
+  ]
+}

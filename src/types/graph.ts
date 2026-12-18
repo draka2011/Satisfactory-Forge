@@ -1,0 +1,127 @@
+import type { ModProfileId } from './profile';
+
+export type FactoryNodeKind =
+  | 'machine'
+  | 'source'
+  | 'sink'
+  | 'splitter'
+  | 'merger'
+  | 'priority_merger'
+  | 'subgraph';
+
+export interface NodePosition {
+  x: number;
+  y: number;
+}
+
+export interface BaseFactoryNode {
+  id: string;
+  kind: FactoryNodeKind;
+  position: NodePosition;
+  label?: string;
+}
+
+export interface MachineNode extends BaseFactoryNode {
+  kind: 'machine';
+  recipeId: string;
+  /** Number of identical machines stacked in this node (default 1). */
+  machineCount: number;
+  /** Clock speed multiplier (0.01 to 2.5, default 1.0 = 100%). */
+  overclock: number;
+  /** Somersloops inserted per machine (0 to machine.somersloopSlots). */
+  somersloops: number;
+}
+
+export interface SourceNode extends BaseFactoryNode {
+  kind: 'source';
+  itemId: string;
+  /** Available supply rate in items or m³ per minute. */
+  ratePerMin: number;
+}
+
+export interface SinkNode extends BaseFactoryNode {
+  kind: 'sink';
+  /** Optional item filter; if omitted accepts any item connected. */
+  itemId?: string;
+  /** True when inserted as an overflow sink / relief valve. */
+  isOverflowSink?: boolean;
+  /** Optional throughput cap in items or m³ per minute. */
+  rateCapPerMin?: number;
+}
+
+export interface SplitterNode extends BaseFactoryNode {
+  kind: 'splitter';
+  itemId?: string;
+}
+
+export interface MergerNode extends BaseFactoryNode {
+  kind: 'merger';
+  itemId?: string;
+}
+
+export interface PriorityMergerNode extends BaseFactoryNode {
+  kind: 'priority_merger';
+  itemId?: string;
+  /** Edge ID (or handle 'in-priority') prioritized over secondary inputs. */
+  priorityEdgeId?: string;
+}
+
+export interface SubGraphPort {
+  id: string;
+  label: string;
+  itemId: string;
+  /** Internal node ID that this boundary port connects to. */
+  internalNodeId: string;
+  /** Internal handle on that node (optional). */
+  internalHandleId?: string;
+}
+
+export interface SubGraphNode extends BaseFactoryNode {
+  kind: 'subgraph';
+  label: string;
+  nodes: FactoryNode[];
+  edges: FactoryEdge[];
+  inputPorts: SubGraphPort[];
+  outputPorts: SubGraphPort[];
+}
+
+export type FactoryNode =
+  | MachineNode
+  | SourceNode
+  | SinkNode
+  | SplitterNode
+  | MergerNode
+  | PriorityMergerNode
+  | SubGraphNode;
+
+export interface FactoryEdge {
+  id: string;
+  source: string;
+  target: string;
+  sourceHandle?: string;
+  targetHandle?: string;
+  itemId: string;
+  /** Optional explicit belt/pipe tier ID override for this edge. */
+  logisticsTierId?: string;
+  /** Explicit priority role when targeting a priority_merger. */
+  priority?: 'primary' | 'secondary';
+}
+
+export interface FactoryGraph {
+  nodes: FactoryNode[];
+  edges: FactoryEdge[];
+}
+
+export const SAVE_SCHEMA_VERSION = 1;
+
+export interface SavedFactoryDocument {
+  schemaVersion: number;
+  profileId: ModProfileId;
+  name: string;
+  savedAt: string;
+  selectedBeltTierId?: string;
+  selectedPipeTierId?: string;
+  maxUnlockedTier?: number;
+  allowAlternates?: boolean;
+  graph: FactoryGraph;
+}
