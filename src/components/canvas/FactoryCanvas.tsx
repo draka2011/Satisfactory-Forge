@@ -989,6 +989,7 @@ function FactoryCanvasInner() {
           selectEdge(null);
         }}
         onPaneContextMenu={onPaneContextMenu}
+        connectionRadius={32}
         snapToGrid={canvasSettings.snapToGrid}
         snapGrid={[canvasSettings.gridSize, canvasSettings.gridSize]}
         onlyRenderVisibleElements

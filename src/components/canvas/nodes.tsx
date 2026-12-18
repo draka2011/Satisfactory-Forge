@@ -199,21 +199,21 @@ export const MachineNodeView = React.memo(function MachineNodeView({
       </div>
 
       {/* Inputs & Outputs with Typed Handles */}
-      <div className="px-2.5 py-2 space-y-1.5 text-[11px]">
+      <div className="px-2.5 py-2 space-y-2 text-[11px]">
         {recipe && recipe.inputs.length > 0 && (
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             {recipe.inputs.map((inp) => {
               const item = profile.items[inp.itemId];
               const reqRate = (inp.amount / recipe.durationSec) * 60 * displayMachineCount * node.overclock;
               const actual = solved?.inputRates[inp.itemId] ?? 0;
               return (
-                <div key={`in-${inp.itemId}`} className="relative flex items-center gap-1.5 pl-1">
+                <div key={`in-${inp.itemId}`} className="relative flex items-center gap-1.5 pl-1.5">
                   <Handle
                     type="target"
                     position={Position.Left}
                     id={`in-${inp.itemId}`}
                     style={{
-                      left: -16,
+                      left: -18,
                       background:
                         item?.form === 'solid'
                           ? 'var(--theme-primary)'
@@ -235,14 +235,14 @@ export const MachineNodeView = React.memo(function MachineNodeView({
         )}
 
         {recipe && recipe.outputs.length > 0 && (
-          <div className="space-y-1 pt-1 border-t border-[var(--theme-border)]/40">
+          <div className="space-y-1.5 pt-1.5 border-t border-[var(--theme-border)]/40">
             {recipe.outputs.map((out) => {
               const item = profile.items[out.itemId];
               const maxRate =
                 (out.amount / recipe.durationSec) * 60 * displayMachineCount * node.overclock * sloopOut;
               const actual = solved?.outputRates[out.itemId] ?? 0;
               return (
-                <div key={`out-${out.itemId}`} className="relative flex items-center gap-1.5 pr-1">
+                <div key={`out-${out.itemId}`} className="relative flex items-center gap-1.5 pr-1.5">
                   <span className="font-mono text-[10px] text-[var(--theme-primary)] font-semibold shrink-0">
                     {snapRational(actual).formatted}/{snapRational(maxRate).formatted}
                     {formatItemRateUnit(item)}
@@ -256,7 +256,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
                     position={Position.Right}
                     id={`out-${out.itemId}`}
                     style={{
-                      right: -16,
+                      right: -18,
                       background:
                         item?.form === 'solid'
                           ? 'var(--theme-primary)'
@@ -425,7 +425,7 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
 
   return (
     <div
-      className={`min-w-[162px] rounded-lg border shadow-md px-2.5 py-2 ${statusRingClass(
+      className={`min-w-[168px] min-h-[78px] flex flex-col justify-center rounded-lg border shadow-md px-3 py-2 ${statusRingClass(
         data.solved?.status
       )} ${selected ? 'ring-2 ring-[var(--theme-primary)]' : ''}`}
       style={{ backgroundColor: 'var(--theme-surface)', color: 'var(--theme-text)' }}
@@ -437,7 +437,7 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
             type="source"
             position={Position.Right}
             id="out-0"
-            style={{ top: '24%', background: isRateSplitter ? '#38bdf8' : 'var(--theme-primary)' }}
+            style={{ top: '19%', background: isRateSplitter ? '#38bdf8' : 'var(--theme-primary)' }}
           />
           <Handle
             type="source"
@@ -449,7 +449,7 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
             type="source"
             position={Position.Right}
             id="out-2"
-            style={{ top: '76%', background: isRateSplitter ? '#f59e0b' : 'var(--theme-primary)' }}
+            style={{ top: '81%', background: isRateSplitter ? '#f59e0b' : 'var(--theme-primary)' }}
           />
         </>
       ) : isPrioritySplitter ? (
@@ -459,7 +459,7 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
             type="source"
             position={Position.Right}
             id="out-priority"
-            style={{ top: '30%', background: '#10b981' }}
+            style={{ top: '28%', background: '#10b981' }}
           />
           <Handle
             type="source"
@@ -474,7 +474,7 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
             type="target"
             position={Position.Left}
             id="in-priority"
-            style={{ top: '30%', background: '#10b981' }}
+            style={{ top: '28%', background: '#10b981' }}
           />
           <Handle
             type="target"
@@ -486,9 +486,9 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
         </>
       ) : (
         <>
-          <Handle type="target" position={Position.Left} id="in-0" style={{ top: '24%', background: 'var(--theme-primary)' }} />
+          <Handle type="target" position={Position.Left} id="in-0" style={{ top: '19%', background: 'var(--theme-primary)' }} />
           <Handle type="target" position={Position.Left} id="in-1" style={{ top: '50%', background: 'var(--theme-primary)' }} />
-          <Handle type="target" position={Position.Left} id="in-2" style={{ top: '76%', background: 'var(--theme-primary)' }} />
+          <Handle type="target" position={Position.Left} id="in-2" style={{ top: '81%', background: 'var(--theme-primary)' }} />
           <Handle type="source" position={Position.Right} id="out-0" style={{ background: 'var(--theme-primary)' }} />
         </>
       )}

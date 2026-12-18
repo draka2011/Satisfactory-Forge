@@ -67,14 +67,24 @@ body,
 }
 
 .react-flow__handle {
-  width: 11px;
-  height: 11px;
-  border: 2px solid var(--theme-surface);
-  transition: transform 0.12s ease;
+  width: 15px;
+  height: 15px;
+  border: 2.5px solid var(--theme-surface);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28);
+  cursor: crosshair;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.react-flow__handle::after {
+  content: '';
+  position: absolute;
+  inset: -4px -6px;
+  border-radius: 9999px;
 }
 
 .react-flow__handle:hover {
-  transform: scale(1.3);
+  transform: scale(1.28);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-primary) 40%, transparent);
 }
 
 @keyframes pulse-danger {
