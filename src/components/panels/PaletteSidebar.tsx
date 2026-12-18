@@ -114,7 +114,7 @@ export function PaletteSidebar() {
   if (!profile) {
     return (
       <aside
-        className="w-76 shrink-0 border-r p-4 text-xs text-[var(--theme-text-muted)]"
+        className="absolute lg:static inset-y-0 left-0 z-40 w-76 max-w-[86vw] shrink-0 border-r p-4 text-xs text-[var(--theme-text-muted)] shadow-2xl lg:shadow-none"
         style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
       >
         Loading profile catalog…
@@ -196,7 +196,7 @@ export function PaletteSidebar() {
 
   return (
     <aside
-      className="w-76 shrink-0 flex flex-col border-r h-full overflow-hidden"
+      className="absolute lg:static inset-y-0 left-0 z-40 w-76 max-w-[86vw] shrink-0 flex flex-col border-r h-full overflow-hidden shadow-2xl lg:shadow-none"
       style={{
         backgroundColor: 'var(--theme-surface)',
         borderColor: 'var(--theme-border)',

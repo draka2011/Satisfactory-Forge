@@ -164,7 +164,7 @@ export function LedgerDrawer() {
 
   return (
     <aside
-      className="w-84 shrink-0 flex flex-col border-l h-full overflow-y-auto"
+      className="absolute lg:static inset-y-0 right-0 z-40 w-84 max-w-[88vw] shrink-0 flex flex-col border-l h-full overflow-y-auto shadow-2xl lg:shadow-none"
       style={{
         backgroundColor: 'var(--theme-surface)',
         borderColor: 'var(--theme-border)',

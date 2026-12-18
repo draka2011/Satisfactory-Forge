@@ -159,7 +159,19 @@ function getBrowserStorage(): Storage | null {
   }
 }
 
+function isCompactViewport(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.innerWidth < 1024;
+  } catch {
+    return false;
+  }
+}
+
 function loadPaneState(): { left: boolean; right: boolean } {
+  // On tablets and phones (< 1024px), start with both drawers collapsed so the canvas gets 100% width
+  if (isCompactViewport()) {
+    return { left: false, right: false };
+  }
   try {
     const storage = getBrowserStorage();
     if (!storage) return { left: true, right: true };
@@ -1043,8 +1055,10 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     setLeftPaneOpen: (open) => {
-      savePaneState(open, get().rightPaneOpen);
-      set({ leftPaneOpen: open });
+      const compact = isCompactViewport();
+      const nextRight = compact && open ? false : get().rightPaneOpen;
+      if (!compact) savePaneState(open, nextRight);
+      set({ leftPaneOpen: open, rightPaneOpen: nextRight });
     },
 
     toggleLeftPane: () => {
@@ -1053,8 +1067,10 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     setRightPaneOpen: (open) => {
-      savePaneState(get().leftPaneOpen, open);
-      set({ rightPaneOpen: open });
+      const compact = isCompactViewport();
+      const nextLeft = compact && open ? false : get().leftPaneOpen;
+      if (!compact) savePaneState(nextLeft, open);
+      set({ leftPaneOpen: nextLeft, rightPaneOpen: open });
     },
 
     toggleRightPane: () => {

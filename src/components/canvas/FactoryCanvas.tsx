@@ -14,7 +14,7 @@ import {
   type NodeChange,
   type OnConnectStartParams,
 } from '@xyflow/react';
-import { BoxSelect, Hand } from 'lucide-react';
+import { BoxSelect, Hand, Plus } from 'lucide-react';
 import type { FactoryEdge, FactoryGraph, FactoryNode, MachineNode } from '../../types/graph';
 import {
   getProfileAwesomeSinkName,
@@ -661,6 +661,21 @@ function FactoryCanvasInner() {
     setSelectedNodeIds([]);
   }, [selectedNodeIds, wrapNodesInSubGraph, setSelectedNodeIds]);
 
+  const openAddNodeAtCenter = useCallback(() => {
+    if (!profile) return;
+    setQuickConnect(null);
+    const rect = containerRef.current?.getBoundingClientRect();
+    const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+    const flowPos = screenToFlowPosition({ x: cx, y: cy });
+    const relX = rect ? Math.max(12, Math.min(rect.width / 2 - 170, rect.width - 365)) : 16;
+    const relY = rect ? Math.max(12, Math.min(rect.height / 2 - 220, rect.height - 470)) : 16;
+    setAddNodeMenu({
+      flowPosition: flowPos,
+      screenPosition: { x: relX, y: relY },
+    });
+  }, [profile, screenToFlowPosition]);
+
   const onPaneContextMenu = useCallback(
     (event: MouseEvent | React.MouseEvent) => {
       event.preventDefault();
@@ -893,38 +908,54 @@ function FactoryCanvasInner() {
         onGroupSelection={handleGroupSelection}
       />
 
-      {/* Pan vs Box Multi-Select Tool Toggle */}
-      <div
-        className="absolute bottom-3 left-14 z-20 flex items-center rounded-lg border p-0.5 shadow-lg"
-        style={{
-          backgroundColor: 'var(--theme-surface)',
-          borderColor: 'var(--theme-border)',
-          color: 'var(--theme-text)',
-        }}
-      >
+      {/* Pan vs Box Multi-Select Tool Toggle + Touch-Friendly Add Node Button */}
+      <div className="absolute bottom-3 left-14 z-20 flex items-center gap-1.5">
+        <div
+          className="flex items-center rounded-lg border p-0.5 shadow-lg"
+          style={{
+            backgroundColor: 'var(--theme-surface)',
+            borderColor: 'var(--theme-border)',
+            color: 'var(--theme-text)',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setInteractionMode('pan')}
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-1.5 sm:py-1 text-[11px] font-semibold cursor-pointer ${
+              interactionMode === 'pan' ? 'text-white' : 'text-[var(--theme-text-muted)]'
+            }`}
+            style={interactionMode === 'pan' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+            title="Pan Mode (Click selects 1 building; Shift+Click or Shift+Drag multi-selects)"
+          >
+            <Hand className="w-3.5 h-3.5" />
+            <span>Pan</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setInteractionMode('box')}
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-1.5 sm:py-1 text-[11px] font-semibold cursor-pointer ${
+              interactionMode === 'box' ? 'text-white' : 'text-[var(--theme-text-muted)]'
+            }`}
+            style={interactionMode === 'box' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+            title="Box Multi-Select Tool (Drag a rectangle to select multiple buildings)"
+          >
+            <BoxSelect className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Select Box</span>
+          </button>
+        </div>
+
         <button
           type="button"
-          onClick={() => setInteractionMode('pan')}
-          className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer ${
-            interactionMode === 'pan' ? 'text-white' : 'text-[var(--theme-text-muted)]'
-          }`}
-          style={interactionMode === 'pan' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
-          title="Pan Mode (Click selects 1 building; Shift+Click or Shift+Drag multi-selects)"
+          onClick={openAddNodeAtCenter}
+          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold text-white shadow-lg cursor-pointer active:scale-95 transition"
+          style={{
+            backgroundColor: 'var(--theme-primary)',
+            borderColor: 'var(--theme-primary)',
+          }}
+          title="Add Node by Item & Recipe (same as Right-Click on canvas)"
         >
-          <Hand className="w-3.5 h-3.5" />
-          <span>Pan</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setInteractionMode('box')}
-          className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer ${
-            interactionMode === 'box' ? 'text-white' : 'text-[var(--theme-text-muted)]'
-          }`}
-          style={interactionMode === 'box' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
-          title="Box Multi-Select Tool (Drag a rectangle to select multiple buildings)"
-        >
-          <BoxSelect className="w-3.5 h-3.5" />
-          <span>Select Box</span>
+          <Plus className="w-3.5 h-3.5" />
+          <span>Add</span>
         </button>
       </div>
 
@@ -1009,6 +1040,7 @@ function FactoryCanvasInner() {
         )}
         <Controls position="bottom-left" />
         <MiniMap
+          className="!hidden sm:!block"
           position="bottom-right"
           pannable
           zoomable

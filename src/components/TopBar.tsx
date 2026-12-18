@@ -6,6 +6,7 @@ import {
   Grid3x3,
   LayoutGrid,
   Moon,
+  MoreHorizontal,
   PanelLeft,
   PanelRight,
   Redo2,
@@ -54,6 +55,7 @@ export function TopBar() {
   const futureLen = useFactoryStore((s) => s.future.length);
   const solverResult = useFactoryStore((s) => s.solverResult);
   const solving = useFactoryStore((s) => s.solving);
+  const selectedNodeIdsCount = useFactoryStore((s) => s.selectedNodeIds.length);
 
   const loadProfile = useFactoryStore((s) => s.loadProfile);
   const setSelectedBeltTierId = useFactoryStore((s) => s.setSelectedBeltTierId);
@@ -80,17 +82,29 @@ export function TopBar() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const settingsRef = useRef<HTMLDivElement | null>(null);
+  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (!settingsOpen) return;
+    if (!settingsOpen && !mobileMenuOpen) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
+      if (settingsOpen && settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
         setSettingsOpen(false);
+      }
+      if (
+        mobileMenuOpen &&
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(e.target as Node)
+      ) {
+        setMobileMenuOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSettingsOpen(false);
+      if (e.key === 'Escape') {
+        setSettingsOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
     window.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
@@ -98,7 +112,7 @@ export function TopBar() {
       window.removeEventListener('mousedown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [settingsOpen]);
+  }, [settingsOpen, mobileMenuOpen]);
 
   const handleSave = () => {
     const doc = exportDocument();
@@ -134,21 +148,120 @@ export function TopBar() {
     }
   };
 
+  const renderCanvasSettingsControls = () => (
+    <>
+      {/* Grid Settings */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+            <Grid3x3 className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
+            Grid Size
+          </span>
+          <span className="font-mono font-bold text-[11px]">{canvasSettings.gridSize} px</span>
+        </div>
+
+        <div className="grid grid-cols-5 gap-1">
+          {GRID_PRESETS.map((sz) => {
+            const active = canvasSettings.gridSize === sz;
+            return (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => updateCanvasSettings({ gridSize: sz })}
+                className={`rounded-md border py-1 text-[11px] font-mono font-semibold cursor-pointer ${
+                  active ? 'text-white' : 'hover:border-[var(--theme-primary)]'
+                }`}
+                style={{
+                  backgroundColor: active ? 'var(--theme-primary)' : 'var(--theme-surface-alt)',
+                  borderColor: active ? 'var(--theme-primary)' : 'var(--theme-border)',
+                }}
+              >
+                {sz}
+              </button>
+            );
+          })}
+        </div>
+
+        <input
+          type="range"
+          min={8}
+          max={64}
+          step={2}
+          value={canvasSettings.gridSize}
+          onChange={(e) => updateCanvasSettings({ gridSize: Number(e.target.value) })}
+          className="w-full accent-[var(--theme-primary)]"
+        />
+
+        <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+          <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={canvasSettings.snapToGrid}
+              onChange={(e) => updateCanvasSettings({ snapToGrid: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+            <span>Snap to grid</span>
+          </label>
+          <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={canvasSettings.showGrid}
+              onChange={(e) => updateCanvasSettings({ showGrid: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+            <span>Show dots</span>
+          </label>
+        </div>
+      </div>
+
+      {/* Connection Style */}
+      <div className="space-y-1.5 pt-2 border-t border-[var(--theme-border)]">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+          Connection Style
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {CONNECTION_STYLE_OPTIONS.map((opt) => {
+            const Icon = opt.icon;
+            const active = canvasSettings.connectionStyle === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => updateCanvasSettings({ connectionStyle: opt.id })}
+                className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-center transition cursor-pointer ${
+                  active ? 'text-white shadow-sm' : 'hover:border-[var(--theme-primary)]'
+                }`}
+                style={{
+                  backgroundColor: active ? 'var(--theme-primary)' : 'var(--theme-surface-alt)',
+                  borderColor: active ? 'var(--theme-primary)' : 'var(--theme-border)',
+                }}
+                title={opt.desc}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="text-[11px] font-bold leading-none">{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+
   return (
     <header
-      className="h-13 shrink-0 flex items-center justify-between gap-3 px-4 border-b select-none"
+      className="min-h-13 shrink-0 flex items-center justify-between gap-2 px-2 sm:px-3 lg:px-4 py-1.5 border-b select-none relative z-30"
       style={{
         backgroundColor: 'var(--theme-surface)',
         borderColor: 'var(--theme-border)',
         color: 'var(--theme-text)',
       }}
     >
-      {/* Left: Brand & Profile Switcher */}
-      <div className="flex items-center gap-3 min-w-0">
+      {/* Left: Catalog Toggle, Brand, Profile Switcher, and ALWAYS-VISIBLE Flow | Layout Switcher */}
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
         <button
           type="button"
           onClick={toggleLeftPane}
-          className="p-1.5 rounded-md border transition cursor-pointer shrink-0"
+          className="p-2 lg:p-1.5 rounded-md border transition cursor-pointer shrink-0"
           style={{
             backgroundColor: leftPaneOpen ? 'var(--theme-surface-alt)' : 'transparent',
             borderColor: leftPaneOpen ? 'var(--theme-border)' : 'transparent',
@@ -167,7 +280,7 @@ export function TopBar() {
           >
             SF
           </div>
-          <div className="leading-tight">
+          <div className="leading-tight hidden xl:block">
             <div className="text-sm font-bold font-display tracking-tight">Satisfactory Forge</div>
             <div className="text-[10px] text-[var(--theme-text-muted)]">
               {solving
@@ -179,9 +292,28 @@ export function TopBar() {
           </div>
         </div>
 
-        {/* Profile Switcher Pills */}
+        {/* Profile Selector: Compact <select> on phones/tablets/laptops (< 2xl), full pills on 2xl+ */}
+        <select
+          aria-label="Mod Profile"
+          disabled={profileLoading}
+          value={profileId}
+          onChange={(e) => loadProfile(e.target.value as ModProfileId, true)}
+          className="2xl:hidden rounded-lg border px-2 py-1.5 text-xs font-semibold outline-none max-w-[116px] sm:max-w-[140px] shrink-0 cursor-pointer"
+          style={{
+            backgroundColor: 'var(--theme-bg)',
+            borderColor: 'var(--theme-border)',
+            color: 'var(--theme-text)',
+          }}
+        >
+          {PROFILE_OPTIONS.map((opt) => (
+            <option key={opt.id} value={opt.id}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+
         <div
-          className="flex items-center rounded-lg p-0.5 border"
+          className="hidden 2xl:flex items-center rounded-lg p-0.5 border shrink-0"
           style={{
             backgroundColor: 'var(--theme-bg)',
             borderColor: 'var(--theme-border)',
@@ -210,18 +342,22 @@ export function TopBar() {
           })}
         </div>
 
-        {/* View Switcher: Flow Graph | Physical Factory Layout */}
+        {/* View Switcher: ALWAYS visible on mobile, tablet, and desktop! */}
         <div
           className="flex items-center rounded-lg p-0.5 border shrink-0"
           style={{
             backgroundColor: 'var(--theme-bg)',
             borderColor: 'var(--theme-border)',
           }}
+          role="tablist"
+          aria-label="Workspace View"
         >
           <button
             type="button"
+            role="tab"
+            aria-selected={activeView === 'flow'}
             onClick={() => setActiveView('flow')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1 rounded-md px-2 sm:px-2.5 py-1.5 sm:py-1 text-xs font-bold transition-all cursor-pointer ${
               activeView === 'flow'
                 ? 'text-white shadow-sm'
                 : 'text-[var(--theme-text-muted)] hover:opacity-80'
@@ -234,8 +370,10 @@ export function TopBar() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeView === 'layout'}
             onClick={() => setActiveView('layout')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1 rounded-md px-2 sm:px-2.5 py-1.5 sm:py-1 text-xs font-bold transition-all cursor-pointer ${
               activeView === 'layout'
                 ? 'text-white shadow-sm'
                 : 'text-[var(--theme-text-muted)] hover:opacity-80'
@@ -249,15 +387,15 @@ export function TopBar() {
         </div>
       </div>
 
-      {/* Center: Logistics Tier Selectors (populated 100% from ModProfile!) */}
+      {/* Center: Logistics Tier Selectors (visible on xl+; also in Layout toolbar and tablet More menu) */}
       {profile && (
-        <div className="hidden lg:flex items-center gap-2 text-xs">
+        <div className="hidden xl:flex items-center gap-2 text-xs shrink-0">
           <label className="flex items-center gap-1.5">
             <span className="text-[var(--theme-text-muted)] font-medium">Belt:</span>
             <select
               value={selectedBeltTierId}
               onChange={(e) => setSelectedBeltTierId(e.target.value)}
-              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[175px]"
+              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[165px]"
               style={{
                 backgroundColor: 'var(--theme-surface-alt)',
                 borderColor: 'var(--theme-border)',
@@ -277,7 +415,7 @@ export function TopBar() {
             <select
               value={selectedPipeTierId}
               onChange={(e) => setSelectedPipeTierId(e.target.value)}
-              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[160px]"
+              className="rounded-md border px-2 py-1 text-xs font-medium outline-none max-w-[155px]"
               style={{
                 backgroundColor: 'var(--theme-surface-alt)',
                 borderColor: 'var(--theme-border)',
@@ -294,46 +432,27 @@ export function TopBar() {
         </div>
       )}
 
-      {/* Right: Actions */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      {/* Right: Primary Action + Desktop Tools / Tablet-Mobile Overflow Menu + Right Inspector Toggle */}
+      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button
           type="button"
           onClick={() => setWizardOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold text-white shadow hover:brightness-110 transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-md px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow hover:brightness-110 transition cursor-pointer"
           style={{ backgroundColor: 'var(--theme-primary)' }}
           title="Auto-Expand Production Chain Wizard"
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Auto-Expand</span>
+          <span className="hidden md:inline">Auto-Expand</span>
         </button>
 
-        <button
-          type="button"
-          onClick={loadDeadlockDemo}
-          className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:bg-red-500/15 text-red-400 border-red-500/40 cursor-pointer"
-          title="Load a cyclic loopback deadlock sample for the active profile"
-        >
-          <AlertOctagon className="w-3.5 h-3.5" />
-          <span className="hidden xl:inline">Deadlock Demo</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={autoLayoutActiveScope}
-          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
-          title="Auto-Arrange Canvas Layout (Dagre)"
-        >
-          <LayoutGrid className="w-4 h-4" />
-        </button>
-
-        <div className="h-5 w-px bg-[var(--theme-border)] mx-0.5" />
-
+        {/* Undo / Redo on sm+ */}
         <button
           type="button"
           disabled={pastLen === 0}
           onClick={undo}
-          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] disabled:opacity-35 cursor-pointer"
+          className="hidden sm:inline-flex p-2 lg:p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] disabled:opacity-35 cursor-pointer"
           title="Undo"
+          aria-label="Undo"
         >
           <Undo2 className="w-4 h-4" />
         </button>
@@ -341,28 +460,319 @@ export function TopBar() {
           type="button"
           disabled={futureLen === 0}
           onClick={redo}
-          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] disabled:opacity-35 cursor-pointer"
+          className="hidden sm:inline-flex p-2 lg:p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] disabled:opacity-35 cursor-pointer"
           title="Redo"
+          aria-label="Redo"
         >
           <Redo2 className="w-4 h-4" />
         </button>
 
-        <button
-          type="button"
-          onClick={handleSave}
-          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
-          title="Save Factory JSON"
-        >
-          <Download className="w-4 h-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
-          title="Load Factory (.json or Satisfactory Modeler .sfmd)"
-        >
-          <Upload className="w-4 h-4" />
-        </button>
+        {/* Desktop-only Inline Tools (lg+) */}
+        <div className="hidden lg:flex items-center gap-1">
+          <button
+            type="button"
+            onClick={loadDeadlockDemo}
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:bg-red-500/15 text-red-400 border-red-500/40 cursor-pointer"
+            title="Load a cyclic loopback deadlock sample for the active profile"
+          >
+            <AlertOctagon className="w-3.5 h-3.5" />
+            <span className="hidden 2xl:inline">Deadlock Demo</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={autoLayoutActiveScope}
+            className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
+            title="Auto-Arrange Canvas Layout (Dagre)"
+          >
+            <LayoutGrid className="w-4 h-4" />
+          </button>
+
+          <div className="h-5 w-px bg-[var(--theme-border)] mx-0.5" />
+
+          <button
+            type="button"
+            onClick={handleSave}
+            className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
+            title="Save Factory JSON"
+          >
+            <Download className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
+            title="Load Factory (.json or Satisfactory Modeler .sfmd)"
+          >
+            <Upload className="w-4 h-4" />
+          </button>
+
+          {/* Desktop Canvas Settings Popover */}
+          <div ref={settingsRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setSettingsOpen((o) => !o)}
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+              style={{
+                backgroundColor: settingsOpen ? 'var(--theme-surface-alt)' : 'transparent',
+                borderColor: settingsOpen ? 'var(--theme-primary)' : 'var(--theme-border)',
+                color: settingsOpen ? 'var(--theme-primary)' : 'var(--theme-text)',
+              }}
+              title="Canvas Settings (Grid Size & Connection Style)"
+              aria-label="Canvas Settings"
+            >
+              <Settings className="w-3.5 h-3.5" />
+              <span className="hidden 2xl:inline">Settings</span>
+            </button>
+
+            {settingsOpen && (
+              <div
+                className="absolute right-0 top-full mt-2 z-50 w-76 rounded-xl border shadow-2xl p-3 space-y-3 text-xs"
+                style={{
+                  backgroundColor: 'var(--theme-surface)',
+                  borderColor: 'var(--theme-border)',
+                  color: 'var(--theme-text)',
+                }}
+              >
+                <div className="flex items-center justify-between pb-1.5 border-b border-[var(--theme-border)]">
+                  <span className="font-bold font-display text-xs">Canvas Settings</span>
+                  <span className="text-[10px] text-[var(--theme-text-muted)]">Auto-saved</span>
+                </div>
+                {renderCanvasSettingsControls()}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleColorMode}
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-surface-alt)',
+              borderColor: 'var(--theme-border)',
+            }}
+            title={colorMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {colorMode === 'dark' ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                <span className="hidden 2xl:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="hidden 2xl:inline">Dark</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={clearCanvas}
+            className="p-1.5 rounded-md border border-transparent hover:border-red-500/40 hover:text-red-400 cursor-pointer"
+            title="Clear Canvas"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Tablet & Mobile Overflow Tools Menu (< lg) */}
+        <div ref={mobileMenuRef} className="relative lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="p-2 rounded-md border transition cursor-pointer"
+            style={{
+              backgroundColor: mobileMenuOpen ? 'var(--theme-surface-alt)' : 'transparent',
+              borderColor: mobileMenuOpen ? 'var(--theme-primary)' : 'var(--theme-border)',
+              color: mobileMenuOpen ? 'var(--theme-primary)' : 'var(--theme-text)',
+            }}
+            title="More Tools, Belt Tiers & Settings"
+            aria-label="More Tools and Settings"
+          >
+            <MoreHorizontal className="w-4 h-4" />
+          </button>
+
+          {mobileMenuOpen && (
+            <div
+              className="absolute right-0 top-full mt-2 z-50 w-76 max-w-[92vw] max-h-[80dvh] overflow-y-auto rounded-xl border shadow-2xl p-3 space-y-3 text-xs"
+              style={{
+                backgroundColor: 'var(--theme-surface)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-text)',
+              }}
+            >
+              {/* Belt & Pipe Tier Pickers */}
+              {profile && (
+                <div className="space-y-2 pb-2.5 border-b border-[var(--theme-border)]">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+                    Max Belt &amp; Pipe Tiers
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    <label className="flex items-center justify-between gap-2">
+                      <span className="text-[var(--theme-text-muted)]">Belt:</span>
+                      <select
+                        value={selectedBeltTierId}
+                        onChange={(e) => setSelectedBeltTierId(e.target.value)}
+                        className="flex-1 rounded-md border px-2 py-1.5 text-xs font-medium outline-none"
+                        style={{
+                          backgroundColor: 'var(--theme-surface-alt)',
+                          borderColor: 'var(--theme-border)',
+                          color: 'var(--theme-text)',
+                        }}
+                      >
+                        {profile.logistics.belts.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name} ({b.ratePerMin}/m)
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex items-center justify-between gap-2">
+                      <span className="text-[var(--theme-text-muted)]">Pipe:</span>
+                      <select
+                        value={selectedPipeTierId}
+                        onChange={(e) => setSelectedPipeTierId(e.target.value)}
+                        className="flex-1 rounded-md border px-2 py-1.5 text-xs font-medium outline-none"
+                        style={{
+                          backgroundColor: 'var(--theme-surface-alt)',
+                          borderColor: 'var(--theme-border)',
+                          color: 'var(--theme-text)',
+                        }}
+                      >
+                        {profile.logistics.pipes.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.ratePerMin} m³/m)
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              {/* Quick Actions Grid */}
+              <div className="grid grid-cols-2 gap-1.5 pb-2.5 border-b border-[var(--theme-border)]">
+                <button
+                  type="button"
+                  disabled={pastLen === 0}
+                  onClick={() => {
+                    undo();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="sm:hidden inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 font-semibold disabled:opacity-35 cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-alt)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  <Undo2 className="w-3.5 h-3.5" /> Undo
+                </button>
+                <button
+                  type="button"
+                  disabled={futureLen === 0}
+                  onClick={() => {
+                    redo();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="sm:hidden inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 font-semibold disabled:opacity-35 cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-alt)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  <Redo2 className="w-3.5 h-3.5" /> Redo
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    autoLayoutActiveScope();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 font-semibold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-alt)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" /> Auto-Arrange
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    loadDeadlockDemo();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-500/40 text-red-400 px-2.5 py-2 font-semibold cursor-pointer"
+                >
+                  <AlertOctagon className="w-3.5 h-3.5" /> Deadlock Demo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSave();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 font-semibold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-alt)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  <Download className="w-3.5 h-3.5" /> Save JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    fileInputRef.current?.click();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 font-semibold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-alt)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  <Upload className="w-3.5 h-3.5" /> Load / .sfmd
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleColorMode}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 font-semibold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-alt)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  {colorMode === 'dark' ? (
+                    <>
+                      <Sun className="w-3.5 h-3.5 text-amber-400" /> Light Mode
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="w-3.5 h-3.5 text-indigo-500" /> Dark Mode
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearCanvas();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-500/30 text-red-400 px-2.5 py-2 font-semibold cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Clear All
+                </button>
+              </div>
+
+              {/* Canvas Settings */}
+              {renderCanvasSettingsControls()}
+            </div>
+          )}
+        </div>
+
         <input
           ref={fileInputRef}
           type="file"
@@ -371,184 +781,10 @@ export function TopBar() {
           className="hidden"
         />
 
-        {/* Canvas Settings Popover (Grid Size & Connection Style) */}
-        <div ref={settingsRef} className="relative">
-          <button
-            type="button"
-            onClick={() => setSettingsOpen((o) => !o)}
-            className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
-            style={{
-              backgroundColor: settingsOpen ? 'var(--theme-surface-alt)' : 'transparent',
-              borderColor: settingsOpen ? 'var(--theme-primary)' : 'var(--theme-border)',
-              color: settingsOpen ? 'var(--theme-primary)' : 'var(--theme-text)',
-            }}
-            title="Canvas Settings (Grid Size & Connection Style)"
-            aria-label="Canvas Settings"
-          >
-            <Settings className="w-3.5 h-3.5" />
-            <span className="hidden xl:inline">Settings</span>
-          </button>
-
-          {settingsOpen && (
-            <div
-              className="absolute right-0 top-full mt-2 z-50 w-76 rounded-xl border shadow-2xl p-3 space-y-3 text-xs"
-              style={{
-                backgroundColor: 'var(--theme-surface)',
-                borderColor: 'var(--theme-border)',
-                color: 'var(--theme-text)',
-              }}
-            >
-              <div className="flex items-center justify-between pb-1.5 border-b border-[var(--theme-border)]">
-                <span className="font-bold font-display text-xs">Canvas Settings</span>
-                <span className="text-[10px] text-[var(--theme-text-muted)]">Auto-saved</span>
-              </div>
-
-              {/* Grid Settings */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
-                    <Grid3x3 className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
-                    Grid Size
-                  </span>
-                  <span className="font-mono font-bold text-[11px]">
-                    {canvasSettings.gridSize} px
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-5 gap-1">
-                  {GRID_PRESETS.map((sz) => {
-                    const active = canvasSettings.gridSize === sz;
-                    return (
-                      <button
-                        key={sz}
-                        type="button"
-                        onClick={() => updateCanvasSettings({ gridSize: sz })}
-                        className={`rounded-md border py-1 text-[11px] font-mono font-semibold cursor-pointer ${
-                          active ? 'text-white' : 'hover:border-[var(--theme-primary)]'
-                        }`}
-                        style={{
-                          backgroundColor: active
-                            ? 'var(--theme-primary)'
-                            : 'var(--theme-surface-alt)',
-                          borderColor: active ? 'var(--theme-primary)' : 'var(--theme-border)',
-                        }}
-                      >
-                        {sz}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <input
-                  type="range"
-                  min={8}
-                  max={64}
-                  step={2}
-                  value={canvasSettings.gridSize}
-                  onChange={(e) => updateCanvasSettings({ gridSize: Number(e.target.value) })}
-                  className="w-full accent-[var(--theme-primary)]"
-                />
-
-                <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={canvasSettings.snapToGrid}
-                      onChange={(e) => updateCanvasSettings({ snapToGrid: e.target.checked })}
-                      className="accent-[var(--theme-primary)]"
-                    />
-                    <span>Snap to grid</span>
-                  </label>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={canvasSettings.showGrid}
-                      onChange={(e) => updateCanvasSettings({ showGrid: e.target.checked })}
-                      className="accent-[var(--theme-primary)]"
-                    />
-                    <span>Show dots</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Connection Style */}
-              <div className="space-y-1.5 pt-2 border-t border-[var(--theme-border)]">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
-                  Connection Style
-                </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {CONNECTION_STYLE_OPTIONS.map((opt) => {
-                    const Icon = opt.icon;
-                    const active = canvasSettings.connectionStyle === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => updateCanvasSettings({ connectionStyle: opt.id })}
-                        className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-center transition cursor-pointer ${
-                          active ? 'text-white shadow-sm' : 'hover:border-[var(--theme-primary)]'
-                        }`}
-                        style={{
-                          backgroundColor: active
-                            ? 'var(--theme-primary)'
-                            : 'var(--theme-surface-alt)',
-                          borderColor: active ? 'var(--theme-primary)' : 'var(--theme-border)',
-                        }}
-                        title={opt.desc}
-                      >
-                        <Icon className="w-4 h-4" />
-                        <span className="text-[11px] font-bold leading-none">{opt.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="text-[10px] text-[var(--theme-text-muted)]">
-                  {
-                    CONNECTION_STYLE_OPTIONS.find((o) => o.id === canvasSettings.connectionStyle)
-                      ?.desc
-                  }
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={toggleColorMode}
-          className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
-          style={{
-            backgroundColor: 'var(--theme-surface-alt)',
-            borderColor: 'var(--theme-border)',
-          }}
-          title={colorMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        >
-          {colorMode === 'dark' ? (
-            <>
-              <Sun className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden xl:inline">Light</span>
-            </>
-          ) : (
-            <>
-              <Moon className="w-3.5 h-3.5 text-indigo-500" />
-              <span className="hidden xl:inline">Dark</span>
-            </>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={clearCanvas}
-          className="p-1.5 rounded-md border border-transparent hover:border-red-500/40 hover:text-red-400 cursor-pointer"
-          title="Clear Canvas"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
-
         <button
           type="button"
           onClick={toggleRightPane}
-          className="p-1.5 rounded-md border transition cursor-pointer shrink-0"
+          className="relative p-2 lg:p-1.5 rounded-md border transition cursor-pointer shrink-0"
           style={{
             backgroundColor: rightPaneOpen ? 'var(--theme-surface-alt)' : 'transparent',
             borderColor: rightPaneOpen ? 'var(--theme-border)' : 'transparent',
@@ -558,6 +794,12 @@ export function TopBar() {
           aria-label="Toggle Right Inspector Pane"
         >
           <PanelRight className="w-4 h-4" />
+          {!rightPaneOpen && selectedNodeIdsCount > 0 && (
+            <span
+              className="absolute top-1 right-1 w-2 h-2 rounded-full"
+              style={{ backgroundColor: 'var(--theme-primary)' }}
+            />
+          )}
         </button>
       </div>
     </header>

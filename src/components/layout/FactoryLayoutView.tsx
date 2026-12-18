@@ -222,8 +222,24 @@ export function FactoryLayoutView() {
   const [pan, setPan] = useState({ x: 36, y: 36 });
   const [isPanning, setIsPanning] = useState(false);
   const panStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchStartRef = useRef<{
+    dist: number;
+    midX: number;
+    midY: number;
+    zoom: number;
+    panX: number;
+    panY: number;
+  } | null>(null);
+  const zoomRef = useRef(zoom);
+  const panRef = useRef(pan);
+  zoomRef.current = zoom;
+  panRef.current = pan;
+
   const [hoverTarget, setHoverTarget] = useState<HoverTarget>(null);
-  const [bomOpen, setBomOpen] = useState(true);
+  const [bomOpen, setBomOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
+  );
   const [layersMenuOpen, setLayersMenuOpen] = useState(false);
   const lastFitSigRef = useRef<string>('');
 
@@ -277,22 +293,84 @@ export function FactoryLayoutView() {
   }, []);
 
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.button !== 1) return;
+    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
     // Ignore clicks on floating controls
     if ((e.target as HTMLElement).closest('[data-layout-ui="true"]')) return;
-    setIsPanning(true);
-    panStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
-  }, [pan]);
+    const pointers = activePointersRef.current;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 1) {
+      setIsPanning(true);
+      pinchStartRef.current = null;
+      panStartRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        panX: panRef.current.x,
+        panY: panRef.current.y,
+      };
+    } else if (pointers.size === 2) {
+      const el = containerRef.current;
+      const rect = el?.getBoundingClientRect();
+      const [p1, p2] = Array.from(pointers.values());
+      const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      const midX = (p1.x + p2.x) / 2 - (rect?.left ?? 0);
+      const midY = (p1.y + p2.y) / 2 - (rect?.top ?? 0);
+      pinchStartRef.current = {
+        dist,
+        midX,
+        midY,
+        zoom: zoomRef.current,
+        panX: panRef.current.x,
+        panY: panRef.current.y,
+      };
+      setIsPanning(true);
+    }
+  }, []);
 
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isPanning) return;
-    const dx = e.clientX - panStartRef.current.x;
-    const dy = e.clientY - panStartRef.current.y;
-    setPan({ x: panStartRef.current.panX + dx, y: panStartRef.current.panY + dy });
+    const pointers = activePointersRef.current;
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 2 && pinchStartRef.current) {
+      const el = containerRef.current;
+      const rect = el?.getBoundingClientRect();
+      const [p1, p2] = Array.from(pointers.values());
+      const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      const midX = (p1.x + p2.x) / 2 - (rect?.left ?? 0);
+      const midY = (p1.y + p2.y) / 2 - (rect?.top ?? 0);
+      const start = pinchStartRef.current;
+      const nextZoom = Math.max(0.15, Math.min(4.5, start.zoom * (dist / start.dist)));
+      const ratio = nextZoom / start.zoom;
+      const nextPanX = midX - (start.midX - start.panX) * ratio;
+      const nextPanY = midY - (start.midY - start.panY) * ratio;
+      setZoom(nextZoom);
+      setPan({ x: nextPanX, y: nextPanY });
+    } else if (pointers.size === 1 && isPanning) {
+      const dx = e.clientX - panStartRef.current.x;
+      const dy = e.clientY - panStartRef.current.y;
+      setPan({ x: panStartRef.current.panX + dx, y: panStartRef.current.panY + dy });
+    }
   }, [isPanning]);
 
-  const handlePointerUp = useCallback(() => {
-    setIsPanning(false);
+  const handlePointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const pointers = activePointersRef.current;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) {
+      pinchStartRef.current = null;
+    }
+    if (pointers.size === 1) {
+      const [rem] = Array.from(pointers.values());
+      panStartRef.current = {
+        x: rem.x,
+        y: rem.y,
+        panX: panRef.current.x,
+        panY: panRef.current.y,
+      };
+      setIsPanning(true);
+    } else if (pointers.size === 0) {
+      setIsPanning(false);
+    }
   }, []);
 
   // Build standalone SVG string for SVG/PNG export
@@ -396,7 +474,7 @@ export function FactoryLayoutView() {
   return (
     <div
       ref={containerRef}
-      className="flex-1 relative overflow-hidden select-none"
+      className="flex-1 relative overflow-hidden select-none touch-none"
       style={{
         backgroundColor: blueprintBg,
         cursor: isPanning ? 'grabbing' : 'grab',
@@ -405,6 +483,7 @@ export function FactoryLayoutView() {
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       onPointerLeave={handlePointerUp}
     >
       {/* Top Floating Layout Control Bar */}
@@ -472,9 +551,9 @@ export function FactoryLayoutView() {
             </select>
           </label>
 
-          {/* Distribution Mode: Manifold | Load-Balanced */}
+          {/* Distribution Mode: Manifold | Load-Balanced (desktop inline, inside Options menu on tablet/mobile) */}
           <div
-            className="flex items-center rounded-md border p-0.5 text-[11px]"
+            className="hidden lg:flex items-center rounded-md border p-0.5 text-[11px]"
             style={{ backgroundColor: 'var(--theme-bg)', borderColor: 'var(--theme-border)' }}
             title="Switch between Manifold lines and 1→2 / 1→3 Load-Balanced splitter trees (≤6 machines)"
           >
@@ -514,7 +593,7 @@ export function FactoryLayoutView() {
 
           {/* Clock Mode: Underclock Last | Balanced Even */}
           <div
-            className="flex items-center rounded-md border p-0.5 text-[11px]"
+            className="hidden lg:flex items-center rounded-md border p-0.5 text-[11px]"
             style={{ backgroundColor: 'var(--theme-bg)', borderColor: 'var(--theme-border)' }}
             title="How fractional machine counts are distributed across physical buildings"
           >
@@ -646,23 +725,98 @@ export function FactoryLayoutView() {
             <button
               type="button"
               onClick={() => setLayersMenuOpen((v) => !v)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer hover:opacity-85"
+              className="inline-flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded-md border text-[11px] font-medium cursor-pointer hover:opacity-85"
               style={{
                 backgroundColor: 'var(--theme-surface-alt)',
                 borderColor: 'var(--theme-border)',
               }}
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>Layers</span>
+              <span>Options</span>
             </button>
             {layersMenuOpen && (
               <div
-                className="absolute right-0 mt-1.5 w-48 rounded-lg border p-2.5 shadow-xl z-30 space-y-2 text-xs"
+                className="absolute right-0 mt-1.5 w-60 max-w-[85vw] max-h-[70dvh] overflow-y-auto rounded-lg border p-2.5 shadow-xl z-30 space-y-2 text-xs"
                 style={{
                   backgroundColor: 'var(--theme-surface)',
                   borderColor: 'var(--theme-border)',
                 }}
               >
+                {/* Distribution & Clock modes for tablet/mobile (< lg) */}
+                <div className="lg:hidden space-y-1.5 pb-2 border-b" style={{ borderColor: 'var(--theme-border)' }}>
+                  <div className="text-[10px] uppercase tracking-wider text-[var(--theme-text-muted)]">
+                    Distribution
+                  </div>
+                  <div className="flex gap-1">
+                    {(['manifold', 'load_balanced'] as const).map((dm) => (
+                      <button
+                        key={dm}
+                        type="button"
+                        onClick={() => updateLayoutOptions({ distributionMode: dm })}
+                        className={`flex-1 py-1.5 rounded text-[11px] font-semibold cursor-pointer ${
+                          layoutOptions.distributionMode === dm
+                            ? 'text-white'
+                            : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]'
+                        }`}
+                        style={
+                          layoutOptions.distributionMode === dm
+                            ? { backgroundColor: 'var(--theme-primary)' }
+                            : undefined
+                        }
+                      >
+                        {dm === 'manifold' ? 'Manifold' : 'Balanced'}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="text-[10px] uppercase tracking-wider text-[var(--theme-text-muted)] pt-1">
+                    Fractional Clocks
+                  </div>
+                  <div className="flex gap-1">
+                    {(['underclock_last', 'balanced_even'] as const).map((cm) => (
+                      <button
+                        key={cm}
+                        type="button"
+                        onClick={() => updateLayoutOptions({ clockMode: cm })}
+                        className={`flex-1 py-1.5 rounded text-[11px] font-semibold cursor-pointer ${
+                          layoutOptions.clockMode === cm
+                            ? 'text-white'
+                            : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]'
+                        }`}
+                        style={
+                          layoutOptions.clockMode === cm
+                            ? { backgroundColor: 'var(--theme-primary)' }
+                            : undefined
+                        }
+                      >
+                        {cm === 'underclock_last' ? 'Underclock Last' : 'Even Clocks'}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="text-[10px] uppercase tracking-wider text-[var(--theme-text-muted)] pt-1">
+                    Belt Tiering
+                  </div>
+                  <div className="flex gap-1">
+                    {(['optimize_per_segment', 'uniform_max'] as const).map((bs) => (
+                      <button
+                        key={bs}
+                        type="button"
+                        onClick={() => updateLayoutOptions({ beltTierStrategy: bs })}
+                        className={`flex-1 py-1.5 rounded text-[11px] font-semibold cursor-pointer ${
+                          layoutOptions.beltTierStrategy === bs
+                            ? 'text-white'
+                            : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]'
+                        }`}
+                        style={
+                          layoutOptions.beltTierStrategy === bs
+                            ? { backgroundColor: 'var(--theme-primary)' }
+                            : undefined
+                        }
+                      >
+                        {bs === 'optimize_per_segment' ? 'Opt. Belts' : 'All Max'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <label className="flex items-center justify-between cursor-pointer">
                   <span>Foundation Grid</span>
                   <input
@@ -753,7 +907,7 @@ export function FactoryLayoutView() {
             type="button"
             onClick={handleExportSvg}
             disabled={isEmpty}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer hover:opacity-85 disabled:opacity-40"
+            className="inline-flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded-md border text-[11px] font-medium cursor-pointer hover:opacity-85 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--theme-surface-alt)',
               borderColor: 'var(--theme-border)',
@@ -761,14 +915,14 @@ export function FactoryLayoutView() {
             title="Export Blueprint as crisp SVG vector file"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>SVG</span>
+            <span className="hidden sm:inline">SVG</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportPng}
             disabled={isEmpty}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer hover:opacity-85 disabled:opacity-40"
+            className="inline-flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded-md border text-[11px] font-medium cursor-pointer hover:opacity-85 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--theme-surface-alt)',
               borderColor: 'var(--theme-border)',
@@ -776,26 +930,26 @@ export function FactoryLayoutView() {
             title="Export Blueprint as high-resolution PNG image"
           >
             <ImageIcon className="w-3.5 h-3.5" />
-            <span>PNG</span>
+            <span className="hidden sm:inline">PNG</span>
           </button>
 
-          <div className="h-4 w-px mx-0.5" style={{ backgroundColor: 'var(--theme-border)' }} />
+          <div className="h-4 w-px mx-0.5 hidden sm:block" style={{ backgroundColor: 'var(--theme-border)' }} />
 
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.15, z / 1.25))}
-            className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+            className="p-1.5 lg:p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
             title="Zoom Out"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
-          <span className="text-[11px] font-mono w-10 text-center text-[var(--theme-text-muted)]">
+          <span className="hidden sm:inline text-[11px] font-mono w-10 text-center text-[var(--theme-text-muted)]">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(4.5, z * 1.25))}
-            className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+            className="p-1.5 lg:p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
             title="Zoom In"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -803,7 +957,7 @@ export function FactoryLayoutView() {
           <button
             type="button"
             onClick={fitToView}
-            className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+            className="p-1.5 lg:p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
             title="Fit Entire Factory to Screen"
           >
             <Maximize2 className="w-3.5 h-3.5" />
@@ -1430,11 +1584,11 @@ export function FactoryLayoutView() {
         </svg>
       )}
 
-      {/* Top-Right Collapsible Physical BOM & Warnings Overlay Card */}
+      {/* Collapsible Physical BOM & Warnings Overlay Card (bottom-left on tablet/mobile so it never overlaps top bar; top-right on xl+) */}
       {!isEmpty && (
         <div
           data-layout-ui="true"
-          className="absolute top-16 right-3 z-20 w-64 rounded-xl border shadow-xl overflow-hidden text-xs"
+          className="absolute bottom-3 left-3 xl:bottom-auto xl:left-auto xl:top-16 xl:right-3 z-20 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border shadow-xl overflow-hidden text-xs"
           style={{
             backgroundColor: 'var(--theme-surface)',
             borderColor: 'var(--theme-border)',

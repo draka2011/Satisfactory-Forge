@@ -207,7 +207,7 @@ export function CanvasAddNodeMenu({
 
   return (
     <div
-      className="absolute z-40 w-88 rounded-xl border shadow-2xl overflow-hidden flex flex-col max-h-[460px]"
+      className="absolute z-40 w-88 max-w-[calc(100vw-24px)] rounded-xl border shadow-2xl overflow-hidden flex flex-col max-h-[min(460px,calc(100dvh-120px))]"
       style={{
         left: context.screenPosition.x,
         top: context.screenPosition.y,
