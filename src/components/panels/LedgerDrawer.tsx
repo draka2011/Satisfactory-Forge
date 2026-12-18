@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRightLeft,
@@ -8,13 +8,20 @@ import {
   ShieldAlert,
   Sliders,
   Sparkles,
+  Target,
   Trash2,
   X,
   Zap,
 } from 'lucide-react';
 import type { MachineNode, SinkNode, SourceNode, SubGraphNode } from '../../types/graph';
 import { getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
-import { searchItems } from '../../utils/search';
+import { formatItemRateUnit, searchItems } from '../../utils/search';
+import {
+  computeMachinesAt100ForTargetOutput,
+  computeOverclockForTargetOutput,
+  getRecipeOutputRatePerMachineAt100,
+} from '../../utils/overclock';
+import { snapRational } from '../../solver/rational';
 
 export function LedgerDrawer() {
   const profile = useFactoryStore((s) => s.profile);
@@ -37,6 +44,42 @@ export function LedgerDrawer() {
   );
 
   const allItems = useMemo(() => (profile ? searchItems(profile, '') : []), [profile]);
+
+  // Local draft string for exact target output rate editing (so user can type freely before Enter/Apply)
+  const [targetOutputItemId, setTargetOutputItemId] = useState<string>('');
+  const [targetRateDraft, setTargetRateDraft] = useState<string>('');
+
+  useEffect(() => {
+    if (!profile || !selectedNode || selectedNode.kind !== 'machine') {
+      setTargetOutputItemId('');
+      setTargetRateDraft('');
+      return;
+    }
+    const mNode = selectedNode as MachineNode;
+    const rec = profile.recipes[mNode.recipeId];
+    const mach = rec ? profile.machines[rec.machineId] : undefined;
+    if (!rec || rec.outputs.length === 0) {
+      setTargetOutputItemId('');
+      setTargetRateDraft('');
+      return;
+    }
+    const chosenItemId =
+      rec.outputs.some((o) => o.itemId === targetOutputItemId)
+        ? targetOutputItemId
+        : rec.outputs[0].itemId;
+    setTargetOutputItemId(chosenItemId);
+    const base100 = getRecipeOutputRatePerMachineAt100(rec, mach, chosenItemId, mNode.somersloops);
+    const currentTotal = base100 * (mNode.machineCount || 1) * (mNode.overclock || 1);
+    setTargetRateDraft(String(Math.round(currentTotal * 1000) / 1000));
+  }, [
+    profile,
+    selectedNode?.id,
+    selectedNode?.kind === 'machine' ? (selectedNode as MachineNode).recipeId : '',
+    selectedNode?.kind === 'machine' ? (selectedNode as MachineNode).machineCount : 0,
+    selectedNode?.kind === 'machine' ? (selectedNode as MachineNode).overclock : 0,
+    selectedNode?.kind === 'machine' ? (selectedNode as MachineNode).somersloops : 0,
+    targetOutputItemId,
+  ]);
 
   const activeDiagnostics = useMemo(() => {
     if (!solverResult) return [];
@@ -171,13 +214,13 @@ export function LedgerDrawer() {
                         type="number"
                         min={1}
                         max={250}
-                        step={1}
-                        value={Math.round(mNode.overclock * 100)}
+                        step="any"
+                        value={Math.round(mNode.overclock * 10000) / 100}
                         onChange={(e) => {
                           const pct = Math.max(1, Math.min(250, Number(e.target.value) || 100));
                           updateNode(mNode.id, { overclock: pct / 100 });
                         }}
-                        className="w-14 rounded border px-1.5 py-0.5 text-right font-mono text-[11px]"
+                        className="w-18 rounded border px-1.5 py-0.5 text-right font-mono text-[11px]"
                         style={{
                           backgroundColor: 'var(--theme-bg)',
                           borderColor: 'var(--theme-border)',
@@ -198,6 +241,131 @@ export function LedgerDrawer() {
                     className="w-full accent-[var(--theme-primary)]"
                   />
                 </div>
+
+                {/* Target Output Rate -> Auto-Calculate Overclock */}
+                {recipe && recipe.outputs.length > 0 && (() => {
+                  const activeOutId =
+                    recipe.outputs.some((o) => o.itemId === targetOutputItemId)
+                      ? targetOutputItemId
+                      : recipe.outputs[0].itemId;
+                  const outItem = profile.items[activeOutId];
+                  const base100 = getRecipeOutputRatePerMachineAt100(
+                    recipe,
+                    machine,
+                    activeOutId,
+                    mNode.somersloops
+                  );
+                  const maxAt250 = base100 * (mNode.machineCount || 1) * 2.5;
+
+                  const applyTargetOverclock = () => {
+                    const desired = Number(targetRateDraft);
+                    if (!Number.isFinite(desired) || desired <= 0) return;
+                    const { machineCount, overclock } = computeOverclockForTargetOutput(
+                      mNode,
+                      recipe,
+                      machine,
+                      activeOutId,
+                      desired,
+                      true
+                    );
+                    updateNode(mNode.id, { machineCount, overclock });
+                  };
+
+                  const applyAt100Clock = () => {
+                    const desired = Number(targetRateDraft);
+                    if (!Number.isFinite(desired) || desired <= 0) return;
+                    const { machineCount, overclock } = computeMachinesAt100ForTargetOutput(
+                      mNode,
+                      recipe,
+                      machine,
+                      activeOutId,
+                      desired
+                    );
+                    updateNode(mNode.id, { machineCount, overclock });
+                  };
+
+                  return (
+                    <div
+                      className="rounded-lg border p-2 space-y-1.5"
+                      style={{
+                        backgroundColor: 'var(--theme-surface-alt)',
+                        borderColor: 'var(--theme-border)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-1 text-[11px] font-semibold">
+                        <span className="inline-flex items-center gap-1 text-[var(--theme-primary)]">
+                          <Target className="w-3.5 h-3.5" />
+                          Target Output
+                        </span>
+                        <span className="text-[10px] font-mono text-[var(--theme-text-muted)]">
+                          Max 250%: {snapRational(maxAt250).formatted}
+                          {formatItemRateUnit(outItem)}
+                        </span>
+                      </div>
+
+                      {recipe.outputs.length > 1 && (
+                        <select
+                          value={activeOutId}
+                          onChange={(e) => setTargetOutputItemId(e.target.value)}
+                          className="w-full rounded border px-2 py-0.5 text-[11px]"
+                          style={{
+                            backgroundColor: 'var(--theme-bg)',
+                            borderColor: 'var(--theme-border)',
+                          }}
+                        >
+                          {recipe.outputs.map((o) => (
+                            <option key={o.itemId} value={o.itemId}>
+                              {profile.items[o.itemId]?.name ?? o.itemId}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          min={0.01}
+                          step="any"
+                          value={targetRateDraft}
+                          onChange={(e) => setTargetRateDraft(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') applyTargetOverclock();
+                          }}
+                          placeholder="Exact rate/min"
+                          className="flex-1 min-w-0 rounded border px-2 py-1 text-xs font-mono font-bold"
+                          style={{
+                            backgroundColor: 'var(--theme-bg)',
+                            borderColor: 'var(--theme-border)',
+                          }}
+                        />
+                        <span className="text-[10px] text-[var(--theme-text-muted)] shrink-0">
+                          {formatItemRateUnit(outItem)}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={applyTargetOverclock}
+                          className="rounded px-2 py-1 text-[10px] font-bold text-white cursor-pointer"
+                          style={{ backgroundColor: 'var(--theme-primary)' }}
+                          title="Calculate exact overclock (auto-scales machine count if > 250%)"
+                        >
+                          Set Overclock
+                        </button>
+                        <button
+                          type="button"
+                          onClick={applyAt100Clock}
+                          className="rounded border px-2 py-1 text-[10px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+                          style={{ borderColor: 'var(--theme-border)' }}
+                          title="Keep 100% clock and adjust machine count to match target output"
+                        >
+                          Match @ 100%
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {maxSloops > 0 && (
                   <label className="block space-y-1">
