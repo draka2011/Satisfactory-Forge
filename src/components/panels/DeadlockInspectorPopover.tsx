@@ -1,14 +1,26 @@
-import { AlertTriangle, ShieldAlert, Trash2, Wrench, X } from 'lucide-react';
-import { useFactoryStore } from '../../store/factoryStore';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, Gauge, ShieldAlert, Trash2, Wrench, X } from 'lucide-react';
+import { getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
 import { formatItemRateUnit } from '../../utils/search';
 
 export function DeadlockInspectorPopover() {
   const profile = useFactoryStore((s) => s.profile);
+  const graph = useFactoryStore((s) => s.graph);
+  const activePath = useFactoryStore((s) => s.activeSubGraphPath);
   const selectedEdgeId = useFactoryStore((s) => s.selectedEdgeId);
   const solverResult = useFactoryStore((s) => s.solverResult);
   const selectEdge = useFactoryStore((s) => s.selectEdge);
+  const updateEdge = useFactoryStore((s) => s.updateEdge);
   const deleteEdge = useFactoryStore((s) => s.deleteEdge);
   const applyDiagnosticFix = useFactoryStore((s) => s.applyDiagnosticFix);
+
+  const scope = getScopeAtPath(graph, activePath);
+  const rawEdge = selectedEdgeId ? scope.edges.find((e) => e.id === selectedEdgeId) : undefined;
+  const [capDraft, setCapDraft] = useState('');
+
+  useEffect(() => {
+    setCapDraft(rawEdge?.rateLimitPerMin !== undefined ? String(rawEdge.rateLimitPerMin) : '');
+  }, [rawEdge?.id, rawEdge?.rateLimitPerMin]);
 
   if (!profile || !selectedEdgeId || !solverResult) return null;
 
@@ -17,6 +29,17 @@ export function DeadlockInspectorPopover() {
 
   const item = profile.items[solvedEdge.itemId];
   const diagnostics = solvedEdge.diagnostics;
+
+  const applyCap = () => {
+    if (!capDraft.trim()) {
+      updateEdge(selectedEdgeId, { rateLimitPerMin: undefined });
+      return;
+    }
+    const val = Number(capDraft);
+    if (Number.isFinite(val) && val >= 0) {
+      updateEdge(selectedEdgeId, { rateLimitPerMin: val });
+    }
+  };
 
   return (
     <div
@@ -48,7 +71,7 @@ export function DeadlockInspectorPopover() {
             </div>
             <div className="text-[10px] font-mono text-[var(--theme-text-muted)]">
               {item?.name ?? solvedEdge.itemId}: {solvedEdge.flowRational.formatted}
-              {formatItemRateUnit(item)} (Cap {solvedEdge.capacityPerMin})
+              {formatItemRateUnit(item)} (Tier Cap {solvedEdge.capacityPerMin})
             </div>
           </div>
         </div>
@@ -74,6 +97,63 @@ export function DeadlockInspectorPopover() {
 
       {/* Body */}
       <div className="p-3 space-y-2.5 text-xs">
+        {/* Valve / Throughput Limiter */}
+        <div
+          className="rounded-lg border p-2 space-y-1.5"
+          style={{
+            backgroundColor: 'var(--theme-surface-alt)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          <div className="flex items-center justify-between text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1 text-[var(--theme-accent)]">
+              <Gauge className="w-3.5 h-3.5" />
+              Valve / Rate Limit
+            </span>
+            {rawEdge?.rateLimitPerMin !== undefined && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCapDraft('');
+                  updateEdge(selectedEdgeId, { rateLimitPerMin: undefined });
+                }}
+                className="text-[10px] underline text-[var(--theme-text-muted)] cursor-pointer"
+              >
+                Clear cap
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <input
+              type="number"
+              min={0}
+              step="any"
+              value={capDraft}
+              onChange={(e) => setCapDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') applyCap();
+              }}
+              placeholder="Unlimited"
+              className="flex-1 min-w-0 rounded border px-2 py-1 text-xs font-mono"
+              style={{
+                backgroundColor: 'var(--theme-bg)',
+                borderColor: 'var(--theme-border)',
+              }}
+            />
+            <span className="text-[10px] text-[var(--theme-text-muted)]">
+              {formatItemRateUnit(item)}
+            </span>
+            <button
+              type="button"
+              onClick={applyCap}
+              className="rounded px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+              style={{ backgroundColor: 'var(--theme-primary)' }}
+            >
+              Set
+            </button>
+          </div>
+        </div>
+
         {diagnostics.length === 0 ? (
           <div className="text-[var(--theme-text-muted)]">
             Healthy steady-state flow at{' '}

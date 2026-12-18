@@ -55,6 +55,8 @@ export interface SolvedNodeState {
   utilizationRational: RationalValue;
   /** Effective active machine-equivalents (machineCount * overclock * utilization). */
   effectiveSpeed: number;
+  /** For autoScale machines: solved machine count needed to match connected supply/demand. */
+  computedMachineCount?: number;
   /** Output multiplier from Somersloops (1.0 to 2.0). */
   somersloopOutputMultiplier: number;
   /** Power multiplier from Somersloops: (1 + sloopRatio)^2 (1.0 to 4.0). */
@@ -83,14 +85,42 @@ export interface PowerSummary {
   consumedAvgMW: number;
   consumedMaxMW: number;
   generatedMW: number;
+  /** Total Alien Power Augmenter grid-wide boost percentage (e.g. 10 or 30). */
+  powerBoostPercent: number;
+  /** Effective generated MW after applying powerBoostPercent. */
+  boostedGeneratedMW: number;
   boilerGeneratedMW: number;
   netAvgMW: number;
   totalSomersloops: number;
+  totalPowerShards: number;
 }
 
 export interface BomEntry {
   itemId: string;
   amount: number;
+}
+
+export interface MachineSummaryEntry {
+  machineId: string;
+  exactCount: number;
+  buildCount: number;
+}
+
+export interface FactoryIoEntry {
+  itemId: string;
+  ratePerMin: number;
+}
+
+export interface MissingInputEntry {
+  itemId: string;
+  missingPerMin: number;
+  nodeIds: string[];
+}
+
+export interface FactoryIoSummary {
+  inputs: FactoryIoEntry[];
+  outputs: FactoryIoEntry[];
+  missingInputs: MissingInputEntry[];
 }
 
 export interface SccSummary {
@@ -118,6 +148,8 @@ export interface SolverResult {
   sccs: SccSummary[];
   power: PowerSummary;
   bom: BomEntry[];
+  machineSummary: MachineSummaryEntry[];
+  factoryIO: FactoryIoSummary;
   /** Total AWESOME Sink / Tribute Altar points per minute across all sinks. */
   sinkPointsPerMin: number;
   /** Any diagnostics across the graph for quick inspector lookup. */

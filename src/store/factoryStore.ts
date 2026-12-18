@@ -14,9 +14,35 @@ import type { SolverResult } from '../types/solver';
 import { applyInsertOverflowSink, applyInsertPriorityMerger } from '../solver/fixes';
 import { solverClient } from '../solver/workerClient';
 import { assetUrl } from '../utils/assets';
+import { autoLayoutGraph } from '../utils/layout';
 
 const MAX_HISTORY = 50;
+const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
 const profileCache = new Map<ModProfileId, ModProfile>();
+
+function saveAutosave(doc: SavedFactoryDocument) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(`${AUTOSAVE_PREFIX}${doc.profileId}`, JSON.stringify(doc));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
+function loadAutosave(id: ModProfileId): SavedFactoryDocument | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(`${AUTOSAVE_PREFIX}${id}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedFactoryDocument;
+    if (parsed && parsed.profileId === id && parsed.graph && Array.isArray(parsed.graph.nodes)) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export async function fetchModProfile(id: ModProfileId): Promise<ModProfile> {
   const cached = profileCache.get(id);
@@ -482,9 +508,15 @@ interface FactoryStoreState {
   deleteNode: (nodeId: string) => void;
   deleteNodes: (nodeIds: string[]) => void;
   addEdge: (edge: FactoryEdge) => void;
+  updateEdge: (edgeId: string, patch: Partial<FactoryEdge>) => void;
   deleteEdge: (edgeId: string) => void;
   insertGraphFragment: (fragment: FactoryGraph, wrapAsSubGraphLabel?: string) => void;
+  autoLayoutActiveScope: () => void;
+  copySelection: () => void;
+  pasteClipboard: () => void;
+  duplicateSelection: () => void;
   clearCanvas: () => void;
+  resetToStarter: () => void;
   loadDeadlockDemo: () => void;
 
   // 1-Click Deadlock Fixes
@@ -508,10 +540,57 @@ interface FactoryStoreState {
 }
 
 let solveTimer: ReturnType<typeof setTimeout> | null = null;
+let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
 let solveSeq = 0;
+let clipboardFragment: FactoryGraph | null = null;
+
+function cloneFragmentWithFreshIds(fragment: FactoryGraph, offset = 48): FactoryGraph {
+  const idMap = new Map<string, string>();
+  function cloneNodes(nodes: FactoryNode[], shift: number): FactoryNode[] {
+    return nodes.map((n) => {
+      const newId = genId(n.kind);
+      idMap.set(n.id, newId);
+      if (n.kind === 'subgraph') {
+        const inner = cloneFragmentWithFreshIds({ nodes: n.nodes, edges: n.edges }, 0);
+        return {
+          ...n,
+          id: newId,
+          position: { x: n.position.x + shift, y: n.position.y + shift },
+          nodes: inner.nodes,
+          edges: inner.edges,
+        };
+      }
+      return {
+        ...n,
+        id: newId,
+        position: { x: n.position.x + shift, y: n.position.y + shift },
+      };
+    });
+  }
+  const clonedNodes = cloneNodes(fragment.nodes, offset);
+  const clonedEdges: FactoryEdge[] = fragment.edges
+    .filter((e) => idMap.has(e.source) && idMap.has(e.target))
+    .map((e) => ({
+      ...e,
+      id: genId('edge'),
+      source: idMap.get(e.source)!,
+      target: idMap.get(e.target)!,
+    }));
+  return { nodes: clonedNodes, edges: clonedEdges };
+}
 
 export const useFactoryStore = create<FactoryStoreState>((set, get) => {
+  const scheduleAutosave = () => {
+    if (autosaveTimer) clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(() => {
+      const state = get();
+      if (!state.profile) return;
+      saveAutosave(state.exportDocument());
+    }, 300);
+  };
+
   const scheduleSolve = () => {
+    scheduleAutosave();
     if (solveTimer) clearTimeout(solveTimer);
     solveTimer = setTimeout(async () => {
       const state = get();
@@ -542,11 +621,16 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
                 consumedAvgMW: 0,
                 consumedMaxMW: 0,
                 generatedMW: 0,
+                powerBoostPercent: 0,
+                boostedGeneratedMW: 0,
                 boilerGeneratedMW: 0,
                 netAvgMW: 0,
                 totalSomersloops: 0,
+                totalPowerShards: 0,
               },
               bom: [],
+              machineSummary: [],
+              factoryIO: { inputs: [], outputs: [], missingInputs: [] },
               sinkPointsPerMin: 0,
               diagnosticsByEdge: {},
             },
@@ -591,14 +675,18 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           profile.logistics.belts[profile.logistics.belts.length - 1]?.id ?? 'belt_mk5';
         const defaultPipe =
           profile.logistics.pipes[profile.logistics.pipes.length - 1]?.id ?? 'pipe_mk2';
-        const nextGraph = resetGraph ? buildStarterGraph(profile) : get().graph;
+        const saved = resetGraph ? loadAutosave(id) : null;
+        const nextGraph = resetGraph ? (saved?.graph ?? buildStarterGraph(profile)) : get().graph;
 
         set({
           profileId: id,
           profile,
           profileLoading: false,
-          selectedBeltTierId: defaultBelt,
-          selectedPipeTierId: defaultPipe,
+          selectedBeltTierId: saved?.selectedBeltTierId ?? defaultBelt,
+          selectedPipeTierId: saved?.selectedPipeTierId ?? defaultPipe,
+          ...(saved?.maxUnlockedTier !== undefined ? { maxUnlockedTier: saved.maxUnlockedTier } : {}),
+          ...(saved?.allowAlternates !== undefined ? { allowAlternates: saved.allowAlternates } : {}),
+          ...(saved?.name ? { factoryName: saved.name } : {}),
           activeSubGraphPath: [],
           selectedNodeIds: [],
           selectedNodeId: null,
@@ -917,6 +1005,16 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       );
     },
 
+    updateEdge: (edgeId, patch) => {
+      get().updateActiveScope(
+        (scope) => ({
+          ...scope,
+          edges: scope.edges.map((e) => (e.id === edgeId ? { ...e, ...patch } : e)),
+        }),
+        true
+      );
+    },
+
     deleteEdge: (edgeId) => {
       get().updateActiveScope(
         (scope) => ({
@@ -993,8 +1091,51 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       }, true);
     },
 
+    autoLayoutActiveScope: () => {
+      get().updateActiveScope((scope) => autoLayoutGraph(scope), true);
+    },
+
+    copySelection: () => {
+      const s = get();
+      if (s.selectedNodeIds.length === 0) return;
+      const scope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      const idSet = new Set(s.selectedNodeIds);
+      const nodes = scope.nodes.filter((n) => idSet.has(n.id));
+      const edges = scope.edges.filter((e) => idSet.has(e.source) && idSet.has(e.target));
+      if (nodes.length > 0) {
+        clipboardFragment = { nodes, edges };
+      }
+    },
+
+    pasteClipboard: () => {
+      if (!clipboardFragment || clipboardFragment.nodes.length === 0) return;
+      const cloned = cloneFragmentWithFreshIds(clipboardFragment, 48);
+      get().updateActiveScope(
+        (scope) => ({
+          nodes: [...scope.nodes, ...cloned.nodes],
+          edges: [...scope.edges, ...cloned.edges],
+        }),
+        true
+      );
+      // Shift clipboard reference slightly so repeated pastes cascade nicely
+      clipboardFragment = cloned;
+      get().setSelectedNodeIds(cloned.nodes.map((n) => n.id));
+    },
+
+    duplicateSelection: () => {
+      get().copySelection();
+      get().pasteClipboard();
+    },
+
     clearCanvas: () => {
       get().commitGraph({ nodes: [], edges: [] });
+      set({ activeSubGraphPath: [], selectedNodeIds: [], selectedNodeId: null, selectedEdgeId: null });
+    },
+
+    resetToStarter: () => {
+      const profile = get().profile;
+      if (!profile) return;
+      get().commitGraph(buildStarterGraph(profile));
       set({ activeSubGraphPath: [], selectedNodeIds: [], selectedNodeId: null, selectedEdgeId: null });
     },
 

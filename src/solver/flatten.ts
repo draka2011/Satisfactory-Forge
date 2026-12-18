@@ -2,10 +2,11 @@ import type {
   FactoryEdge,
   FactoryGraph,
   FactoryNode,
+  NoteNode,
   SubGraphNode,
 } from '../types/graph';
 
-export type FlatLeafNode = Exclude<FactoryNode, SubGraphNode>;
+export type FlatLeafNode = Exclude<FactoryNode, SubGraphNode | NoteNode>;
 
 export interface FlatEdge {
   /** Original edge ID (preserved for UI mapping). */
@@ -17,6 +18,7 @@ export interface FlatEdge {
   itemId: string;
   logisticsTierId?: string;
   priority?: 'primary' | 'secondary';
+  rateLimitPerMin?: number;
   /** Which SubGraph boundary inputs this edge crosses into. */
   entersSubGraphs: Array<{ subGraphId: string; portId: string }>;
   /** Which SubGraph boundary outputs this edge exits from. */
@@ -53,6 +55,7 @@ export function flattenFactoryGraph(graph: FactoryGraph): FlattenedGraph {
 
   function collect(nodes: FactoryNode[], edges: FactoryEdge[], ancestors: string[]) {
     for (const node of nodes) {
+      if (node.kind === 'note') continue;
       localNodeById.set(node.id, node);
       if (node.kind === 'subgraph') {
         subGraphs.set(node.id, node);
@@ -147,6 +150,7 @@ export function flattenFactoryGraph(graph: FactoryGraph): FlattenedGraph {
       itemId: edge.itemId,
       logisticsTierId: edge.logisticsTierId,
       priority: edge.priority,
+      rateLimitPerMin: edge.rateLimitPerMin,
       entersSubGraphs: enters,
       exitsSubGraphs: exits,
     });

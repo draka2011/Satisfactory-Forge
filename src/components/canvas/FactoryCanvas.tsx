@@ -66,12 +66,24 @@ function inferConnectionItem(
     const tr = profile.recipes[tgt.recipeId];
     if (tr?.inputs.length) return tr.inputs[0].itemId;
   }
-  if (src && (src.kind === 'splitter' || src.kind === 'merger' || src.kind === 'priority_merger')) {
+  if (
+    src &&
+    (src.kind === 'splitter' ||
+      src.kind === 'priority_splitter' ||
+      src.kind === 'merger' ||
+      src.kind === 'priority_merger')
+  ) {
     if (src.itemId) return src.itemId;
     const connected = edges.find((e) => e.target === src.id || e.source === src.id);
     if (connected) return connected.itemId;
   }
-  if (tgt && (tgt.kind === 'splitter' || tgt.kind === 'merger' || tgt.kind === 'priority_merger')) {
+  if (
+    tgt &&
+    (tgt.kind === 'splitter' ||
+      tgt.kind === 'priority_splitter' ||
+      tgt.kind === 'merger' ||
+      tgt.kind === 'priority_merger')
+  ) {
     if (tgt.itemId) return tgt.itemId;
     const connected = edges.find((e) => e.target === tgt.id || e.source === tgt.id);
     if (connected) return connected.itemId;
@@ -140,7 +152,8 @@ function inferHandleItemAndRate(
     return { itemId: port?.itemId ?? null, ratePerMin: 60 };
   }
 
-  // Splitter / Merger / Priority Merger
+  // Splitter / Priority Splitter / Merger / Priority Merger
+  if (node.kind === 'note') return { itemId: null, ratePerMin: 60 };
   const connected = edges.find((e) => e.target === node.id || e.source === node.id);
   return { itemId: node.itemId ?? connected?.itemId ?? null, ratePerMin: 60 };
 }
@@ -209,6 +222,7 @@ function FactoryCanvasInner() {
         item: profile.items[edge.itemId],
         solved: solverResult?.edges[edge.id],
         priority: edge.priority,
+        rateLimitPerMin: edge.rateLimitPerMin,
         onInspectEdge: selectEdge,
       },
     }));
@@ -283,13 +297,14 @@ function FactoryCanvasInner() {
       const itemId = inferConnectionItem(connection, scope.nodes, scope.edges, profile);
       if (!itemId) return;
 
+      const sourceNode = scope.nodes.find((n) => n.id === connection.source);
       const targetNode = scope.nodes.find((n) => n.id === connection.target);
-      const priority =
-        targetNode?.kind === 'priority_merger'
-          ? connection.targetHandle === 'in-priority'
-            ? ('primary' as const)
-            : ('secondary' as const)
-          : undefined;
+      let priority: 'primary' | 'secondary' | undefined;
+      if (targetNode?.kind === 'priority_merger') {
+        priority = connection.targetHandle === 'in-priority' ? 'primary' : 'secondary';
+      } else if (sourceNode?.kind === 'priority_splitter') {
+        priority = connection.sourceHandle === 'out-priority' ? 'primary' : 'secondary';
+      }
 
       const newEdge: FactoryEdge = {
         id: genId('edge'),
@@ -422,7 +437,14 @@ function FactoryCanvasInner() {
 
   const handleQuickSelectNode = useCallback(
     (
-      kind: 'source' | 'sink_storage' | 'sink_awesome' | 'splitter' | 'merger' | 'priority_merger'
+      kind:
+        | 'source'
+        | 'sink_storage'
+        | 'sink_awesome'
+        | 'splitter'
+        | 'priority_splitter'
+        | 'merger'
+        | 'priority_merger'
     ) => {
       if (!quickConnect || !profile) return;
       const isConsumer = quickConnect.handleType === 'source';
@@ -457,6 +479,15 @@ function FactoryCanvasInner() {
       } else if (kind === 'splitter') {
         newNode = { id: genId('splitter'), kind: 'splitter', position: pos, itemId };
         newNodeHandle = isConsumer ? 'in-0' : 'out-0';
+      } else if (kind === 'priority_splitter') {
+        newNode = {
+          id: genId('psplitter'),
+          kind: 'priority_splitter',
+          position: pos,
+          itemId,
+          label: 'Priority Splitter',
+        };
+        newNodeHandle = isConsumer ? 'in-0' : 'out-priority';
       } else if (kind === 'priority_merger') {
         newNode = {
           id: genId('pmerger'),

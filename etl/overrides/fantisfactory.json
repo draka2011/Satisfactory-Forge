@@ -52,6 +52,20 @@
     "Hearth Burner": { "category": "power", "powerMW": 0, "powerGeneratedMW": 30, "somersloopSlots": 0, "aliases": ["Biomass Burner"] },
     "Alchemical Fuel Dynamo": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0, "aliases": ["Fuel-Powered Generator"] },
     "Mana Core Reactor": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0, "aliases": ["Nuclear Power Plant"] },
+    "Astral Power Conduit": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "aliases": ["Alien Power Augmenter"],
+      "buildCost": [
+        { "itemName": "Astral Fluctuator", "amount": 50 },
+        { "itemName": "Insulated Conduit Braid", "amount": 100 },
+        { "itemName": "Mortared Steel Beam", "amount": 50 },
+        { "itemName": "Clockwork Escapement", "amount": 25 },
+        { "itemName": "Arcane Computing Matrix", "amount": 10 }
+      ]
+    },
     "Arcane Tribute Altar": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0, "aliases": ["AWESOME Sink"] }
   },
   "extraRecipes": [
@@ -191,6 +205,30 @@
         { "itemName": "Aetherium Mana Rod", "amount": 1 },
         { "itemName": "Pure Spring Water", "amount": 240, "form": "fluid" }
       ],
+      "outputs": []
+    },
+    {
+      "id": "ff_astral_conduit_passive",
+      "name": "Astral Power Conduit (Unfueled +10% Grid)",
+      "machineName": "Astral Power Conduit",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 10,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "ff_astral_conduit_fueled",
+      "name": "Astral Power Conduit (Astral Matrix +30% Grid)",
+      "machineName": "Astral Power Conduit",
+      "durationSec": 12,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 30,
+      "inputs": [{ "itemName": "Astral Power Matrix", "amount": 1 }],
       "outputs": []
     }
   ]

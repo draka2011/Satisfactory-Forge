@@ -10,6 +10,9 @@ export function App() {
   const loadProfile = useFactoryStore((s) => s.loadProfile);
   const undo = useFactoryStore((s) => s.undo);
   const redo = useFactoryStore((s) => s.redo);
+  const copySelection = useFactoryStore((s) => s.copySelection);
+  const pasteClipboard = useFactoryStore((s) => s.pasteClipboard);
+  const duplicateSelection = useFactoryStore((s) => s.duplicateSelection);
   const profileError = useFactoryStore((s) => s.profileError);
 
   useEffect(() => {
@@ -30,20 +33,27 @@ export function App() {
       }
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
-      if (e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      const key = e.key.toLowerCase();
+      if (key === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
-      } else if (
-        e.key.toLowerCase() === 'y' ||
-        (e.key.toLowerCase() === 'z' && e.shiftKey)
-      ) {
+      } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
         e.preventDefault();
         redo();
+      } else if (key === 'c') {
+        e.preventDefault();
+        copySelection();
+      } else if (key === 'v') {
+        e.preventDefault();
+        pasteClipboard();
+      } else if (key === 'd') {
+        e.preventDefault();
+        duplicateSelection();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [undo, redo]);
+  }, [undo, redo, copySelection, pasteClipboard, duplicateSelection]);
 
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden">

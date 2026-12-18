@@ -15,6 +15,14 @@
     "fontDisplay": "'Inter', system-ui, sans-serif"
   },
   "items": {
+    "somersloop": {
+      "id": "somersloop",
+      "name": "Somersloop",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50,
+      "icon": "/profiles/vanilla/icons/item_somersloop.png"
+    },
     "sam_fluctuator": {
       "id": "sam_fluctuator",
       "name": "SAM Fluctuator",
@@ -1795,6 +1803,41 @@
         }
       ],
       "icon": "/profiles/vanilla/icons/machine_nuclear_power_plant.svg"
+    },
+    "alien_power_augmenter": {
+      "id": "alien_power_augmenter",
+      "name": "Alien Power Augmenter",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "somersloop",
+          "amount": 10
+        },
+        {
+          "itemId": "sam_fluctuator",
+          "amount": 50
+        },
+        {
+          "itemId": "cable",
+          "amount": 100
+        },
+        {
+          "itemId": "encased_industrial_beam",
+          "amount": 50
+        },
+        {
+          "itemId": "motor",
+          "amount": 25
+        },
+        {
+          "itemId": "computer",
+          "amount": 10
+        }
+      ],
+      "icon": "/profiles/vanilla/icons/machine_alien_power_augmenter.svg"
     },
     "awesome_sink": {
       "id": "awesome_sink",
@@ -9403,6 +9446,35 @@
       ],
       "outputs": [],
       "powerGeneratedMW": 2500
+    },
+    "gen_alien_augmenter_passive": {
+      "id": "gen_alien_augmenter_passive",
+      "name": "Alien Power Augmenter (Unfueled +10% Grid)",
+      "machineId": "alien_power_augmenter",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [],
+      "outputs": [],
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 10
+    },
+    "gen_alien_augmenter_fueled": {
+      "id": "gen_alien_augmenter_fueled",
+      "name": "Alien Power Augmenter (Matrix Fueled +30% Grid)",
+      "machineId": "alien_power_augmenter",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "alien_power_matrix",
+          "amount": 1
+        }
+      ],
+      "outputs": [],
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 30
     }
   },
   "logistics": {

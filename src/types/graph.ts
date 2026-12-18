@@ -5,9 +5,11 @@ export type FactoryNodeKind =
   | 'source'
   | 'sink'
   | 'splitter'
+  | 'priority_splitter'
   | 'merger'
   | 'priority_merger'
-  | 'subgraph';
+  | 'subgraph'
+  | 'note';
 
 export interface NodePosition {
   x: number;
@@ -30,6 +32,8 @@ export interface MachineNode extends BaseFactoryNode {
   overclock: number;
   /** Somersloops inserted per machine (0 to machine.somersloopSlots). */
   somersloops: number;
+  /** When true, solver automatically scales effective machine count to match connected supply/demand. */
+  autoScale?: boolean;
 }
 
 export interface SourceNode extends BaseFactoryNode {
@@ -56,6 +60,13 @@ export interface SplitterNode extends BaseFactoryNode {
   itemId?: string;
 }
 
+export interface PrioritySplitterNode extends BaseFactoryNode {
+  kind: 'priority_splitter';
+  itemId?: string;
+  /** Optional explicit primary output edge ID (otherwise uses sourceHandle 'out-priority' / edge.priority === 'primary'). */
+  priorityEdgeId?: string;
+}
+
 export interface MergerNode extends BaseFactoryNode {
   kind: 'merger';
   itemId?: string;
@@ -66,6 +77,13 @@ export interface PriorityMergerNode extends BaseFactoryNode {
   itemId?: string;
   /** Edge ID (or handle 'in-priority') prioritized over secondary inputs. */
   priorityEdgeId?: string;
+}
+
+export interface NoteNode extends BaseFactoryNode {
+  kind: 'note';
+  title?: string;
+  text: string;
+  color?: string;
 }
 
 export interface SubGraphPort {
@@ -81,6 +99,8 @@ export interface SubGraphPort {
 export interface SubGraphNode extends BaseFactoryNode {
   kind: 'subgraph';
   label: string;
+  /** Optional accent color key for Outpost header coding (e.g. 'emerald', 'sky', 'amber', 'violet', 'rose'). */
+  color?: string;
   nodes: FactoryNode[];
   edges: FactoryEdge[];
   inputPorts: SubGraphPort[];
@@ -92,9 +112,11 @@ export type FactoryNode =
   | SourceNode
   | SinkNode
   | SplitterNode
+  | PrioritySplitterNode
   | MergerNode
   | PriorityMergerNode
-  | SubGraphNode;
+  | SubGraphNode
+  | NoteNode;
 
 export interface FactoryEdge {
   id: string;
@@ -105,8 +127,10 @@ export interface FactoryEdge {
   itemId: string;
   /** Optional explicit belt/pipe tier ID override for this edge. */
   logisticsTierId?: string;
-  /** Explicit priority role when targeting a priority_merger. */
+  /** Explicit priority role when connected to a priority_merger or priority_splitter. */
   priority?: 'primary' | 'secondary';
+  /** Optional manual throughput cap / Valve limit in items or m³ per minute. */
+  rateLimitPerMin?: number;
 }
 
 export interface FactoryGraph {

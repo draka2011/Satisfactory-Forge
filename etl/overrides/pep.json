@@ -67,6 +67,20 @@
     "Coal-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 75, "somersloopSlots": 0 },
     "Fuel-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0 },
     "Nuclear Power Plant": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0 },
+    "Alien Power Augmenter": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "buildCost": [
+        { "itemName": "Somersloop", "amount": 10 },
+        { "itemName": "SAM Fluctuator", "amount": 50 },
+        { "itemName": "Cable", "amount": 100 },
+        { "itemName": "Encased Industrial Beam", "amount": 50 },
+        { "itemName": "Motor", "amount": 25 },
+        { "itemName": "Computer", "amount": 10 }
+      ]
+    },
     "AWESOME Sink": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0 }
   },
   "extraRecipes": [
@@ -377,6 +391,30 @@
         { "itemName": "Ficsonium Fuel Rod", "amount": 1 },
         { "itemName": "Water", "amount": 240, "form": "fluid" }
       ],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_passive",
+      "name": "Alien Power Augmenter (Unfueled +10% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 10,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_fueled",
+      "name": "Alien Power Augmenter (Matrix Fueled +30% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 12,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 30,
+      "inputs": [{ "itemName": "Alien Power Matrix", "amount": 1 }],
       "outputs": []
     }
   ]

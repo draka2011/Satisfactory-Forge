@@ -8,6 +8,7 @@ import {
   Layers,
   Plus,
   Search,
+  StickyNote,
 } from 'lucide-react';
 import { genId, useFactoryStore } from '../../store/factoryStore';
 import {
@@ -57,7 +58,15 @@ export function PaletteSidebar() {
   const firstItemId = Object.keys(profile.items)[0] ?? 'unknown';
 
   const quickAddNode = (
-    kind: 'source' | 'sink' | 'splitter' | 'merger' | 'priority_merger' | 'subgraph'
+    kind:
+      | 'source'
+      | 'sink'
+      | 'splitter'
+      | 'priority_splitter'
+      | 'merger'
+      | 'priority_merger'
+      | 'subgraph'
+      | 'note'
   ) => {
     const x = 160 + Math.round(Math.random() * 140);
     const y = 120 + Math.round(Math.random() * 140);
@@ -74,10 +83,18 @@ export function PaletteSidebar() {
         id: genId('sink'),
         kind: 'sink',
         position: { x, y },
-        label: 'Sink',
+        label: 'Target / Storage',
+        sinkMode: 'storage',
       });
     } else if (kind === 'splitter') {
       addNode({ id: genId('splitter'), kind: 'splitter', position: { x, y } });
+    } else if (kind === 'priority_splitter') {
+      addNode({
+        id: genId('psplitter'),
+        kind: 'priority_splitter',
+        position: { x, y },
+        label: 'Priority Splitter',
+      });
     } else if (kind === 'merger') {
       addNode({ id: genId('merger'), kind: 'merger', position: { x, y } });
     } else if (kind === 'priority_merger') {
@@ -86,6 +103,15 @@ export function PaletteSidebar() {
         kind: 'priority_merger',
         position: { x, y },
         label: 'Priority Merger',
+      });
+    } else if (kind === 'note') {
+      addNode({
+        id: genId('note'),
+        kind: 'note',
+        position: { x, y },
+        title: 'Factory Note',
+        text: 'Add notes or ratios here…',
+        color: 'amber',
       });
     } else {
       addNode({
@@ -115,11 +141,11 @@ export function PaletteSidebar() {
         <div className="text-[10px] uppercase tracking-wider font-bold text-[var(--theme-text-muted)] mb-2">
           Add Logistics & Outpost
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-4 gap-1">
           <button
             type="button"
             onClick={() => quickAddNode('source')}
-            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            className="flex flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 text-[10px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
             style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
           >
             <ArrowUpFromLine className="w-3.5 h-3.5 text-emerald-500" />
@@ -128,7 +154,7 @@ export function PaletteSidebar() {
           <button
             type="button"
             onClick={() => quickAddNode('sink')}
-            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            className="flex flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 text-[10px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
             style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
           >
             <ArrowDownToLine className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
@@ -137,7 +163,7 @@ export function PaletteSidebar() {
           <button
             type="button"
             onClick={() => quickAddNode('splitter')}
-            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            className="flex flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 text-[10px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
             style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
           >
             <GitFork className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
@@ -145,8 +171,17 @@ export function PaletteSidebar() {
           </button>
           <button
             type="button"
+            onClick={() => quickAddNode('priority_splitter')}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 text-[10px] font-semibold hover:border-emerald-500 cursor-pointer"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <GitFork className="w-3.5 h-3.5 text-emerald-500" />
+            Pri-Spl
+          </button>
+          <button
+            type="button"
             onClick={() => quickAddNode('merger')}
-            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            className="flex flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 text-[10px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
             style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
           >
             <GitMerge className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
@@ -155,7 +190,7 @@ export function PaletteSidebar() {
           <button
             type="button"
             onClick={() => quickAddNode('priority_merger')}
-            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-emerald-500 cursor-pointer"
+            className="flex flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 text-[10px] font-semibold hover:border-emerald-500 cursor-pointer"
             style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
           >
             <GitMerge className="w-3.5 h-3.5 text-emerald-500" />
@@ -164,11 +199,20 @@ export function PaletteSidebar() {
           <button
             type="button"
             onClick={() => quickAddNode('subgraph')}
-            className="flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            className="flex flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 text-[10px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
             style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
           >
             <Layers className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
             Outpost
+          </button>
+          <button
+            type="button"
+            onClick={() => quickAddNode('note')}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 text-[10px] font-semibold hover:border-amber-400 cursor-pointer"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <StickyNote className="w-3.5 h-3.5 text-amber-400" />
+            Note
           </button>
         </div>
       </div>

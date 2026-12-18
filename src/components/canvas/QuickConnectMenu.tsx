@@ -30,7 +30,14 @@ interface QuickConnectMenuProps {
   allowAlternates: boolean;
   onSelectRecipe: (recipe: ProfileRecipe, suggestedCount: number) => void;
   onSelectQuickNode: (
-    kind: 'source' | 'sink_storage' | 'sink_awesome' | 'splitter' | 'merger' | 'priority_merger'
+    kind:
+      | 'source'
+      | 'sink_storage'
+      | 'sink_awesome'
+      | 'splitter'
+      | 'priority_splitter'
+      | 'merger'
+      | 'priority_merger'
   ) => void;
   onClose: () => void;
 }
@@ -226,6 +233,15 @@ export function QuickConnectMenu({
           >
             <GitFork className="w-3 h-3 text-[var(--theme-primary)]" />
             Splitter
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectQuickNode('priority_splitter')}
+            className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold hover:border-emerald-500 cursor-pointer"
+            style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+          >
+            <GitFork className="w-3 h-3 text-emerald-500" />
+            Pri-Split
           </button>
           <button
             type="button"

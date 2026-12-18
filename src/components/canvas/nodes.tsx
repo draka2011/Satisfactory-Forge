@@ -12,6 +12,7 @@ import {
   Layers,
   ShieldAlert,
   Sparkles,
+  StickyNote,
   Trash2,
   Zap,
 } from 'lucide-react';
@@ -19,7 +20,9 @@ import type {
   FactoryNode,
   MachineNode,
   MergerNode,
+  NoteNode,
   PriorityMergerNode,
+  PrioritySplitterNode,
   SinkNode,
   SourceNode,
   SplitterNode,
@@ -142,7 +145,18 @@ export const MachineNodeView = React.memo(function MachineNodeView({
       {/* Metrics Bar */}
       <div className="flex items-center justify-between gap-2 px-2.5 py-1 text-[10px] border-b border-[var(--theme-border)]/60">
         <span className="font-semibold">
-          {node.machineCount}× @ {Math.round(node.overclock * 100)}%
+          {node.autoScale && solved?.computedMachineCount !== undefined ? (
+            <>
+              <span className="text-[var(--theme-accent)] font-bold">
+                {snapRational(solved.computedMachineCount).formatted}× AUTO
+              </span>{' '}
+              @ {Math.round(node.overclock * 100)}%
+            </>
+          ) : (
+            <>
+              {snapRational(node.machineCount).formatted}× @ {Math.round(node.overclock * 100)}%
+            </>
+          )}
         </span>
         <div className="flex items-center gap-1.5">
           {node.somersloops > 0 && (
@@ -362,14 +376,19 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
   data,
   selected,
 }: NodeProps<FactoryFlowNode>) {
-  const node = data.factoryNode as SplitterNode | MergerNode | PriorityMergerNode;
+  const node = data.factoryNode as
+    | SplitterNode
+    | PrioritySplitterNode
+    | MergerNode
+    | PriorityMergerNode;
   const totalFlow = Object.values(data.solved?.inputRates ?? {}).reduce((a, b) => a + b, 0);
   const isSplitter = node.kind === 'splitter';
-  const isPriority = node.kind === 'priority_merger';
+  const isPrioritySplitter = node.kind === 'priority_splitter';
+  const isPriorityMerger = node.kind === 'priority_merger';
 
   return (
     <div
-      className={`min-w-[148px] rounded-lg border shadow-md px-2.5 py-2 ${statusRingClass(
+      className={`min-w-[152px] rounded-lg border shadow-md px-2.5 py-2 ${statusRingClass(
         data.solved?.status
       )} ${selected ? 'ring-2 ring-[var(--theme-primary)]' : ''}`}
       style={{ backgroundColor: 'var(--theme-surface)', color: 'var(--theme-text)' }}
@@ -381,7 +400,23 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
           <Handle type="source" position={Position.Right} id="out-1" style={{ top: '50%', background: 'var(--theme-primary)' }} />
           <Handle type="source" position={Position.Right} id="out-2" style={{ top: '76%', background: 'var(--theme-primary)' }} />
         </>
-      ) : isPriority ? (
+      ) : isPrioritySplitter ? (
+        <>
+          <Handle type="target" position={Position.Left} id="in-0" style={{ background: 'var(--theme-primary)' }} />
+          <Handle
+            type="source"
+            position={Position.Right}
+            id="out-priority"
+            style={{ top: '30%', background: '#10b981' }}
+          />
+          <Handle
+            type="source"
+            position={Position.Right}
+            id="out-overflow"
+            style={{ top: '72%', background: '#f59e0b' }}
+          />
+        </>
+      ) : isPriorityMerger ? (
         <>
           <Handle
             type="target"
@@ -407,17 +442,29 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
       )}
 
       <div className="flex items-center gap-2">
-        {isSplitter ? (
-          <GitFork className="w-4 h-4 text-[var(--theme-primary)] shrink-0" />
+        {isSplitter || isPrioritySplitter ? (
+          <GitFork
+            className={`w-4 h-4 shrink-0 ${
+              isPrioritySplitter ? 'text-emerald-500' : 'text-[var(--theme-primary)]'
+            }`}
+          />
         ) : (
           <GitMerge
-            className={`w-4 h-4 shrink-0 ${isPriority ? 'text-emerald-500' : 'text-[var(--theme-accent)]'}`}
+            className={`w-4 h-4 shrink-0 ${
+              isPriorityMerger ? 'text-emerald-500' : 'text-[var(--theme-accent)]'
+            }`}
           />
         )}
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold truncate">
             {node.label ||
-              (isSplitter ? 'Splitter' : isPriority ? 'Priority Merger' : 'Merger')}
+              (isSplitter
+                ? 'Splitter'
+                : isPrioritySplitter
+                  ? 'Priority Splitter'
+                  : isPriorityMerger
+                    ? 'Priority Merger'
+                    : 'Merger')}
           </div>
           <div className="text-[10px] font-mono text-[var(--theme-text-muted)]">
             {snapRational(totalFlow).formatted}/min
@@ -425,15 +472,29 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
         </div>
       </div>
 
-      {isPriority && (
+      {isPriorityMerger && (
         <div className="mt-1 flex justify-between text-[9px] font-semibold">
           <span className="text-emerald-500">PRI ↑</span>
           <span className="text-[var(--theme-text-muted)]">SEC ↓</span>
         </div>
       )}
+      {isPrioritySplitter && (
+        <div className="mt-1 flex justify-between text-[9px] font-semibold">
+          <span className="text-emerald-500">PRI ↑</span>
+          <span className="text-amber-500">OVF ↓</span>
+        </div>
+      )}
     </div>
   );
 });
+
+const OUTPOST_COLOR_MAP: Record<string, string> = {
+  emerald: '#10b981',
+  sky: '#0ea5e9',
+  amber: '#f59e0b',
+  violet: '#8b5cf6',
+  rose: '#f43f5e',
+};
 
 export const SubGraphNodeView = React.memo(function SubGraphNodeView({
   data,
@@ -441,6 +502,7 @@ export const SubGraphNodeView = React.memo(function SubGraphNodeView({
 }: NodeProps<FactoryFlowNode>) {
   const node = data.factoryNode as SubGraphNode;
   const { profile, solved, onEnterSubGraph } = data;
+  const accentColor = (node.color && OUTPOST_COLOR_MAP[node.color]) || 'var(--theme-primary)';
 
   return (
     <div
@@ -451,6 +513,7 @@ export const SubGraphNodeView = React.memo(function SubGraphNodeView({
       style={{
         backgroundColor: 'var(--theme-surface-alt)',
         color: 'var(--theme-text)',
+        borderColor: node.color && OUTPOST_COLOR_MAP[node.color] ? accentColor : undefined,
       }}
     >
       {/* Header */}
@@ -459,9 +522,10 @@ export const SubGraphNodeView = React.memo(function SubGraphNodeView({
         style={{
           backgroundColor: 'var(--theme-surface)',
           borderColor: 'var(--theme-border)',
+          borderTop: `3px solid ${accentColor}`,
         }}
       >
-        <Layers className="w-4 h-4 text-[var(--theme-primary)] shrink-0" />
+        <Layers className="w-4 h-4 shrink-0" style={{ color: accentColor }} />
         <div className="min-w-0 flex-1">
           <div className="text-xs font-bold font-display truncate">{node.label}</div>
           <div className="text-[10px] text-[var(--theme-text-muted)]">
@@ -536,12 +600,44 @@ export const SubGraphNodeView = React.memo(function SubGraphNodeView({
   );
 });
 
+export const NoteNodeView = React.memo(function NoteNodeView({
+  data,
+  selected,
+}: NodeProps<FactoryFlowNode>) {
+  const node = data.factoryNode as NoteNode;
+  const accentColor = (node.color && OUTPOST_COLOR_MAP[node.color]) || '#f59e0b';
+
+  return (
+    <div
+      className={`min-w-[180px] max-w-[280px] rounded-lg border shadow-md p-2.5 ${
+        selected ? 'ring-2 ring-[var(--theme-primary)]' : ''
+      }`}
+      style={{
+        backgroundColor: 'var(--theme-surface)',
+        borderColor: accentColor,
+        borderLeftWidth: 4,
+        color: 'var(--theme-text)',
+      }}
+    >
+      <div className="flex items-center gap-1.5 mb-1">
+        <StickyNote className="w-3.5 h-3.5 shrink-0" style={{ color: accentColor }} />
+        <span className="text-xs font-bold truncate">{node.title || 'Factory Note'}</span>
+      </div>
+      <div className="text-[11px] whitespace-pre-wrap leading-snug text-[var(--theme-text-muted)]">
+        {node.text || 'Click to edit note…'}
+      </div>
+    </div>
+  );
+});
+
 export const factoryNodeTypes = {
   machine: MachineNodeView,
   source: SourceNodeView,
   sink: SinkNodeView,
   splitter: LogisticsNodeView,
+  priority_splitter: LogisticsNodeView,
   merger: LogisticsNodeView,
   priority_merger: LogisticsNodeView,
   subgraph: SubGraphNodeView,
+  note: NoteNodeView,
 };

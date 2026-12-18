@@ -15,6 +15,7 @@ export interface FlowEdgeData extends Record<string, unknown> {
   item?: ProfileItem;
   solved?: SolvedEdgeState;
   priority?: 'primary' | 'secondary';
+  rateLimitPerMin?: number;
   onInspectEdge?: (edgeId: string) => void;
 }
 
@@ -114,6 +115,11 @@ export const FlowEdge = React.memo(function FlowEdge({
               <img src={item.icon} alt="" className="w-3.5 h-3.5 rounded-sm object-contain shrink-0" />
             )}
             <span>{rateText}</span>
+            {data?.rateLimitPerMin !== undefined && (
+              <span className="ml-0.5 rounded bg-sky-500/25 text-sky-300 px-1 text-[9px] font-bold">
+                ≤{data.rateLimitPerMin}
+              </span>
+            )}
             {exceedsLogistics && solved && (
               <span className="ml-0.5 rounded bg-black/25 px-1 text-[9px] font-bold">
                 {solved.requiredLines}×

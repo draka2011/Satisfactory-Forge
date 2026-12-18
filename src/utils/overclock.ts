@@ -78,3 +78,35 @@ export function computeMachinesAt100ForTargetOutput(
   const exactCount = Math.max(0.01, Math.round((targetRatePerMin / base100) * 10000) / 10000);
   return { machineCount: exactCount, overclock: 1.0 };
 }
+
+/**
+ * Rounds fractional machineCount up to whole physical machines and underclocks them evenly
+ * to keep the exact same total throughput at lower total MW (via overclock^1.3219).
+ * Example: 2.4× @ 100% -> 3× @ 80%.
+ */
+export function roundUpAndUnderclock(
+  machineCount: number,
+  overclock: number
+): { machineCount: number; overclock: number } {
+  const totalSpeed = Math.max(0.01, (machineCount || 1) * (overclock || 1));
+  const minMachinesAt100 = Math.max(1, Math.ceil(totalSpeed - 1e-6));
+  const newOc = Math.max(
+    MIN_OVERCLOCK,
+    Math.min(MAX_OVERCLOCK, totalSpeed / minMachinesAt100)
+  );
+  return {
+    machineCount: minMachinesAt100,
+    overclock: Math.round(newOc * 1_000_000) / 1_000_000,
+  };
+}
+
+/**
+ * Satisfactory Power Shard count required per machine at a given overclock multiplier.
+ */
+export function powerShardsPerMachine(overclock: number): number {
+  if (overclock <= 1.0 + 1e-6) return 0;
+  if (overclock <= 1.5 + 1e-6) return 1;
+  if (overclock <= 2.0 + 1e-6) return 2;
+  return 3;
+}
+

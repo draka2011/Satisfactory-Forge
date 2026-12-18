@@ -64,6 +64,8 @@ export interface ProfileRecipe {
   powerMinMW?: number;
   powerMaxMW?: number;
   powerGeneratedMW?: number;
+  /** Optional grid-wide power generation boost percentage (e.g. 10 or 30 for Alien Power Augmenter). */
+  powerBoostPercent?: number;
   unlockedBy?: string;
 }
 

@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import {
   AlertOctagon,
   Download,
+  LayoutGrid,
   Redo2,
   Sparkles,
   Trash2,
@@ -40,6 +41,7 @@ export function TopBar() {
   const importDocument = useFactoryStore((s) => s.importDocument);
   const clearCanvas = useFactoryStore((s) => s.clearCanvas);
   const loadDeadlockDemo = useFactoryStore((s) => s.loadDeadlockDemo);
+  const autoLayoutActiveScope = useFactoryStore((s) => s.autoLayoutActiveScope);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -196,6 +198,15 @@ export function TopBar() {
         >
           <AlertOctagon className="w-3.5 h-3.5" />
           <span className="hidden xl:inline">Deadlock Demo</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={autoLayoutActiveScope}
+          className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
+          title="Auto-Arrange Canvas Layout (Dagre)"
+        >
+          <LayoutGrid className="w-4 h-4" />
         </button>
 
         <div className="h-5 w-px bg-[var(--theme-border)] mx-0.5" />

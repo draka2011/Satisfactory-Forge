@@ -4,6 +4,7 @@ import type {
   MachineNode,
   MergerNode,
   PriorityMergerNode,
+  PrioritySplitterNode,
   SinkNode,
   SourceNode,
   SplitterNode,
@@ -12,6 +13,8 @@ import type { ModProfile, ProfileMachine, ProfileRecipe } from '../types/profile
 import type {
   BomEntry,
   EdgeDiagnostic,
+  FactoryIoSummary,
+  MachineSummaryEntry,
   PowerSummary,
   SccSummary,
   SolvedEdgeState,
@@ -19,6 +22,7 @@ import type {
   SolverOptions,
   SolverResult,
 } from '../types/solver';
+import { powerShardsPerMachine } from '../utils/overclock';
 import { flattenFactoryGraph, type FlatEdge, type FlatLeafNode } from './flatten';
 import { getHighsInstance } from './highsLoader';
 import { snapRational } from './rational';
@@ -123,8 +127,13 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
       if (isForcedZero) {
         bounds.push(` 0 <= ${v} <= 0`);
       } else {
-        bounds.push(` 0 <= ${v} <= 1`);
-        objTerms.push(`+ 1000 ${v}`);
+        const recipe = ctx.profile.recipes[node.recipeId];
+        // Auto-scale machines can scale freely up to 500x (except 0-input recipes which stay bounded by 1x)
+        const allowUnconstrained =
+          Boolean(node.autoScale) && Boolean(recipe && recipe.inputs.length > 0);
+        const upper = allowUnconstrained ? 500 : 1;
+        bounds.push(` 0 <= ${v} <= ${upper}`);
+        objTerms.push(`+ ${allowUnconstrained ? '100' : '1000'} ${v}`);
       }
     }
   }
@@ -132,34 +141,52 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
   for (const edge of ctx.edges) {
     const v = `f${fIdx++}`;
     edgeVar.set(edge.id, v);
+    const sourceNode = ctx.leafNodes.get(edge.source);
     const targetNode = ctx.leafNodes.get(edge.target);
 
     if (ctx.forcedZeroEdges.has(edge.id)) {
       bounds.push(` 0 <= ${v} <= 0`);
-    } else if (ctx.edgeUpperCaps.has(edge.id)) {
-      const cap = Math.max(0, ctx.edgeUpperCaps.get(edge.id)!);
-      bounds.push(` 0 <= ${v} <= ${fmtCoeff(cap)}`);
     } else {
-      bounds.push(` 0 <= ${v}`);
+      const fairCap = ctx.edgeUpperCaps.get(edge.id);
+      const valveCap =
+        edge.rateLimitPerMin !== undefined && Number.isFinite(edge.rateLimitPerMin)
+          ? Math.max(0, edge.rateLimitPerMin)
+          : undefined;
+      let upperCap: number | undefined;
+      if (fairCap !== undefined && valveCap !== undefined) {
+        upperCap = Math.min(fairCap, valveCap);
+      } else {
+        upperCap = fairCap ?? valveCap;
+      }
+
+      if (upperCap !== undefined) {
+        bounds.push(` 0 <= ${v} <= ${fmtCoeff(Math.max(0, upperCap))}`);
+      } else {
+        bounds.push(` 0 <= ${v}`);
+      }
     }
 
-    // Objective weights for priority mergers, overflow sinks, and pure logistics flow
-    if (targetNode?.kind === 'priority_merger') {
+    // Objective weights for priority splitters, priority mergers, overflow sinks, and pure logistics flow
+    let weight = 0.01;
+    if (sourceNode?.kind === 'priority_splitter') {
+      const ps = sourceNode as PrioritySplitterNode;
+      const isPrimaryOut =
+        edge.priority === 'primary' ||
+        edge.sourceHandle === 'out-priority' ||
+        (ps.priorityEdgeId !== undefined && ps.priorityEdgeId === edge.id);
+      weight = isPrimaryOut ? 0.5 : 0.02;
+    } else if (targetNode?.kind === 'priority_merger') {
       const pm = targetNode as PriorityMergerNode;
-      const isPrimary =
+      const isPrimaryIn =
         edge.priority === 'primary' ||
         edge.targetHandle === 'in-priority' ||
         (pm.priorityEdgeId !== undefined && pm.priorityEdgeId === edge.id);
-      if (isPrimary) {
-        objTerms.push(`+ 0.5 ${v}`);
-      } else {
-        objTerms.push(`- 0.1 ${v}`);
-      }
+      weight = isPrimaryIn ? 0.5 : -0.1;
     } else if (targetNode?.kind === 'sink' && (targetNode as SinkNode).isOverflowSink) {
-      objTerms.push(`- 0.05 ${v}`);
-    } else {
-      objTerms.push(`+ 0.01 ${v}`);
+      weight = -0.05;
     }
+
+    objTerms.push(`${weight >= 0 ? '+' : '-'} ${fmtCoeff(Math.abs(weight))} ${v}`);
   }
 
   if (uIdx === 0 && fIdx === 0) {
@@ -212,6 +239,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
       }
     } else if (
       node.kind === 'splitter' ||
+      node.kind === 'priority_splitter' ||
       node.kind === 'merger' ||
       node.kind === 'priority_merger'
     ) {
@@ -372,7 +400,12 @@ function hasOverflowEscape(
       const tgt = leafNodes.get(e.target);
       if (!tgt) continue;
       if (tgt.kind === 'sink') return true;
-      if (tgt.kind === 'splitter' || tgt.kind === 'merger' || tgt.kind === 'priority_merger') {
+      if (
+        tgt.kind === 'splitter' ||
+        tgt.kind === 'priority_splitter' ||
+        tgt.kind === 'merger' ||
+        tgt.kind === 'priority_merger'
+      ) {
         visited.add(e.target);
         queue.push(e.target);
       }
@@ -408,7 +441,12 @@ function estimateUpstreamPushRate(
     const { outputMult } = getSloopMultipliers(src, machine);
     return getMachineRate(out.amount, recipe.durationSec, src, outputMult);
   }
-  if (src.kind === 'splitter' || src.kind === 'merger' || src.kind === 'priority_merger') {
+  if (
+    src.kind === 'splitter' ||
+    src.kind === 'priority_splitter' ||
+    src.kind === 'merger' ||
+    src.kind === 'priority_merger'
+  ) {
     let sum = 0;
     for (const ie of inEdgesByNode.get(src.id) ?? []) {
       if (ie.itemId === edge.itemId) {
@@ -977,15 +1015,22 @@ export async function solveFactoryGraph(
     };
   }
 
-  // Build SolvedNodeState for all leaf nodes + Power + BOM + Sink Points
+  // Build SolvedNodeState for all leaf nodes + Power + Shards + Augmenters + BOM + MachineSummary + FactoryIO
   const solvedNodes: Record<string, SolvedNodeState> = {};
   const bomTotals = new Map<string, number>();
+  const machineTotals = new Map<string, { exactCount: number; buildCount: number }>();
+  const rawInputTotals = new Map<string, number>();
+  const netOutputTotals = new Map<string, number>();
+  const missingInputTotals = new Map<string, { missingPerMin: number; nodeIds: Set<string> }>();
+
   let consumedMinMW = 0;
   let consumedAvgMW = 0;
   let consumedMaxMW = 0;
   let generatedMW = 0;
+  let powerBoostPercent = 0;
   let boilerGeneratedMW = 0;
   let totalSomersloops = 0;
+  let totalPowerShards = 0;
   let sinkPointsPerMin = 0;
 
   for (const id of allLeafIds) {
@@ -1007,52 +1052,104 @@ export async function solveFactoryGraph(
     const sccId = nodeToScc.get(id);
 
     if (node.kind === 'machine') {
-      const util = globalMachineUtil.get(id) ?? 0;
+      const rawUtil = globalMachineUtil.get(id) ?? 0;
       const recipe = profile.recipes[node.recipeId];
       const machine = recipe ? profile.machines[recipe.machineId] : undefined;
-      const pwr = computeNodePower(node, util, profile);
+
+      // For autoScale machines, effective machineCount scales dynamically by rawUtil and utilization displays as 100% (or 0% if idle)
+      const isAutoScaled = Boolean(node.autoScale) && Boolean(recipe && recipe.inputs.length > 0);
+      const effectiveNode: MachineNode = isAutoScaled
+        ? { ...node, machineCount: Math.max(0, (node.machineCount || 1) * rawUtil) }
+        : node;
+      const util = isAutoScaled ? (rawUtil > EPS ? 1.0 : 0) : rawUtil;
+      const computedMachineCount = isAutoScaled
+        ? Math.round(effectiveNode.machineCount * 10000) / 10000
+        : undefined;
+
+      const pwr = computeNodePower(effectiveNode, util, profile);
 
       consumedMinMW += pwr.consumed.min;
       consumedAvgMW += pwr.consumed.avg;
       consumedMaxMW += pwr.consumed.max;
       generatedMW += pwr.generated;
+      if (recipe?.powerBoostPercent && util > EPS) {
+        powerBoostPercent += recipe.powerBoostPercent * (effectiveNode.machineCount || 1) * util;
+      }
       if (machine?.category === 'boiler') {
         boilerGeneratedMW += pwr.generated;
       }
       totalSomersloops += pwr.sloopInserted;
 
-      // BOM accumulation (ceil machine count for building materials)
+      // Machine summary, Power Shards, and BOM accumulation
       if (machine) {
-        const buildQty = Math.max(1, Math.ceil(node.machineCount || 1));
+        const exactCount = Math.max(0, effectiveNode.machineCount);
+        const buildQty = exactCount > EPS ? Math.max(1, Math.ceil(exactCount - 1e-6)) : 0;
+        const prev = machineTotals.get(machine.id) ?? { exactCount: 0, buildCount: 0 };
+        machineTotals.set(machine.id, {
+          exactCount: prev.exactCount + exactCount,
+          buildCount: prev.buildCount + buildQty,
+        });
+        totalPowerShards += powerShardsPerMachine(effectiveNode.overclock) * buildQty;
         for (const c of machine.buildCost) {
           bomTotals.set(c.itemId, (bomTotals.get(c.itemId) ?? 0) + c.amount * buildQty);
         }
       }
 
-      // Compute terminal outputs if machine has no connected outputs
+      // Compute terminal outputs if machine has no connected outputs, and track Factory I/O
       if (recipe && machine && outEdges.length === 0) {
         for (const o of recipe.outputs) {
-          const r = getMachineRate(o.amount, recipe.durationSec, node, pwr.sloopOut) * util;
+          const r = getMachineRate(o.amount, recipe.durationSec, effectiveNode, pwr.sloopOut) * util;
           outputRates[o.itemId] = (outputRates[o.itemId] ?? 0) + r;
+          if (r > EPS) {
+            netOutputTotals.set(o.itemId, (netOutputTotals.get(o.itemId) ?? 0) + r);
+          }
+        }
+      }
+      // Extraction machines with 0 inputs count as raw factory inputs
+      if (recipe && machine && machine.category === 'extraction' && recipe.inputs.length === 0) {
+        for (const [itemId, rate] of Object.entries(outputRates)) {
+          if (rate > EPS) {
+            rawInputTotals.set(itemId, (rawInputTotals.get(itemId) ?? 0) + rate);
+          }
+        }
+      }
+
+      // Track Missing / Unconnected Inputs on fixed machines
+      if (recipe && !isAutoScaled) {
+        for (const inp of recipe.inputs) {
+          const req = getMachineRate(inp.amount, recipe.durationSec, node, 1);
+          const got = inputRates[inp.itemId] ?? 0;
+          if (req - got > 1e-3) {
+            const entry = missingInputTotals.get(inp.itemId) ?? {
+              missingPerMin: 0,
+              nodeIds: new Set<string>(),
+            };
+            entry.missingPerMin += req - got;
+            entry.nodeIds.add(id);
+            missingInputTotals.set(inp.itemId, entry);
+          }
         }
       }
 
       let status: SolvedNodeState['status'] = 'ok';
       if (sccId !== undefined && deadlocksByScc.has(sccId)) {
         status = 'deadlocked';
-      } else if (util < 1 - 1e-4) {
+      } else if (!isAutoScaled && util < 1 - 1e-4) {
         const diag = machineDiagnosis.get(id);
         if (diag && diag.backedUpItems.size > 0) status = 'backed_up';
         else if (diag && diag.starvedItems.size > 0) status = 'starved';
         else if (util <= EPS) status = 'idle';
         else status = 'starved';
+      } else if (isAutoScaled && rawUtil <= EPS) {
+        status = 'idle';
       }
 
       solvedNodes[id] = {
         nodeId: id,
         utilization: util,
         utilizationRational: snapRational(util),
-        effectiveSpeed: (node.machineCount || 1) * (node.overclock || 1) * util,
+        effectiveSpeed: (effectiveNode.machineCount || 0) * (effectiveNode.overclock || 1) * util,
+        ...(computedMachineCount !== undefined ? { computedMachineCount } : {}),
         somersloopOutputMultiplier: pwr.sloopOut,
         somersloopPowerMultiplier: pwr.sloopPow,
         powerConsumedMW: pwr.consumed,
@@ -1078,12 +1175,20 @@ export async function solveFactoryGraph(
         consumedMaxMW += sinkMW;
       }
       if (isAwesome && sinkMachine) {
+        const prev = machineTotals.get(sinkMachine.id) ?? { exactCount: 0, buildCount: 0 };
+        machineTotals.set(sinkMachine.id, {
+          exactCount: prev.exactCount + 1,
+          buildCount: prev.buildCount + 1,
+        });
         for (const c of sinkMachine.buildCost) {
           bomTotals.set(c.itemId, (bomTotals.get(c.itemId) ?? 0) + c.amount);
         }
       }
-      if (isAwesome) {
-        for (const [itemId, rate] of Object.entries(inputRates)) {
+      for (const [itemId, rate] of Object.entries(inputRates)) {
+        if (rate > EPS) {
+          netOutputTotals.set(itemId, (netOutputTotals.get(itemId) ?? 0) + rate);
+        }
+        if (isAwesome) {
           const item = profile.items[itemId];
           if (item?.form === 'solid') {
             sinkPointsPerMin += rate * (item.sinkPoints ?? 0);
@@ -1107,6 +1212,11 @@ export async function solveFactoryGraph(
       };
     } else if (node.kind === 'source') {
       const totalOut = Object.values(outputRates).reduce((a, b) => a + b, 0);
+      for (const [itemId, rate] of Object.entries(outputRates)) {
+        if (rate > EPS) {
+          rawInputTotals.set(itemId, (rawInputTotals.get(itemId) ?? 0) + rate);
+        }
+      }
       const cap = Math.max(EPS, node.ratePerMin || 0);
       const util = Math.min(1, totalOut / cap);
       solvedNodes[id] = {
@@ -1124,7 +1234,7 @@ export async function solveFactoryGraph(
         sccId,
       };
     } else {
-      // splitter, merger, priority_merger
+      // splitter, priority_splitter, merger, priority_merger
       const totalFlow = Object.values(inputRates).reduce((a, b) => a + b, 0);
       const isDeadlocked = sccId !== undefined && deadlocksByScc.has(sccId);
       solvedNodes[id] = {
@@ -1231,19 +1341,47 @@ export async function solveFactoryGraph(
     };
   });
 
+  const boostedGeneratedMW = generatedMW * (1 + powerBoostPercent / 100);
   const power: PowerSummary = {
     consumedMinMW,
     consumedAvgMW,
     consumedMaxMW,
     generatedMW,
+    powerBoostPercent,
+    boostedGeneratedMW,
     boilerGeneratedMW,
-    netAvgMW: generatedMW - consumedAvgMW,
+    netAvgMW: boostedGeneratedMW - consumedAvgMW,
     totalSomersloops,
+    totalPowerShards,
   };
 
   const bom: BomEntry[] = Array.from(bomTotals.entries())
     .map(([itemId, amount]) => ({ itemId, amount }))
     .sort((a, b) => b.amount - a.amount);
+
+  const machineSummary: MachineSummaryEntry[] = Array.from(machineTotals.entries())
+    .map(([machineId, counts]) => ({
+      machineId,
+      exactCount: Math.round(counts.exactCount * 100) / 100,
+      buildCount: counts.buildCount,
+    }))
+    .sort((a, b) => b.buildCount - a.buildCount);
+
+  const factoryIO: FactoryIoSummary = {
+    inputs: Array.from(rawInputTotals.entries())
+      .map(([itemId, ratePerMin]) => ({ itemId, ratePerMin }))
+      .sort((a, b) => b.ratePerMin - a.ratePerMin),
+    outputs: Array.from(netOutputTotals.entries())
+      .map(([itemId, ratePerMin]) => ({ itemId, ratePerMin }))
+      .sort((a, b) => b.ratePerMin - a.ratePerMin),
+    missingInputs: Array.from(missingInputTotals.entries())
+      .map(([itemId, info]) => ({
+        itemId,
+        missingPerMin: info.missingPerMin,
+        nodeIds: Array.from(info.nodeIds),
+      }))
+      .sort((a, b) => b.missingPerMin - a.missingPerMin),
+  };
 
   return {
     solveTimeMs: performance.now() - t0,
@@ -1253,6 +1391,8 @@ export async function solveFactoryGraph(
     sccs: sccSummaries,
     power,
     bom,
+    machineSummary,
+    factoryIO,
     sinkPointsPerMin,
     diagnosticsByEdge,
   };

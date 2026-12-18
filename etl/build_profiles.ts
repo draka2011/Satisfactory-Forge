@@ -48,6 +48,7 @@ interface ExtraRecipeOverride {
   tier: number;
   isAlternate: boolean;
   powerGeneratedMW?: number;
+  powerBoostPercent?: number;
   powerMinMW?: number;
   powerMaxMW?: number;
   inputs: Array<{ itemName: string; amount: number; form?: ItemForm }>;
@@ -803,6 +804,7 @@ function buildProfile(
       ...(extra.powerMinMW !== undefined ? { powerMinMW: extra.powerMinMW } : {}),
       ...(extra.powerMaxMW !== undefined ? { powerMaxMW: extra.powerMaxMW } : {}),
       ...(extra.powerGeneratedMW !== undefined ? { powerGeneratedMW: extra.powerGeneratedMW } : {}),
+      ...(extra.powerBoostPercent !== undefined ? { powerBoostPercent: extra.powerBoostPercent } : {}),
     };
   }
 
