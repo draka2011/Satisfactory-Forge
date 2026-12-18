@@ -5,7 +5,9 @@ import type { FactoryGraph } from '../../types/graph';
 import type { ModProfile, ModProfileId } from '../../types/profile';
 import { solveFactoryGraph } from '../../solver/engine';
 import { compileFactoryLayout } from '../compiler';
-import type { PhysicalFactoryLayout } from '../types';
+import { LayoutSpatialIndex } from '../spatialIndex';
+import { serializeLayoutToSvg } from '../svgExporter';
+import { DEFAULT_LAYOUT_OPTIONS, type PhysicalFactoryLayout } from '../types';
 
 const PUBLIC_DIR = path.resolve(import.meta.dirname, '../../../public');
 
@@ -460,5 +462,33 @@ describe('Physical Factory Layout Compiler', () => {
     expect(layout.bom.fullScaleFoundations).toBeGreaterThan(layout.bom.totalFoundations);
     expect(layout.bom.totalBeltMeters).toBeGreaterThan(50000);
     expectNoBoxOverlaps(layout);
+
+    // Spatial Index viewport query, hit-test, and standalone SVG export verification
+    const idx = new LayoutSpatialIndex(layout);
+    const firstM = layout.machines[0];
+    const hitM = idx.hitTest(firstM.x + firstM.widthM / 2, firstM.y + firstM.heightM / 2, {
+      showLogistics: true,
+      showConduits: true,
+    });
+    expect(hitM?.kind).toBe('machine');
+    if (hitM?.kind === 'machine') {
+      expect(hitM.data.id).toBe(firstM.id);
+    }
+
+    const firstBanner = layout.bankBanners[0];
+    const hitBanner = idx.hitTest(
+      firstBanner.x + firstBanner.widthM / 2,
+      firstBanner.y + firstBanner.heightM / 2,
+      { showLogistics: true, showConduits: true }
+    );
+    expect(hitBanner?.kind).toBe('banner');
+
+    const queried = idx.queryRect(firstM.x - 1, firstM.y - 1, firstM.x + 1, firstM.y + 1);
+    expect(queried.machines.some((m) => m.id === firstM.id)).toBe(true);
+
+    const svg = serializeLayoutToSvg(layout, DEFAULT_LAYOUT_OPTIONS, true, '#f97316');
+    expect(svg.startsWith('<svg ')).toBe(true);
+    expect(svg.endsWith('</svg>')).toBe(true);
+    expect(svg).toContain('Parallel Lanes');
   });
 });

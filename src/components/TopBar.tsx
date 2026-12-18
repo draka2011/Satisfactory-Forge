@@ -12,6 +12,7 @@ import {
   Redo2,
   Route,
   Settings,
+  Smartphone,
   Sparkles,
   Spline,
   Sun,
@@ -24,6 +25,7 @@ import type { ModProfileId } from '../types/profile';
 import type { SavedFactoryDocument } from '../types/graph';
 import { useFactoryStore, type ConnectionStyle } from '../store/factoryStore';
 import { isSfmdDocument } from '../utils/sfmdImporter';
+import { usePwaInstall } from '../utils/pwa';
 
 const GRID_PRESETS = [10, 16, 20, 32, 48] as const;
 
@@ -85,6 +87,7 @@ export function TopBar() {
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { canInstall, promptInstall } = usePwaInstall();
 
   useEffect(() => {
     if (!settingsOpen && !mobileMenuOpen) return;
@@ -619,6 +622,23 @@ export function TopBar() {
           >
             <Trash2 className="w-4 h-4" />
           </button>
+
+          {canInstall && (
+            <button
+              type="button"
+              onClick={() => void promptInstall()}
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-primary)',
+              }}
+              title="Install Satisfactory Forge as an offline app"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span className="hidden 2xl:inline">Install App</span>
+            </button>
+          )}
         </div>
 
         {/* Tablet & Mobile Overflow Tools Menu (< lg) */}
@@ -810,6 +830,19 @@ export function TopBar() {
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Clear All
                 </button>
+                {canInstall && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void promptInstall();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 font-bold text-white cursor-pointer shadow"
+                    style={{ backgroundColor: 'var(--theme-primary)' }}
+                  >
+                    <Smartphone className="w-3.5 h-3.5" /> Install App (Offline)
+                  </button>
+                )}
               </div>
 
               {/* Canvas Settings */}
