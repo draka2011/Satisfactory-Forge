@@ -45,6 +45,8 @@ export interface SinkNode extends BaseFactoryNode {
   itemId?: string;
   /** True when inserted as an overflow sink / relief valve. */
   isOverflowSink?: boolean;
+  /** 'storage' (default, 0 MW target output / fluid drain) vs 'awesome' (30 MW AWESOME Sink + points). */
+  sinkMode?: 'storage' | 'awesome';
   /** Optional throughput cap in items or m³ per minute. */
   rateCapPerMin?: number;
 }

@@ -2730,7 +2730,7 @@
     "uranium_fuel_rod": {
       "id": "uranium_fuel_rod",
       "name": "Uranium Fuel Rod",
-      "form": "solid",
+      "form": "fluid",
       "sinkPoints": 43468,
       "stackSize": 50,
       "icon": "/profiles/sf_plus/icons/item_uranium_fuel_rod.png"
@@ -2882,15 +2882,6 @@
         }
       ],
       "icon": "/profiles/sf_plus/icons/machine_refinery.svg"
-    },
-    "packager": {
-      "id": "packager",
-      "name": "Packager",
-      "category": "production",
-      "powerMW": 10,
-      "somersloopSlots": 0,
-      "buildCost": [],
-      "icon": "/profiles/sf_plus/icons/machine_packager.svg"
     },
     "a_i_fluid_packer": {
       "id": "a_i_fluid_packer",
@@ -3170,7 +3161,24 @@
       "category": "production",
       "powerMW": 45,
       "somersloopSlots": 2,
-      "buildCost": [],
+      "buildCost": [
+        {
+          "itemId": "heavy_modular_frame",
+          "amount": 4
+        },
+        {
+          "itemId": "motor",
+          "amount": 6
+        },
+        {
+          "itemId": "brass_pipes",
+          "amount": 20
+        },
+        {
+          "itemId": "copper_sheet",
+          "amount": 25
+        }
+      ],
       "icon": "/profiles/sf_plus/icons/machine_chemical_reactor.svg"
     },
     "flexible_blast_furnace": {
@@ -19138,6 +19146,36 @@
       ],
       "unlockedBy": "Alternate (MAM/Hard Drive): Theseus' Identity Paradox; MAM (Power Slugs): Universal Paint - Ore Repaiting"
     },
+    "sf_ext_water": {
+      "id": "sf_ext_water",
+      "name": "Extract Water (Water Extractor)",
+      "machineId": "water_extractor",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "water",
+          "amount": 2
+        }
+      ]
+    },
+    "sf_ext_oil": {
+      "id": "sf_ext_oil",
+      "name": "Extract Crude Oil (Oil Extractor)",
+      "machineId": "oil_extractor",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "crude_oil",
+          "amount": 2
+        }
+      ]
+    },
     "sf_boiler_mk1_steam": {
       "id": "sf_boiler_mk1_steam",
       "name": "Steam Boiling (Coal, Mk.1)",
@@ -19162,6 +19200,30 @@
         }
       ]
     },
+    "sf_boiler_mk2_steam": {
+      "id": "sf_boiler_mk2_steam",
+      "name": "High-Output Steam Boiling (Mk.2)",
+      "machineId": "boiler_mk2",
+      "durationSec": 2,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "coal",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 6
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "steam",
+          "amount": 6
+        }
+      ]
+    },
     "sf_steam_turbine_mk1": {
       "id": "sf_steam_turbine_mk1",
       "name": "Steam Turbine Mk.1 Power",
@@ -19177,6 +19239,85 @@
       ],
       "outputs": [],
       "powerGeneratedMW": 100
+    },
+    "sf_steam_turbine_mk2": {
+      "id": "sf_steam_turbine_mk2",
+      "name": "Steam Turbine Mk.2 Power",
+      "machineId": "steam_turbine_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "steam",
+          "amount": 3
+        }
+      ],
+      "outputs": [],
+      "powerGeneratedMW": 300
+    },
+    "sf_wind_turbine_mk1": {
+      "id": "sf_wind_turbine_mk1",
+      "name": "Wind Turbine Mk.1 Harvest",
+      "machineId": "wind_turbine_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 1,
+      "inputs": [],
+      "outputs": [],
+      "powerGeneratedMW": 20
+    },
+    "sf_wind_turbine_mk2": {
+      "id": "sf_wind_turbine_mk2",
+      "name": "Wind Turbine Mk.2 Harvest",
+      "machineId": "wind_turbine_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [],
+      "powerGeneratedMW": 60
+    },
+    "sf_fuel_gen_power": {
+      "id": "sf_fuel_gen_power",
+      "name": "Fuel Power Generation",
+      "machineId": "fuel_powered_generator",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "fuel",
+          "amount": 1
+        }
+      ],
+      "outputs": [],
+      "powerGeneratedMW": 250
+    },
+    "sf_nuclear_uranium": {
+      "id": "sf_nuclear_uranium",
+      "name": "Uranium Nuclear Power",
+      "machineId": "nuclear_power_plant",
+      "durationSec": 300,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "uranium_fuel_rod",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 1200
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "uranium_waste",
+          "amount": 50
+        }
+      ],
+      "powerGeneratedMW": 2500
     }
   },
   "logistics": {

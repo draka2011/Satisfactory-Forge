@@ -158,7 +158,7 @@ export function buildStarterGraph(profile: ModProfile): FactoryGraph {
       id: 'starter_e1',
       source: 'starter_src',
       target: 'starter_m1',
-      sourceHandle: `out-${rawItem}`,
+      sourceHandle: 'out-source',
       targetHandle: `in-${rawItem}`,
       itemId: rawItem,
     },
@@ -197,7 +197,7 @@ export function buildStarterGraph(profile: ModProfile): FactoryGraph {
         source: 'starter_m2',
         target: 'starter_sink',
         sourceHandle: `out-${outItem}`,
-        targetHandle: `in-${outItem}`,
+        targetHandle: 'in-sink',
         itemId: outItem,
       }
     );
@@ -213,7 +213,7 @@ export function buildStarterGraph(profile: ModProfile): FactoryGraph {
       source: 'starter_m1',
       target: 'starter_sink',
       sourceHandle: `out-${midItem}`,
-      targetHandle: `in-${midItem}`,
+      targetHandle: 'in-sink',
       itemId: midItem,
     });
   }
@@ -457,10 +457,18 @@ interface FactoryStoreState {
   selectNode: (id: string | null) => void;
   selectEdge: (id: string | null) => void;
 
-  // Sub-Graph Navigation
+  // Sub-Graph Navigation & Manual Port Editing
   enterSubGraph: (subGraphId: string) => void;
   navigateToBreadcrumb: (depth: number) => void;
   wrapNodesInSubGraph: (nodeIds: string[], label: string) => void;
+  exposePortOnCurrentSubGraph: (
+    direction: 'input' | 'output',
+    internalNodeId: string,
+    itemId: string,
+    label: string,
+    internalHandleId?: string
+  ) => void;
+  removeSubGraphPort: (subGraphId: string, portId: string) => void;
 
   // Graph Mutations (with Undo/Redo)
   commitGraph: (nextGraph: FactoryGraph) => void;
@@ -711,6 +719,51 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       }, true);
     },
 
+    exposePortOnCurrentSubGraph: (direction, internalNodeId, itemId, label, internalHandleId) => {
+      const path = get().activeSubGraphPath;
+      if (path.length === 0) return;
+      const parentPath = path.slice(0, -1);
+      const currentSgId = path[path.length - 1];
+      const newPort: SubGraphPort = {
+        id: genId(direction === 'input' ? 'inport' : 'outport'),
+        label,
+        itemId,
+        internalNodeId,
+        internalHandleId,
+      };
+      const nextGraph = updateScopeAtPath(get().graph, parentPath, (parentScope) => ({
+        ...parentScope,
+        nodes: parentScope.nodes.map((n) => {
+          if (n.kind !== 'subgraph' || n.id !== currentSgId) return n;
+          return direction === 'input'
+            ? { ...n, inputPorts: [...n.inputPorts, newPort] }
+            : { ...n, outputPorts: [...n.outputPorts, newPort] };
+        }),
+      }));
+      get().commitGraph(nextGraph);
+    },
+
+    removeSubGraphPort: (subGraphId, portId) => {
+      get().updateActiveScope(
+        (scope) => ({
+          nodes: scope.nodes.map((n) => {
+            if (n.kind !== 'subgraph' || n.id !== subGraphId) return n;
+            return {
+              ...n,
+              inputPorts: n.inputPorts.filter((p) => p.id !== portId),
+              outputPorts: n.outputPorts.filter((p) => p.id !== portId),
+            };
+          }),
+          edges: scope.edges.filter(
+            (e) =>
+              !(e.target === subGraphId && e.targetHandle === portId) &&
+              !(e.source === subGraphId && e.sourceHandle === portId)
+          ),
+        }),
+        true
+      );
+    },
+
     commitGraph: (nextGraph) => {
       set((s) => ({
         past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
@@ -762,15 +815,27 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     updateNode: (nodeId, patch) => {
-      get().updateActiveScope(
-        (scope) => ({
-          ...scope,
+      get().updateActiveScope((scope) => {
+        const target = scope.nodes.find((n) => n.id === nodeId);
+        const newSourceItemId =
+          target?.kind === 'source' && 'itemId' in patch && typeof patch.itemId === 'string'
+            ? patch.itemId
+            : null;
+
+        return {
           nodes: scope.nodes.map((n) =>
             n.id === nodeId ? ({ ...n, ...patch } as FactoryNode) : n
           ),
-        }),
-        true
-      );
+          // H1 Fix: Sync outgoing edges' itemId & stable handle whenever a SourceNode's itemId changes
+          edges: newSourceItemId
+            ? scope.edges.map((e) =>
+                e.source === nodeId
+                  ? { ...e, itemId: newSourceItemId, sourceHandle: 'out-source' }
+                  : e
+              )
+            : scope.edges,
+        };
+      }, true);
     },
 
     deleteNode: (nodeId) => {
@@ -787,21 +852,14 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     addEdge: (edge) => {
-      get().updateActiveScope((scope) => {
-        const exists = scope.edges.some(
-          (e) =>
-            e.source === edge.source &&
-            e.target === edge.target &&
-            e.itemId === edge.itemId &&
-            e.sourceHandle === edge.sourceHandle &&
-            e.targetHandle === edge.targetHandle
-        );
-        if (exists) return scope;
-        return {
+      if (edge.source === edge.target && edge.sourceHandle === edge.targetHandle) return;
+      get().updateActiveScope(
+        (scope) => ({
           ...scope,
           edges: [...scope.edges, edge],
-        };
-      }, true);
+        }),
+        true
+      );
     },
 
     deleteEdge: (edgeId) => {
@@ -826,18 +884,21 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
             : 40;
 
         if (wrapAsSubGraphLabel) {
-          // Expose inputs from any source-less inputs or outputs from terminal nodes
+          // H3 Fix: Replace terminal target Sinks with exposed outputPorts (removing internal target Sinks
+          // so external belts connected to the Outpost outputPort never double-split into an internal Sink!)
           const outputPorts: SubGraphPort[] = [];
           const inputPorts: SubGraphPort[] = [];
-          const sinkNodes = fragment.nodes.filter((n) => n.kind === 'sink');
-          for (const sk of sinkNodes) {
-            if (sk.kind === 'sink' && sk.itemId) {
-              const incoming = fragment.edges.find((e) => e.target === sk.id);
+          const removedTargetSinkIds = new Set<string>();
+
+          for (const n of fragment.nodes) {
+            if (n.kind === 'sink' && !n.isOverflowSink && n.itemId) {
+              const incoming = fragment.edges.find((e) => e.target === n.id);
               if (incoming) {
+                removedTargetSinkIds.add(n.id);
                 outputPorts.push({
                   id: genId('outport'),
-                  label: get().profile?.items[sk.itemId]?.name ?? sk.itemId,
-                  itemId: sk.itemId,
+                  label: get().profile?.items[n.itemId]?.name ?? n.itemId,
+                  itemId: n.itemId,
                   internalNodeId: incoming.source,
                   internalHandleId: incoming.sourceHandle,
                 });
@@ -845,13 +906,18 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
             }
           }
 
+          const cleanedInnerNodes = fragment.nodes.filter((n) => !removedTargetSinkIds.has(n.id));
+          const cleanedInnerEdges = fragment.edges.filter(
+            (e) => !removedTargetSinkIds.has(e.target) && !removedTargetSinkIds.has(e.source)
+          );
+
           const sg: SubGraphNode = {
             id: genId('wizard_sg'),
             kind: 'subgraph',
             label: wrapAsSubGraphLabel,
             position: { x: offsetX + 180, y: maxY },
-            nodes: fragment.nodes,
-            edges: fragment.edges,
+            nodes: cleanedInnerNodes,
+            edges: cleanedInnerEdges,
             inputPorts,
             outputPorts,
           };

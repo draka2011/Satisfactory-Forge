@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import {
   AlertTriangle,
+  ArrowRightLeft,
   Flame,
   Layers,
   Package,
@@ -8,6 +9,7 @@ import {
   Sliders,
   Sparkles,
   Trash2,
+  X,
   Zap,
 } from 'lucide-react';
 import type { MachineNode, SinkNode, SourceNode, SubGraphNode } from '../../types/graph';
@@ -25,6 +27,8 @@ export function LedgerDrawer() {
   const deleteNode = useFactoryStore((s) => s.deleteNode);
   const enterSubGraph = useFactoryStore((s) => s.enterSubGraph);
   const selectEdge = useFactoryStore((s) => s.selectEdge);
+  const exposePortOnCurrentSubGraph = useFactoryStore((s) => s.exposePortOnCurrentSubGraph);
+  const removeSubGraphPort = useFactoryStore((s) => s.removeSubGraphPort);
 
   const scope = useMemo(() => getScopeAtPath(graph, activePath), [graph, activePath]);
   const selectedNode = useMemo(
@@ -209,6 +213,41 @@ export function LedgerDrawer() {
             const skNode = selectedNode as SinkNode;
             return (
               <div className="space-y-2 text-xs">
+                <label className="block space-y-1">
+                  <span className="text-[11px] text-[var(--theme-text-muted)]">Label</span>
+                  <input
+                    type="text"
+                    value={skNode.label ?? ''}
+                    placeholder={skNode.sinkMode === 'awesome' ? 'AWESOME Sink' : 'Target / Storage'}
+                    onChange={(e) => updateNode(skNode.id, { label: e.target.value || undefined })}
+                    className="w-full rounded border px-2 py-1 text-xs"
+                    style={{
+                      backgroundColor: 'var(--theme-bg)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] text-[var(--theme-text-muted)]">Endpoint Mode</span>
+                  <select
+                    value={skNode.sinkMode ?? 'storage'}
+                    onChange={(e) =>
+                      updateNode(skNode.id, {
+                        sinkMode: e.target.value as 'storage' | 'awesome',
+                      })
+                    }
+                    className="w-full rounded border px-2 py-1 text-xs"
+                    style={{
+                      backgroundColor: 'var(--theme-bg)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  >
+                    <option value="storage">Target Output / Fluid Drain (0 MW)</option>
+                    <option value="awesome">AWESOME Sink / Tribute Altar (30 MW + Points)</option>
+                  </select>
+                </label>
+
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -216,7 +255,7 @@ export function LedgerDrawer() {
                     onChange={(e) => updateNode(skNode.id, { isOverflowSink: e.target.checked })}
                     className="accent-[var(--theme-primary)]"
                   />
-                  <span>Treat as Overflow Sink (only drains excess)</span>
+                  <span>Overflow only (drains excess after regular consumers)</span>
                 </label>
               </div>
             );
@@ -239,6 +278,41 @@ export function LedgerDrawer() {
                     }}
                   />
                 </label>
+
+                {(sgNode.inputPorts.length > 0 || sgNode.outputPorts.length > 0) && (
+                  <div className="space-y-1 pt-1">
+                    <div className="text-[10px] font-bold uppercase text-[var(--theme-text-muted)]">
+                      Boundary Ports
+                    </div>
+                    {sgNode.inputPorts.map((p) => (
+                      <div key={p.id} className="flex items-center justify-between text-[11px] rounded border px-2 py-0.5 border-[var(--theme-border)]">
+                        <span className="truncate">IN: {p.label}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeSubGraphPort(sgNode.id, p.id)}
+                          className="p-0.5 text-red-400 hover:bg-red-500/20 rounded cursor-pointer"
+                          title="Remove Input Port"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                    {sgNode.outputPorts.map((p) => (
+                      <div key={p.id} className="flex items-center justify-between text-[11px] rounded border px-2 py-0.5 border-[var(--theme-border)]">
+                        <span className="truncate">OUT: {p.label}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeSubGraphPort(sgNode.id, p.id)}
+                          className="p-0.5 text-red-400 hover:bg-red-500/20 rounded cursor-pointer"
+                          title="Remove Output Port"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <button
                   type="button"
                   onClick={() => enterSubGraph(sgNode.id)}
@@ -247,6 +321,67 @@ export function LedgerDrawer() {
                 >
                   <Layers className="w-3.5 h-3.5" /> Open Outpost Sub-Graph
                 </button>
+              </div>
+            );
+          })()}
+
+          {/* L1: Expose internal node ports onto parent Sub-Graph when drilled down inside an Outpost */}
+          {activePath.length > 0 && selectedNode.kind === 'machine' && (() => {
+            const mNode = selectedNode as MachineNode;
+            const recipe = profile.recipes[mNode.recipeId];
+            if (!recipe) return null;
+            return (
+              <div className="pt-2 border-t border-[var(--theme-border)] space-y-1.5 text-[11px]">
+                <div className="flex items-center gap-1 font-semibold text-[var(--theme-text-muted)]">
+                  <ArrowRightLeft className="w-3 h-3" />
+                  <span>Expose on Parent Outpost</span>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {recipe.inputs.map((inp) => {
+                    const it = profile.items[inp.itemId];
+                    return (
+                      <button
+                        key={`exp-in-${inp.itemId}`}
+                        type="button"
+                        onClick={() =>
+                          exposePortOnCurrentSubGraph(
+                            'input',
+                            mNode.id,
+                            inp.itemId,
+                            it?.name ?? inp.itemId,
+                            `in-${inp.itemId}`
+                          )
+                        }
+                        className="rounded border px-2 py-0.5 text-[10px] hover:border-[var(--theme-primary)] cursor-pointer"
+                        style={{ borderColor: 'var(--theme-border)' }}
+                      >
+                        + In: {it?.name ?? inp.itemId}
+                      </button>
+                    );
+                  })}
+                  {recipe.outputs.map((out) => {
+                    const it = profile.items[out.itemId];
+                    return (
+                      <button
+                        key={`exp-out-${out.itemId}`}
+                        type="button"
+                        onClick={() =>
+                          exposePortOnCurrentSubGraph(
+                            'output',
+                            mNode.id,
+                            out.itemId,
+                            it?.name ?? out.itemId,
+                            `out-${out.itemId}`
+                          )
+                        }
+                        className="rounded border px-2 py-0.5 text-[10px] hover:border-[var(--theme-primary)] cursor-pointer"
+                        style={{ borderColor: 'var(--theme-border)' }}
+                      >
+                        + Out: {it?.name ?? out.itemId}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             );
           })()}

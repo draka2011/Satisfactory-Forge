@@ -71,6 +71,36 @@
   },
   "extraRecipes": [
     {
+      "id": "pep_ext_mk1_iron",
+      "name": "Extract Iron Ore (Buildable Node, Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Iron Ore", "amount": 1 }]
+    },
+    {
+      "id": "pep_ext_mk2_coal",
+      "name": "Extract Coal (Buildable Node, Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Coal", "amount": 2 }]
+    },
+    {
+      "id": "pep_ext_mk3_bauxite",
+      "name": "Extract Bauxite (Buildable Node, Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Bauxite", "amount": 4 }]
+    },
+    {
       "id": "pep_harvest_water",
       "name": "Harvest Water (Atmosphere)",
       "machineName": "Atmosphere Collector",
@@ -101,9 +131,7 @@
         { "itemName": "Coal", "amount": 6 },
         { "itemName": "Water", "amount": 6, "form": "fluid" }
       ],
-      "outputs": [
-        { "itemName": "Crude Oil", "amount": 6, "form": "fluid" }
-      ]
+      "outputs": [{ "itemName": "Crude Oil", "amount": 6, "form": "fluid" }]
     },
     {
       "id": "pep_vegan_inhaler",
@@ -252,6 +280,17 @@
       "outputs": [{ "itemName": "Biomass Node Fragment", "amount": 1 }]
     },
     {
+      "id": "gen_biomass_solid",
+      "name": "Solid Biofuel Power",
+      "machineName": "Biomass Burner",
+      "durationSec": 15,
+      "tier": 0,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [{ "itemName": "Solid Biofuel", "amount": 1 }],
+      "outputs": []
+    },
+    {
       "id": "gen_coal_power",
       "name": "Coal Power Generation",
       "machineName": "Coal-Powered Generator",
@@ -277,6 +316,28 @@
       "outputs": []
     },
     {
+      "id": "gen_rocket_fuel_power",
+      "name": "Rocket Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 14.4,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [{ "itemName": "Rocket Fuel", "amount": 1, "form": "gas" }],
+      "outputs": []
+    },
+    {
+      "id": "gen_ionized_fuel_power",
+      "name": "Ionized Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 20,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [{ "itemName": "Ionized Fuel", "amount": 1, "form": "gas" }],
+      "outputs": []
+    },
+    {
       "id": "gen_nuclear_uranium",
       "name": "Uranium Nuclear Power",
       "machineName": "Nuclear Power Plant",
@@ -289,6 +350,34 @@
         { "itemName": "Water", "amount": 1200, "form": "fluid" }
       ],
       "outputs": [{ "itemName": "Uranium Waste", "amount": 50 }]
+    },
+    {
+      "id": "gen_nuclear_plutonium",
+      "name": "Plutonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 600,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        { "itemName": "Plutonium Fuel Rod", "amount": 1 },
+        { "itemName": "Water", "amount": 2400, "form": "fluid" }
+      ],
+      "outputs": [{ "itemName": "Plutonium Waste", "amount": 10 }]
+    },
+    {
+      "id": "gen_nuclear_ficsonium",
+      "name": "Ficsonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 60,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        { "itemName": "Ficsonium Fuel Rod", "amount": 1 },
+        { "itemName": "Water", "amount": 240, "form": "fluid" }
+      ],
+      "outputs": []
     }
   ]
 }

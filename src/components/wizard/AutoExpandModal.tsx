@@ -7,7 +7,8 @@ import {
   getMaxProfileTier,
   searchItems,
 } from '../../utils/search';
-import { planProductionChain, type WizardPlanResult } from '../../wizard/planner';
+import { solverClient } from '../../solver/workerClient';
+import type { WizardPlanResult } from '../../wizard/planner';
 import { snapRational } from '../../solver/rational';
 
 export function AutoExpandModal() {
@@ -78,7 +79,7 @@ export function AutoExpandModal() {
     setPlanning(true);
     setPlanError(null);
     try {
-      const result = await planProductionChain(profile, {
+      const result = await solverClient.plan(profile, {
         targetItemId,
         targetRatePerMin: targetRate,
         maxTier,

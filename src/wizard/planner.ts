@@ -355,13 +355,14 @@ export async function planProductionChain(
     machineNodeByRecipe.set(ar.recipe.id, mn);
   }
 
-  // Target Output Sink
+  // Target Output Sink (0 MW storage/demand endpoint)
   const targetSink: SinkNode = {
     id: wid('target'),
     kind: 'sink',
     position: { x: 0, y: 0 },
     label: `Target: ${profile.items[req.targetItemId]?.name ?? req.targetItemId}`,
     itemId: req.targetItemId,
+    sinkMode: 'storage',
   };
   nodes.push(targetSink);
 
@@ -375,6 +376,7 @@ export async function planProductionChain(
       label: `Overflow: ${profile.items[bp.itemId]?.name ?? bp.itemId}`,
       itemId: bp.itemId,
       isOverflowSink: true,
+      sinkMode: 'storage',
     };
     nodes.push(sk);
     overflowSinkByItem.set(bp.itemId, sk);
@@ -388,7 +390,7 @@ export async function planProductionChain(
 
     const src = sourceNodeByItem.get(itemId);
     if (src) {
-      suppliers.push({ nodeId: src.id, handle: `out-${itemId}`, isRecycled: false });
+      suppliers.push({ nodeId: src.id, handle: 'out-source', isRecycled: false });
     }
     for (const ar of activeRecipes) {
       if (ar.recipe.outputs.some((o) => o.itemId === itemId)) {
@@ -406,11 +408,11 @@ export async function planProductionChain(
       }
     }
     if (itemId === req.targetItemId) {
-      consumers.push({ nodeId: targetSink.id, handle: `in-${itemId}` });
+      consumers.push({ nodeId: targetSink.id, handle: 'in-sink' });
     }
     const ovSink = overflowSinkByItem.get(itemId);
     if (ovSink) {
-      consumers.push({ nodeId: ovSink.id, handle: `in-${itemId}` });
+      consumers.push({ nodeId: ovSink.id, handle: 'in-sink' });
     }
 
     if (suppliers.length === 0 || consumers.length === 0) continue;

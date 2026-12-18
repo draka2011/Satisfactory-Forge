@@ -309,7 +309,12 @@ function loadGlossary(): GlossaryEntry[] {
   return raw.entries ?? [];
 }
 
-function generateFallbackSvg(label: string, accentHex: string, secondaryHex: string): string {
+function generateFallbackSvg(
+  label: string,
+  accentHex: string,
+  secondaryHex: string,
+  category?: MachineCategory
+): string {
   const words = label
     .replace(/[^A-Za-z0-9\s]/g, ' ')
     .trim()
@@ -321,6 +326,18 @@ function generateFallbackSvg(label: string, accentHex: string, secondaryHex: str
       : (words[0]?.slice(0, 2) ?? '??').toUpperCase();
   const safeInitials = initials.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
+  // Crisp industrial glyph overlay for machine categories
+  let glyph = '';
+  if (category === 'power') {
+    glyph = '<path d="M35 14L21 34h10l-2 16 14-20H33l2-16z" fill="#ffffff" fill-opacity="0.92"/>';
+  } else if (category === 'boiler') {
+    glyph = '<path d="M32 14c5 8 11 12 11 21a11 11 0 1 1-22 0c0-6 4-11 7-15 0 4 2 6 4 6 0-5 0-9 0-12z" fill="#ffffff" fill-opacity="0.92"/>';
+  } else if (category === 'extraction') {
+    glyph = '<path d="M20 20h24v6l-8 10v12h-8V36l-8-10v-6z" fill="#ffffff" fill-opacity="0.9"/>';
+  } else if (category === 'production') {
+    glyph = '<circle cx="32" cy="32" r="9" fill="none" stroke="#ffffff" stroke-width="4" stroke-opacity="0.9"/><circle cx="32" cy="32" r="3" fill="#ffffff"/>';
+  }
+
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -329,8 +346,34 @@ function generateFallbackSvg(label: string, accentHex: string, secondaryHex: str
     </linearGradient>
   </defs>
   <rect x="4" y="4" width="56" height="56" rx="12" fill="url(#g)" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/>
-  <text x="32" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#ffffff">${safeInitials}</text>
+  ${glyph || `<text x="32" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#ffffff">${safeInitials}</text>`}
 </svg>`;
+}
+
+function indexFantisExportIcons(): Map<string, string> {
+  const map = new Map<string, string>();
+  const exportsDir = path.join(SOURCES.fantisRepoRoot, 'assets', 'exports');
+  if (!fs.existsSync(exportsDir)) return map;
+
+  function walk(dir: string) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile() && entry.name.endsWith('_256.png')) {
+        const m = entry.name.match(/^T_Icon_(?:HC_|Mono_)?(.+)_256\.png$/);
+        if (!m) continue;
+        const norm = m[1].toLowerCase().replace(/[^a-z0-9]/g, '');
+        // Prefer full-color icons over HC/Mono variants
+        const isVariant = entry.name.includes('_HC_') || entry.name.includes('_Mono_');
+        if (!map.has(norm) || !isVariant) {
+          map.set(norm, full);
+        }
+      }
+    }
+  }
+  walk(exportsDir);
+  return map;
 }
 
 function pickPrimaryProducer(rawProducedIn: string): { displayName: string; alias?: string } | null {
@@ -363,7 +406,8 @@ function buildProfile(
   csvPath: string,
   enUsMeta: Map<string, EnUsItemMeta>,
   iconCatalog: IconCatalogEntry[],
-  glossary: GlossaryEntry[]
+  glossary: GlossaryEntry[],
+  fantisExportIcons: Map<string, string>
 ): ModProfile {
   const override = JSON.parse(fs.readFileSync(overridePath, 'utf-8')) as ProfileOverrideFile;
   const profileDir = path.join(PUBLIC_PROFILES_DIR, override.id);
@@ -439,7 +483,12 @@ function buildProfile(
     }
   }
 
-  function resolveIconAsset(id: string, displayName: string, aliases: string[] = []): string {
+  function resolveIconAsset(
+    id: string,
+    displayName: string,
+    aliases: string[] = [],
+    machineCategory?: MachineCategory
+  ): string {
     const pepBuf = pepIconByLowerName.get(displayName.toLowerCase());
     if (pepBuf) {
       const destName = `${id}.png`;
@@ -451,6 +500,20 @@ function buildProfile(
     let sourcePng: string | undefined;
     if (override.id === 'fantisfactory') {
       sourcePng = iconByNew.get(displayName.toLowerCase());
+      if (!sourcePng) {
+        const candidates = [
+          displayName,
+          ...aliases,
+          displayName.replace(/^Pressurized\s+/i, ''),
+          displayName === 'Arcane Tribute Altar' ? 'Guild Tribute Kiln' : '',
+          displayName === 'Guild Shaping Mill' ? 'Shaping Mill' : '',
+        ].filter(Boolean);
+        for (const c of candidates) {
+          const norm = c.toLowerCase().replace(/[^a-z0-9]/g, '');
+          sourcePng = fantisExportIcons.get(norm);
+          if (sourcePng) break;
+        }
+      }
       if (!sourcePng) {
         for (const a of aliases) {
           sourcePng = iconByVanilla.get(a.toLowerCase());
@@ -473,10 +536,13 @@ function buildProfile(
     // Generate deterministic lightweight SVG badge fallback so there are ZERO broken icons
     const destName = `${id}.svg`;
     const destPath = path.join(iconsDir, destName);
-    if (!fs.existsSync(destPath)) {
-      const svg = generateFallbackSvg(displayName, override.theme.primary, override.theme.accent);
-      fs.writeFileSync(destPath, svg, 'utf-8');
-    }
+    const svg = generateFallbackSvg(
+      displayName,
+      override.theme.primary,
+      override.theme.accent,
+      machineCategory
+    );
+    fs.writeFileSync(destPath, svg, 'utf-8');
     return `/profiles/${override.id}/icons/${destName}`;
   }
 
@@ -605,7 +671,8 @@ function buildProfile(
       }));
     }
 
-    const icon = resolveIconAsset(`machine_${id}`, cleanName, aliasList);
+    const category = ov?.category ?? 'production';
+    const icon = resolveIconAsset(`machine_${id}`, cleanName, aliasList, category);
 
     machines[id] = {
       id,
@@ -653,10 +720,16 @@ function buildProfile(
     }));
 
     const { displayName, alias } = splitBilingualLabel(row.RecipeName);
+    // MAM unlocks Compacted Coal & Polyester Fabric have "Alternate_" in internal class name
+    // in Satisfactory 1.0+, but IsAlternate=False in en-US.json. Keep consistent across all profiles!
+    const isMamNonAlt =
+      row.ClassName === 'Recipe_Alternate_EnrichedCoal_C' ||
+      row.ClassName === 'Recipe_Alternate_PolyesterFabric_C';
     const isAlternate =
-      row.IsAlternate.toLowerCase() === 'true' ||
-      row.RecipeCategory === 'Alternate' ||
-      displayName.startsWith('Alternate:');
+      !isMamNonAlt &&
+      (row.IsAlternate.toLowerCase() === 'true' ||
+        row.RecipeCategory === 'Alternate' ||
+        displayName.startsWith('Alternate:'));
 
     const baseId = row.ClassName ? slugify(row.ClassName) : slugify(displayName);
     let recipeId = baseId;
@@ -787,8 +860,9 @@ function main() {
   const enUsMeta = loadEnUsItemMetadata();
   const iconCatalog = loadIconCatalog();
   const glossary = loadGlossary();
+  const fantisExportIcons = indexFantisExportIcons();
   console.log(
-    `Loaded ${enUsMeta.size} en-US items, ${iconCatalog.length} icon catalog entries, ${glossary.length} glossary entries.`
+    `Loaded ${enUsMeta.size} en-US items, ${iconCatalog.length} icon catalog entries, ${glossary.length} glossary entries, ${fantisExportIcons.size} export PNGs.`
   );
 
   const specs: Array<{ id: ModProfileId; override: string; csv: string }> = [
@@ -799,7 +873,14 @@ function main() {
   ];
 
   for (const spec of specs) {
-    const profile = buildProfile(spec.override, spec.csv, enUsMeta, iconCatalog, glossary);
+    const profile = buildProfile(
+      spec.override,
+      spec.csv,
+      enUsMeta,
+      iconCatalog,
+      glossary,
+      fantisExportIcons
+    );
     const aliasCount = Object.values(profile.items).filter((i) => (i.aliases?.length ?? 0) > 0).length;
     console.log(
       `✓ Built [${profile.id}] "${profile.name}": ${Object.keys(profile.items).length} items (${aliasCount} with aliases), ${Object.keys(profile.machines).length} machines, ${Object.keys(profile.recipes).length} recipes.`

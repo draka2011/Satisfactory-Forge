@@ -6,5 +6,5 @@
     </linearGradient>
   </defs>
   <rect x="4" y="4" width="56" height="56" rx="12" fill="url(#g)" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/>
-  <text x="32" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#ffffff">WT</text>
+  <path d="M35 14L21 34h10l-2 16 14-20H33l2-16z" fill="#ffffff" fill-opacity="0.92"/>
 </svg>

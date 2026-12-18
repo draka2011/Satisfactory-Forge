@@ -1063,25 +1063,32 @@ export async function solveFactoryGraph(
         sccId,
       };
     } else if (node.kind === 'sink') {
-      const sinkMachine = Object.values(profile.machines).find(
-        (m) => m.category === 'logistics' && m.powerMW > 0
-      );
-      const sinkMW = sinkMachine?.powerMW ?? 30;
+      const isAwesome = node.sinkMode === 'awesome';
+      const sinkMachine = isAwesome
+        ? Object.values(profile.machines).find(
+            (m) => m.category === 'logistics' && m.powerMW > 0
+          )
+        : undefined;
+      const sinkMW = isAwesome ? (sinkMachine?.powerMW ?? 30) : 0;
       const totalIn = Object.values(inputRates).reduce((a, b) => a + b, 0);
       const active = totalIn > EPS;
-      if (active) {
+      if (active && sinkMW > 0) {
         consumedMinMW += sinkMW;
         consumedAvgMW += sinkMW;
         consumedMaxMW += sinkMW;
       }
-      if (sinkMachine) {
+      if (isAwesome && sinkMachine) {
         for (const c of sinkMachine.buildCost) {
           bomTotals.set(c.itemId, (bomTotals.get(c.itemId) ?? 0) + c.amount);
         }
       }
-      for (const [itemId, rate] of Object.entries(inputRates)) {
-        const pts = profile.items[itemId]?.sinkPoints ?? 0;
-        sinkPointsPerMin += rate * pts;
+      if (isAwesome) {
+        for (const [itemId, rate] of Object.entries(inputRates)) {
+          const item = profile.items[itemId];
+          if (item?.form === 'solid') {
+            sinkPointsPerMin += rate * (item.sinkPoints ?? 0);
+          }
+        }
       }
 
       solvedNodes[id] = {
@@ -1138,7 +1145,7 @@ export async function solveFactoryGraph(
   }
 
   // 6. Aggregate Sub-Graph Macro-Nodes (boundary port rates, total power, health status)
-  for (const [sgId] of flat.subGraphs.entries()) {
+  for (const [sgId, sgNode] of flat.subGraphs.entries()) {
     const descendants = flat.subGraphDescendants.get(sgId) ?? [];
     const inputRates: Record<string, number> = {};
     const outputRates: Record<string, number> = {};
@@ -1150,6 +1157,16 @@ export async function solveFactoryGraph(
       }
       if (e.exitsSubGraphs.some((x) => x.subGraphId === sgId)) {
         outputRates[e.itemId] = (outputRates[e.itemId] ?? 0) + flow;
+      }
+    }
+
+    // If an exposed outputPort has no external belt connected yet, surface the internal terminal rate
+    for (const outPort of sgNode.outputPorts) {
+      if ((outputRates[outPort.itemId] ?? 0) <= EPS) {
+        const internalRate = solvedNodes[outPort.internalNodeId]?.outputRates[outPort.itemId] ?? 0;
+        if (internalRate > EPS) {
+          outputRates[outPort.itemId] = (outputRates[outPort.itemId] ?? 0) + internalRate;
+        }
       }
     }
 

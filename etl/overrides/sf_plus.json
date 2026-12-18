@@ -34,7 +34,6 @@
     "Assembler": { "category": "production", "powerMW": 15, "somersloopSlots": 2 },
     "Foundry": { "category": "production", "powerMW": 16, "somersloopSlots": 2 },
     "Refinery": { "category": "production", "powerMW": 30, "somersloopSlots": 2 },
-    "Packager": { "category": "production", "powerMW": 10, "somersloopSlots": 0 },
     "A.I. Fluid Packer": { "category": "production", "powerMW": 15, "somersloopSlots": 0 },
     "Manufacturer": { "category": "production", "powerMW": 55, "somersloopSlots": 4 },
     "Blender": { "category": "production", "powerMW": 75, "somersloopSlots": 4 },
@@ -44,7 +43,17 @@
     "Crusher": { "category": "production", "powerMW": 12, "somersloopSlots": 1 },
     "Sorter": { "category": "production", "powerMW": 18, "somersloopSlots": 2 },
     "Wet Washer": { "category": "production", "powerMW": 28, "somersloopSlots": 2 },
-    "Chemical Reactor": { "category": "production", "powerMW": 45, "somersloopSlots": 2 },
+    "Chemical Reactor": {
+      "category": "production",
+      "powerMW": 45,
+      "somersloopSlots": 2,
+      "buildCost": [
+        { "itemName": "Heavy Modular Frame", "amount": 4 },
+        { "itemName": "Motor", "amount": 6 },
+        { "itemName": "Brass Pipes", "amount": 20 },
+        { "itemName": "Copper Sheet", "amount": 25 }
+      ]
+    },
     "Flexible Blast Furnace": { "category": "production", "powerMW": 40, "somersloopSlots": 2 },
     "Reformer": { "category": "production", "powerMW": 35, "somersloopSlots": 2 },
     "Composter": { "category": "production", "powerMW": 10, "somersloopSlots": 1 },
@@ -66,6 +75,26 @@
   },
   "extraRecipes": [
     {
+      "id": "sf_ext_water",
+      "name": "Extract Water (Water Extractor)",
+      "machineName": "Water Extractor",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Water", "amount": 2, "form": "fluid" }]
+    },
+    {
+      "id": "sf_ext_oil",
+      "name": "Extract Crude Oil (Oil Extractor)",
+      "machineName": "Oil Extractor",
+      "durationSec": 1,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Crude Oil", "amount": 2, "form": "fluid" }]
+    },
+    {
       "id": "sf_boiler_mk1_steam",
       "name": "Steam Boiling (Coal, Mk.1)",
       "machineName": "Boiler Mk1",
@@ -74,9 +103,22 @@
       "isAlternate": false,
       "inputs": [
         { "itemName": "Coal", "amount": 1 },
-        { "itemName": "Water", "amount": 4 }
+        { "itemName": "Water", "amount": 4, "form": "fluid" }
       ],
-      "outputs": [{ "itemName": "Steam", "amount": 4 }]
+      "outputs": [{ "itemName": "Steam", "amount": 4, "form": "gas" }]
+    },
+    {
+      "id": "sf_boiler_mk2_steam",
+      "name": "High-Output Steam Boiling (Mk.2)",
+      "machineName": "Boiler Mk2",
+      "durationSec": 2,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        { "itemName": "Coal", "amount": 1 },
+        { "itemName": "Water", "amount": 6, "form": "fluid" }
+      ],
+      "outputs": [{ "itemName": "Steam", "amount": 6, "form": "gas" }]
     },
     {
       "id": "sf_steam_turbine_mk1",
@@ -86,8 +128,66 @@
       "tier": 3,
       "isAlternate": false,
       "powerGeneratedMW": 100,
-      "inputs": [{ "itemName": "Steam", "amount": 1 }],
+      "inputs": [{ "itemName": "Steam", "amount": 1, "form": "gas" }],
       "outputs": []
+    },
+    {
+      "id": "sf_steam_turbine_mk2",
+      "name": "Steam Turbine Mk.2 Power",
+      "machineName": "Steam Turbine Mk.2",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 300,
+      "inputs": [{ "itemName": "Steam", "amount": 3, "form": "gas" }],
+      "outputs": []
+    },
+    {
+      "id": "sf_wind_turbine_mk1",
+      "name": "Wind Turbine Mk.1 Harvest",
+      "machineName": "Wind Turbine Mk.1",
+      "durationSec": 1,
+      "tier": 1,
+      "isAlternate": false,
+      "powerGeneratedMW": 20,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "sf_wind_turbine_mk2",
+      "name": "Wind Turbine Mk.2 Harvest",
+      "machineName": "Wind Turbine Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "powerGeneratedMW": 60,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "sf_fuel_gen_power",
+      "name": "Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [{ "itemName": "Fuel", "amount": 1, "form": "fluid" }],
+      "outputs": []
+    },
+    {
+      "id": "sf_nuclear_uranium",
+      "name": "Uranium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 300,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        { "itemName": "Uranium Fuel Rod", "amount": 1 },
+        { "itemName": "Water", "amount": 1200, "form": "fluid" }
+      ],
+      "outputs": [{ "itemName": "Uranium Waste", "amount": 50 }]
     }
   ]
 }

@@ -6,5 +6,5 @@
     </linearGradient>
   </defs>
   <rect x="4" y="4" width="56" height="56" rx="12" fill="url(#g)" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/>
-  <text x="32" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#ffffff">FS</text>
+  <path d="M32 14c5 8 11 12 11 21a11 11 0 1 1-22 0c0-6 4-11 7-15 0 4 2 6 4 6 0-5 0-9 0-12z" fill="#ffffff" fill-opacity="0.92"/>
 </svg>

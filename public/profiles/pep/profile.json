@@ -818,7 +818,7 @@
     "ficsonium_fuel_rod": {
       "id": "ficsonium_fuel_rod",
       "name": "Ficsonium Fuel Rod",
-      "form": "solid",
+      "form": "fluid",
       "sinkPoints": 0,
       "stackSize": 50,
       "icon": "/profiles/pep/icons/item_ficsonium_fuel_rod.png"
@@ -914,7 +914,7 @@
     "solid_biofuel": {
       "id": "solid_biofuel",
       "name": "Solid Biofuel",
-      "form": "solid",
+      "form": "fluid",
       "sinkPoints": 48,
       "stackSize": 200,
       "icon": "/profiles/pep/icons/item_solid_biofuel.png"
@@ -1122,7 +1122,7 @@
     "plutonium_fuel_rod": {
       "id": "plutonium_fuel_rod",
       "name": "Plutonium Fuel Rod",
-      "form": "solid",
+      "form": "fluid",
       "sinkPoints": 153184,
       "stackSize": 50,
       "icon": "/profiles/pep/icons/item_plutonium_fuel_rod.png"
@@ -2050,7 +2050,7 @@
       "name": "Alternate: Compacted Coal",
       "machineId": "assembler",
       "durationSec": 12,
-      "isAlternate": true,
+      "isAlternate": false,
       "tier": 3,
       "inputs": [
         {
@@ -2075,7 +2075,7 @@
       "name": "Alternate: Polyester Fabric",
       "machineId": "refinery",
       "durationSec": 2,
-      "isAlternate": true,
+      "isAlternate": false,
       "tier": 3,
       "inputs": [
         {
@@ -9060,6 +9060,51 @@
       ],
       "unlockedBy": "Alternate (Hard Drive): Alternate: Wet Concrete"
     },
+    "pep_ext_mk1_iron": {
+      "id": "pep_ext_mk1_iron",
+      "name": "Extract Iron Ore (Buildable Node, Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "iron_ore",
+          "amount": 1
+        }
+      ]
+    },
+    "pep_ext_mk2_coal": {
+      "id": "pep_ext_mk2_coal",
+      "name": "Extract Coal (Buildable Node, Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "coal",
+          "amount": 2
+        }
+      ]
+    },
+    "pep_ext_mk3_bauxite": {
+      "id": "pep_ext_mk3_bauxite",
+      "name": "Extract Bauxite (Buildable Node, Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "bauxite",
+          "amount": 4
+        }
+      ]
+    },
     "pep_harvest_water": {
       "id": "pep_harvest_water",
       "name": "Harvest Water (Atmosphere)",
@@ -9402,6 +9447,22 @@
         }
       ]
     },
+    "gen_biomass_solid": {
+      "id": "gen_biomass_solid",
+      "name": "Solid Biofuel Power",
+      "machineId": "biomass_burner",
+      "durationSec": 15,
+      "isAlternate": false,
+      "tier": 0,
+      "inputs": [
+        {
+          "itemId": "solid_biofuel",
+          "amount": 1
+        }
+      ],
+      "outputs": [],
+      "powerGeneratedMW": 30
+    },
     "gen_coal_power": {
       "id": "gen_coal_power",
       "name": "Coal Power Generation",
@@ -9438,6 +9499,38 @@
       "outputs": [],
       "powerGeneratedMW": 250
     },
+    "gen_rocket_fuel_power": {
+      "id": "gen_rocket_fuel_power",
+      "name": "Rocket Fuel Power Generation",
+      "machineId": "fuel_powered_generator",
+      "durationSec": 14.4,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "rocket_fuel",
+          "amount": 1
+        }
+      ],
+      "outputs": [],
+      "powerGeneratedMW": 250
+    },
+    "gen_ionized_fuel_power": {
+      "id": "gen_ionized_fuel_power",
+      "name": "Ionized Fuel Power Generation",
+      "machineId": "fuel_powered_generator",
+      "durationSec": 20,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "ionized_fuel",
+          "amount": 1
+        }
+      ],
+      "outputs": [],
+      "powerGeneratedMW": 250
+    },
     "gen_nuclear_uranium": {
       "id": "gen_nuclear_uranium",
       "name": "Uranium Nuclear Power",
@@ -9461,6 +9554,51 @@
           "amount": 50
         }
       ],
+      "powerGeneratedMW": 2500
+    },
+    "gen_nuclear_plutonium": {
+      "id": "gen_nuclear_plutonium",
+      "name": "Plutonium Nuclear Power",
+      "machineId": "nuclear_power_plant",
+      "durationSec": 600,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "plutonium_fuel_rod",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 2400
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "plutonium_waste",
+          "amount": 10
+        }
+      ],
+      "powerGeneratedMW": 2500
+    },
+    "gen_nuclear_ficsonium": {
+      "id": "gen_nuclear_ficsonium",
+      "name": "Ficsonium Nuclear Power",
+      "machineId": "nuclear_power_plant",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "ficsonium_fuel_rod",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 240
+        }
+      ],
+      "outputs": [],
       "powerGeneratedMW": 2500
     }
   },

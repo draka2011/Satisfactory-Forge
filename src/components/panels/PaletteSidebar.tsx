@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -30,12 +30,18 @@ export function PaletteSidebar() {
   const addNode = useFactoryStore((s) => s.addNode);
   const addMachineByRecipe = useFactoryStore((s) => s.addMachineByRecipe);
 
+  const [visibleLimit, setVisibleLimit] = useState(120);
+
   const maxTier = useMemo(() => (profile ? getMaxProfileTier(profile) : 10), [profile]);
 
   const filteredRecipes = useMemo(() => {
     if (!profile) return [];
     return filterRecipes(profile, searchQuery, maxUnlockedTier, allowAlternates);
   }, [profile, searchQuery, maxUnlockedTier, allowAlternates]);
+
+  useEffect(() => {
+    setVisibleLimit(120);
+  }, [profile?.id, searchQuery, maxUnlockedTier, allowAlternates]);
 
   if (!profile) {
     return (
@@ -217,7 +223,7 @@ export function PaletteSidebar() {
           <span>Click to add</span>
         </div>
 
-        {filteredRecipes.slice(0, 120).map((recipe) => {
+        {filteredRecipes.slice(0, visibleLimit).map((recipe) => {
           const machine = profile.machines[recipe.machineId];
           const primaryOut = recipe.outputs[0];
           const primaryItem = primaryOut ? profile.items[primaryOut.itemId] : undefined;
@@ -284,9 +290,19 @@ export function PaletteSidebar() {
           );
         })}
 
-        {filteredRecipes.length > 120 && (
-          <div className="text-center text-[10px] text-[var(--theme-text-muted)] py-2">
-            Showing 120 of {filteredRecipes.length} recipes — refine search to narrow results.
+        {filteredRecipes.length > visibleLimit && (
+          <div className="pt-1 pb-2 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setVisibleLimit((v) => v + 120)}
+              className="rounded-md border px-3 py-1 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              Show More (+120 of {filteredRecipes.length - visibleLimit} remaining)
+            </button>
           </div>
         )}
       </div>

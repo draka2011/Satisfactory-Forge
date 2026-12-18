@@ -294,7 +294,7 @@ export const SourceNodeView = React.memo(function SourceNodeView({
       <Handle
         type="source"
         position={Position.Right}
-        id={`out-${node.itemId}`}
+        id="out-source"
         style={{ background: '#10b981' }}
       />
     </div>
@@ -319,23 +319,38 @@ export const SinkNodeView = React.memo(function SinkNodeView({
       <Handle
         type="target"
         position={Position.Left}
-        id={node.itemId ? `in-${node.itemId}` : 'in-any'}
-        style={{ background: node.isOverflowSink ? '#f59e0b' : 'var(--theme-accent)' }}
+        id="in-sink"
+        style={{
+          background:
+            node.sinkMode === 'awesome'
+              ? 'var(--theme-primary)'
+              : node.isOverflowSink
+                ? '#f59e0b'
+                : 'var(--theme-accent)',
+        }}
       />
       <div className="flex items-center gap-2">
         {node.isOverflowSink ? (
           <Trash2 className="w-4 h-4 text-amber-500 shrink-0" />
+        ) : node.sinkMode === 'awesome' ? (
+          <Zap className="w-4 h-4 text-[var(--theme-primary)] shrink-0" />
         ) : (
           <ArrowDownToLine className="w-4 h-4 text-[var(--theme-accent)] shrink-0" />
         )}
         {item?.icon && <img src={item.icon} alt="" className="w-5 h-5 rounded object-contain shrink-0" />}
         <div className="min-w-0 flex-1">
           <div className="text-xs font-bold truncate">
-            {node.label || (node.isOverflowSink ? 'Overflow Sink' : 'Sink')}
+            {node.label ||
+              (node.sinkMode === 'awesome'
+                ? 'AWESOME Sink'
+                : node.isOverflowSink
+                  ? 'Overflow Drain'
+                  : 'Target / Storage')}
           </div>
           <div className="text-[10px] font-mono text-[var(--theme-text-muted)]">
             {snapRational(totalIn).formatted}
             {formatItemRateUnit(item)}
+            {node.sinkMode === 'awesome' ? ' • 30 MW' : ''}
           </div>
         </div>
       </div>

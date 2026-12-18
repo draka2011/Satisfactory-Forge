@@ -49,10 +49,134 @@
     "Biomass Burner": { "category": "power", "powerMW": 0, "powerGeneratedMW": 30, "somersloopSlots": 0 },
     "Coal-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 75, "somersloopSlots": 0 },
     "Fuel-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0 },
+    "Geothermal Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 200,
+      "somersloopSlots": 0,
+      "buildCost": [
+        { "itemName": "Supercomputer", "amount": 8 },
+        { "itemName": "Heavy Modular Frame", "amount": 16 },
+        { "itemName": "High-Speed Connector", "amount": 16 },
+        { "itemName": "Copper Sheet", "amount": 40 },
+        { "itemName": "Rubber", "amount": 50 }
+      ]
+    },
     "Nuclear Power Plant": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0 },
     "AWESOME Sink": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0 }
   },
   "extraRecipes": [
+    {
+      "id": "ext_miner_mk1_iron",
+      "name": "Extract Iron Ore (Miner Mk.1, Normal)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Iron Ore", "amount": 1 }]
+    },
+    {
+      "id": "ext_miner_mk1_copper",
+      "name": "Extract Copper Ore (Miner Mk.1, Normal)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Copper Ore", "amount": 1 }]
+    },
+    {
+      "id": "ext_miner_mk1_limestone",
+      "name": "Extract Limestone (Miner Mk.1, Normal)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Limestone", "amount": 1 }]
+    },
+    {
+      "id": "ext_miner_mk2_coal",
+      "name": "Extract Coal (Miner Mk.2, Normal)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Coal", "amount": 2 }]
+    },
+    {
+      "id": "ext_miner_mk2_iron",
+      "name": "Extract Iron Ore (Miner Mk.2, Normal)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Iron Ore", "amount": 2 }]
+    },
+    {
+      "id": "ext_miner_mk3_bauxite",
+      "name": "Extract Bauxite (Miner Mk.3, Normal)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Bauxite", "amount": 4 }]
+    },
+    {
+      "id": "ext_miner_mk3_uranium",
+      "name": "Extract Uranium (Miner Mk.3, Normal)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Uranium", "amount": 4 }]
+    },
+    {
+      "id": "ext_water_extractor",
+      "name": "Extract Water (Water Extractor)",
+      "machineName": "Water Extractor",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Water", "amount": 2, "form": "fluid" }]
+    },
+    {
+      "id": "ext_oil_extractor",
+      "name": "Extract Crude Oil (Oil Extractor, Normal)",
+      "machineName": "Oil Extractor",
+      "durationSec": 1,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Crude Oil", "amount": 2, "form": "fluid" }]
+    },
+    {
+      "id": "ext_well_nitrogen",
+      "name": "Extract Nitrogen Gas (Resource Well)",
+      "machineName": "Resource Well Pressurizer",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Nitrogen Gas", "amount": 3, "form": "gas" }]
+    },
+    {
+      "id": "gen_biomass_solid",
+      "name": "Solid Biofuel Power",
+      "machineName": "Biomass Burner",
+      "durationSec": 15,
+      "tier": 0,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [{ "itemName": "Solid Biofuel", "amount": 1 }],
+      "outputs": []
+    },
     {
       "id": "gen_coal_power",
       "name": "Coal Power Generation",
@@ -63,7 +187,35 @@
       "powerGeneratedMW": 75,
       "inputs": [
         { "itemName": "Coal", "amount": 1 },
-        { "itemName": "Water", "amount": 3 }
+        { "itemName": "Water", "amount": 3, "form": "fluid" }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_compacted_coal_power",
+      "name": "Compacted Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 8.4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        { "itemName": "Compacted Coal", "amount": 1 },
+        { "itemName": "Water", "amount": 6.3, "form": "fluid" }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coke_power",
+      "name": "Petroleum Coke Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 2.4,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        { "itemName": "Petroleum Coke", "amount": 1 },
+        { "itemName": "Water", "amount": 1.8, "form": "fluid" }
       ],
       "outputs": []
     },
@@ -75,9 +227,18 @@
       "tier": 5,
       "isAlternate": false,
       "powerGeneratedMW": 250,
-      "inputs": [
-        { "itemName": "Fuel", "amount": 1 }
-      ],
+      "inputs": [{ "itemName": "Fuel", "amount": 1, "form": "fluid" }],
+      "outputs": []
+    },
+    {
+      "id": "gen_liquid_biofuel_power",
+      "name": "Liquid Biofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [{ "itemName": "Liquid Biofuel", "amount": 1, "form": "fluid" }],
       "outputs": []
     },
     {
@@ -88,9 +249,40 @@
       "tier": 5,
       "isAlternate": true,
       "powerGeneratedMW": 250,
-      "inputs": [
-        { "itemName": "Turbofuel", "amount": 1 }
-      ],
+      "inputs": [{ "itemName": "Turbofuel", "amount": 1, "form": "fluid" }],
+      "outputs": []
+    },
+    {
+      "id": "gen_rocket_fuel_power",
+      "name": "Rocket Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 14.4,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [{ "itemName": "Rocket Fuel", "amount": 1, "form": "gas" }],
+      "outputs": []
+    },
+    {
+      "id": "gen_ionized_fuel_power",
+      "name": "Ionized Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 20,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [{ "itemName": "Ionized Fuel", "amount": 1, "form": "gas" }],
+      "outputs": []
+    },
+    {
+      "id": "gen_geothermal_power",
+      "name": "Geothermal Geyser Harvest",
+      "machineName": "Geothermal Generator",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 200,
+      "inputs": [],
       "outputs": []
     },
     {
@@ -103,11 +295,9 @@
       "powerGeneratedMW": 2500,
       "inputs": [
         { "itemName": "Uranium Fuel Rod", "amount": 1 },
-        { "itemName": "Water", "amount": 1200 }
+        { "itemName": "Water", "amount": 1200, "form": "fluid" }
       ],
-      "outputs": [
-        { "itemName": "Uranium Waste", "amount": 50 }
-      ]
+      "outputs": [{ "itemName": "Uranium Waste", "amount": 50 }]
     },
     {
       "id": "gen_nuclear_plutonium",
@@ -119,22 +309,21 @@
       "powerGeneratedMW": 2500,
       "inputs": [
         { "itemName": "Plutonium Fuel Rod", "amount": 1 },
-        { "itemName": "Water", "amount": 2400 }
+        { "itemName": "Water", "amount": 2400, "form": "fluid" }
       ],
-      "outputs": [
-        { "itemName": "Plutonium Waste", "amount": 10 }
-      ]
+      "outputs": [{ "itemName": "Plutonium Waste", "amount": 10 }]
     },
     {
-      "id": "gen_biomass_solid",
-      "name": "Solid Biofuel Power",
-      "machineName": "Biomass Burner",
-      "durationSec": 15,
-      "tier": 0,
+      "id": "gen_nuclear_ficsonium",
+      "name": "Ficsonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 60,
+      "tier": 9,
       "isAlternate": false,
-      "powerGeneratedMW": 30,
+      "powerGeneratedMW": 2500,
       "inputs": [
-        { "itemName": "Solid Biofuel", "amount": 1 }
+        { "itemName": "Ficsonium Fuel Rod", "amount": 1 },
+        { "itemName": "Water", "amount": 240, "form": "fluid" }
       ],
       "outputs": []
     }

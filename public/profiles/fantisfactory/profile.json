@@ -1865,7 +1865,7 @@
           "amount": 4
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_stone_bloomery.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_stone_bloomery.png"
     },
     "guild_shaping_mill": {
       "id": "guild_shaping_mill",
@@ -1923,7 +1923,7 @@
           "amount": 10
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_cobble_gear_mason.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_cobble_gear_mason.png"
     },
     "brass_foundry": {
       "id": "brass_foundry",
@@ -1948,7 +1948,7 @@
           "amount": 20
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_brass_foundry.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_brass_foundry.png"
     },
     "distillation_alembic": {
       "id": "distillation_alembic",
@@ -1977,7 +1977,7 @@
           "amount": 20
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_distillation_alembic.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_distillation_alembic.png"
     },
     "alchemical_bottler": {
       "id": "alchemical_bottler",
@@ -2002,7 +2002,7 @@
           "amount": 10
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_alchemical_bottler.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_alchemical_bottler.png"
     },
     "clockwork_grand_assembler": {
       "id": "clockwork_grand_assembler",
@@ -2031,7 +2031,7 @@
           "amount": 50
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_clockwork_grand_assembler.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_clockwork_grand_assembler.png"
     },
     "pressurized_alchemical_calcinator": {
       "id": "pressurized_alchemical_calcinator",
@@ -2060,7 +2060,7 @@
           "amount": 50
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_pressurized_alchemical_calcinator.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_pressurized_alchemical_calcinator.png"
     },
     "runic_resonance_monolith": {
       "id": "runic_resonance_monolith",
@@ -2095,7 +2095,7 @@
           "amount": 500
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_runic_resonance_monolith.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_runic_resonance_monolith.png"
     },
     "celestial_transmutation_altar": {
       "id": "celestial_transmutation_altar",
@@ -2161,7 +2161,7 @@
           "amount": 100
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_arcane_singularity_forge.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_arcane_singularity_forge.png"
     },
     "firetube_steam_boiler": {
       "id": "firetube_steam_boiler",
@@ -2225,7 +2225,7 @@
           "amount": 24
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_mithril_watertube_boiler_mk_2.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_mithril_watertube_boiler_mk_2.png"
     },
     "runic_aether_core_boiler_mk_3": {
       "id": "runic_aether_core_boiler_mk_3",
@@ -2259,7 +2259,7 @@
           "amount": 30
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_runic_aether_core_boiler_mk_3.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_runic_aether_core_boiler_mk_3.png"
     },
     "brass_steam_turbine": {
       "id": "brass_steam_turbine",
@@ -2326,7 +2326,7 @@
           "amount": 60
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_mithril_compound_turbine.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_mithril_compound_turbine.png"
     },
     "astral_steam_dynamo": {
       "id": "astral_steam_dynamo",
@@ -2361,7 +2361,7 @@
           "amount": 80
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_astral_steam_dynamo.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_astral_steam_dynamo.png"
     },
     "timber_windmill": {
       "id": "timber_windmill",
@@ -2396,7 +2396,7 @@
           "amount": 12
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_timber_windmill.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_timber_windmill.png"
     },
     "masonry_windmill": {
       "id": "masonry_windmill",
@@ -2431,7 +2431,7 @@
           "amount": 16
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_masonry_windmill.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_masonry_windmill.png"
     },
     "aether_wind_spire": {
       "id": "aether_wind_spire",
@@ -2466,7 +2466,7 @@
           "amount": 40
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_aether_wind_spire.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_aether_wind_spire.png"
     },
     "hearth_burner": {
       "id": "hearth_burner",
@@ -2497,7 +2497,7 @@
           "amount": 8
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_hearth_burner.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_hearth_burner.png"
     },
     "alchemical_fuel_dynamo": {
       "id": "alchemical_fuel_dynamo",
@@ -2565,7 +2565,7 @@
           "amount": 250
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_mana_core_reactor.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_mana_core_reactor.png"
     },
     "arcane_tribute_altar": {
       "id": "arcane_tribute_altar",
@@ -2590,7 +2590,7 @@
           "amount": 30
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_arcane_tribute_altar.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_arcane_tribute_altar.png"
     }
   },
   "recipes": {
@@ -11559,6 +11559,51 @@
           "amount": 50
         }
       ],
+      "powerGeneratedMW": 2500
+    },
+    "ff_mana_reactor_plutonium": {
+      "id": "ff_mana_reactor_plutonium",
+      "name": "Mana Core Reactor (Astral Mana Rod)",
+      "machineId": "mana_core_reactor",
+      "durationSec": 600,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "astral_mana_rod",
+          "amount": 1
+        },
+        {
+          "itemId": "pure_spring_water",
+          "amount": 2400
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "astral_slag_pellet",
+          "amount": 10
+        }
+      ],
+      "powerGeneratedMW": 2500
+    },
+    "ff_mana_reactor_ficsonium": {
+      "id": "ff_mana_reactor_ficsonium",
+      "name": "Mana Core Reactor (Aetherium Mana Rod)",
+      "machineId": "mana_core_reactor",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "aetherium_mana_rod",
+          "amount": 1
+        },
+        {
+          "itemId": "pure_spring_water",
+          "amount": 240
+        }
+      ],
+      "outputs": [],
       "powerGeneratedMW": 2500
     }
   },

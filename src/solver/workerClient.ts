@@ -1,6 +1,7 @@
 import type { FactoryGraph } from '../types/graph';
 import type { ModProfile } from '../types/profile';
 import type { SolverOptions, SolverResult } from '../types/solver';
+import type { WizardPlanRequest, WizardPlanResult } from '../wizard/planner';
 import type { SolverWorkerRequest, SolverWorkerResponse } from './worker';
 
 class SolverWorkerClient {
@@ -8,7 +9,10 @@ class SolverWorkerClient {
   private nextRequestId = 1;
   private pending = new Map<
     number,
-    { resolve: (res: SolverResult) => void; reject: (err: Error) => void }
+    {
+      resolve: (res: SolverWorkerResponse) => void;
+      reject: (err: Error) => void;
+    }
   >();
 
   private ensureWorker(): Worker {
@@ -17,14 +21,14 @@ class SolverWorkerClient {
         type: 'module',
       });
       this.worker.onmessage = (event: MessageEvent<SolverWorkerResponse>) => {
-        const { requestId, result, error } = event.data;
-        const entry = this.pending.get(requestId);
+        const resp = event.data;
+        const entry = this.pending.get(resp.requestId);
         if (!entry) return;
-        this.pending.delete(requestId);
-        if (error || !result) {
-          entry.reject(new Error(error ?? 'Solver returned empty result'));
+        this.pending.delete(resp.requestId);
+        if (resp.error) {
+          entry.reject(new Error(resp.error));
         } else {
-          entry.resolve(result);
+          entry.resolve(resp);
         }
       };
       this.worker.onerror = (event) => {
@@ -38,18 +42,50 @@ class SolverWorkerClient {
     return this.worker;
   }
 
-  solve(
+  async solve(
     graph: FactoryGraph,
     profile: ModProfile,
     options?: SolverOptions
   ): Promise<SolverResult> {
     const worker = this.ensureWorker();
     const requestId = this.nextRequestId++;
-    return new Promise<SolverResult>((resolve, reject) => {
+    const resp = await new Promise<SolverWorkerResponse>((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject });
-      const msg: SolverWorkerRequest = { requestId, graph, profile, options };
+      const msg: SolverWorkerRequest = {
+        kind: 'solve',
+        requestId,
+        graph,
+        profile,
+        options,
+      };
       worker.postMessage(msg);
     });
+    if (!resp.solveResult) {
+      throw new Error('Worker returned empty solveResult');
+    }
+    return resp.solveResult;
+  }
+
+  async plan(
+    profile: ModProfile,
+    planRequest: WizardPlanRequest
+  ): Promise<WizardPlanResult> {
+    const worker = this.ensureWorker();
+    const requestId = this.nextRequestId++;
+    const resp = await new Promise<SolverWorkerResponse>((resolve, reject) => {
+      this.pending.set(requestId, { resolve, reject });
+      const msg: SolverWorkerRequest = {
+        kind: 'plan',
+        requestId,
+        profile,
+        planRequest,
+      };
+      worker.postMessage(msg);
+    });
+    if (!resp.planResult) {
+      throw new Error('Worker returned empty planResult');
+    }
+    return resp.planResult;
   }
 
   dispose() {

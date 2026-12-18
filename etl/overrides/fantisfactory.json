@@ -157,11 +157,41 @@
       "powerGeneratedMW": 2500,
       "inputs": [
         { "itemName": "Enriched Mana Rod", "amount": 1 },
-        { "itemName": "Pure Spring Water", "amount": 1200 }
+        { "itemName": "Pure Spring Water", "amount": 1200, "form": "fluid" }
       ],
       "outputs": [
         { "itemName": "Spent Void-Ash", "amount": 50 }
       ]
+    },
+    {
+      "id": "ff_mana_reactor_plutonium",
+      "name": "Mana Core Reactor (Astral Mana Rod)",
+      "machineName": "Mana Core Reactor",
+      "durationSec": 600,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        { "itemName": "Astral Mana Rod", "amount": 1 },
+        { "itemName": "Pure Spring Water", "amount": 2400, "form": "fluid" }
+      ],
+      "outputs": [
+        { "itemName": "Astral Slag Pellet", "amount": 10 }
+      ]
+    },
+    {
+      "id": "ff_mana_reactor_ficsonium",
+      "name": "Mana Core Reactor (Aetherium Mana Rod)",
+      "machineName": "Mana Core Reactor",
+      "durationSec": 60,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        { "itemName": "Aetherium Mana Rod", "amount": 1 },
+        { "itemName": "Pure Spring Water", "amount": 240, "form": "fluid" }
+      ],
+      "outputs": []
     }
   ]
 }
