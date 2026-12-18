@@ -14,6 +14,7 @@ import { roundUpAndUnderclock } from '../utils/overclock';
 import { snapRational } from '../solver/rational';
 import {
   DEFAULT_LAYOUT_OPTIONS,
+  type BankSummaryBanner,
   type ConduitLengthEntry,
   type LayoutOptions,
   type LayoutPort,
@@ -33,6 +34,10 @@ const MACHINE_GAP_Y_M = 2;
 const LANE_GAP_Y_M = 8; // 1 full foundation aisle between parallel split manifold lanes
 const BLOCK_GAP_Y_M = 10;
 const BUS_LANE_PITCH_X_M = 6;
+const BANNER_HEIGHT_M = 4.5;
+const COMPACT_BANK_LANE_THRESHOLD = 4;
+const COMPACT_BANK_UNIT_THRESHOLD = 64;
+const MAX_DRAWN_UNITS_PER_COMPACT_LANE = 16;
 const EPS = 1e-5;
 
 interface WorkingGraph {
@@ -319,6 +324,7 @@ export function compileFactoryLayout(
   const placedMachines: PlacedMachine[] = [];
   const placedLogistics: PlacedLogistics[] = [];
   const conduits: RoutedConduit[] = [];
+  const bankBanners: BankSummaryBanner[] = [];
 
   if (working.nodes.length === 0) {
     warnings.push({
@@ -340,11 +346,13 @@ export function compileFactoryLayout(
       machines: [],
       logistics: [],
       conduits: [],
+      bankBanners: [],
       warnings,
       bom: {
         foundationsX: 4,
         foundationsY: 4,
         totalFoundations: 16,
+        fullScaleFoundations: 16,
         machines: [],
         splitters: 0,
         mergers: 0,
@@ -358,17 +366,61 @@ export function compileFactoryLayout(
         totalPipeMeters: 0,
       },
       stageCount: 0,
+      isCompactSummary: false,
+      totalPhysicalMachines: 0,
+      summarizedBankCount: 0,
     };
   }
 
   let logSeq = 1;
   let condSeq = 1;
 
+  // Track exact 1:1 BOM multipliers for summarized mega-factory lanes & trunks
+  const extraMachCounts = new Map<
+    string,
+    { machineId: string; name: string; icon: string; count: number }
+  >();
+  let extraSplitters = 0;
+  let extraMergers = 0;
+  let extraPipeJunctions = 0;
+  const extraBeltMap = new Map<string, ConduitLengthEntry>();
+  const extraPipeMap = new Map<string, ConduitLengthEntry>();
+  let extraBeltMeters = 0;
+  let extraPipeMeters = 0;
+  let extraFullScaleAreaM2 = 0;
+
+  const addExtraConduitMeters = (
+    form: ItemForm,
+    tier: LogisticsTier,
+    tierIndex: number,
+    meters: number,
+    segCount: number
+  ) => {
+    if (meters <= EPS) return;
+    const map = form === 'solid' ? extraBeltMap : extraPipeMap;
+    if (form === 'solid') extraBeltMeters += meters;
+    else extraPipeMeters += meters;
+    const prev = map.get(tier.id);
+    if (prev) {
+      prev.meters += meters;
+      prev.segmentCount += segCount;
+    } else {
+      map.set(tier.id, {
+        tierId: tier.id,
+        tierName: tier.name,
+        tierIndex,
+        meters,
+        segmentCount: segCount,
+      });
+    }
+  };
+
   const pushConduit = (
     itemId: string,
     ratePerMin: number,
     rawPoints: Array<{ x: number; y: number }>,
-    isLoopback = false
+    isLoopback = false,
+    bomScale = 1
   ) => {
     const pts = simplifyPts(rawPoints);
     if (pts.length < 2) return;
@@ -398,6 +450,15 @@ export function compileFactoryLayout(
       points: pts,
       lengthM,
     });
+    if (bomScale > 1 + 1e-4) {
+      addExtraConduitMeters(
+        form,
+        picked.tier,
+        picked.index,
+        lengthM * (bomScale - 1),
+        Math.max(1, Math.round(bomScale - 1))
+      );
+    }
   };
 
   // Determine topological stages & detect cyclic loopback edges
@@ -418,6 +479,13 @@ export function compileFactoryLayout(
   }
 
   // Pre-compute each machine node's physical expansion plan (count, clocks, lane chunking based on beltCap / pipeCap)
+  interface RenderedLaneSpec {
+    drawnUnits: Array<{ instanceIndex: number; clock: number }>;
+    repeatLanes: number;
+    actualUnitsPerLane: number;
+    logicalLaneIndex: number;
+  }
+
   interface ExpandedMachinePlan {
     node: MachineNode;
     machineId: string;
@@ -428,8 +496,10 @@ export function compileFactoryLayout(
     lengthM: number; // along X (belt flow)
     somersloops: number;
     sloopOutMult: number;
-    clocks: number[];
-    lanes: number[][]; // indices into clocks[]
+    totalBuildCount: number;
+    totalLogicalLanes: number;
+    renderedLanes: RenderedLaneSpec[];
+    isSummarized: boolean;
     inputBusDepthX: number;
     outputBusDepthX: number;
     totalWidthX: number;
@@ -439,6 +509,8 @@ export function compileFactoryLayout(
 
   const machinePlans = new Map<string, ExpandedMachinePlan>();
   let hasIdleOrDeadlocked = false;
+  let totalPhysicalMachines = 0;
+  let summarizedBankCount = 0;
 
   for (const n of working.nodes) {
     if (n.kind !== 'machine') continue;
@@ -462,34 +534,33 @@ export function compileFactoryLayout(
     }
 
     const buildCount = Math.max(1, Math.ceil(Math.max(EPS, effectiveCount) - 1e-6));
+    totalPhysicalMachines += buildCount;
     const baseOc = Math.max(0.01, Math.min(2.5, n.overclock || 1));
 
-    // Compute per-instance clock speeds
-    const clocks: number[] = [];
+    // Determine O(1) clock profile (avoids allocating 30,000+ clock entries for megabases!)
+    let uniformClock = baseOc;
+    let hasUnderclockedTail = false;
+    let tailClock = baseOc;
     if (options.clockMode === 'balanced_even') {
       const balanced = roundUpAndUnderclock(Math.max(EPS, effectiveCount), baseOc);
-      for (let i = 0; i < balanced.machineCount; i++) {
-        clocks.push(balanced.overclock);
-      }
+      uniformClock = balanced.overclock;
+      tailClock = balanced.overclock;
     } else {
       const fullUnits = Math.floor(Math.max(EPS, effectiveCount) + 1e-6);
       const frac = Math.max(0, effectiveCount - fullUnits);
-      for (let i = 0; i < buildCount; i++) {
-        if (i < fullUnits || frac <= 1e-4) {
-          clocks.push(baseOc);
-        } else {
-          clocks.push(Math.max(0.01, Math.round(baseOc * frac * 10000) / 10000));
-        }
+      if (buildCount > fullUnits && frac > 1e-4) {
+        hasUnderclockedTail = true;
+        tailClock = Math.max(0.01, Math.round(baseOc * frac * 10000) / 10000);
       }
     }
+    const peakClock = uniformClock;
 
     const slots = Math.max(0, mach.somersloopSlots || 0);
     const inserted = Math.max(0, Math.min(slots, Math.floor(n.somersloops || 0)));
     const sloopOutMult = slots > 0 ? 1 + inserted / slots : 1;
 
     // Determine max machines per manifold lane based on highest selected Belt & Pipe tiers!
-    const peakClock = Math.max(...clocks);
-    let maxMachinesPerLane = clocks.length;
+    let maxMachinesPerLane = buildCount;
 
     const checkPortLimit = (itemId: string, amount: number, outMult: number, dir: 'in' | 'out') => {
       const item = profile.items[itemId];
@@ -522,11 +593,6 @@ export function compileFactoryLayout(
     for (const inp of recipe.inputs) checkPortLimit(inp.itemId, inp.amount, 1, 'in');
     for (const out of recipe.outputs) checkPortLimit(out.itemId, out.amount, sloopOutMult, 'out');
 
-    // Partition instances into parallel lanes respecting both machine count AND cumulative lane throughput <= cap
-    const lanes: number[][] = [];
-    let currentLane: number[] = [];
-    let currentLaneClockSum = 0;
-
     // Max cumulative clock sum that fits within selected belt/pipe cap across all ports
     let maxClockSumPerLane = Infinity;
     for (const inp of recipe.inputs) {
@@ -542,43 +608,179 @@ export function compileFactoryLayout(
       if (rateAt1 > EPS) maxClockSumPerLane = Math.min(maxClockSumPerLane, cap / rateAt1);
     }
 
-    for (let i = 0; i < clocks.length; i++) {
-      const c = clocks[i];
+    const unitsPerFullLane = Math.max(
+      1,
+      Math.min(
+        buildCount,
+        maxMachinesPerLane,
+        Number.isFinite(maxClockSumPerLane)
+          ? Math.max(1, Math.floor((maxClockSumPerLane + 1e-4) / peakClock))
+          : buildCount
+      )
+    );
+
+    const fullCountOnly = hasUnderclockedTail ? buildCount - 1 : buildCount;
+    const fullLanesCount = Math.floor(fullCountOnly / unitsPerFullLane);
+    const remFullUnits = fullCountOnly - fullLanesCount * unitsPerFullLane;
+
+    // Determine whether the underclocked tail fits into the remainder lane or starts its own lane
+    let tailLaneUnits = remFullUnits;
+    let tailLaneHasUnderclocked = false;
+    let extraSingleTailLane = false;
+    if (hasUnderclockedTail) {
       if (
-        currentLane.length > 0 &&
-        (currentLane.length >= maxMachinesPerLane ||
-          currentLaneClockSum + c > maxClockSumPerLane + 1e-4)
+        remFullUnits > 0 &&
+        remFullUnits + 1 <= maxMachinesPerLane &&
+        remFullUnits * peakClock + tailClock <= maxClockSumPerLane + 1e-4
       ) {
-        lanes.push(currentLane);
-        currentLane = [i];
-        currentLaneClockSum = c;
+        tailLaneUnits = remFullUnits + 1;
+        tailLaneHasUnderclocked = true;
+      } else if (remFullUnits === 0) {
+        tailLaneUnits = 1;
+        tailLaneHasUnderclocked = true;
       } else {
-        currentLane.push(i);
-        currentLaneClockSum += c;
+        // remFullUnits already fills a partial lane and tailClock spills into one more lane of 1
+        extraSingleTailLane = true;
       }
     }
-    if (currentLane.length > 0) lanes.push(currentLane);
+
+    const totalLogicalLanes =
+      fullLanesCount + (tailLaneUnits > 0 ? 1 : 0) + (extraSingleTailLane ? 1 : 0);
+
+    const shouldSummarize =
+      options.megaFactoryCompact &&
+      (totalLogicalLanes > COMPACT_BANK_LANE_THRESHOLD ||
+        buildCount > COMPACT_BANK_UNIT_THRESHOLD);
+
+    const renderedLanes: RenderedLaneSpec[] = [];
+
+    const makeDrawnUnits = (
+      startIdx1: number,
+      count: number,
+      lastIsTail: boolean,
+      capDrawn: number
+    ): Array<{ instanceIndex: number; clock: number }> => {
+      const drawn = Math.min(count, capDrawn);
+      const list: Array<{ instanceIndex: number; clock: number }> = [];
+      for (let i = 0; i < drawn; i++) {
+        const isLastDrawn = i === drawn - 1;
+        const instIdx = isLastDrawn && count > drawn ? startIdx1 + count - 1 : startIdx1 + i;
+        list.push({
+          instanceIndex: instIdx,
+          clock: isLastDrawn && lastIsTail ? tailClock : uniformClock,
+        });
+      }
+      return list;
+    };
+
+    if (!shouldSummarize) {
+      // Exact 1:1 expansion (identical to full detail layout)
+      let instCursor = 1;
+      for (let l = 0; l < fullLanesCount; l++) {
+        renderedLanes.push({
+          drawnUnits: makeDrawnUnits(instCursor, unitsPerFullLane, false, unitsPerFullLane),
+          repeatLanes: 1,
+          actualUnitsPerLane: unitsPerFullLane,
+          logicalLaneIndex: l,
+        });
+        instCursor += unitsPerFullLane;
+      }
+      if (tailLaneUnits > 0) {
+        renderedLanes.push({
+          drawnUnits: makeDrawnUnits(instCursor, tailLaneUnits, tailLaneHasUnderclocked, tailLaneUnits),
+          repeatLanes: 1,
+          actualUnitsPerLane: tailLaneUnits,
+          logicalLaneIndex: fullLanesCount,
+        });
+        instCursor += tailLaneUnits;
+      }
+      if (extraSingleTailLane) {
+        renderedLanes.push({
+          drawnUnits: [{ instanceIndex: instCursor, clock: tailClock }],
+          repeatLanes: 1,
+          actualUnitsPerLane: 1,
+          logicalLaneIndex: fullLanesCount + (tailLaneUnits > 0 ? 1 : 0),
+        });
+      }
+    } else {
+      // Mega-Factory Compact Summarization: render 1 representative full lane (×fullLanesCount) + unique tail lane if any
+      summarizedBankCount++;
+      if (fullLanesCount > 0) {
+        renderedLanes.push({
+          drawnUnits: makeDrawnUnits(
+            1,
+            unitsPerFullLane,
+            false,
+            MAX_DRAWN_UNITS_PER_COMPACT_LANE
+          ),
+          repeatLanes: fullLanesCount,
+          actualUnitsPerLane: unitsPerFullLane,
+          logicalLaneIndex: 0,
+        });
+      }
+      const tailStart = fullLanesCount * unitsPerFullLane + 1;
+      if (tailLaneUnits > 0) {
+        renderedLanes.push({
+          drawnUnits: makeDrawnUnits(
+            tailStart,
+            tailLaneUnits,
+            tailLaneHasUnderclocked,
+            MAX_DRAWN_UNITS_PER_COMPACT_LANE
+          ),
+          repeatLanes: 1,
+          actualUnitsPerLane: tailLaneUnits,
+          logicalLaneIndex: fullLanesCount,
+        });
+      }
+      if (extraSingleTailLane) {
+        renderedLanes.push({
+          drawnUnits: [{ instanceIndex: buildCount, clock: tailClock }],
+          repeatLanes: 1,
+          actualUnitsPerLane: 1,
+          logicalLaneIndex: fullLanesCount + (tailLaneUnits > 0 ? 1 : 0),
+        });
+      }
+    }
 
     const fp = mach.footprint ?? { widthM: 10, lengthM: 14 };
     const useLoadBalanced =
       options.distributionMode === 'load_balanced' &&
-      lanes.some((l) => l.length >= 2 && l.length <= 6);
+      renderedLanes.some((l) => l.drawnUnits.length >= 2 && l.drawnUnits.length <= 6);
     const has4to6Lane =
-      useLoadBalanced && lanes.some((l) => l.length >= 4 && l.length <= 6);
+      useLoadBalanced &&
+      renderedLanes.some((l) => l.drawnUnits.length >= 4 && l.drawnUnits.length <= 6);
     const inputPitchX = has4to6Lane ? 14 : useLoadBalanced ? 8 : BUS_LANE_PITCH_X_M;
     const inputBusDepthX =
-      recipe.inputs.length > 0
-        ? recipe.inputs.length * inputPitchX + 6
-        : 2;
+      recipe.inputs.length > 0 ? recipe.inputs.length * inputPitchX + 6 : 2;
     const outputBusDepthX =
       recipe.outputs.length > 0 ? recipe.outputs.length * BUS_LANE_PITCH_X_M + 4 : 2;
 
     const totalWidthX = inputBusDepthX + fp.lengthM + outputBusDepthX;
-    const laneHeights = lanes.map(
-      (lane) => lane.length * fp.widthM + Math.max(0, lane.length - 1) * MACHINE_GAP_Y_M
+    const bannerOverheadY = shouldSummarize ? BANNER_HEIGHT_M + 1.5 : 0;
+    const laneHeights = renderedLanes.map(
+      (lane) =>
+        lane.drawnUnits.length * fp.widthM +
+        Math.max(0, lane.drawnUnits.length - 1) * MACHINE_GAP_Y_M
     );
     const totalHeightY =
-      laneHeights.reduce((a, b) => a + b, 0) + Math.max(0, lanes.length - 1) * LANE_GAP_Y_M;
+      bannerOverheadY +
+      laneHeights.reduce((a, b) => a + b, 0) +
+      Math.max(0, renderedLanes.length - 1) * LANE_GAP_Y_M;
+
+    // Accumulate true 1:1 full-scale foundation area for omitted parallel lanes & omitted units in capped lanes
+    if (shouldSummarize) {
+      for (const rl of renderedLanes) {
+        const fullSingleLaneH =
+          rl.actualUnitsPerLane * fp.widthM +
+          Math.max(0, rl.actualUnitsPerLane - 1) * MACHINE_GAP_Y_M;
+        const drawnSingleLaneH =
+          rl.drawnUnits.length * fp.widthM +
+          Math.max(0, rl.drawnUnits.length - 1) * MACHINE_GAP_Y_M;
+        const omittedUnitsH = Math.max(0, fullSingleLaneH - drawnSingleLaneH);
+        const omittedLanesH = Math.max(0, rl.repeatLanes - 1) * (fullSingleLaneH + LANE_GAP_Y_M);
+        extraFullScaleAreaM2 += (omittedUnitsH + omittedLanesH) * totalWidthX;
+      }
+    }
 
     machinePlans.set(n.id, {
       node: n,
@@ -590,13 +792,26 @@ export function compileFactoryLayout(
       lengthM: fp.lengthM,
       somersloops: inserted,
       sloopOutMult,
-      clocks,
-      lanes,
+      totalBuildCount: buildCount,
+      totalLogicalLanes,
+      renderedLanes,
+      isSummarized: shouldSummarize,
       inputBusDepthX,
       outputBusDepthX,
       totalWidthX,
       totalHeightY,
       status,
+    });
+  }
+
+  if (summarizedBankCount > 0) {
+    warnings.push({
+      id: 'warn_mega_compact',
+      code: 'MEGA_FACTORY_COMPACT',
+      severity: 'info',
+      message: `Mega-Factory Compact Mode: ${summarizedBankCount} large bank${
+        summarizedBankCount > 1 ? 's' : ''
+      } summarized as representative manifold lanes (${totalPhysicalMachines.toLocaleString()} total physical machines counted in BOM).`,
     });
   }
 
@@ -654,13 +869,57 @@ export function compileFactoryLayout(
         const outputsByItem = new Map<string, EndpointRef[]>();
 
         let laneY = blockStartY;
-        plan.lanes.forEach((laneIndices, laneIdx) => {
+        if (plan.isSummarized) {
+          bankBanners.push({
+            id: `banner_${n.id}`,
+            sourceNodeId: n.id,
+            x: cursorX,
+            y: blockStartY,
+            widthM: plan.totalWidthX,
+            heightM: BANNER_HEIGHT_M,
+            repeatCount: plan.totalLogicalLanes,
+            totalUnits: plan.totalBuildCount,
+            unitsPerLane: plan.renderedLanes[0]?.actualUnitsPerLane ?? plan.totalBuildCount,
+            machineName: plan.machineName,
+            recipeName: plan.recipeName,
+          });
+          laneY += BANNER_HEIGHT_M + 1.5;
+        }
+
+        const laneHas4to6 =
+          options.distributionMode === 'load_balanced' &&
+          plan.renderedLanes.some((l) => l.drawnUnits.length >= 4 && l.drawnUnits.length <= 6);
+        const laneUseLB =
+          options.distributionMode === 'load_balanced' &&
+          plan.renderedLanes.some((l) => l.drawnUnits.length >= 2 && l.drawnUnits.length <= 6);
+        const inpPitchX = laneHas4to6 ? 14 : laneUseLB ? 8 : BUS_LANE_PITCH_X_M;
+
+        plan.renderedLanes.forEach((laneSpec) => {
           const lanePlaced: PlacedMachine[] = [];
+          const drawnCount = laneSpec.drawnUnits.length;
+          const actualCount = laneSpec.actualUnitsPerLane;
+          const repeat = laneSpec.repeatLanes;
+          const laneBomScale = (actualCount / Math.max(1, drawnCount)) * repeat;
+
+          // Record exact extra 1:1 physical machine count omitted by compact summarization
+          const extraUnitsInLane = actualCount * repeat - drawnCount;
+          if (extraUnitsInLane > 0) {
+            const prev = extraMachCounts.get(plan.machineId);
+            if (prev) prev.count += extraUnitsInLane;
+            else {
+              extraMachCounts.set(plan.machineId, {
+                machineId: plan.machineId,
+                name: plan.machineName,
+                icon: plan.icon,
+                count: extraUnitsInLane,
+              });
+            }
+          }
 
           // Place physical machine instances in this lane along Y
           let my = laneY;
-          for (const instIdx of laneIndices) {
-            const clock = plan.clocks[instIdx];
+          for (const unit of laneSpec.drawnUnits) {
+            const clock = unit.clock;
             const ports: LayoutPort[] = [];
 
             recipe.inputs.forEach((inp, idx) => {
@@ -696,17 +955,17 @@ export function compileFactoryLayout(
             });
 
             const pm: PlacedMachine = {
-              id: `${n.id}_m${instIdx + 1}`,
+              id: `${n.id}_m${unit.instanceIndex}`,
               sourceNodeId: n.id,
               machineId: plan.machineId,
               machineName: plan.machineName,
               recipeId: n.recipeId,
               recipeName: plan.recipeName,
               icon: plan.icon,
-              instanceIndex: instIdx + 1,
-              instanceTotal: plan.clocks.length,
-              laneIndex: laneIdx,
-              laneCount: plan.lanes.length,
+              instanceIndex: unit.instanceIndex,
+              instanceTotal: plan.totalBuildCount,
+              laneIndex: laneSpec.logicalLaneIndex,
+              laneCount: plan.totalLogicalLanes,
               clockSpeed: clock,
               somersloops: plan.somersloops,
               x: machX,
@@ -715,6 +974,7 @@ export function compileFactoryLayout(
               heightM: plan.widthM,
               ports,
               status: plan.status,
+              ...(repeat > 1 ? { representedLanes: repeat } : {}),
             };
             placedMachines.push(pm);
             lanePlaced.push(pm);
@@ -722,14 +982,6 @@ export function compileFactoryLayout(
           }
 
           // Synthesize Input Manifolds (or Load-Balanced Splitter Trees) per input item for this lane
-          const laneHas4to6 =
-            options.distributionMode === 'load_balanced' &&
-            plan.lanes.some((l) => l.length >= 4 && l.length <= 6);
-          const laneUseLB =
-            options.distributionMode === 'load_balanced' &&
-            plan.lanes.some((l) => l.length >= 2 && l.length <= 6);
-          const inpPitchX = laneHas4to6 ? 14 : laneUseLB ? 8 : BUS_LANE_PITCH_X_M;
-
           recipe.inputs.forEach((inp, inpIdx) => {
             const item = profile.items[inp.itemId];
             const form: ItemForm = item?.form ?? 'solid';
@@ -742,15 +994,22 @@ export function compileFactoryLayout(
               pm.ports.find((p) => p.direction === 'in' && p.itemId === inp.itemId)!
             );
             const totalLaneRate = lanePorts.reduce((acc, p) => acc + p.ratePerMin, 0);
+            const logBefore = placedLogistics.length;
 
             if (lanePorts.length === 1) {
               // Single machine in lane -> direct feed stub (no splitter needed!)
               const p0 = lanePorts[0];
               const entryX = busCenterX;
-              pushConduit(inp.itemId, p0.ratePerMin, [
-                { x: entryX, y: p0.y },
-                { x: p0.x, y: p0.y },
-              ]);
+              pushConduit(
+                inp.itemId,
+                p0.ratePerMin,
+                [
+                  { x: entryX, y: p0.y },
+                  { x: p0.x, y: p0.y },
+                ],
+                false,
+                laneBomScale
+              );
               if (!inputsByItem.has(inp.itemId)) inputsByItem.set(inp.itemId, []);
               inputsByItem.get(inp.itemId)!.push({
                 x: entryX,
@@ -780,12 +1039,18 @@ export function compileFactoryLayout(
                   throughputPerMin: totalLaneRate,
                 });
                 for (const p of lanePorts) {
-                  pushConduit(inp.itemId, p.ratePerMin, [
-                    { x: rootX + logSize / 2, y: midY },
-                    { x: busCenterX + 1.5, y: midY },
-                    { x: busCenterX + 1.5, y: p.y },
-                    { x: p.x, y: p.y },
-                  ]);
+                  pushConduit(
+                    inp.itemId,
+                    p.ratePerMin,
+                    [
+                      { x: rootX + logSize / 2, y: midY },
+                      { x: busCenterX + 1.5, y: midY },
+                      { x: busCenterX + 1.5, y: p.y },
+                      { x: p.x, y: p.y },
+                    ],
+                    false,
+                    laneBomScale
+                  );
                 }
                 if (!inputsByItem.has(inp.itemId)) inputsByItem.set(inp.itemId, []);
                 inputsByItem.get(inp.itemId)!.push({
@@ -826,19 +1091,31 @@ export function compileFactoryLayout(
                     heightM: logSize,
                     throughputPerMin: gRate,
                   });
-                  pushConduit(inp.itemId, gRate, [
-                    { x: rootX + logSize / 2, y: midY },
-                    { x: (rootX + busCenterX) / 2, y: midY },
-                    { x: (rootX + busCenterX) / 2, y: gY },
-                    { x: busCenterX - logSize / 2, y: gY },
-                  ]);
+                  pushConduit(
+                    inp.itemId,
+                    gRate,
+                    [
+                      { x: rootX + logSize / 2, y: midY },
+                      { x: (rootX + busCenterX) / 2, y: midY },
+                      { x: (rootX + busCenterX) / 2, y: gY },
+                      { x: busCenterX - logSize / 2, y: gY },
+                    ],
+                    false,
+                    laneBomScale
+                  );
                   for (const p of grp) {
-                    pushConduit(inp.itemId, p.ratePerMin, [
-                      { x: busCenterX + logSize / 2, y: gY },
-                      { x: machX - 1.5, y: gY },
-                      { x: machX - 1.5, y: p.y },
-                      { x: p.x, y: p.y },
-                    ]);
+                    pushConduit(
+                      inp.itemId,
+                      p.ratePerMin,
+                      [
+                        { x: busCenterX + logSize / 2, y: gY },
+                        { x: machX - 1.5, y: gY },
+                        { x: machX - 1.5, y: p.y },
+                        { x: p.x, y: p.y },
+                      ],
+                      false,
+                      laneBomScale
+                    );
                   }
                 }
                 if (!inputsByItem.has(inp.itemId)) inputsByItem.set(inp.itemId, []);
@@ -869,16 +1146,28 @@ export function compileFactoryLayout(
                     throughputPerMin: remainingRate,
                   });
                   // Horizontal feed into machine port
-                  pushConduit(inp.itemId, p.ratePerMin, [
-                    { x: busCenterX + logSize / 2, y: p.y },
-                    { x: p.x, y: p.y },
-                  ]);
+                  pushConduit(
+                    inp.itemId,
+                    p.ratePerMin,
+                    [
+                      { x: busCenterX + logSize / 2, y: p.y },
+                      { x: p.x, y: p.y },
+                    ],
+                    false,
+                    laneBomScale
+                  );
                 } else {
                   // Last solid machine takes the tail belt directly (saves 1 splitter just like in-game!)
-                  pushConduit(inp.itemId, p.ratePerMin, [
-                    { x: busCenterX, y: p.y },
-                    { x: p.x, y: p.y },
-                  ]);
+                  pushConduit(
+                    inp.itemId,
+                    p.ratePerMin,
+                    [
+                      { x: busCenterX, y: p.y },
+                      { x: p.x, y: p.y },
+                    ],
+                    false,
+                    laneBomScale
+                  );
                 }
 
                 // Vertical spine belt down to next machine in manifold
@@ -887,10 +1176,16 @@ export function compileFactoryLayout(
                   const nextRem = Math.max(0, remainingRate - p.ratePerMin);
                   const nextIsLast = k + 1 === lanePorts.length - 1;
                   const endY = !nextIsLast || !isSolid ? nextP.y - logSize / 2 : nextP.y;
-                  pushConduit(inp.itemId, nextRem, [
-                    { x: busCenterX, y: p.y + logSize / 2 },
-                    { x: busCenterX, y: endY },
-                  ]);
+                  pushConduit(
+                    inp.itemId,
+                    nextRem,
+                    [
+                      { x: busCenterX, y: p.y + logSize / 2 },
+                      { x: busCenterX, y: endY },
+                    ],
+                    false,
+                    laneBomScale
+                  );
                   remainingRate = nextRem;
                 }
               }
@@ -904,6 +1199,22 @@ export function compileFactoryLayout(
                 form,
                 ratePerMin: totalLaneRate,
               });
+            }
+
+            // Account for exact 1:1 splitters/junctions in summarized lanes
+            const placedHere = placedLogistics.length - logBefore;
+            if (repeat > 1 || actualCount > drawnCount) {
+              const truePerLane =
+                actualCount === drawnCount
+                  ? placedHere
+                  : actualCount <= 1
+                    ? 0
+                    : isSolid
+                      ? actualCount - 1
+                      : actualCount;
+              const extraLog = Math.max(0, truePerLane * repeat - placedHere);
+              if (isSolid) extraSplitters += extraLog;
+              else extraPipeJunctions += extraLog;
             }
           });
 
@@ -920,13 +1231,20 @@ export function compileFactoryLayout(
               pm.ports.find((p) => p.direction === 'out' && p.itemId === out.itemId)!
             );
             const totalLaneRate = lanePorts.reduce((acc, p) => acc + p.ratePerMin, 0);
+            const logBefore = placedLogistics.length;
 
             if (lanePorts.length === 1) {
               const p0 = lanePorts[0];
-              pushConduit(out.itemId, p0.ratePerMin, [
-                { x: p0.x, y: p0.y },
-                { x: busCenterX, y: p0.y },
-              ]);
+              pushConduit(
+                out.itemId,
+                p0.ratePerMin,
+                [
+                  { x: p0.x, y: p0.y },
+                  { x: busCenterX, y: p0.y },
+                ],
+                false,
+                laneBomScale
+              );
               if (!outputsByItem.has(out.itemId)) outputsByItem.set(out.itemId, []);
               outputsByItem.get(out.itemId)!.push({
                 x: busCenterX,
@@ -953,25 +1271,43 @@ export function compileFactoryLayout(
                     heightM: logSize,
                     throughputPerMin: cumulativeRate,
                   });
-                  pushConduit(out.itemId, p.ratePerMin, [
-                    { x: p.x, y: p.y },
-                    { x: busCenterX - logSize / 2, y: p.y },
-                  ]);
+                  pushConduit(
+                    out.itemId,
+                    p.ratePerMin,
+                    [
+                      { x: p.x, y: p.y },
+                      { x: busCenterX - logSize / 2, y: p.y },
+                    ],
+                    false,
+                    laneBomScale
+                  );
                 } else {
                   // First solid machine feeds straight into the second merger (saves 1 merger!)
-                  pushConduit(out.itemId, p.ratePerMin, [
-                    { x: p.x, y: p.y },
-                    { x: busCenterX, y: p.y },
-                  ]);
+                  pushConduit(
+                    out.itemId,
+                    p.ratePerMin,
+                    [
+                      { x: p.x, y: p.y },
+                      { x: busCenterX, y: p.y },
+                    ],
+                    false,
+                    laneBomScale
+                  );
                 }
 
                 if (k < lanePorts.length - 1) {
                   const nextP = lanePorts[k + 1];
                   const startY = !isFirst || !isSolid ? p.y + logSize / 2 : p.y;
-                  pushConduit(out.itemId, cumulativeRate, [
-                    { x: busCenterX, y: startY },
-                    { x: busCenterX, y: nextP.y - logSize / 2 },
-                  ]);
+                  pushConduit(
+                    out.itemId,
+                    cumulativeRate,
+                    [
+                      { x: busCenterX, y: startY },
+                      { x: busCenterX, y: nextP.y - logSize / 2 },
+                    ],
+                    false,
+                    laneBomScale
+                  );
                 }
               }
 
@@ -984,6 +1320,22 @@ export function compileFactoryLayout(
                 form,
                 ratePerMin: totalLaneRate,
               });
+            }
+
+            // Account for exact 1:1 mergers/junctions in summarized lanes
+            const placedHere = placedLogistics.length - logBefore;
+            if (repeat > 1 || actualCount > drawnCount) {
+              const truePerLane =
+                actualCount === drawnCount
+                  ? placedHere
+                  : actualCount <= 1
+                    ? 0
+                    : isSolid
+                      ? actualCount - 1
+                      : actualCount;
+              const extraLog = Math.max(0, truePerLane * repeat - placedHere);
+              if (isSolid) extraMergers += extraLog;
+              else extraPipeJunctions += extraLog;
             }
           });
 
@@ -1331,20 +1683,33 @@ export function compileFactoryLayout(
       ]);
     } else {
       // Direct parallel lane-to-lane trunks (splitting into `totalLinesNeeded` parallel belts if exceeding maxCap)
-      for (let i = 0; i < totalLinesNeeded; i++) {
+      // In mega-factory compact mode, cap drawn parallel corridor belts per edge to 2 representative lines while scaling BOM meters!
+      const drawnLines =
+        options.megaFactoryCompact && totalLinesNeeded > 4
+          ? Math.min(totalLinesNeeded, Math.max(pairCount, 2))
+          : totalLinesNeeded;
+      const lineBomScale = totalLinesNeeded / Math.max(1, drawnLines);
+
+      for (let i = 0; i < drawnLines; i++) {
         const sEp = srcEndpoints[i % srcEndpoints.length];
         const tEp = tgtEndpoints[i % tgtEndpoints.length];
         const trackX = corridorStartX + 3 + (baseTrack + i) * 3;
         const perLineRate = displayRate / totalLinesNeeded;
-        const yOff = totalLinesNeeded > srcEndpoints.length ? (i - (totalLinesNeeded - 1) / 2) * 1.6 : 0;
-        pushConduit(edge.itemId, perLineRate, [
-          { x: sEp.x, y: sEp.y + yOff },
-          { x: trackX, y: sEp.y + yOff },
-          { x: trackX, y: tEp.y + yOff },
-          { x: tEp.x, y: tEp.y + yOff },
-        ]);
+        const yOff = drawnLines > srcEndpoints.length ? (i - (drawnLines - 1) / 2) * 1.6 : 0;
+        pushConduit(
+          edge.itemId,
+          perLineRate,
+          [
+            { x: sEp.x, y: sEp.y + yOff },
+            { x: trackX, y: sEp.y + yOff },
+            { x: trackX, y: tEp.y + yOff },
+            { x: tEp.x, y: tEp.y + yOff },
+          ],
+          false,
+          lineBomScale
+        );
       }
-      corridorTrackCounter.set(trackKey, baseTrack + totalLinesNeeded);
+      corridorTrackCounter.set(trackKey, baseTrack + drawnLines);
     }
   }
 
@@ -1371,20 +1736,25 @@ export function compileFactoryLayout(
   const widthM = foundationsX * FOUNDATION_M;
   const heightM = foundationsY * FOUNDATION_M;
 
-  // Assemble Physical BOM Summary
+  // Assemble Physical BOM Summary (including full 1:1 totals for any summarized mega-factory banks!)
   const machCounts = new Map<string, { machineId: string; name: string; icon: string; count: number }>();
   for (const pm of placedMachines) {
     const prev = machCounts.get(pm.machineId);
     if (prev) prev.count++;
     else machCounts.set(pm.machineId, { machineId: pm.machineId, name: pm.machineName, icon: pm.icon, count: 1 });
   }
+  for (const extra of extraMachCounts.values()) {
+    const prev = machCounts.get(extra.machineId);
+    if (prev) prev.count += extra.count;
+    else machCounts.set(extra.machineId, { ...extra });
+  }
 
-  let splitters = 0;
-  let mergers = 0;
+  let splitters = extraSplitters;
+  let mergers = extraMergers;
   let prioritySplitters = 0;
   let priorityMergers = 0;
   let rateSplitters = 0;
-  let pipeJunctions = 0;
+  let pipeJunctions = extraPipeJunctions;
   for (const l of placedLogistics) {
     if (l.kind === 'splitter') splitters++;
     else if (l.kind === 'merger') mergers++;
@@ -1396,8 +1766,8 @@ export function compileFactoryLayout(
 
   const beltMap = new Map<string, ConduitLengthEntry>();
   const pipeMap = new Map<string, ConduitLengthEntry>();
-  let totalBeltMeters = 0;
-  let totalPipeMeters = 0;
+  let totalBeltMeters = extraBeltMeters;
+  let totalPipeMeters = extraPipeMeters;
 
   for (const c of conduits) {
     const map = c.form === 'solid' ? beltMap : pipeMap;
@@ -1418,11 +1788,34 @@ export function compileFactoryLayout(
       });
     }
   }
+  for (const ex of extraBeltMap.values()) {
+    const prev = beltMap.get(ex.tierId);
+    if (prev) {
+      prev.meters += ex.meters;
+      prev.segmentCount += ex.segmentCount;
+    } else {
+      beltMap.set(ex.tierId, { ...ex });
+    }
+  }
+  for (const ex of extraPipeMap.values()) {
+    const prev = pipeMap.get(ex.tierId);
+    if (prev) {
+      prev.meters += ex.meters;
+      prev.segmentCount += ex.segmentCount;
+    } else {
+      pipeMap.set(ex.tierId, { ...ex });
+    }
+  }
+
+  const drawnFoundations = foundationsX * foundationsY;
+  const fullScaleFoundations =
+    drawnFoundations + Math.ceil(extraFullScaleAreaM2 / (FOUNDATION_M * FOUNDATION_M));
 
   const bom: PhysicalBomSummary = {
     foundationsX,
     foundationsY,
-    totalFoundations: foundationsX * foundationsY,
+    totalFoundations: drawnFoundations,
+    fullScaleFoundations,
     machines: Array.from(machCounts.values()).sort((a, b) => b.count - a.count),
     splitters,
     mergers,
@@ -1449,8 +1842,12 @@ export function compileFactoryLayout(
     machines: placedMachines,
     logistics: placedLogistics,
     conduits,
+    bankBanners,
     warnings,
     bom,
     stageCount,
+    isCompactSummary: summarizedBankCount > 0,
+    totalPhysicalMachines,
+    summarizedBankCount,
   };
 }

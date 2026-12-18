@@ -394,4 +394,71 @@ describe('Physical Factory Layout Compiler', () => {
     expect(layout.maxPipeRatePerMin).toBe(sfPipeTier.ratePerMin);
     expectNoBoxOverlaps(layout);
   });
+
+  it('7. Mega-Factory Compact Mode: compiles 25,000+ physical machines in < 100ms with lean drawn primitives and exact 1:1 BOM', () => {
+    const ironOre = findItemByName(vanilla, 'Iron Ore');
+    const ironIngot = findItemByName(vanilla, 'Iron Ingot');
+    const ironPlate = findItemByName(vanilla, 'Iron Plate');
+    const smelterRecipe = findRecipeByName(vanilla, 'Iron Ingot'); // 30/m Ore -> 30/m Ingot
+    const plateRecipe = findRecipeByName(vanilla, 'Iron Plate'); // 30/m Ingot -> 20/m Plate
+
+    // Mega-scale factory: 12,000 Smelters + 12,000 Constructors + 1,000.5 extra Constructors = 25,001 physical machines!
+    const graph: FactoryGraph = {
+      nodes: [
+        { id: 'src_ore', kind: 'source', position: { x: 0, y: 0 }, itemId: ironOre.id, ratePerMin: 360000 },
+        {
+          id: 'mega_smelters',
+          kind: 'machine',
+          position: { x: 250, y: 0 },
+          recipeId: smelterRecipe.id,
+          machineCount: 12000,
+          overclock: 1,
+          somersloops: 0,
+        },
+        {
+          id: 'mega_plates',
+          kind: 'machine',
+          position: { x: 550, y: 0 },
+          recipeId: plateRecipe.id,
+          machineCount: 13000.5,
+          overclock: 1,
+          somersloops: 0,
+        },
+        { id: 'sink_plates', kind: 'sink', position: { x: 850, y: 0 }, itemId: ironPlate.id },
+      ],
+      edges: [
+        { id: 'e1', source: 'src_ore', target: 'mega_smelters', itemId: ironOre.id },
+        { id: 'e2', source: 'mega_smelters', target: 'mega_plates', itemId: ironIngot.id },
+        { id: 'e3', source: 'mega_plates', target: 'sink_plates', itemId: ironPlate.id },
+      ],
+    };
+
+    const t0 = performance.now();
+    const layout = compileFactoryLayout(graph, vanilla, null, 'belt_mk6', 'pipe_mk2', {
+      megaFactoryCompact: true,
+    });
+    const elapsedMs = performance.now() - t0;
+
+    // Must be blazing fast even for 25,000+ physical machines!
+    expect(elapsedMs).toBeLessThan(100);
+    expect(layout.isCompactSummary).toBe(true);
+    expect(layout.summarizedBankCount).toBe(2);
+    expect(layout.totalPhysicalMachines).toBe(25001);
+    expect(layout.bankBanners).toHaveLength(2);
+    expect(layout.warnings.some((w) => w.code === 'MEGA_FACTORY_COMPACT')).toBe(true);
+
+    // Drawn SVG primitives stay ultra-lean for mobile/tablet browsers!
+    expect(layout.machines.length).toBeLessThan(80);
+    expect(layout.logistics.length).toBeLessThan(160);
+    expect(layout.conduits.length).toBeLessThan(300);
+
+    // Exact 1:1 BOM counts preserved!
+    const totalBomMachines = layout.bom.machines.reduce((acc, m) => acc + m.count, 0);
+    expect(totalBomMachines).toBe(25001);
+    expect(layout.bom.splitters).toBeGreaterThan(20000);
+    expect(layout.bom.mergers).toBeGreaterThan(20000);
+    expect(layout.bom.fullScaleFoundations).toBeGreaterThan(layout.bom.totalFoundations);
+    expect(layout.bom.totalBeltMeters).toBeGreaterThan(50000);
+    expectNoBoxOverlaps(layout);
+  });
 });

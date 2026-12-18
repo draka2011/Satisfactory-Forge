@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   AlertTriangle,
   Boxes,
@@ -241,11 +242,107 @@ export function FactoryLayoutView() {
     typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
   );
   const [layersMenuOpen, setLayersMenuOpen] = useState(false);
+  const [viewportSize, setViewportSize] = useState({ w: 1200, h: 800 });
+  const [exportingFull, setExportingFull] = useState(false);
   const lastFitSigRef = useRef<string>('');
+
+  // Track viewport size for fast frustum/viewport culling
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateSize = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        setViewportSize({ w: r.width, h: r.height });
+      }
+    };
+    updateSize();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Precompute conduit bounding boxes once per layout compile for O(1) viewport culling
+  const conduitBounds = useMemo(() => {
+    if (!layout) return [];
+    return layout.conduits.map((c) => {
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const p of c.points) {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      }
+      return { conduit: c, minX, minY, maxX, maxY };
+    });
+  }, [layout]);
 
   const worldW = (layout?.widthM ?? 32) * PX_PER_M;
   const worldH = (layout?.heightM ?? 32) * PX_PER_M;
   const rulerPad = 24;
+
+  // Visible world bounds in Satisfactory meters (with 24m overscan margin for smooth panning)
+  const visBounds = useMemo(() => {
+    if (exportingFull) {
+      return { x1: -1e6, y1: -1e6, x2: 1e6, y2: 1e6 };
+    }
+    const marginM = 24;
+    const inv = 1 / Math.max(0.05, zoom * PX_PER_M);
+    return {
+      x1: -pan.x * inv - marginM,
+      y1: -pan.y * inv - marginM,
+      x2: (viewportSize.w - pan.x) * inv + marginM,
+      y2: (viewportSize.h - pan.y) * inv + marginM,
+    };
+  }, [exportingFull, pan.x, pan.y, zoom, viewportSize.w, viewportSize.h]);
+
+  const visibleMachines = useMemo(() => {
+    if (!layout) return [];
+    if (exportingFull) return layout.machines;
+    const { x1, y1, x2, y2 } = visBounds;
+    return layout.machines.filter(
+      (m) => m.x + m.widthM >= x1 && m.x <= x2 && m.y + m.heightM >= y1 && m.y <= y2
+    );
+  }, [layout, exportingFull, visBounds]);
+
+  const visibleLogistics = useMemo(() => {
+    if (!layout) return [];
+    if (exportingFull) return layout.logistics;
+    const { x1, y1, x2, y2 } = visBounds;
+    return layout.logistics.filter(
+      (l) => l.x + l.widthM >= x1 && l.x <= x2 && l.y + l.heightM >= y1 && l.y <= y2
+    );
+  }, [layout, exportingFull, visBounds]);
+
+  const visibleConduits = useMemo(() => {
+    if (!layout) return [];
+    if (exportingFull) return layout.conduits;
+    const { x1, y1, x2, y2 } = visBounds;
+    const out: RoutedConduit[] = [];
+    for (let i = 0; i < conduitBounds.length; i++) {
+      const b = conduitBounds[i];
+      if (b.maxX >= x1 && b.minX <= x2 && b.maxY >= y1 && b.minY <= y2) {
+        out.push(b.conduit);
+      }
+    }
+    return out;
+  }, [layout, exportingFull, conduitBounds, visBounds]);
+
+  const visibleBanners = useMemo(() => {
+    if (!layout) return [];
+    if (exportingFull) return layout.bankBanners;
+    const { x1, y1, x2, y2 } = visBounds;
+    return layout.bankBanners.filter(
+      (b) => b.x + b.widthM >= x1 && b.x <= x2 && b.y + b.heightM >= y1 && b.y <= y2
+    );
+  }, [layout, exportingFull, visBounds]);
+
+  const showDetail = exportingFull || zoom >= 0.3;
+  const showPortSockets = exportingFull || zoom >= 0.45;
 
   const fitToView = useCallback(() => {
     const el = containerRef.current;
@@ -373,29 +470,35 @@ export function FactoryLayoutView() {
     }
   }, []);
 
-  // Build standalone SVG string for SVG/PNG export
+  // Build standalone SVG string for SVG/PNG export (temporarily disables culling so export captures 100% of factory!)
   const buildExportSvgString = useCallback((): string | null => {
-    const svg = svgRef.current;
-    if (!svg || !layout) return null;
-    const clone = svg.cloneNode(true) as SVGSVGElement;
-    const fullW = worldW + rulerPad * 2;
-    const fullH = worldH + rulerPad * 2;
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', String(fullW));
-    clone.setAttribute('height', String(fullH));
-    clone.setAttribute('viewBox', `${-rulerPad} ${-rulerPad} ${fullW} ${fullH}`);
-    // Remove pan/zoom transform on root viewport group so export captures whole factory at 1:1
-    const rootG = clone.querySelector('[data-blueprint-root="true"]');
-    if (rootG) rootG.removeAttribute('transform');
-    // Prepend solid background rect so exported SVG/PNG isn't transparent
-    const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    bgRect.setAttribute('x', String(-rulerPad));
-    bgRect.setAttribute('y', String(-rulerPad));
-    bgRect.setAttribute('width', String(fullW));
-    bgRect.setAttribute('height', String(fullH));
-    bgRect.setAttribute('fill', isDark ? '#0b1018' : '#f1f5f9');
-    clone.insertBefore(bgRect, clone.firstChild);
-    return new XMLSerializer().serializeToString(clone);
+    if (!layout) return null;
+    flushSync(() => setExportingFull(true));
+    try {
+      const svg = svgRef.current;
+      if (!svg) return null;
+      const clone = svg.cloneNode(true) as SVGSVGElement;
+      const fullW = worldW + rulerPad * 2;
+      const fullH = worldH + rulerPad * 2;
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', String(fullW));
+      clone.setAttribute('height', String(fullH));
+      clone.setAttribute('viewBox', `${-rulerPad} ${-rulerPad} ${fullW} ${fullH}`);
+      // Remove pan/zoom transform on root viewport group so export captures whole factory at 1:1
+      const rootG = clone.querySelector('[data-blueprint-root="true"]');
+      if (rootG) rootG.removeAttribute('transform');
+      // Prepend solid background rect so exported SVG/PNG isn't transparent
+      const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bgRect.setAttribute('x', String(-rulerPad));
+      bgRect.setAttribute('y', String(-rulerPad));
+      bgRect.setAttribute('width', String(fullW));
+      bgRect.setAttribute('height', String(fullH));
+      bgRect.setAttribute('fill', isDark ? '#0b1018' : '#f1f5f9');
+      clone.insertBefore(bgRect, clone.firstChild);
+      return new XMLSerializer().serializeToString(clone);
+    } finally {
+      flushSync(() => setExportingFull(false));
+    }
   }, [layout, worldW, worldH, isDark]);
 
   const handleExportSvg = useCallback(() => {
@@ -849,6 +952,20 @@ export function FactoryLayoutView() {
                     onChange={(e) => updateLayoutOptions({ showLabels: e.target.checked })}
                   />
                 </label>
+                <label
+                  className="flex items-center justify-between cursor-pointer pt-1 border-t"
+                  style={{ borderColor: 'var(--theme-border)' }}
+                  title="Summarize giant machine banks (> 4 lanes or > 64 units) into representative lanes so megabases render smoothly on tablets & PCs"
+                >
+                  <span>Mega-Factory Compact</span>
+                  <input
+                    type="checkbox"
+                    checked={layoutOptions.megaFactoryCompact}
+                    onChange={(e) =>
+                      updateLayoutOptions({ megaFactoryCompact: e.target.checked })
+                    }
+                  />
+                </label>
                 <div className="pt-1.5 border-t space-y-1.5" style={{ borderColor: 'var(--theme-border)' }}>
                   <div className="text-[10px] uppercase tracking-wider text-[var(--theme-text-muted)]">
                     Color Mode
@@ -1029,123 +1146,176 @@ export function FactoryLayoutView() {
             }
           }}
         >
+          <defs>
+            <pattern
+              id="sf-foundation-8m"
+              width={layout.foundationSizeM * PX_PER_M}
+              height={layout.foundationSizeM * PX_PER_M}
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d={`M ${layout.foundationSizeM * PX_PER_M} 0 L 0 0 0 ${layout.foundationSizeM * PX_PER_M}`}
+                fill="none"
+                stroke={gridStrokeMajor}
+                strokeWidth={1.2}
+              />
+            </pattern>
+            <pattern
+              id="sf-subgrid-2m"
+              width={2 * PX_PER_M}
+              height={2 * PX_PER_M}
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d={`M ${2 * PX_PER_M} 0 L 0 0 0 ${2 * PX_PER_M}`}
+                fill="none"
+                stroke={gridStrokeMinor}
+                strokeWidth={0.6}
+              />
+            </pattern>
+          </defs>
           <g
             data-blueprint-root="true"
             transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}
           >
-            {/* Foundation Floorplate & 8m × 8m Grid + A1/B2 Coordinate Rulers */}
-            {layoutOptions.showFoundations && (
+            {/* Foundation Floorplate & 8m × 8m Pattern Grid + Culled A1/B2 Coordinate Rulers */}
+            {layoutOptions.showFoundations && (() => {
+              const fM = layout.foundationSizeM;
+              const startCol = exportingFull
+                ? 0
+                : Math.max(0, Math.floor(visBounds.x1 / fM));
+              const endCol = exportingFull
+                ? layout.bom.foundationsX - 1
+                : Math.min(layout.bom.foundationsX - 1, Math.ceil(visBounds.x2 / fM));
+              const startRow = exportingFull
+                ? 0
+                : Math.max(0, Math.floor(visBounds.y1 / fM));
+              const endRow = exportingFull
+                ? layout.bom.foundationsY - 1
+                : Math.min(layout.bom.foundationsY - 1, Math.ceil(visBounds.y2 / fM));
+              const rulerStep = exportingFull ? 1 : zoom >= 0.45 ? 1 : zoom >= 0.25 ? 2 : 5;
+              const colIndices: number[] = [];
+              for (let c = Math.floor(startCol / rulerStep) * rulerStep; c <= endCol; c += rulerStep) {
+                if (c >= 0 && c < layout.bom.foundationsX) colIndices.push(c);
+              }
+              const rowIndices: number[] = [];
+              for (let r = Math.floor(startRow / rulerStep) * rulerStep; r <= endRow; r += rulerStep) {
+                if (r >= 0 && r < layout.bom.foundationsY) rowIndices.push(r);
+              }
+
+              return (
+                <g>
+                  <rect
+                    x={0}
+                    y={0}
+                    width={worldW}
+                    height={worldH}
+                    fill={isDark ? '#0f1724' : '#ffffff'}
+                  />
+                  {!exportingFull && zoom >= 0.7 && (
+                    <rect x={0} y={0} width={worldW} height={worldH} fill="url(#sf-subgrid-2m)" />
+                  )}
+                  <rect
+                    x={0}
+                    y={0}
+                    width={worldW}
+                    height={worldH}
+                    fill="url(#sf-foundation-8m)"
+                    stroke={gridStrokeMajor}
+                    strokeWidth={2}
+                  />
+
+                  {colIndices.map((i) => (
+                    <text
+                      key={`rc_${i}`}
+                      x={(i + 0.5) * fM * PX_PER_M}
+                      y={-8}
+                      textAnchor="middle"
+                      fontSize={11}
+                      fontWeight={600}
+                      fontFamily="ui-monospace, SFMono-Regular, monospace"
+                      fill={rulerText}
+                    >
+                      {columnLabel(i)}
+                    </text>
+                  ))}
+
+                  {rowIndices.map((j) => (
+                    <text
+                      key={`rr_${j}`}
+                      x={-10}
+                      y={(j + 0.5) * fM * PX_PER_M + 4}
+                      textAnchor="end"
+                      fontSize={11}
+                      fontWeight={600}
+                      fontFamily="ui-monospace, SFMono-Regular, monospace"
+                      fill={rulerText}
+                    >
+                      {j + 1}
+                    </text>
+                  ))}
+                </g>
+              );
+            })()}
+
+            {/* Mega-Factory Bank Repeat Banners */}
+            {visibleBanners.length > 0 && (
               <g>
-                <rect
-                  x={0}
-                  y={0}
-                  width={worldW}
-                  height={worldH}
-                  fill={isDark ? '#0f1724' : '#ffffff'}
-                  stroke={gridStrokeMajor}
-                  strokeWidth={2}
-                />
-
-                {/* 2m sub-grid when zoomed in closely */}
-                {zoom >= 0.7 &&
-                  Array.from({ length: Math.floor(layout.widthM / 2) + 1 }, (_, i) => {
-                    if (i % 4 === 0) return null;
-                    const x = i * 2 * PX_PER_M;
-                    return (
-                      <line
-                        key={`gx_sub_${i}`}
-                        x1={x}
-                        y1={0}
-                        x2={x}
-                        y2={worldH}
-                        stroke={gridStrokeMinor}
-                        strokeWidth={0.6}
-                      />
-                    );
-                  })}
-                {zoom >= 0.7 &&
-                  Array.from({ length: Math.floor(layout.heightM / 2) + 1 }, (_, i) => {
-                    if (i % 4 === 0) return null;
-                    const y = i * 2 * PX_PER_M;
-                    return (
-                      <line
-                        key={`gy_sub_${i}`}
-                        x1={0}
-                        y1={y}
-                        x2={worldW}
-                        y2={y}
-                        stroke={gridStrokeMinor}
-                        strokeWidth={0.6}
-                      />
-                    );
-                  })}
-
-                {/* 8m Foundation major lines + Top Column Rulers (A, B, C...) */}
-                {Array.from({ length: layout.bom.foundationsX + 1 }, (_, i) => {
-                  const x = i * layout.foundationSizeM * PX_PER_M;
+                {visibleBanners.map((b) => {
+                  const bx = b.x * PX_PER_M;
+                  const by = b.y * PX_PER_M;
+                  const bw = b.widthM * PX_PER_M;
+                  const bh = b.heightM * PX_PER_M;
                   return (
-                    <g key={`fx_${i}`}>
-                      <line
-                        x1={x}
-                        y1={0}
-                        x2={x}
-                        y2={worldH}
-                        stroke={gridStrokeMajor}
-                        strokeWidth={1.2}
+                    <g
+                      key={b.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        selectNodes([b.sourceNodeId]);
+                      }}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <rect
+                        x={bx}
+                        y={by}
+                        width={bw}
+                        height={bh}
+                        rx={8}
+                        fill={isDark ? '#1e1b4b' : '#eef2ff'}
+                        stroke="#6366f1"
+                        strokeWidth={1.8}
+                        strokeDasharray="6 3"
                       />
-                      {i < layout.bom.foundationsX && (
-                        <text
-                          x={x + (layout.foundationSizeM * PX_PER_M) / 2}
-                          y={-8}
-                          textAnchor="middle"
-                          fontSize={11}
-                          fontWeight={600}
-                          fontFamily="ui-monospace, SFMono-Regular, monospace"
-                          fill={rulerText}
-                        >
-                          {columnLabel(i)}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-
-                {/* 8m Foundation major lines + Left Row Rulers (1, 2, 3...) */}
-                {Array.from({ length: layout.bom.foundationsY + 1 }, (_, j) => {
-                  const y = j * layout.foundationSizeM * PX_PER_M;
-                  return (
-                    <g key={`fy_${j}`}>
-                      <line
-                        x1={0}
-                        y1={y}
-                        x2={worldW}
-                        y2={y}
-                        stroke={gridStrokeMajor}
-                        strokeWidth={1.2}
-                      />
-                      {j < layout.bom.foundationsY && (
-                        <text
-                          x={-10}
-                          y={y + (layout.foundationSizeM * PX_PER_M) / 2 + 4}
-                          textAnchor="end"
-                          fontSize={11}
-                          fontWeight={600}
-                          fontFamily="ui-monospace, SFMono-Regular, monospace"
-                          fill={rulerText}
-                        >
-                          {j + 1}
-                        </text>
-                      )}
+                      <text
+                        x={bx + 12}
+                        y={by + bh * 0.44}
+                        fontSize={12}
+                        fontWeight={800}
+                        fill={isDark ? '#c7d2fe' : '#312e81'}
+                      >
+                        ×{b.repeatCount.toLocaleString()} Parallel Lanes ·{' '}
+                        {b.totalUnits.toLocaleString()} {b.machineName}s
+                      </text>
+                      <text
+                        x={bx + 12}
+                        y={by + bh * 0.78}
+                        fontSize={10}
+                        fontWeight={600}
+                        fill={isDark ? '#a5b4fc' : '#4338ca'}
+                      >
+                        {b.recipeName} ({b.unitsPerLane}/lane — repeat this lane blueprint ×
+                        {b.repeatCount.toLocaleString()})
+                      </text>
                     </g>
                   );
                 })}
               </g>
             )}
 
-            {/* Routed Conveyor Belts & Pipelines */}
+            {/* Routed Conveyor Belts & Pipelines (Viewport-Culled + Zoom LOD) */}
             {layoutOptions.showConduits && (
               <g>
-                {layout.conduits.map((c) => {
+                {visibleConduits.map((c) => {
                   const stroke = getConduitStroke(c, layoutOptions.colorMode);
                   const isFluid = c.form !== 'solid';
                   const ptsAttr = c.points
@@ -1153,25 +1323,29 @@ export function FactoryLayoutView() {
                     .join(' ');
                   const isHovered = hoverTarget?.kind === 'conduit' && hoverTarget.data.id === c.id;
 
-                  // Find longest segment for directional arrow & label placement
-                  let bestSegIdx = 0;
+                  // Find longest segment for directional arrow & label placement (only when zoomed in)
                   let bestSegLen = 0;
-                  for (let i = 0; i < c.points.length - 1; i++) {
-                    const segLen = Math.hypot(
-                      c.points[i + 1].x - c.points[i].x,
-                      c.points[i + 1].y - c.points[i].y
-                    );
-                    if (segLen > bestSegLen) {
-                      bestSegLen = segLen;
-                      bestSegIdx = i;
+                  let midX = 0;
+                  let midY = 0;
+                  let angleDeg = 0;
+                  if (showDetail) {
+                    let bestSegIdx = 0;
+                    for (let i = 0; i < c.points.length - 1; i++) {
+                      const segLen = Math.hypot(
+                        c.points[i + 1].x - c.points[i].x,
+                        c.points[i + 1].y - c.points[i].y
+                      );
+                      if (segLen > bestSegLen) {
+                        bestSegLen = segLen;
+                        bestSegIdx = i;
+                      }
                     }
+                    const pA = c.points[bestSegIdx];
+                    const pB = c.points[bestSegIdx + 1] ?? pA;
+                    midX = ((pA.x + pB.x) / 2) * PX_PER_M;
+                    midY = ((pA.y + pB.y) / 2) * PX_PER_M;
+                    angleDeg = (Math.atan2(pB.y - pA.y, pB.x - pA.x) * 180) / Math.PI;
                   }
-                  const pA = c.points[bestSegIdx];
-                  const pB = c.points[bestSegIdx + 1] ?? pA;
-                  const midX = ((pA.x + pB.x) / 2) * PX_PER_M;
-                  const midY = ((pA.y + pB.y) / 2) * PX_PER_M;
-                  const angleDeg =
-                    (Math.atan2(pB.y - pA.y, pB.x - pA.x) * 180) / Math.PI;
 
                   return (
                     <g
@@ -1181,12 +1355,14 @@ export function FactoryLayoutView() {
                       style={{ cursor: 'pointer' }}
                     >
                       {/* Wide invisible hit target */}
-                      <polyline
-                        points={ptsAttr}
-                        fill="none"
-                        stroke="transparent"
-                        strokeWidth={14}
-                      />
+                      {showDetail && (
+                        <polyline
+                          points={ptsAttr}
+                          fill="none"
+                          stroke="transparent"
+                          strokeWidth={14}
+                        />
+                      )}
 
                       {/* Loopback / Pipe outer casing */}
                       {c.isLoopback && (
@@ -1200,7 +1376,7 @@ export function FactoryLayoutView() {
                           strokeLinejoin="round"
                         />
                       )}
-                      {isFluid && (
+                      {isFluid && showDetail && (
                         <polyline
                           points={ptsAttr}
                           fill="none"
@@ -1231,7 +1407,7 @@ export function FactoryLayoutView() {
                       />
 
                       {/* Flow direction chevron */}
-                      {bestSegLen >= 3.2 && (
+                      {showDetail && bestSegLen >= 3.2 && (
                         <g transform={`translate(${midX}, ${midY}) rotate(${angleDeg})`}>
                           <polygon
                             points="-5,-4 5,0 -5,4 -2.5,0"
@@ -1243,7 +1419,7 @@ export function FactoryLayoutView() {
                       )}
 
                       {/* Optional trunk rate + tier pill on longer segments */}
-                      {layoutOptions.showLabels && bestSegLen >= 10 && c.ratePerMin > 0.01 && (
+                      {showDetail && layoutOptions.showLabels && bestSegLen >= 10 && c.ratePerMin > 0.01 && (
                         <g transform={`translate(${midX}, ${midY - 9})`}>
                           <rect
                             x={-36}
@@ -1276,9 +1452,9 @@ export function FactoryLayoutView() {
               </g>
             )}
 
-            {/* Physical Machine Footprints */}
+            {/* Physical Machine Footprints (Viewport-Culled + Zoom LOD) */}
             <g>
-              {layout.machines.map((m) => {
+              {visibleMachines.map((m) => {
                 const x = m.x * PX_PER_M;
                 const y = m.y * PX_PER_M;
                 const w = m.widthM * PX_PER_M;
@@ -1329,14 +1505,16 @@ export function FactoryLayoutView() {
                       strokeWidth={isSelected ? 3 : isHovered ? 2.4 : 1.5}
                     />
                     {/* Top status accent strip */}
-                    <rect
-                      x={x + 1}
-                      y={y + 1}
-                      width={w - 2}
-                      height={Math.min(18, h * 0.28)}
-                      rx={5}
-                      fill={machineHeaderFill}
-                    />
+                    {showDetail && (
+                      <rect
+                        x={x + 1}
+                        y={y + 1}
+                        width={w - 2}
+                        height={Math.min(18, h * 0.28)}
+                        rx={5}
+                        fill={machineHeaderFill}
+                      />
+                    )}
                     <line
                       x1={x + 3}
                       y1={y + 1.5}
@@ -1348,7 +1526,7 @@ export function FactoryLayoutView() {
                     />
 
                     {/* Machine Icon */}
-                    {m.icon && h >= 44 && w >= 60 && (
+                    {showDetail && m.icon && h >= 44 && w >= 60 && (
                       <image
                         href={m.icon}
                         x={x + 6}
@@ -1360,7 +1538,7 @@ export function FactoryLayoutView() {
                     )}
 
                     {/* Labels */}
-                    {layoutOptions.showLabels && (
+                    {showDetail && layoutOptions.showLabels && (
                       <>
                         <text
                           x={x + 6}
@@ -1384,7 +1562,9 @@ export function FactoryLayoutView() {
                             fontWeight={700}
                             fill="#38bdf8"
                           >
-                            L{m.laneIndex + 1}/{m.laneCount}
+                            {m.representedLanes && m.representedLanes > 1
+                              ? `×${m.representedLanes} Lanes`
+                              : `L${m.laneIndex + 1}/${m.laneCount}`}
                           </text>
                         )}
 
@@ -1417,43 +1597,44 @@ export function FactoryLayoutView() {
                     )}
 
                     {/* Physical Input & Output Port Sockets */}
-                    {m.ports.map((p) => {
-                      const px = p.x * PX_PER_M;
-                      const py = p.y * PX_PER_M;
-                      const isFluid = p.form !== 'solid';
-                      return isFluid ? (
-                        <circle
-                          key={p.id}
-                          cx={px}
-                          cy={py}
-                          r={4.2}
-                          fill="#06b6d4"
-                          stroke={isDark ? '#0f172a' : '#ffffff'}
-                          strokeWidth={1.5}
-                        />
-                      ) : (
-                        <rect
-                          key={p.id}
-                          x={px - 3.5}
-                          y={py - 3.5}
-                          width={7}
-                          height={7}
-                          rx={1.5}
-                          fill={p.direction === 'in' ? '#f59e0b' : '#22c55e'}
-                          stroke={isDark ? '#0f172a' : '#ffffff'}
-                          strokeWidth={1.2}
-                        />
-                      );
-                    })}
+                    {showPortSockets &&
+                      m.ports.map((p) => {
+                        const px = p.x * PX_PER_M;
+                        const py = p.y * PX_PER_M;
+                        const isFluid = p.form !== 'solid';
+                        return isFluid ? (
+                          <circle
+                            key={p.id}
+                            cx={px}
+                            cy={py}
+                            r={4.2}
+                            fill="#06b6d4"
+                            stroke={isDark ? '#0f172a' : '#ffffff'}
+                            strokeWidth={1.5}
+                          />
+                        ) : (
+                          <rect
+                            key={p.id}
+                            x={px - 3.5}
+                            y={py - 3.5}
+                            width={7}
+                            height={7}
+                            rx={1.5}
+                            fill={p.direction === 'in' ? '#f59e0b' : '#22c55e'}
+                            stroke={isDark ? '#0f172a' : '#ffffff'}
+                            strokeWidth={1.2}
+                          />
+                        );
+                      })}
                   </g>
                 );
               })}
             </g>
 
-            {/* Logistics Blocks (Splitters, Mergers, Priority/Rate Splitters, Pipe Junctions, Sources, Sinks) */}
+            {/* Logistics Blocks (Viewport-Culled) */}
             {layoutOptions.showLogistics && (
               <g>
-                {layout.logistics.map((l) => {
+                {visibleLogistics.map((l) => {
                   const x = l.x * PX_PER_M;
                   const y = l.y * PX_PER_M;
                   const w = l.widthM * PX_PER_M;
@@ -1645,12 +1826,19 @@ export function FactoryLayoutView() {
 
               {/* Foundations */}
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[var(--theme-text-muted)]">Foundations (8m × 8m)</span>
+                <span className="text-[var(--theme-text-muted)]">
+                  {layout.isCompactSummary ? 'Est. Full Foundations' : 'Foundations (8m × 8m)'}
+                </span>
                 <span className="font-mono font-bold">
-                  {layout.bom.totalFoundations}{' '}
-                  <span className="text-[10px] font-normal text-[var(--theme-text-muted)]">
-                    ({layout.bom.foundationsX}×{layout.bom.foundationsY})
-                  </span>
+                  {(layout.isCompactSummary
+                    ? layout.bom.fullScaleFoundations
+                    : layout.bom.totalFoundations
+                  ).toLocaleString()}{' '}
+                  {!layout.isCompactSummary && (
+                    <span className="text-[10px] font-normal text-[var(--theme-text-muted)]">
+                      ({layout.bom.foundationsX}×{layout.bom.foundationsY})
+                    </span>
+                  )}
                 </span>
               </div>
 
@@ -1658,7 +1846,7 @@ export function FactoryLayoutView() {
               {layout.bom.machines.length > 0 && (
                 <div className="space-y-1">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
-                    Buildings ({layout.machines.length})
+                    Buildings ({layout.totalPhysicalMachines.toLocaleString()})
                   </div>
                   {layout.bom.machines.map((m) => (
                     <div key={m.machineId} className="flex items-center justify-between gap-2">
@@ -1666,7 +1854,9 @@ export function FactoryLayoutView() {
                         {m.icon && <img src={m.icon} alt="" className="w-4 h-4 object-contain shrink-0" />}
                         <span className="truncate">{m.name}</span>
                       </div>
-                      <span className="font-mono font-bold shrink-0">×{m.count}</span>
+                      <span className="font-mono font-bold shrink-0">
+                        ×{m.count.toLocaleString()}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -1681,37 +1871,49 @@ export function FactoryLayoutView() {
                   {layout.bom.splitters > 0 && (
                     <div className="flex justify-between px-1.5 py-0.5 rounded bg-[var(--theme-surface-alt)]">
                       <span>Splitters</span>
-                      <span className="font-mono font-bold">{layout.bom.splitters}</span>
+                      <span className="font-mono font-bold">
+                        {layout.bom.splitters.toLocaleString()}
+                      </span>
                     </div>
                   )}
                   {layout.bom.mergers > 0 && (
                     <div className="flex justify-between px-1.5 py-0.5 rounded bg-[var(--theme-surface-alt)]">
                       <span>Mergers</span>
-                      <span className="font-mono font-bold">{layout.bom.mergers}</span>
+                      <span className="font-mono font-bold">
+                        {layout.bom.mergers.toLocaleString()}
+                      </span>
                     </div>
                   )}
                   {layout.bom.prioritySplitters > 0 && (
                     <div className="flex justify-between px-1.5 py-0.5 rounded bg-[var(--theme-surface-alt)]">
                       <span>Pri. Split</span>
-                      <span className="font-mono font-bold">{layout.bom.prioritySplitters}</span>
+                      <span className="font-mono font-bold">
+                        {layout.bom.prioritySplitters.toLocaleString()}
+                      </span>
                     </div>
                   )}
                   {layout.bom.priorityMergers > 0 && (
                     <div className="flex justify-between px-1.5 py-0.5 rounded bg-[var(--theme-surface-alt)]">
                       <span>Pri. Merge</span>
-                      <span className="font-mono font-bold">{layout.bom.priorityMergers}</span>
+                      <span className="font-mono font-bold">
+                        {layout.bom.priorityMergers.toLocaleString()}
+                      </span>
                     </div>
                   )}
                   {layout.bom.rateSplitters > 0 && (
                     <div className="flex justify-between px-1.5 py-0.5 rounded bg-[var(--theme-surface-alt)]">
                       <span>Rate Split</span>
-                      <span className="font-mono font-bold">{layout.bom.rateSplitters}</span>
+                      <span className="font-mono font-bold">
+                        {layout.bom.rateSplitters.toLocaleString()}
+                      </span>
                     </div>
                   )}
                   {layout.bom.pipeJunctions > 0 && (
                     <div className="flex justify-between px-1.5 py-0.5 rounded bg-[var(--theme-surface-alt)]">
                       <span>Junctions</span>
-                      <span className="font-mono font-bold">{layout.bom.pipeJunctions}</span>
+                      <span className="font-mono font-bold">
+                        {layout.bom.pipeJunctions.toLocaleString()}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -1722,7 +1924,7 @@ export function FactoryLayoutView() {
                 <div className="space-y-1 pt-1 border-t" style={{ borderColor: 'var(--theme-border)' }}>
                   <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
                     <span>Conveyor Belts</span>
-                    <span className="font-mono">{layout.bom.totalBeltMeters} m</span>
+                    <span className="font-mono">{layout.bom.totalBeltMeters.toLocaleString()} m</span>
                   </div>
                   {layout.bom.beltMetersByTier.map((b) => (
                     <div key={b.tierId} className="flex items-center justify-between text-[11px]">
@@ -1739,7 +1941,7 @@ export function FactoryLayoutView() {
                         <span className="truncate">{b.tierName}</span>
                       </span>
                       <span className="font-mono font-semibold shrink-0">
-                        {Math.round(b.meters)} m
+                        {Math.round(b.meters).toLocaleString()} m
                       </span>
                     </div>
                   ))}
@@ -1751,7 +1953,7 @@ export function FactoryLayoutView() {
                 <div className="space-y-1 pt-1 border-t" style={{ borderColor: 'var(--theme-border)' }}>
                   <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
                     <span>Pipelines</span>
-                    <span className="font-mono">{layout.bom.totalPipeMeters} m</span>
+                    <span className="font-mono">{layout.bom.totalPipeMeters.toLocaleString()} m</span>
                   </div>
                   {layout.bom.pipeMetersByTier.map((p) => (
                     <div key={p.tierId} className="flex items-center justify-between text-[11px]">
@@ -1768,7 +1970,7 @@ export function FactoryLayoutView() {
                         <span className="truncate">{p.tierName}</span>
                       </span>
                       <span className="font-mono font-semibold shrink-0">
-                        {Math.round(p.meters)} m
+                        {Math.round(p.meters).toLocaleString()} m
                       </span>
                     </div>
                   ))}

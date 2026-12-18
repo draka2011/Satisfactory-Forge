@@ -134,6 +134,7 @@ function loadLayoutOptions(): LayoutOptions {
       showConduits: parsed.showConduits !== false,
       showLogistics: parsed.showLogistics !== false,
       showLabels: parsed.showLabels !== false,
+      megaFactoryCompact: parsed.megaFactoryCompact !== false,
     };
   } catch {
     return { ...DEFAULT_LAYOUT_OPTIONS };

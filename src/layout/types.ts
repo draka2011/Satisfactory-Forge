@@ -17,6 +17,8 @@ export interface LayoutOptions {
   showConduits: boolean;
   showLogistics: boolean;
   showLabels: boolean;
+  /** Automatically summarize giant banks (> 4 lanes or > 64 units) into representative lanes while preserving exact 1:1 BOM counts. */
+  megaFactoryCompact: boolean;
 }
 
 export const DEFAULT_LAYOUT_OPTIONS: LayoutOptions = {
@@ -30,6 +32,7 @@ export const DEFAULT_LAYOUT_OPTIONS: LayoutOptions = {
   showConduits: true,
   showLogistics: true,
   showLabels: true,
+  megaFactoryCompact: true,
 };
 
 export interface LayoutPort {
@@ -71,6 +74,22 @@ export interface PlacedMachine {
   heightM: number;
   ports: LayoutPort[];
   status: 'ok' | 'starved' | 'backed_up' | 'deadlocked' | 'idle' | 'over_capacity';
+  /** Number of identical parallel lanes this rendered unit represents (1 for normal 1:1 layouts). */
+  representedLanes?: number;
+}
+
+export interface BankSummaryBanner {
+  id: string;
+  sourceNodeId: string;
+  x: number;
+  y: number;
+  widthM: number;
+  heightM: number;
+  repeatCount: number;
+  totalUnits: number;
+  unitsPerLane: number;
+  machineName: string;
+  recipeName: string;
 }
 
 export type PlacedLogisticsKind =
@@ -119,7 +138,7 @@ export interface RoutedConduit {
 
 export interface LayoutWarning {
   id: string;
-  code: 'BELT_TIER_TOO_LOW' | 'IDLE_OR_DEADLOCKED' | 'EMPTY_GRAPH';
+  code: 'BELT_TIER_TOO_LOW' | 'IDLE_OR_DEADLOCKED' | 'EMPTY_GRAPH' | 'MEGA_FACTORY_COMPACT';
   severity: 'warning' | 'error' | 'info';
   message: string;
   nodeId?: string;
@@ -137,6 +156,8 @@ export interface PhysicalBomSummary {
   foundationsX: number;
   foundationsY: number;
   totalFoundations: number;
+  /** True 1:1 foundation area when mega-factory bank summarization is active. */
+  fullScaleFoundations: number;
   machines: Array<{ machineId: string; name: string; icon: string; count: number }>;
   splitters: number;
   mergers: number;
@@ -165,7 +186,14 @@ export interface PhysicalFactoryLayout {
   machines: PlacedMachine[];
   logistics: PlacedLogistics[];
   conduits: RoutedConduit[];
+  bankBanners: BankSummaryBanner[];
   warnings: LayoutWarning[];
   bom: PhysicalBomSummary;
   stageCount: number;
+  /** True when at least one giant bank was summarized into representative lanes. */
+  isCompactSummary: boolean;
+  /** True 1:1 physical machine count across the entire factory (including summarized lanes). */
+  totalPhysicalMachines: number;
+  /** Number of giant machine banks summarized in compact mode. */
+  summarizedBankCount: number;
 }
