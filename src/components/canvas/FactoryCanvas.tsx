@@ -181,6 +181,7 @@ function FactoryCanvasInner() {
   const wrapNodesInSubGraph = useFactoryStore((s) => s.wrapNodesInSubGraph);
 
   const [interactionMode, setInteractionMode] = useState<'pan' | 'box'>('pan');
+  const [measuredDims, setMeasuredDims] = useState<Record<string, { width: number; height: number }>>({});
   const [quickConnect, setQuickConnect] = useState<QuickConnectContext | null>(null);
   const connectStartRef = useRef<{
     nodeId: string;
@@ -194,19 +195,38 @@ function FactoryCanvasInner() {
 
   const rfNodes: FactoryFlowNode[] = useMemo(() => {
     if (!profile) return [];
-    return scope.nodes.map((node) => ({
-      id: node.id,
-      type: node.kind,
-      position: node.position,
-      selected: selectedIdSet.has(node.id),
-      data: {
-        factoryNode: node,
-        profile,
-        solved: solverResult?.nodes[node.id],
-        onEnterSubGraph: enterSubGraph,
-      },
-    }));
-  }, [scope.nodes, profile, solverResult, selectedIdSet, enterSubGraph]);
+    return scope.nodes.map((node) => {
+      const fallbackWidth =
+        node.kind === 'machine'
+          ? 250
+          : node.kind === 'subgraph'
+            ? 255
+            : node.kind === 'note'
+              ? 200
+              : node.kind === 'source' || node.kind === 'sink'
+                ? 180
+                : 155;
+      const fallbackHeight =
+        node.kind === 'machine' ? 140 : node.kind === 'subgraph' ? 145 : node.kind === 'note' ? 90 : 66;
+      const measured = measuredDims[node.id] ?? { width: fallbackWidth, height: fallbackHeight };
+
+      return {
+        id: node.id,
+        type: node.kind,
+        position: node.position,
+        selected: selectedIdSet.has(node.id),
+        measured,
+        initialWidth: fallbackWidth,
+        initialHeight: fallbackHeight,
+        data: {
+          factoryNode: node,
+          profile,
+          solved: solverResult?.nodes[node.id],
+          onEnterSubGraph: enterSubGraph,
+        },
+      };
+    });
+  }, [scope.nodes, profile, solverResult, selectedIdSet, measuredDims, enterSubGraph]);
 
   const rfEdges: FlowEdgeType[] = useMemo(() => {
     if (!profile) return [];
@@ -231,6 +251,7 @@ function FactoryCanvasInner() {
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
       const posUpdates = new Map<string, { x: number; y: number }>();
+      const dimUpdates = new Map<string, { width: number; height: number }>();
       const removals = new Set<string>();
       const selectUpdates: Array<{ id: string; selected: boolean }> = [];
       let isDragEnd = false;
@@ -239,12 +260,34 @@ function FactoryCanvasInner() {
         if (ch.type === 'position' && ch.position) {
           posUpdates.set(ch.id, ch.position);
           if (ch.dragging === false) isDragEnd = true;
+        } else if (ch.type === 'dimensions' && ch.dimensions) {
+          if (ch.dimensions.width > 0 && ch.dimensions.height > 0) {
+            dimUpdates.set(ch.id, {
+              width: ch.dimensions.width,
+              height: ch.dimensions.height,
+            });
+          }
         } else if (ch.type === 'remove') {
           removals.add(ch.id);
           selectUpdates.push({ id: ch.id, selected: false });
         } else if (ch.type === 'select') {
           selectUpdates.push({ id: ch.id, selected: ch.selected });
         }
+      }
+
+      if (dimUpdates.size > 0) {
+        setMeasuredDims((prev) => {
+          let changed = false;
+          const next = { ...prev };
+          for (const [id, d] of dimUpdates.entries()) {
+            const cur = prev[id];
+            if (!cur || Math.abs(cur.width - d.width) > 1 || Math.abs(cur.height - d.height) > 1) {
+              next[id] = d;
+              changed = true;
+            }
+          }
+          return changed ? next : prev;
+        });
       }
 
       if (selectUpdates.length > 0) {
@@ -642,9 +685,22 @@ function FactoryCanvasInner() {
         <Controls position="bottom-left" />
         <MiniMap
           position="bottom-right"
+          pannable
+          zoomable
           nodeStrokeWidth={2}
-          maskColor="rgba(0,0,0,0.22)"
-          nodeColor={() => 'var(--theme-primary)'}
+          bgColor={profile?.theme.surface ?? '#161b24'}
+          maskColor={profile?.theme.isLight ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.35)'}
+          nodeColor={(n) => {
+            const d = n.data as FactoryFlowNode['data'] | undefined;
+            const st = d?.solved?.status;
+            if (st === 'deadlocked' || st === 'backed_up') return '#ef4444';
+            if (st === 'starved') return '#f59e0b';
+            if (n.type === 'source') return '#10b981';
+            if (n.type === 'sink') return profile?.theme.accent ?? '#38bdf8';
+            if (n.type === 'subgraph') return '#8b5cf6';
+            if (n.type === 'note') return '#eab308';
+            return profile?.theme.primary ?? '#f97316';
+          }}
         />
       </ReactFlow>
     </div>
