@@ -271,6 +271,14 @@
       "stackSize": 100,
       "icon": "/profiles/pep/icons/item_crystal_oscillator.png"
     },
+    "mercer_sphere": {
+      "id": "mercer_sphere",
+      "name": "Mercer Sphere",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50,
+      "icon": "/profiles/pep/icons/item_mercer_sphere.png"
+    },
     "high_speed_connector": {
       "id": "high_speed_connector",
       "name": "High-Speed Connector",
@@ -1886,6 +1894,7 @@
       "id": "awesome_sink",
       "name": "AWESOME Sink",
       "category": "logistics",
+      "logisticsRole": "sink_awesome",
       "powerMW": 30,
       "somersloopSlots": 0,
       "buildCost": [
@@ -1903,6 +1912,71 @@
         }
       ],
       "icon": "/profiles/pep/icons/machine_awesome_sink.svg"
+    },
+    "dimensional_depot_uploader": {
+      "id": "dimensional_depot_uploader",
+      "name": "Dimensional Depot Uploader",
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "mercer_sphere",
+          "amount": 1
+        },
+        {
+          "itemId": "sam_fluctuator",
+          "amount": 10
+        },
+        {
+          "itemId": "modular_frame",
+          "amount": 10
+        },
+        {
+          "itemId": "wire",
+          "amount": 100
+        }
+      ],
+      "icon": "/profiles/pep/icons/machine_dimensional_depot_uploader.svg"
+    },
+    "storage_container": {
+      "id": "storage_container",
+      "name": "Storage Container",
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "iron_plate",
+          "amount": 10
+        },
+        {
+          "itemId": "iron_rod",
+          "amount": 10
+        }
+      ],
+      "icon": "/profiles/pep/icons/machine_storage_container.svg"
+    },
+    "industrial_storage_container": {
+      "id": "industrial_storage_container",
+      "name": "Industrial Storage Container",
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "steel_beam",
+          "amount": 20
+        },
+        {
+          "itemId": "steel_pipe",
+          "amount": 20
+        }
+      ],
+      "icon": "/profiles/pep/icons/machine_industrial_storage_container.svg"
     }
   },
   "recipes": {

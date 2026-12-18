@@ -36,6 +36,7 @@ interface QuickConnectMenuProps {
       | 'sink_awesome'
       | 'splitter'
       | 'priority_splitter'
+      | 'rate_splitter'
       | 'merger'
       | 'priority_merger'
   ) => void;
@@ -243,6 +244,17 @@ export function QuickConnectMenu({
             <GitFork className="w-3 h-3 text-emerald-500" />
             Pri-Split
           </button>
+          {Object.values(profile.machines).some((m) => m.logisticsRole === 'rate_splitter') && (
+            <button
+              type="button"
+              onClick={() => onSelectQuickNode('rate_splitter')}
+              className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold hover:border-sky-400 cursor-pointer"
+              style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
+            >
+              <GitFork className="w-3 h-3 text-sky-400" />
+              Rate Split
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onSelectQuickNode('merger')}

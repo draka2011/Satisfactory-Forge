@@ -23,6 +23,7 @@ import type {
   NoteNode,
   PriorityMergerNode,
   PrioritySplitterNode,
+  RateSplitterNode,
   SinkNode,
   SourceNode,
   SplitterNode,
@@ -379,26 +380,43 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
   const node = data.factoryNode as
     | SplitterNode
     | PrioritySplitterNode
+    | RateSplitterNode
     | MergerNode
     | PriorityMergerNode;
   const totalFlow = Object.values(data.solved?.inputRates ?? {}).reduce((a, b) => a + b, 0);
   const isSplitter = node.kind === 'splitter';
   const isPrioritySplitter = node.kind === 'priority_splitter';
+  const isRateSplitter = node.kind === 'rate_splitter';
   const isPriorityMerger = node.kind === 'priority_merger';
 
   return (
     <div
-      className={`min-w-[152px] rounded-lg border shadow-md px-2.5 py-2 ${statusRingClass(
+      className={`min-w-[162px] rounded-lg border shadow-md px-2.5 py-2 ${statusRingClass(
         data.solved?.status
       )} ${selected ? 'ring-2 ring-[var(--theme-primary)]' : ''}`}
       style={{ backgroundColor: 'var(--theme-surface)', color: 'var(--theme-text)' }}
     >
-      {isSplitter ? (
+      {isSplitter || isRateSplitter ? (
         <>
           <Handle type="target" position={Position.Left} id="in-0" style={{ background: 'var(--theme-primary)' }} />
-          <Handle type="source" position={Position.Right} id="out-0" style={{ top: '24%', background: 'var(--theme-primary)' }} />
-          <Handle type="source" position={Position.Right} id="out-1" style={{ top: '50%', background: 'var(--theme-primary)' }} />
-          <Handle type="source" position={Position.Right} id="out-2" style={{ top: '76%', background: 'var(--theme-primary)' }} />
+          <Handle
+            type="source"
+            position={Position.Right}
+            id="out-0"
+            style={{ top: '24%', background: isRateSplitter ? '#38bdf8' : 'var(--theme-primary)' }}
+          />
+          <Handle
+            type="source"
+            position={Position.Right}
+            id="out-1"
+            style={{ top: '50%', background: isRateSplitter ? '#38bdf8' : 'var(--theme-primary)' }}
+          />
+          <Handle
+            type="source"
+            position={Position.Right}
+            id="out-2"
+            style={{ top: '76%', background: isRateSplitter ? '#f59e0b' : 'var(--theme-primary)' }}
+          />
         </>
       ) : isPrioritySplitter ? (
         <>
@@ -442,10 +460,14 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
       )}
 
       <div className="flex items-center gap-2">
-        {isSplitter || isPrioritySplitter ? (
+        {isSplitter || isPrioritySplitter || isRateSplitter ? (
           <GitFork
             className={`w-4 h-4 shrink-0 ${
-              isPrioritySplitter ? 'text-emerald-500' : 'text-[var(--theme-primary)]'
+              isPrioritySplitter
+                ? 'text-emerald-500'
+                : isRateSplitter
+                  ? 'text-sky-400'
+                  : 'text-[var(--theme-primary)]'
             }`}
           />
         ) : (
@@ -460,17 +482,35 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
             {node.label ||
               (isSplitter
                 ? 'Splitter'
-                : isPrioritySplitter
-                  ? 'Priority Splitter'
-                  : isPriorityMerger
-                    ? 'Priority Merger'
-                    : 'Merger')}
+                : isRateSplitter
+                  ? 'Rate Splitter'
+                  : isPrioritySplitter
+                    ? 'Priority Splitter'
+                    : isPriorityMerger
+                      ? 'Priority Merger'
+                      : 'Merger')}
           </div>
           <div className="text-[10px] font-mono text-[var(--theme-text-muted)]">
             {snapRational(totalFlow).formatted}/min
           </div>
         </div>
       </div>
+
+      {isRateSplitter && (
+        <div className="mt-1 flex items-center justify-between gap-1 text-[9px] font-mono">
+          {(['L', 'C', 'R'] as const).map((lbl, idx) => {
+            const lim = (node as RateSplitterNode).outputLimits?.[idx];
+            return (
+              <span
+                key={lbl}
+                className="rounded px-1 bg-black/20 text-[var(--theme-text-muted)]"
+              >
+                {lbl}:{lim !== null && lim !== undefined ? lim : '∞'}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       {isPriorityMerger && (
         <div className="mt-1 flex justify-between text-[9px] font-semibold">
@@ -636,6 +676,7 @@ export const factoryNodeTypes = {
   sink: SinkNodeView,
   splitter: LogisticsNodeView,
   priority_splitter: LogisticsNodeView,
+  rate_splitter: LogisticsNodeView,
   merger: LogisticsNodeView,
   priority_merger: LogisticsNodeView,
   subgraph: SubGraphNodeView,

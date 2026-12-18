@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type {
   ItemForm,
+  LogisticsRole,
+  LogisticsTier,
   MachineCategory,
   ModProfile,
   ModProfileId,
@@ -10,7 +12,6 @@ import type {
   ProfileMachine,
   ProfileRecipe,
   ProfileTheme,
-  LogisticsTier,
 } from '../src/types/profile';
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, '..');
@@ -31,6 +32,7 @@ const SOURCES = {
 
 interface MachineOverride {
   category: MachineCategory;
+  logisticsRole?: LogisticsRole;
   powerMW: number;
   powerMinMW?: number;
   powerMaxMW?: number;
@@ -680,6 +682,7 @@ function buildProfile(
       name: cleanName,
       ...(aliasList.length > 0 ? { aliases: aliasList } : {}),
       category: ov?.category ?? 'production',
+      ...(ov?.logisticsRole ? { logisticsRole: ov.logisticsRole } : {}),
       powerMW: ov?.powerMW ?? 15,
       ...(ov?.powerMinMW !== undefined ? { powerMinMW: ov.powerMinMW } : {}),
       ...(ov?.powerMaxMW !== undefined ? { powerMaxMW: ov.powerMaxMW } : {}),

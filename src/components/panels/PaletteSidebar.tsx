@@ -16,7 +16,9 @@ import {
   formatItemRateUnit,
   getDisplayAlias,
   getMaxProfileTier,
+  matchesBilingualQuery,
 } from '../../utils/search';
+import type { ProfileMachine } from '../../types/profile';
 import { snapRational } from '../../solver/rational';
 
 export function PaletteSidebar() {
@@ -39,6 +41,66 @@ export function PaletteSidebar() {
     if (!profile) return [];
     return filterRecipes(profile, searchQuery, maxUnlockedTier, allowAlternates);
   }, [profile, searchQuery, maxUnlockedTier, allowAlternates]);
+
+  // Data-driven special Logistics & Storage buildings defined by the active ModProfile
+  const filteredLogisticsBuildings = useMemo(() => {
+    if (!profile) return [];
+    return Object.values(profile.machines)
+      .filter(
+        (m) =>
+          m.category === 'logistics' &&
+          Boolean(m.logisticsRole) &&
+          matchesBilingualQuery(searchQuery, m.name, m.aliases)
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [profile, searchQuery]);
+
+  const addLogisticsBuilding = (mach: ProfileMachine) => {
+    const x = 180 + Math.round(Math.random() * 140);
+    const y = 120 + Math.round(Math.random() * 140);
+    if (mach.logisticsRole === 'rate_splitter') {
+      addNode({
+        id: genId('rsplitter'),
+        kind: 'rate_splitter',
+        position: { x, y },
+        machineId: mach.id,
+        label: mach.name,
+        outputLimits: [null, null, null],
+      });
+    } else if (mach.logisticsRole === 'sink_awesome') {
+      addNode({
+        id: genId('sink'),
+        kind: 'sink',
+        position: { x, y },
+        machineId: mach.id,
+        label: mach.name,
+        sinkMode: 'awesome',
+      });
+    } else if (mach.logisticsRole === 'sink_storage') {
+      addNode({
+        id: genId('storage'),
+        kind: 'sink',
+        position: { x, y },
+        machineId: mach.id,
+        label: mach.name,
+        sinkMode: 'storage',
+      });
+    } else if (mach.logisticsRole === 'priority_splitter') {
+      addNode({
+        id: genId('psplitter'),
+        kind: 'priority_splitter',
+        position: { x, y },
+        label: mach.name,
+      });
+    } else if (mach.logisticsRole === 'priority_merger') {
+      addNode({
+        id: genId('pmerger'),
+        kind: 'priority_merger',
+        position: { x, y },
+        label: mach.name,
+      });
+    }
+  };
 
   useEffect(() => {
     setVisibleLimit(120);
@@ -260,8 +322,52 @@ export function PaletteSidebar() {
         </div>
       </div>
 
-      {/* Recipe Catalog */}
+      {/* Profile Logistics & Storage Buildings + Recipe Catalog */}
       <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
+        {filteredLogisticsBuildings.length > 0 && (
+          <div className="space-y-1 pb-2 border-b border-[var(--theme-border)]">
+            <div className="px-1 text-[10px] font-semibold text-[var(--theme-text-muted)] flex justify-between">
+              <span>LOGISTICS & STORAGE ({filteredLogisticsBuildings.length})</span>
+              <span>Click to add</span>
+            </div>
+            {filteredLogisticsBuildings.map((mach) => {
+              const alias = getDisplayAlias(mach.aliases);
+              return (
+                <button
+                  key={mach.id}
+                  type="button"
+                  onClick={() => addLogisticsBuilding(mach)}
+                  className="w-full text-left rounded-lg border px-2 py-1.5 transition-colors hover:border-[var(--theme-primary)] group cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-alt)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    {mach.icon && (
+                      <img src={mach.icon} alt="" className="w-5 h-5 rounded object-contain shrink-0" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold truncate">{mach.name}</div>
+                      <div className="text-[10px] text-[var(--theme-text-muted)] truncate">
+                        {mach.logisticsRole === 'rate_splitter'
+                          ? 'Rate-Limited 3-Way Splitter'
+                          : mach.logisticsRole === 'sink_awesome'
+                            ? `${mach.powerMW} MW • Sink Points`
+                            : mach.powerMW > 0
+                              ? `${mach.powerMW} MW • Storage Endpoint`
+                              : 'Storage / Depot Endpoint'}
+                        {alias ? ` • [${alias}]` : ''}
+                      </div>
+                    </div>
+                    <Plus className="w-4 h-4 text-[var(--theme-text-muted)] group-hover:text-[var(--theme-primary)] shrink-0" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div className="px-1 text-[10px] font-semibold text-[var(--theme-text-muted)] flex justify-between">
           <span>RECIPES ({filteredRecipes.length})</span>
           <span>Click to add</span>

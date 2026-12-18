@@ -66,7 +66,18 @@
         { "itemName": "Arcane Computing Matrix", "amount": 10 }
       ]
     },
-    "Arcane Tribute Altar": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0, "aliases": ["AWESOME Sink"] }
+    "Arcane Tribute Altar": { "category": "logistics", "logisticsRole": "sink_awesome", "powerMW": 30, "somersloopSlots": 0, "aliases": ["AWESOME Sink"] },
+    "Grand Storage Vault": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "aliases": ["Industrial Storage Container", "Storage Container"],
+      "buildCost": [
+        { "itemName": "Steel Girder", "amount": 10 },
+        { "itemName": "Brass Tubing", "amount": 10 }
+      ]
+    }
   },
   "extraRecipes": [
     {

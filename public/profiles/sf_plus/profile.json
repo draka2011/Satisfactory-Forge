@@ -2750,6 +2750,30 @@
       "sinkPoints": 10,
       "stackSize": 100,
       "icon": "/profiles/sf_plus/icons/item_compact_biomass.svg"
+    },
+    "bio_water": {
+      "id": "bio_water",
+      "name": "Bio Water",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/profiles/sf_plus/icons/item_bio_water.svg"
+    },
+    "iron_ore": {
+      "id": "iron_ore",
+      "name": "Iron Ore",
+      "form": "solid",
+      "sinkPoints": 1,
+      "stackSize": 100,
+      "icon": "/profiles/sf_plus/icons/item_iron_ore.png"
+    },
+    "copper_ore": {
+      "id": "copper_ore",
+      "name": "Copper Ore",
+      "form": "solid",
+      "sinkPoints": 3,
+      "stackSize": 100,
+      "icon": "/profiles/sf_plus/icons/item_copper_ore.png"
     }
   },
   "machines": {
@@ -3389,6 +3413,32 @@
       ],
       "icon": "/profiles/sf_plus/icons/machine_water_extractor.svg"
     },
+    "mini_water_extractor": {
+      "id": "mini_water_extractor",
+      "name": "Mini Water Extractor",
+      "category": "extraction",
+      "powerMW": 8,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "rotor",
+          "amount": 5
+        },
+        {
+          "itemId": "copper_sheet",
+          "amount": 20
+        },
+        {
+          "itemId": "cable",
+          "amount": 15
+        },
+        {
+          "itemId": "screws",
+          "amount": 20
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_mini_water_extractor.svg"
+    },
     "oil_extractor": {
       "id": "oil_extractor",
       "name": "Oil Extractor",
@@ -3418,6 +3468,92 @@
         }
       ],
       "icon": "/profiles/sf_plus/icons/machine_oil_extractor.svg"
+    },
+    "air_collector": {
+      "id": "air_collector",
+      "name": "Air Collector",
+      "category": "extraction",
+      "powerMW": 15,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "rotor",
+          "amount": 5
+        },
+        {
+          "itemId": "modular_frame",
+          "amount": 10
+        },
+        {
+          "itemId": "tin_plate",
+          "amount": 20
+        },
+        {
+          "itemId": "brass_pipes",
+          "amount": 20
+        },
+        {
+          "itemId": "cable",
+          "amount": 10
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_air_collector.svg"
+    },
+    "algal_mass_extractor": {
+      "id": "algal_mass_extractor",
+      "name": "Algal Mass Extractor",
+      "category": "extraction",
+      "powerMW": 12,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "rotor",
+          "amount": 2
+        },
+        {
+          "itemId": "bronze_pipes",
+          "amount": 10
+        },
+        {
+          "itemId": "copper_sheet",
+          "amount": 15
+        },
+        {
+          "itemId": "screws",
+          "amount": 15
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_algal_mass_extractor.svg"
+    },
+    "modular_miner": {
+      "id": "modular_miner",
+      "name": "Modular Miner",
+      "category": "extraction",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "iron_plate",
+          "amount": 10
+        },
+        {
+          "itemId": "cable",
+          "amount": 5
+        },
+        {
+          "itemId": "tin_plate",
+          "amount": 10
+        },
+        {
+          "itemId": "concrete",
+          "amount": 10
+        },
+        {
+          "itemId": "screws",
+          "amount": 20
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_modular_miner.svg"
     },
     "boiler_mk1": {
       "id": "boiler_mk1",
@@ -3521,6 +3657,91 @@
       ],
       "icon": "/profiles/sf_plus/icons/machine_steam_turbine_mk_2.svg"
     },
+    "water_turbine_mk1": {
+      "id": "water_turbine_mk1",
+      "name": "Water Turbine Mk1",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 60,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "iron_rod",
+          "amount": 20
+        },
+        {
+          "itemId": "fan_blades",
+          "amount": 12
+        },
+        {
+          "itemId": "brass_pipes",
+          "amount": 15
+        },
+        {
+          "itemId": "modular_frame",
+          "amount": 5
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_water_turbine_mk1.svg"
+    },
+    "solar_panel_mk1": {
+      "id": "solar_panel_mk1",
+      "name": "Solar Panel Mk1",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 30,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "glass",
+          "amount": 15
+        },
+        {
+          "itemId": "solar_cell",
+          "amount": 25
+        },
+        {
+          "itemId": "iron_rod",
+          "amount": 12
+        },
+        {
+          "itemId": "cable",
+          "amount": 10
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_solar_panel_mk1.svg"
+    },
+    "solar_panel_mk2": {
+      "id": "solar_panel_mk2",
+      "name": "Solar Panel Mk2",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 75,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "glass",
+          "amount": 15
+        },
+        {
+          "itemId": "solar_cell",
+          "amount": 100
+        },
+        {
+          "itemId": "steel_pipe",
+          "amount": 10
+        },
+        {
+          "itemId": "cable",
+          "amount": 10
+        },
+        {
+          "itemId": "motor",
+          "amount": 5
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_solar_panel_mk2.svg"
+    },
     "wind_turbine_mk_1": {
       "id": "wind_turbine_mk_1",
       "name": "Wind Turbine Mk.1",
@@ -3578,6 +3799,37 @@
         }
       ],
       "icon": "/profiles/sf_plus/icons/machine_wind_turbine_mk_2.svg"
+    },
+    "wind_turbine_mk_3": {
+      "id": "wind_turbine_mk_3",
+      "name": "Wind Turbine Mk.3",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 120,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "fan_blades",
+          "amount": 20
+        },
+        {
+          "itemId": "motor",
+          "amount": 15
+        },
+        {
+          "itemId": "magnetic_core",
+          "amount": 20
+        },
+        {
+          "itemId": "cable",
+          "amount": 75
+        },
+        {
+          "itemId": "fabric",
+          "amount": 100
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_wind_turbine_mk_3.svg"
     },
     "fuel_powered_generator": {
       "id": "fuel_powered_generator",
@@ -3672,10 +3924,37 @@
       ],
       "icon": "/profiles/sf_plus/icons/machine_alien_power_augmenter.svg"
     },
+    "conveyor_rate_splitter": {
+      "id": "conveyor_rate_splitter",
+      "name": "Conveyor Rate Splitter",
+      "aliases": [
+        "Rate Splitter"
+      ],
+      "category": "logistics",
+      "logisticsRole": "rate_splitter",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "iron_plate",
+          "amount": 2
+        },
+        {
+          "itemId": "cable",
+          "amount": 2
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_conveyor_rate_splitter.svg"
+    },
     "awesome_sink": {
       "id": "awesome_sink",
       "name": "AWESOME Sink",
+      "aliases": [
+        "AWESOME Storage",
+        "Resource Sink"
+      ],
       "category": "logistics",
+      "logisticsRole": "sink_awesome",
       "powerMW": 30,
       "somersloopSlots": 0,
       "buildCost": [
@@ -3701,6 +3980,118 @@
         }
       ],
       "icon": "/profiles/sf_plus/icons/machine_awesome_sink.svg"
+    },
+    "faxit_storage_nexus": {
+      "id": "faxit_storage_nexus",
+      "name": "FaxIT Storage Nexus",
+      "aliases": [
+        "AWESOME Storage",
+        "FaxIT Storage"
+      ],
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 20,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "modular_frame",
+          "amount": 25
+        },
+        {
+          "itemId": "photon_pair_converter",
+          "amount": 40
+        },
+        {
+          "itemId": "photonic_processor",
+          "amount": 30
+        },
+        {
+          "itemId": "screws",
+          "amount": 200
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_faxit_storage_nexus.svg"
+    },
+    "dimensional_depot_uploader": {
+      "id": "dimensional_depot_uploader",
+      "name": "Dimensional Depot Uploader",
+      "aliases": [
+        "Cloud Storage",
+        "AWESOME Storage"
+      ],
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "mercer_sphere",
+          "amount": 1
+        },
+        {
+          "itemId": "sam_fluctuator",
+          "amount": 10
+        },
+        {
+          "itemId": "modular_frame",
+          "amount": 10
+        },
+        {
+          "itemId": "wire",
+          "amount": 100
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_dimensional_depot_uploader.svg"
+    },
+    "storage_container": {
+      "id": "storage_container",
+      "name": "Storage Container",
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "screws",
+          "amount": 5
+        },
+        {
+          "itemId": "iron_rod",
+          "amount": 5
+        },
+        {
+          "itemId": "iron_plate",
+          "amount": 5
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_storage_container.svg"
+    },
+    "industrial_storage_container": {
+      "id": "industrial_storage_container",
+      "name": "Industrial Storage Container",
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "modular_frame",
+          "amount": 5
+        },
+        {
+          "itemId": "steel_beam",
+          "amount": 5
+        },
+        {
+          "itemId": "iron_sheet",
+          "amount": 10
+        },
+        {
+          "itemId": "steel_bolt",
+          "amount": 25
+        }
+      ],
+      "icon": "/profiles/sf_plus/icons/machine_industrial_storage_container.svg"
     }
   },
   "recipes": {
@@ -19192,6 +19583,81 @@
         }
       ]
     },
+    "sf_ext_mini_water": {
+      "id": "sf_ext_mini_water",
+      "name": "Extract Water (Mini Water Extractor)",
+      "machineId": "mini_water_extractor",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "water",
+          "amount": 1
+        }
+      ]
+    },
+    "sf_ext_air": {
+      "id": "sf_ext_air",
+      "name": "Collect Air (Air Collector)",
+      "machineId": "air_collector",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "air",
+          "amount": 2
+        }
+      ]
+    },
+    "sf_ext_algal": {
+      "id": "sf_ext_algal",
+      "name": "Extract Bio Water (Algal Mass Extractor)",
+      "machineId": "algal_mass_extractor",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "bio_water",
+          "amount": 1.5
+        }
+      ]
+    },
+    "sf_ext_modular_iron": {
+      "id": "sf_ext_modular_iron",
+      "name": "Mine Iron Ore (Modular Miner)",
+      "machineId": "modular_miner",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "iron_ore",
+          "amount": 1
+        }
+      ]
+    },
+    "sf_ext_modular_copper": {
+      "id": "sf_ext_modular_copper",
+      "name": "Mine Copper Ore (Modular Miner)",
+      "machineId": "modular_miner",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "copper_ore",
+          "amount": 1
+        }
+      ]
+    },
     "sf_ext_oil": {
       "id": "sf_ext_oil",
       "name": "Extract Crude Oil (Oil Extractor)",
@@ -19206,6 +19672,50 @@
           "amount": 2
         }
       ]
+    },
+    "sf_solar_mk1": {
+      "id": "sf_solar_mk1",
+      "name": "Solar Panel Mk.1 Power",
+      "machineId": "solar_panel_mk1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [],
+      "outputs": [],
+      "powerGeneratedMW": 30
+    },
+    "sf_solar_mk2": {
+      "id": "sf_solar_mk2",
+      "name": "Solar Panel Mk.2 Power",
+      "machineId": "solar_panel_mk2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [],
+      "outputs": [],
+      "powerGeneratedMW": 75
+    },
+    "sf_water_turbine_mk1": {
+      "id": "sf_water_turbine_mk1",
+      "name": "Water Turbine Mk.1 Hydro Power",
+      "machineId": "water_turbine_mk1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [],
+      "outputs": [],
+      "powerGeneratedMW": 60
+    },
+    "sf_wind_turbine_mk3": {
+      "id": "sf_wind_turbine_mk3",
+      "name": "Wind Turbine Mk.3 Harvest",
+      "machineId": "wind_turbine_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [],
+      "outputs": [],
+      "powerGeneratedMW": 120
     },
     "sf_boiler_mk1_steam": {
       "id": "sf_boiler_mk1_steam",
@@ -19423,6 +19933,11 @@
         "id": "pipe_mk2",
         "name": "Pipeline Mk.2",
         "ratePerMin": 600
+      },
+      {
+        "id": "pipe_mk3",
+        "name": "Pipeline Mk.3",
+        "ratePerMin": 1200
       }
     ]
   }

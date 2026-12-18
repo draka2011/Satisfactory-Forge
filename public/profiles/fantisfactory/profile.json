@@ -2623,6 +2623,7 @@
         "AWESOME Sink"
       ],
       "category": "logistics",
+      "logisticsRole": "sink_awesome",
       "powerMW": 30,
       "somersloopSlots": 0,
       "buildCost": [
@@ -2640,6 +2641,29 @@
         }
       ],
       "icon": "/profiles/fantisfactory/icons/machine_arcane_tribute_altar.png"
+    },
+    "grand_storage_vault": {
+      "id": "grand_storage_vault",
+      "name": "Grand Storage Vault",
+      "aliases": [
+        "Industrial Storage Container",
+        "Storage Container"
+      ],
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "steel_girder",
+          "amount": 20
+        },
+        {
+          "itemId": "brass_tubing",
+          "amount": 20
+        }
+      ],
+      "icon": "/profiles/fantisfactory/icons/machine_grand_storage_vault.png"
     }
   },
   "recipes": {

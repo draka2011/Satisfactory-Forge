@@ -6,6 +6,7 @@ export type FactoryNodeKind =
   | 'sink'
   | 'splitter'
   | 'priority_splitter'
+  | 'rate_splitter'
   | 'merger'
   | 'priority_merger'
   | 'subgraph'
@@ -51,6 +52,8 @@ export interface SinkNode extends BaseFactoryNode {
   isOverflowSink?: boolean;
   /** 'storage' (default, 0 MW target output / fluid drain) vs 'awesome' (30 MW AWESOME Sink + points). */
   sinkMode?: 'storage' | 'awesome';
+  /** Optional profile machineId (e.g. 'faxit_storage_nexus', 'industrial_storage_container') for exact BOM/power/icon. */
+  machineId?: string;
   /** Optional throughput cap in items or m³ per minute. */
   rateCapPerMin?: number;
 }
@@ -65,6 +68,15 @@ export interface PrioritySplitterNode extends BaseFactoryNode {
   itemId?: string;
   /** Optional explicit primary output edge ID (otherwise uses sourceHandle 'out-priority' / edge.priority === 'primary'). */
   priorityEdgeId?: string;
+}
+
+export interface RateSplitterNode extends BaseFactoryNode {
+  kind: 'rate_splitter';
+  itemId?: string;
+  /** Optional profile machineId (e.g. 'conveyor_rate_splitter') for exact BOM/icon. */
+  machineId?: string;
+  /** Exact per-output max rate limits [Left (out-0), Center (out-1), Right (out-2)]; null = unlimited overflow. */
+  outputLimits: [number | null, number | null, number | null];
 }
 
 export interface MergerNode extends BaseFactoryNode {
@@ -113,6 +125,7 @@ export type FactoryNode =
   | SinkNode
   | SplitterNode
   | PrioritySplitterNode
+  | RateSplitterNode
   | MergerNode
   | PriorityMergerNode
   | SubGraphNode

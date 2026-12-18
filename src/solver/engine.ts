@@ -5,6 +5,7 @@ import type {
   MergerNode,
   PriorityMergerNode,
   PrioritySplitterNode,
+  RateSplitterNode,
   SinkNode,
   SourceNode,
   SplitterNode,
@@ -152,12 +153,32 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
         edge.rateLimitPerMin !== undefined && Number.isFinite(edge.rateLimitPerMin)
           ? Math.max(0, edge.rateLimitPerMin)
           : undefined;
-      let upperCap: number | undefined;
-      if (fairCap !== undefined && valveCap !== undefined) {
-        upperCap = Math.min(fairCap, valveCap);
-      } else {
-        upperCap = fairCap ?? valveCap;
+
+      // Rate Splitter per-port cap (out-0, out-1, out-2)
+      let rateSplitterCap: number | undefined;
+      if (sourceNode?.kind === 'rate_splitter') {
+        const rs = sourceNode as RateSplitterNode;
+        const portIdx =
+          edge.sourceHandle === 'out-0'
+            ? 0
+            : edge.sourceHandle === 'out-1'
+              ? 1
+              : edge.sourceHandle === 'out-2'
+                ? 2
+                : Math.min(
+                    2,
+                    Math.max(0, (ctx.outEdgesByNode.get(rs.id) ?? []).indexOf(edge))
+                  );
+        const lim = rs.outputLimits?.[portIdx];
+        if (lim !== null && lim !== undefined && Number.isFinite(lim)) {
+          rateSplitterCap = Math.max(0, lim);
+        }
       }
+
+      const caps = [fairCap, valveCap, rateSplitterCap].filter(
+        (c): c is number => c !== undefined
+      );
+      const upperCap = caps.length > 0 ? Math.min(...caps) : undefined;
 
       if (upperCap !== undefined) {
         bounds.push(` 0 <= ${v} <= ${fmtCoeff(Math.max(0, upperCap))}`);
@@ -166,7 +187,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
       }
     }
 
-    // Objective weights for priority splitters, priority mergers, overflow sinks, and pure logistics flow
+    // Objective weights for priority splitters, rate splitters, priority mergers, overflow sinks, and pure logistics flow
     let weight = 0.01;
     if (sourceNode?.kind === 'priority_splitter') {
       const ps = sourceNode as PrioritySplitterNode;
@@ -175,6 +196,22 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
         edge.sourceHandle === 'out-priority' ||
         (ps.priorityEdgeId !== undefined && ps.priorityEdgeId === edge.id);
       weight = isPrimaryOut ? 0.5 : 0.02;
+    } else if (sourceNode?.kind === 'rate_splitter') {
+      const rs = sourceNode as RateSplitterNode;
+      const portIdx =
+        edge.sourceHandle === 'out-0'
+          ? 0
+          : edge.sourceHandle === 'out-1'
+            ? 1
+            : edge.sourceHandle === 'out-2'
+              ? 2
+              : Math.min(
+                  2,
+                  Math.max(0, (ctx.outEdgesByNode.get(rs.id) ?? []).indexOf(edge))
+                );
+      const hasLimit = rs.outputLimits?.[portIdx] !== null && rs.outputLimits?.[portIdx] !== undefined;
+      // Rate-capped outputs are filled up to their exact set rate before unlimited overflow ports
+      weight = hasLimit ? 0.4 : 0.02;
     } else if (targetNode?.kind === 'priority_merger') {
       const pm = targetNode as PriorityMergerNode;
       const isPrimaryIn =
@@ -240,6 +277,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
     } else if (
       node.kind === 'splitter' ||
       node.kind === 'priority_splitter' ||
+      node.kind === 'rate_splitter' ||
       node.kind === 'merger' ||
       node.kind === 'priority_merger'
     ) {
@@ -403,6 +441,7 @@ function hasOverflowEscape(
       if (
         tgt.kind === 'splitter' ||
         tgt.kind === 'priority_splitter' ||
+        tgt.kind === 'rate_splitter' ||
         tgt.kind === 'merger' ||
         tgt.kind === 'priority_merger'
       ) {
@@ -444,6 +483,7 @@ function estimateUpstreamPushRate(
   if (
     src.kind === 'splitter' ||
     src.kind === 'priority_splitter' ||
+    src.kind === 'rate_splitter' ||
     src.kind === 'merger' ||
     src.kind === 'priority_merger'
   ) {
@@ -1161,12 +1201,19 @@ export async function solveFactoryGraph(
       };
     } else if (node.kind === 'sink') {
       const isAwesome = node.sinkMode === 'awesome';
-      const sinkMachine = isAwesome
-        ? Object.values(profile.machines).find(
-            (m) => m.category === 'logistics' && m.powerMW > 0
-          )
-        : undefined;
-      const sinkMW = isAwesome ? (sinkMachine?.powerMW ?? 30) : 0;
+      const explicitMachine = node.machineId ? profile.machines[node.machineId] : undefined;
+      const sinkMachine =
+        explicitMachine ??
+        (isAwesome
+          ? Object.values(profile.machines).find(
+              (m) => m.category === 'logistics' && m.powerMW > 0
+            )
+          : undefined);
+      const sinkMW = explicitMachine
+        ? explicitMachine.powerMW
+        : isAwesome
+          ? (sinkMachine?.powerMW ?? 30)
+          : 0;
       const totalIn = Object.values(inputRates).reduce((a, b) => a + b, 0);
       const active = totalIn > EPS;
       if (active && sinkMW > 0) {
@@ -1174,7 +1221,7 @@ export async function solveFactoryGraph(
         consumedAvgMW += sinkMW;
         consumedMaxMW += sinkMW;
       }
-      if (isAwesome && sinkMachine) {
+      if (sinkMachine && (isAwesome || explicitMachine)) {
         const prev = machineTotals.get(sinkMachine.id) ?? { exactCount: 0, buildCount: 0 };
         machineTotals.set(sinkMachine.id, {
           exactCount: prev.exactCount + 1,
@@ -1234,9 +1281,22 @@ export async function solveFactoryGraph(
         sccId,
       };
     } else {
-      // splitter, priority_splitter, merger, priority_merger
+      // splitter, priority_splitter, rate_splitter, merger, priority_merger
       const totalFlow = Object.values(inputRates).reduce((a, b) => a + b, 0);
       const isDeadlocked = sccId !== undefined && deadlocksByScc.has(sccId);
+      if (node.kind === 'rate_splitter' && node.machineId) {
+        const rsMachine = profile.machines[node.machineId];
+        if (rsMachine) {
+          const prev = machineTotals.get(rsMachine.id) ?? { exactCount: 0, buildCount: 0 };
+          machineTotals.set(rsMachine.id, {
+            exactCount: prev.exactCount + 1,
+            buildCount: prev.buildCount + 1,
+          });
+          for (const c of rsMachine.buildCost) {
+            bomTotals.set(c.itemId, (bomTotals.get(c.itemId) ?? 0) + c.amount);
+          }
+        }
+      }
       solvedNodes[id] = {
         nodeId: id,
         utilization: totalFlow > EPS ? 1 : 0,

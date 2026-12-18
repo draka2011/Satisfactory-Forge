@@ -70,6 +70,7 @@ function inferConnectionItem(
     src &&
     (src.kind === 'splitter' ||
       src.kind === 'priority_splitter' ||
+      src.kind === 'rate_splitter' ||
       src.kind === 'merger' ||
       src.kind === 'priority_merger')
   ) {
@@ -81,6 +82,7 @@ function inferConnectionItem(
     tgt &&
     (tgt.kind === 'splitter' ||
       tgt.kind === 'priority_splitter' ||
+      tgt.kind === 'rate_splitter' ||
       tgt.kind === 'merger' ||
       tgt.kind === 'priority_merger')
   ) {
@@ -486,6 +488,7 @@ function FactoryCanvasInner() {
         | 'sink_awesome'
         | 'splitter'
         | 'priority_splitter'
+        | 'rate_splitter'
         | 'merger'
         | 'priority_merger'
     ) => {
@@ -531,6 +534,20 @@ function FactoryCanvasInner() {
           label: 'Priority Splitter',
         };
         newNodeHandle = isConsumer ? 'in-0' : 'out-priority';
+      } else if (kind === 'rate_splitter') {
+        const rsMach = Object.values(profile.machines).find(
+          (m) => m.logisticsRole === 'rate_splitter'
+        );
+        newNode = {
+          id: genId('rsplitter'),
+          kind: 'rate_splitter',
+          position: pos,
+          itemId,
+          machineId: rsMach?.id,
+          label: rsMach?.name ?? 'Rate Splitter',
+          outputLimits: [null, null, null],
+        };
+        newNodeHandle = isConsumer ? 'in-0' : 'out-0';
       } else if (kind === 'priority_merger') {
         newNode = {
           id: genId('pmerger'),

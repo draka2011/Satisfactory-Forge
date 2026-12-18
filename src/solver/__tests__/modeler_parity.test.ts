@@ -227,4 +227,62 @@ describe('Satisfactory Modeler Parity Features (Tiers 1 & 2)', () => {
     expect(afterDup.nodes.length).toBe(4);
     expect(afterDup.edges.length).toBe(2);
   });
+
+  it('5. SF+ Conveyor Rate Splitter enforces exact L/C/R per-output rate limits + overflow and tracks BOM/Storage power', async () => {
+    const sfPlus = JSON.parse(
+      fs.readFileSync(path.join(PUBLIC_DIR, 'profiles/sf_plus/profile.json'), 'utf-8')
+    ) as ModProfile;
+
+    const rateSplitterMach = Object.values(sfPlus.machines).find(
+      (m) => m.name === 'Conveyor Rate Splitter'
+    );
+    const faxitNexus = Object.values(sfPlus.machines).find(
+      (m) => m.name === 'FaxIT Storage Nexus'
+    );
+    expect(rateSplitterMach?.logisticsRole).toBe('rate_splitter');
+    expect(faxitNexus?.logisticsRole).toBe('sink_storage');
+    expect(sfPlus.logistics.pipes.some((p) => p.ratePerMin === 1200)).toBe(true);
+
+    const ironOre = Object.values(sfPlus.items).find((i) => i.name === 'Iron Ore')!;
+
+    // 100/min -> Conveyor Rate Splitter [L: 15, C: 30, R: null (overflow)] -> exact 15 / 30 / 55!
+    const graph: FactoryGraph = {
+      nodes: [
+        { id: 'src', kind: 'source', position: { x: 0, y: 0 }, itemId: ironOre.id, ratePerMin: 100 },
+        {
+          id: 'rs',
+          kind: 'rate_splitter',
+          position: { x: 160, y: 0 },
+          itemId: ironOre.id,
+          machineId: rateSplitterMach!.id,
+          outputLimits: [15, 30, null],
+        },
+        { id: 'sL', kind: 'sink', position: { x: 360, y: -80 }, itemId: ironOre.id, sinkMode: 'storage' },
+        { id: 'sC', kind: 'sink', position: { x: 360, y: 0 }, itemId: ironOre.id, sinkMode: 'storage' },
+        {
+          id: 'sR',
+          kind: 'sink',
+          position: { x: 360, y: 80 },
+          itemId: ironOre.id,
+          sinkMode: 'storage',
+          machineId: faxitNexus!.id,
+        },
+      ],
+      edges: [
+        { id: 'e_in', source: 'src', target: 'rs', itemId: ironOre.id },
+        { id: 'e_L', source: 'rs', sourceHandle: 'out-0', target: 'sL', itemId: ironOre.id },
+        { id: 'e_C', source: 'rs', sourceHandle: 'out-1', target: 'sC', itemId: ironOre.id },
+        { id: 'e_R', source: 'rs', sourceHandle: 'out-2', target: 'sR', itemId: ironOre.id },
+      ],
+    };
+
+    const res = await solveFactoryGraph(graph, sfPlus);
+    expect(res.edges['e_L'].flowPerMin).toBeCloseTo(15, 5);
+    expect(res.edges['e_C'].flowPerMin).toBeCloseTo(30, 5);
+    expect(res.edges['e_R'].flowPerMin).toBeCloseTo(55, 5);
+    // FaxIT Storage Nexus draws 20 MW and both buildings appear in machineSummary + BOM
+    expect(res.power.consumedAvgMW).toBeCloseTo(20, 4);
+    expect(res.machineSummary.some((m) => m.machineId === rateSplitterMach!.id)).toBe(true);
+    expect(res.machineSummary.some((m) => m.machineId === faxitNexus!.id)).toBe(true);
+  });
 });

@@ -25,7 +25,8 @@
     ],
     "pipes": [
       { "id": "pipe_mk1", "name": "Pipeline Mk.1", "ratePerMin": 300 },
-      { "id": "pipe_mk2", "name": "Pipeline Mk.2", "ratePerMin": 600 }
+      { "id": "pipe_mk2", "name": "Pipeline Mk.2", "ratePerMin": 600 },
+      { "id": "pipe_mk3", "name": "Pipeline Mk.3", "ratePerMin": 1200 }
     ]
   },
   "machines": {
@@ -62,13 +63,21 @@
     "Tree Plot": { "category": "extraction", "powerMW": 6, "somersloopSlots": 0 },
     "Mycelia Plot": { "category": "extraction", "powerMW": 6, "somersloopSlots": 0 },
     "Water Extractor": { "category": "extraction", "powerMW": 20, "somersloopSlots": 0 },
+    "Mini Water Extractor": { "category": "extraction", "powerMW": 8, "somersloopSlots": 0 },
     "Oil Extractor": { "category": "extraction", "powerMW": 40, "somersloopSlots": 0 },
+    "Air Collector": { "category": "extraction", "powerMW": 15, "somersloopSlots": 0 },
+    "Algal Mass Extractor": { "category": "extraction", "powerMW": 12, "somersloopSlots": 0 },
+    "Modular Miner": { "category": "extraction", "powerMW": 10, "somersloopSlots": 0 },
     "Boiler Mk1": { "category": "boiler", "powerMW": 10, "somersloopSlots": 0 },
     "Boiler Mk2": { "category": "boiler", "powerMW": 25, "somersloopSlots": 0 },
     "Steam Turbine Mk.1": { "category": "power", "powerMW": 0, "powerGeneratedMW": 100, "somersloopSlots": 0 },
     "Steam Turbine Mk.2": { "category": "power", "powerMW": 0, "powerGeneratedMW": 300, "somersloopSlots": 0 },
+    "Water Turbine Mk1": { "category": "power", "powerMW": 0, "powerGeneratedMW": 60, "somersloopSlots": 0 },
+    "Solar Panel Mk1": { "category": "power", "powerMW": 0, "powerGeneratedMW": 30, "somersloopSlots": 0 },
+    "Solar Panel Mk2": { "category": "power", "powerMW": 0, "powerGeneratedMW": 75, "somersloopSlots": 0 },
     "Wind Turbine Mk.1": { "category": "power", "powerMW": 0, "powerGeneratedMW": 20, "somersloopSlots": 0 },
     "Wind Turbine Mk.2": { "category": "power", "powerMW": 0, "powerGeneratedMW": 60, "somersloopSlots": 0 },
+    "Wind Turbine Mk.3": { "category": "power", "powerMW": 0, "powerGeneratedMW": 120, "somersloopSlots": 0 },
     "Fuel-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0 },
     "Nuclear Power Plant": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0 },
     "Alien Power Augmenter": {
@@ -84,7 +93,46 @@
         { "itemName": "Computer", "amount": 10 }
       ]
     },
-    "AWESOME Sink": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0 }
+    "Conveyor Rate Splitter": {
+      "category": "logistics",
+      "logisticsRole": "rate_splitter",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "aliases": ["Rate Splitter"]
+    },
+    "AWESOME Sink": {
+      "category": "logistics",
+      "logisticsRole": "sink_awesome",
+      "powerMW": 30,
+      "somersloopSlots": 0,
+      "aliases": ["AWESOME Storage", "Resource Sink"]
+    },
+    "FaxIT Storage Nexus": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 20,
+      "somersloopSlots": 0,
+      "aliases": ["AWESOME Storage", "FaxIT Storage"]
+    },
+    "Dimensional Depot Uploader": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "aliases": ["Cloud Storage", "AWESOME Storage"]
+    },
+    "Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0
+    },
+    "Industrial Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0
+    }
   },
   "extraRecipes": [
     {
@@ -98,6 +146,56 @@
       "outputs": [{ "itemName": "Water", "amount": 2, "form": "fluid" }]
     },
     {
+      "id": "sf_ext_mini_water",
+      "name": "Extract Water (Mini Water Extractor)",
+      "machineName": "Mini Water Extractor",
+      "durationSec": 1,
+      "tier": 2,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Water", "amount": 1, "form": "fluid" }]
+    },
+    {
+      "id": "sf_ext_air",
+      "name": "Collect Air (Air Collector)",
+      "machineName": "Air Collector",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Air", "amount": 2, "form": "gas" }]
+    },
+    {
+      "id": "sf_ext_algal",
+      "name": "Extract Bio Water (Algal Mass Extractor)",
+      "machineName": "Algal Mass Extractor",
+      "durationSec": 1,
+      "tier": 2,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Bio Water", "amount": 1.5, "form": "fluid" }]
+    },
+    {
+      "id": "sf_ext_modular_iron",
+      "name": "Mine Iron Ore (Modular Miner)",
+      "machineName": "Modular Miner",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Iron Ore", "amount": 1 }]
+    },
+    {
+      "id": "sf_ext_modular_copper",
+      "name": "Mine Copper Ore (Modular Miner)",
+      "machineName": "Modular Miner",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Copper Ore", "amount": 1 }]
+    },
+    {
       "id": "sf_ext_oil",
       "name": "Extract Crude Oil (Oil Extractor)",
       "machineName": "Oil Extractor",
@@ -106,6 +204,50 @@
       "isAlternate": false,
       "inputs": [],
       "outputs": [{ "itemName": "Crude Oil", "amount": 2, "form": "fluid" }]
+    },
+    {
+      "id": "sf_solar_mk1",
+      "name": "Solar Panel Mk.1 Power",
+      "machineName": "Solar Panel Mk1",
+      "durationSec": 1,
+      "tier": 2,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "sf_solar_mk2",
+      "name": "Solar Panel Mk.2 Power",
+      "machineName": "Solar Panel Mk2",
+      "durationSec": 1,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "sf_water_turbine_mk1",
+      "name": "Water Turbine Mk.1 Hydro Power",
+      "machineName": "Water Turbine Mk1",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 60,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "sf_wind_turbine_mk3",
+      "name": "Wind Turbine Mk.3 Harvest",
+      "machineName": "Wind Turbine Mk.3",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 120,
+      "inputs": [],
+      "outputs": []
     },
     {
       "id": "sf_boiler_mk1_steam",

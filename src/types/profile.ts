@@ -32,11 +32,22 @@ export interface ProfileItem {
   icon: string;
 }
 
+export type LogisticsRole =
+  | 'sink_awesome'
+  | 'sink_storage'
+  | 'rate_splitter'
+  | 'priority_splitter'
+  | 'priority_merger'
+  | 'splitter'
+  | 'merger';
+
 export interface ProfileMachine {
   id: string;
   name: string;
   aliases?: string[];
   category: MachineCategory;
+  /** Optional placement role for category='logistics' buildings in the searchable palette. */
+  logisticsRole?: LogisticsRole;
   powerMW: number;
   powerMinMW?: number;
   powerMaxMW?: number;

@@ -81,7 +81,10 @@
         { "itemName": "Computer", "amount": 10 }
       ]
     },
-    "AWESOME Sink": { "category": "logistics", "powerMW": 30, "somersloopSlots": 0 }
+    "AWESOME Sink": { "category": "logistics", "logisticsRole": "sink_awesome", "powerMW": 30, "somersloopSlots": 0 },
+    "Dimensional Depot Uploader": { "category": "logistics", "logisticsRole": "sink_storage", "powerMW": 0, "somersloopSlots": 0 },
+    "Storage Container": { "category": "logistics", "logisticsRole": "sink_storage", "powerMW": 0, "somersloopSlots": 0 },
+    "Industrial Storage Container": { "category": "logistics", "logisticsRole": "sink_storage", "powerMW": 0, "somersloopSlots": 0 }
   },
   "extraRecipes": [
     {
