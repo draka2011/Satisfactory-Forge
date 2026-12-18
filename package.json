@@ -35,5 +35,9 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "yaml": "^2.7.0"
+  },
+  "overrides": {
+    "glob": "^15.0.8",
+    "minimatch": "^11.0.18"
   }
 }

@@ -30,6 +30,7 @@ import type {
 import { getProfileAwesomeSinkName, profileSupportsRateSplitter } from '../../types/profile';
 import {
   collectUpstreamNodeIds,
+  findNodeScopePath,
   getScopeAtPath,
   useFactoryStore,
 } from '../../store/factoryStore';
@@ -84,6 +85,7 @@ export function LedgerDrawer() {
   const wrapNodesInSubGraph = useFactoryStore((s) => s.wrapNodesInSubGraph);
   const setSelectedNodeIds = useFactoryStore((s) => s.setSelectedNodeIds);
   const enterSubGraph = useFactoryStore((s) => s.enterSubGraph);
+  const setActiveSubGraphPath = useFactoryStore((s) => s.setActiveSubGraphPath);
   const selectEdge = useFactoryStore((s) => s.selectEdge);
   const selectNode = useFactoryStore((s) => s.selectNode);
   const exposePortOnCurrentSubGraph = useFactoryStore((s) => s.exposePortOnCurrentSubGraph);
@@ -98,9 +100,33 @@ export function LedgerDrawer() {
   const [targetRateDraft, setTargetRateDraft] = useState<string>('');
 
   const scope = useMemo(() => getScopeAtPath(graph, activePath), [graph, activePath]);
-  const selectedNode = useMemo(
-    () => scope.nodes.find((n) => n.id === selectedNodeId) ?? null,
-    [scope.nodes, selectedNodeId]
+  const selectedNodeLookup = useMemo(() => {
+    if (!selectedNodeId) return null;
+    const direct = scope.nodes.find((n) => n.id === selectedNodeId);
+    if (direct) {
+      return {
+        node: direct,
+        path: activePath,
+        outpostLabels: [] as string[],
+        isOutsideActiveScope: false,
+      };
+    }
+    const nested = findNodeScopePath(graph, selectedNodeId);
+    if (!nested) return null;
+    return {
+      node: nested.node,
+      path: nested.path,
+      outpostLabels: nested.outpostLabels,
+      isOutsideActiveScope: true,
+    };
+  }, [scope.nodes, selectedNodeId, activePath, graph]);
+  const selectedNode = selectedNodeLookup?.node ?? null;
+  const selectedNodeScope = useMemo(
+    () =>
+      selectedNodeLookup && selectedNodeLookup.isOutsideActiveScope
+        ? getScopeAtPath(graph, selectedNodeLookup.path)
+        : scope,
+    [graph, scope, selectedNodeLookup]
   );
   const allItems = useMemo(() => (profile ? searchItems(profile, '') : []), [profile]);
 
@@ -282,6 +308,34 @@ export function LedgerDrawer() {
             </div>
           </div>
 
+          {selectedNodeLookup?.isOutsideActiveScope && (
+            <div
+              className="flex items-center justify-between gap-2 rounded border px-2 py-1 text-[10px]"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <span className="inline-flex items-center gap-1 min-w-0 truncate text-[var(--theme-text-muted)]">
+                <Layers className="w-3 h-3 shrink-0 text-[var(--theme-accent)]" />
+                <span className="truncate">
+                  Outpost:{' '}
+                  <strong className="text-[var(--theme-text)]">
+                    {selectedNodeLookup.outpostLabels.join(' › ')}
+                  </strong>
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveSubGraphPath(selectedNodeLookup.path, true)}
+                className="shrink-0 font-bold text-[var(--theme-accent)] hover:underline cursor-pointer"
+                title="Jump to containing Outpost scope"
+              >
+                Open
+              </button>
+            </div>
+          )}
+
           {selectedNode.kind === 'machine' && (() => {
             const mNode = selectedNode as MachineNode;
             const recipe = profile.recipes[mNode.recipeId];
@@ -362,11 +416,11 @@ export function LedgerDrawer() {
                   </div>
 
                   {(() => {
-                    const upstreamIds = collectUpstreamNodeIds(scope, mNode.id);
-                    const upstreamMachines = scope.nodes.filter(
+                    const upstreamIds = collectUpstreamNodeIds(selectedNodeScope, mNode.id);
+                    const upstreamMachines = selectedNodeScope.nodes.filter(
                       (n): n is MachineNode => n.kind === 'machine' && upstreamIds.has(n.id)
                     );
-                    const upstreamSources = scope.nodes.filter(
+                    const upstreamSources = selectedNodeScope.nodes.filter(
                       (n): n is SourceNode => n.kind === 'source' && upstreamIds.has(n.id)
                     );
                     const lockedSrcCount = upstreamSources.filter((s) => s.locked).length;
@@ -452,7 +506,7 @@ export function LedgerDrawer() {
                       <input
                         type="number"
                         min={0.1}
-                        max={500}
+                        max={1000000}
                         step={0.5}
                         value={mNode.machineCount}
                         onChange={(e) =>
@@ -1125,9 +1179,10 @@ export function LedgerDrawer() {
             );
           })()}
 
-          {activePath.length > 0 && selectedNode.kind === 'machine' && (() => {
+          {(selectedNodeLookup?.path.length ?? 0) > 0 && selectedNode.kind === 'machine' && (() => {
             const mNode = selectedNode as MachineNode;
             const recipe = profile.recipes[mNode.recipeId];
+            const nodeScopePath = selectedNodeLookup?.path ?? activePath;
             if (!recipe) return null;
             return (
               <div className="pt-2 border-t border-[var(--theme-border)] space-y-1.5 text-[11px]">
@@ -1148,7 +1203,8 @@ export function LedgerDrawer() {
                             mNode.id,
                             inp.itemId,
                             it?.name ?? inp.itemId,
-                            `in-${inp.itemId}`
+                            `in-${inp.itemId}`,
+                            nodeScopePath
                           )
                         }
                         className="rounded border px-2 py-0.5 text-[10px] hover:border-[var(--theme-primary)] cursor-pointer"
@@ -1170,7 +1226,8 @@ export function LedgerDrawer() {
                             mNode.id,
                             out.itemId,
                             it?.name ?? out.itemId,
-                            `out-${out.itemId}`
+                            `out-${out.itemId}`,
+                            nodeScopePath
                           )
                         }
                         className="rounded border px-2 py-0.5 text-[10px] hover:border-[var(--theme-primary)] cursor-pointer"

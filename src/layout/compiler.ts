@@ -295,30 +295,23 @@ export function compileFactoryLayout(
     'Pipeline'
   );
 
-  // Build working flat graph according to scopeMode
-  let working: WorkingGraph;
-  if (options.scopeMode === 'flattened') {
-    const flat = flattenFactoryGraph(graph);
-    working = {
-      nodes: Array.from(flat.leafNodes.values()),
-      edges: flat.edges.map((e) => ({
-        id: e.id,
-        source: e.source,
-        target: e.target,
-        sourceHandle: e.sourceHandle,
-        targetHandle: e.targetHandle,
-        itemId: e.itemId,
-        logisticsTierId: e.logisticsTierId,
-        priority: e.priority,
-        rateLimitPerMin: e.rateLimitPerMin,
-      })),
-    };
-  } else {
-    working = {
-      nodes: graph.nodes.filter((n) => n.kind !== 'note' && n.kind !== 'subgraph'),
-      edges: graph.edges,
-    };
-  }
+  // Flatten the provided scope graph so any Outposts (SubGraphNodes) within the active or root scope
+  // expand cleanly into physical buildings and connected boundary belts instead of vanishing.
+  const flat = flattenFactoryGraph(graph);
+  const working: WorkingGraph = {
+    nodes: Array.from(flat.leafNodes.values()),
+    edges: flat.edges.map((e) => ({
+      id: e.id,
+      source: e.source,
+      target: e.target,
+      sourceHandle: e.sourceHandle,
+      targetHandle: e.targetHandle,
+      itemId: e.itemId,
+      logisticsTierId: e.logisticsTierId,
+      priority: e.priority,
+      rateLimitPerMin: e.rateLimitPerMin,
+    })),
+  };
 
   const warnings: LayoutWarning[] = [];
   const placedMachines: PlacedMachine[] = [];

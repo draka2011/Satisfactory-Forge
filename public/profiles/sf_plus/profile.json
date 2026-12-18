@@ -3242,7 +3242,7 @@
       ],
       "footprint": {
         "widthM": 10,
-        "lengthM": 14,
+        "lengthM": 12,
         "heightM": 12
       },
       "icon": "/profiles/sf_plus/icons/machine_crusher.svg"
@@ -3272,8 +3272,8 @@
         }
       ],
       "footprint": {
-        "widthM": 10,
-        "lengthM": 14,
+        "widthM": 12,
+        "lengthM": 16,
         "heightM": 12
       },
       "icon": "/profiles/sf_plus/icons/machine_sorter.svg"
@@ -3777,7 +3777,7 @@
       ],
       "footprint": {
         "widthM": 10,
-        "lengthM": 14,
+        "lengthM": 16,
         "heightM": 14
       },
       "icon": "/profiles/sf_plus/icons/machine_boiler_mk1.svg"

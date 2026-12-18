@@ -357,6 +357,48 @@ export function getScopeAtPath(graph: FactoryGraph, path: string[]): FactoryGrap
   return current;
 }
 
+export function findNodeScopePath(
+  graph: FactoryGraph,
+  nodeId: string,
+  prefix: string[] = [],
+  outpostLabels: string[] = []
+): { node: FactoryNode; path: string[]; outpostLabels: string[] } | null {
+  const direct = graph.nodes.find((n) => n.id === nodeId);
+  if (direct) {
+    return { node: direct, path: prefix, outpostLabels };
+  }
+  for (const n of graph.nodes) {
+    if (n.kind === 'subgraph') {
+      const found = findNodeScopePath(
+        { nodes: n.nodes, edges: n.edges },
+        nodeId,
+        [...prefix, n.id],
+        [...outpostLabels, n.label]
+      );
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+export function findEdgeScopePath(
+  graph: FactoryGraph,
+  edgeId: string,
+  prefix: string[] = []
+): { edge: FactoryEdge; path: string[] } | null {
+  const direct = graph.edges.find((e) => e.id === edgeId);
+  if (direct) {
+    return { edge: direct, path: prefix };
+  }
+  for (const n of graph.nodes) {
+    if (n.kind === 'subgraph') {
+      const found = findEdgeScopePath({ nodes: n.nodes, edges: n.edges }, edgeId, [...prefix, n.id]);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 export function getBreadcrumbLabels(
   graph: FactoryGraph,
   path: string[]
@@ -773,13 +815,15 @@ interface FactoryStoreState {
   // Sub-Graph Navigation & Manual Port Editing
   enterSubGraph: (subGraphId: string) => void;
   navigateToBreadcrumb: (depth: number) => void;
+  setActiveSubGraphPath: (path: string[], keepSelection?: boolean) => void;
   wrapNodesInSubGraph: (nodeIds: string[], label: string) => void;
   exposePortOnCurrentSubGraph: (
     direction: 'input' | 'output',
     internalNodeId: string,
     itemId: string,
     label: string,
-    internalHandleId?: string
+    internalHandleId?: string,
+    targetPath?: string[]
   ) => void;
   removeSubGraphPort: (subGraphId: string, portId: string) => void;
 
@@ -1235,6 +1279,19 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       }));
     },
 
+    setActiveSubGraphPath: (path, keepSelection = false) => {
+      set((s) => ({
+        activeSubGraphPath: sanitizeSubGraphPath(s.graph, path),
+        ...(keepSelection
+          ? {}
+          : {
+              selectedNodeIds: [],
+              selectedNodeId: null,
+              selectedEdgeId: null,
+            }),
+      }));
+    },
+
     wrapNodesInSubGraph: (nodeIds, label) => {
       const idSet = new Set(nodeIds);
       if (idSet.size === 0) return;
@@ -1311,8 +1368,15 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       }, true);
     },
 
-    exposePortOnCurrentSubGraph: (direction, internalNodeId, itemId, label, internalHandleId) => {
-      const path = get().activeSubGraphPath;
+    exposePortOnCurrentSubGraph: (
+      direction,
+      internalNodeId,
+      itemId,
+      label,
+      internalHandleId,
+      targetPath
+    ) => {
+      const path = targetPath ?? get().activeSubGraphPath;
       if (path.length === 0) return;
       const parentPath = path.slice(0, -1);
       const currentSgId = path[path.length - 1];
@@ -1435,8 +1499,14 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     updateNode: (nodeId, patch) => {
-      const profile = get().profile;
-      get().updateActiveScope((scope) => {
+      const s = get();
+      const profile = s.profile;
+      const activeScope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      const targetPath = activeScope.nodes.some((n) => n.id === nodeId)
+        ? s.activeSubGraphPath
+        : findNodeScopePath(s.graph, nodeId)?.path ?? s.activeSubGraphPath;
+
+      const nextGraph = updateScopeAtPath(s.graph, targetPath, (scope) => {
         const target = scope.nodes.find((n) => n.id === nodeId);
         if (!target) return scope;
 
@@ -1543,12 +1613,21 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           ),
           edges: nextEdges,
         };
-      }, true);
+      });
+      if (nextGraph !== s.graph) {
+        get().commitGraph(nextGraph);
+      }
     },
 
     autoScaleUpstreamOfNode: (nodeId) => {
-      const solvedNodes = get().solverResult?.nodes;
-      get().updateActiveScope((scope) => {
+      const s = get();
+      const solvedNodes = s.solverResult?.nodes;
+      const activeScope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      const targetPath = activeScope.nodes.some((n) => n.id === nodeId)
+        ? s.activeSubGraphPath
+        : findNodeScopePath(s.graph, nodeId)?.path ?? s.activeSubGraphPath;
+
+      const nextGraph = updateScopeAtPath(s.graph, targetPath, (scope) => {
         const upstreamIds = collectUpstreamNodeIds(scope, nodeId);
         if (upstreamIds.size === 0) return scope;
         return {
@@ -1579,12 +1658,21 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
             return n;
           }),
         };
-      }, true);
+      });
+      if (nextGraph !== s.graph) {
+        get().commitGraph(nextGraph);
+      }
     },
 
     lockUpstreamAutoScaleOfNode: (nodeId) => {
-      const solvedNodes = get().solverResult?.nodes;
-      get().updateActiveScope((scope) => {
+      const s = get();
+      const solvedNodes = s.solverResult?.nodes;
+      const activeScope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      const targetPath = activeScope.nodes.some((n) => n.id === nodeId)
+        ? s.activeSubGraphPath
+        : findNodeScopePath(s.graph, nodeId)?.path ?? s.activeSubGraphPath;
+
+      const nextGraph = updateScopeAtPath(s.graph, targetPath, (scope) => {
         const upstreamIds = collectUpstreamNodeIds(scope, nodeId);
         if (upstreamIds.size === 0) return scope;
         return {
@@ -1616,7 +1704,10 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
             return n;
           }),
         };
-      }, true);
+      });
+      if (nextGraph !== s.graph) {
+        get().commitGraph(nextGraph);
+      }
     },
 
     deleteNode: (nodeId) => {
@@ -1627,45 +1718,72 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       const idSet = new Set(nodeIds);
       if (idSet.size === 0) return;
       const s = get();
-      let nextGraph = updateScopeAtPath(s.graph, s.activeSubGraphPath, (scope) => ({
-        nodes: scope.nodes.filter((n) => !idSet.has(n.id)),
-        edges: scope.edges.filter((e) => !idSet.has(e.source) && !idSet.has(e.target)),
-      }));
 
-      // M4 Fix: If deleting internal nodes inside an Outpost, also prune dangling boundary ports on parent SubGraphNode
-      if (s.activeSubGraphPath.length > 0) {
-        const parentPath = s.activeSubGraphPath.slice(0, -1);
-        const currentSgId = s.activeSubGraphPath[s.activeSubGraphPath.length - 1];
-        nextGraph = updateScopeAtPath(nextGraph, parentPath, (parentScope) => {
-          const removedPortIds = new Set<string>();
-          const nodes = parentScope.nodes.map((n) => {
-            if (n.kind !== 'subgraph' || n.id !== currentSgId) return n;
-            const inputPorts = n.inputPorts.filter((p) => {
-              if (idSet.has(p.internalNodeId)) {
-                removedPortIds.add(p.id);
-                return false;
-              }
-              return true;
+      // Group target nodeIds by their actual containing scope path (supports deleting Outpost nodes from Full Factory Layout View)
+      const activeScope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      const activeNodeIds = new Set(activeScope.nodes.map((n) => n.id));
+      const idsByPath = new Map<string, { path: string[]; ids: Set<string> }>();
+      const addToPathGroup = (path: string[], id: string) => {
+        const key = path.join('/');
+        let grp = idsByPath.get(key);
+        if (!grp) {
+          grp = { path, ids: new Set() };
+          idsByPath.set(key, grp);
+        }
+        grp.ids.add(id);
+      };
+
+      for (const id of idSet) {
+        if (activeNodeIds.has(id)) {
+          addToPathGroup(s.activeSubGraphPath, id);
+        } else {
+          const found = findNodeScopePath(s.graph, id);
+          if (found) addToPathGroup(found.path, id);
+        }
+      }
+
+      let nextGraph = s.graph;
+      for (const { path, ids } of idsByPath.values()) {
+        nextGraph = updateScopeAtPath(nextGraph, path, (scope) => ({
+          nodes: scope.nodes.filter((n) => !ids.has(n.id)),
+          edges: scope.edges.filter((e) => !ids.has(e.source) && !ids.has(e.target)),
+        }));
+
+        // If deleting internal nodes inside an Outpost, also prune dangling boundary ports on parent SubGraphNode
+        if (path.length > 0) {
+          const parentPath = path.slice(0, -1);
+          const currentSgId = path[path.length - 1];
+          nextGraph = updateScopeAtPath(nextGraph, parentPath, (parentScope) => {
+            const removedPortIds = new Set<string>();
+            const nodes = parentScope.nodes.map((n) => {
+              if (n.kind !== 'subgraph' || n.id !== currentSgId) return n;
+              const inputPorts = n.inputPorts.filter((p) => {
+                if (ids.has(p.internalNodeId)) {
+                  removedPortIds.add(p.id);
+                  return false;
+                }
+                return true;
+              });
+              const outputPorts = n.outputPorts.filter((p) => {
+                if (ids.has(p.internalNodeId)) {
+                  removedPortIds.add(p.id);
+                  return false;
+                }
+                return true;
+              });
+              return { ...n, inputPorts, outputPorts };
             });
-            const outputPorts = n.outputPorts.filter((p) => {
-              if (idSet.has(p.internalNodeId)) {
-                removedPortIds.add(p.id);
-                return false;
-              }
-              return true;
-            });
-            return { ...n, inputPorts, outputPorts };
+            const edges =
+              removedPortIds.size > 0
+                ? parentScope.edges.filter(
+                    (e) =>
+                      !(e.target === currentSgId && e.targetHandle && removedPortIds.has(e.targetHandle)) &&
+                      !(e.source === currentSgId && e.sourceHandle && removedPortIds.has(e.sourceHandle))
+                  )
+                : parentScope.edges;
+            return { nodes, edges };
           });
-          const edges =
-            removedPortIds.size > 0
-              ? parentScope.edges.filter(
-                  (e) =>
-                    !(e.target === currentSgId && e.targetHandle && removedPortIds.has(e.targetHandle)) &&
-                    !(e.source === currentSgId && e.sourceHandle && removedPortIds.has(e.sourceHandle))
-                )
-              : parentScope.edges;
-          return { nodes, edges };
-        });
+        }
       }
 
       get().commitGraph(nextGraph);
@@ -1690,23 +1808,29 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     updateEdge: (edgeId, patch) => {
-      get().updateActiveScope(
-        (scope) => ({
-          ...scope,
-          edges: scope.edges.map((e) => (e.id === edgeId ? { ...e, ...patch } : e)),
-        }),
-        true
-      );
+      const s = get();
+      const activeScope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      const targetPath = activeScope.edges.some((e) => e.id === edgeId)
+        ? s.activeSubGraphPath
+        : findEdgeScopePath(s.graph, edgeId)?.path ?? s.activeSubGraphPath;
+      const nextGraph = updateScopeAtPath(s.graph, targetPath, (scope) => ({
+        ...scope,
+        edges: scope.edges.map((e) => (e.id === edgeId ? { ...e, ...patch } : e)),
+      }));
+      get().commitGraph(nextGraph);
     },
 
     deleteEdge: (edgeId) => {
-      get().updateActiveScope(
-        (scope) => ({
-          ...scope,
-          edges: scope.edges.filter((e) => e.id !== edgeId),
-        }),
-        true
-      );
+      const s = get();
+      const activeScope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      const targetPath = activeScope.edges.some((e) => e.id === edgeId)
+        ? s.activeSubGraphPath
+        : findEdgeScopePath(s.graph, edgeId)?.path ?? s.activeSubGraphPath;
+      const nextGraph = updateScopeAtPath(s.graph, targetPath, (scope) => ({
+        ...scope,
+        edges: scope.edges.filter((e) => e.id !== edgeId),
+      }));
+      get().commitGraph(nextGraph);
       if (get().selectedEdgeId === edgeId) {
         set({ selectedEdgeId: null });
       }
@@ -1782,10 +1906,17 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     copySelection: () => {
       const s = get();
       if (s.selectedNodeIds.length === 0) return;
-      const scope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      let targetScope = getScopeAtPath(s.graph, s.activeSubGraphPath);
       const idSet = new Set(s.selectedNodeIds);
-      const nodes = scope.nodes.filter((n) => idSet.has(n.id));
-      const edges = scope.edges.filter((e) => idSet.has(e.source) && idSet.has(e.target));
+      let nodes = targetScope.nodes.filter((n) => idSet.has(n.id));
+      if (nodes.length === 0 && s.selectedNodeIds.length === 1) {
+        const found = findNodeScopePath(s.graph, s.selectedNodeIds[0]);
+        if (found) {
+          targetScope = getScopeAtPath(s.graph, found.path);
+          nodes = targetScope.nodes.filter((n) => idSet.has(n.id));
+        }
+      }
+      const edges = targetScope.edges.filter((e) => idSet.has(e.source) && idSet.has(e.target));
       if (nodes.length > 0) {
         clipboardFragment = { nodes, edges };
       }
@@ -1938,11 +2069,11 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     importSfmdDocument: (doc, name) => {
-      const profile = get().profile;
-      if (!profile) {
+      const baseProfile = get().baseProfile ?? get().profile;
+      if (!baseProfile) {
         throw new Error('Wait for the active profile to finish loading before importing an .sfmd file.');
       }
-      const res = parseSfmdToFactoryGraph(doc, profile);
+      const res = parseSfmdToFactoryGraph(doc, get().profile ?? baseProfile);
       set((s) => ({
         factoryName: name ? name.replace(/\.sfmd$/i, '') : 'Imported Modeler Factory',
         graph: res.graph,
@@ -1955,6 +2086,9 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       }));
       if (res.suggestedConnectionStyle) {
         get().updateCanvasSettings({ connectionStyle: res.suggestedConnectionStyle });
+      }
+      if (res.suggestedGameRules) {
+        get().updateGameRules(res.suggestedGameRules);
       }
       scheduleSolve();
       return res;

@@ -192,3 +192,54 @@ export const VANILLA_SPACE_ELEVATOR_PHASES: Array<{
     ],
   },
 ];
+
+export interface ResolvedSpaceElevatorPhase {
+  phase: number;
+  label: string;
+  parts: Array<{
+    canonicalName: string;
+    name: string;
+    itemId?: string;
+    icon?: string;
+    amount: number;
+  }>;
+}
+
+/**
+ * Resolves Space Elevator Phase 1-5 part names and icons against the active ModProfile
+ * using exact name and bilingual alias matching (e.g., FantisFactory lore item names),
+ * maintaining zero mod-specific UI branching.
+ */
+export function getProfileSpaceElevatorPhases(
+  profile: ModProfile | null
+): ResolvedSpaceElevatorPhase[] {
+  const byCanonical = new Map<string, { id: string; name: string; icon: string }>();
+  if (profile) {
+    for (const item of Object.values(profile.items)) {
+      const lowerName = item.name.trim().toLowerCase();
+      if (!byCanonical.has(lowerName)) {
+        byCanonical.set(lowerName, { id: item.id, name: item.name, icon: item.icon });
+      }
+      for (const alias of item.aliases ?? []) {
+        const cleanAlias = alias.replace(/^\[|\]$/g, '').trim().toLowerCase();
+        if (cleanAlias && !byCanonical.has(cleanAlias)) {
+          byCanonical.set(cleanAlias, { id: item.id, name: item.name, icon: item.icon });
+        }
+      }
+    }
+  }
+
+  return VANILLA_SPACE_ELEVATOR_PHASES.map((ph) => ({
+    phase: ph.phase,
+    label: ph.label,
+    parts: ph.parts.map((pt) => {
+      const match = byCanonical.get(pt.name.trim().toLowerCase());
+      return {
+        canonicalName: pt.name,
+        name: match?.name ?? pt.name,
+        ...(match ? { itemId: match.id, icon: match.icon } : {}),
+        amount: pt.amount,
+      };
+    }),
+  }));
+}

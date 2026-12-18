@@ -135,6 +135,24 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
   let fIdx = 0;
   let cIdx = 0;
 
+  // Check whether this connected component has at least one finite supply/demand anchor
+  // (fixed machine, locked/capped source, rate-capped sink, or valve/rate-splitter cap).
+  const hasComponentAnchor =
+    ctx.nodeIds.some((nid) => {
+      const n = ctx.leafNodes.get(nid);
+      if (!n) return false;
+      if (n.kind === 'machine') {
+        const rec = ctx.profile.recipes[n.recipeId];
+        return !isMachineAutoScaled(n, rec, ctx.outEdgesByNode.get(nid) ?? []);
+      }
+      if (n.kind === 'source') return !(n.autoSupply && !n.locked);
+      if (n.kind === 'sink') return n.rateCapPerMin !== undefined;
+      if (n.kind === 'rate_splitter' && profileSupportsRateSplitter(ctx.profile)) {
+        return (n.outputLimits ?? []).some((l) => l !== null && l !== undefined);
+      }
+      return false;
+    }) || ctx.edges.some((e) => e.rateLimitPerMin !== undefined);
+
   for (const id of ctx.nodeIds) {
     const node = ctx.leafNodes.get(id);
     if (node?.kind === 'machine') {
@@ -146,13 +164,14 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
       } else {
         const recipe = ctx.profile.recipes[node.recipeId];
         const machine = recipe ? ctx.profile.machines[recipe.machineId] : undefined;
-        // Auto-scale machines can scale freely up to 500x (including wired 0-input extractors)
+        // Auto-scale machines can scale up to 1,000,000x when anchored by a downstream/upstream demand or supply limit
+        // (supports megabases like 1,200 TPR/min); completely unanchored free-floating chains default to 1x nominal preview.
         const allowUnconstrained = isMachineAutoScaled(
           node,
           recipe,
           ctx.outEdgesByNode.get(id) ?? []
         );
-        const upper = allowUnconstrained ? 500 : 1;
+        const upper = allowUnconstrained ? (hasComponentAnchor ? 1000000 : 1) : 1;
         bounds.push(` 0 <= ${v} <= ${upper}`);
 
         // Zero-input extraction machines act as rate-proportional supply sources (+0.05 per item/min)
@@ -218,7 +237,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
       if (upperCap !== undefined) {
         bounds.push(` 0 <= ${v} <= ${fmtCoeff(Math.max(0, upperCap))}`);
       } else {
-        bounds.push(` 0 <= ${v} <= 1000000`);
+        bounds.push(` 0 <= ${v} <= 100000000`);
       }
     }
 

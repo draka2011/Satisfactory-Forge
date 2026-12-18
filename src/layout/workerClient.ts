@@ -8,7 +8,7 @@ import type { LayoutWorkerRequest, LayoutWorkerResponse } from './worker';
 class LayoutWorkerClient {
   private worker: Worker | null = null;
   private nextRequestId = 1;
-  private transferredProfiles = new WeakSet<ModProfile>();
+  private lastSentProfileById = new Map<string, ModProfile>();
   private pending = new Map<
     number,
     {
@@ -20,7 +20,7 @@ class LayoutWorkerClient {
   private ensureWorker(): Worker | null {
     if (typeof Worker === 'undefined') return null;
     if (!this.worker) {
-      this.transferredProfiles = new WeakSet<ModProfile>();
+      this.lastSentProfileById.clear();
       this.worker = new Worker(new URL('./worker.ts', import.meta.url), {
         type: 'module',
       });
@@ -74,8 +74,8 @@ class LayoutWorkerClient {
     }
 
     const requestId = this.nextRequestId++;
-    const sendProfile = !this.transferredProfiles.has(profile);
-    this.transferredProfiles.add(profile);
+    const sendProfile = this.lastSentProfileById.get(profile.id) !== profile;
+    this.lastSentProfileById.set(profile.id, profile);
 
     return new Promise((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject });
@@ -98,7 +98,7 @@ class LayoutWorkerClient {
       this.worker.terminate();
       this.worker = null;
     }
-    this.transferredProfiles = new WeakSet<ModProfile>();
+    this.lastSentProfileById.clear();
     this.pending.clear();
   }
 }

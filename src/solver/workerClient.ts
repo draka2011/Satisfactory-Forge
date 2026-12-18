@@ -7,7 +7,7 @@ import type { SolverWorkerRequest, SolverWorkerResponse } from './worker';
 class SolverWorkerClient {
   private worker: Worker | null = null;
   private nextRequestId = 1;
-  private transferredProfiles = new WeakSet<ModProfile>();
+  private lastSentProfileById = new Map<string, ModProfile>();
   private pending = new Map<
     number,
     {
@@ -18,7 +18,7 @@ class SolverWorkerClient {
 
   private ensureWorker(): Worker {
     if (!this.worker) {
-      this.transferredProfiles = new WeakSet<ModProfile>();
+      this.lastSentProfileById.clear();
       this.worker = new Worker(new URL('./worker.ts', import.meta.url), {
         type: 'module',
       });
@@ -51,8 +51,10 @@ class SolverWorkerClient {
   ): Promise<SolverResult> {
     const worker = this.ensureWorker();
     const requestId = this.nextRequestId++;
-    const sendProfile = !this.transferredProfiles.has(profile);
-    this.transferredProfiles.add(profile);
+    const sendProfile = this.lastSentProfileById.get(profile.id) !== profile;
+    if (sendProfile) {
+      this.lastSentProfileById.set(profile.id, profile);
+    }
 
     const resp = await new Promise<SolverWorkerResponse>((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject });
@@ -78,8 +80,10 @@ class SolverWorkerClient {
   ): Promise<WizardPlanResult> {
     const worker = this.ensureWorker();
     const requestId = this.nextRequestId++;
-    const sendProfile = !this.transferredProfiles.has(profile);
-    this.transferredProfiles.add(profile);
+    const sendProfile = this.lastSentProfileById.get(profile.id) !== profile;
+    if (sendProfile) {
+      this.lastSentProfileById.set(profile.id, profile);
+    }
 
     const resp = await new Promise<SolverWorkerResponse>((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject });
@@ -103,7 +107,7 @@ class SolverWorkerClient {
       this.worker.terminate();
       this.worker = null;
     }
-    this.transferredProfiles = new WeakSet<ModProfile>();
+    this.lastSentProfileById.clear();
     this.pending.clear();
   }
 }

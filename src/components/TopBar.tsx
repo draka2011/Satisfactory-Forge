@@ -35,8 +35,8 @@ import {
 import { useFactoryStore, type ConnectionStyle } from '../store/factoryStore';
 import {
   formatActiveGameRulesBadge,
+  getProfileSpaceElevatorPhases,
   isDefaultGameRules,
-  VANILLA_SPACE_ELEVATOR_PHASES,
 } from '../utils/gameRules';
 import { isSfmdDocument } from '../utils/sfmdImporter';
 import { usePwaInstall } from '../utils/pwa';
@@ -113,7 +113,7 @@ export function TopBar() {
 
   useEffect(() => {
     if (!settingsOpen && !mobileMenuOpen) return;
-    const onPointerDown = (e: MouseEvent) => {
+    const onPointerDown = (e: PointerEvent) => {
       if (settingsOpen && settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
         setSettingsOpen(false);
       }
@@ -131,10 +131,10 @@ export function TopBar() {
         setMobileMenuOpen(false);
       }
     };
-    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [settingsOpen, mobileMenuOpen]);
@@ -325,13 +325,21 @@ export function TopBar() {
               borderColor: 'var(--theme-border)',
             }}
           >
-            {VANILLA_SPACE_ELEVATOR_PHASES.map((ph) => (
+            {getProfileSpaceElevatorPhases(profile).map((ph) => (
               <div key={ph.phase}>
                 <div className="font-bold text-[var(--theme-primary)]">{ph.label}</div>
                 {ph.parts.map((pt) => (
-                  <div key={pt.name} className="flex justify-between text-[var(--theme-text-muted)]">
-                    <span>{pt.name}</span>
-                    <span className="font-mono font-semibold text-[var(--theme-text)]">
+                  <div
+                    key={pt.canonicalName}
+                    className="flex items-center justify-between gap-1.5 text-[var(--theme-text-muted)]"
+                  >
+                    <span className="inline-flex items-center gap-1 min-w-0 truncate">
+                      {pt.icon && (
+                        <img src={pt.icon} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />
+                      )}
+                      <span className="truncate">{pt.name}</span>
+                    </span>
+                    <span className="font-mono font-semibold text-[var(--theme-text)] shrink-0">
                       {Math.max(1, Math.round(pt.amount * gameRules.spacePartsCostMultiplier)).toLocaleString()}
                     </span>
                   </div>

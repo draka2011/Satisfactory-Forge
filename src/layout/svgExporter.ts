@@ -116,6 +116,41 @@ export function serializeLayoutToSvg(
       parts.push(
         `<polyline points="${ptsAttr}" fill="none" stroke="${stroke}" stroke-width="${isFluid ? 4.5 : 4}"${dash} stroke-linecap="round" stroke-linejoin="round"/>`
       );
+
+      // Directional flow chevron & trunk rate pill on longest conduit segment (parity with canvasRenderer.ts)
+      let bestSegIdx = 0;
+      let bestSegLen = 0;
+      for (let k = 0; k < c.points.length - 1; k++) {
+        const segLen = Math.hypot(
+          c.points[k + 1].x - c.points[k].x,
+          c.points[k + 1].y - c.points[k].y
+        );
+        if (segLen > bestSegLen) {
+          bestSegLen = segLen;
+          bestSegIdx = k;
+        }
+      }
+      const pA = c.points[bestSegIdx];
+      const pB = c.points[bestSegIdx + 1] ?? pA;
+      const midX = ((pA.x + pB.x) / 2) * PX_PER_M;
+      const midY = ((pA.y + pB.y) / 2) * PX_PER_M;
+
+      if (bestSegLen >= 3.2) {
+        const angleDeg = (Math.atan2(pB.y - pA.y, pB.x - pA.x) * 180) / Math.PI;
+        parts.push(
+          `<polygon points="-5,-4 5,0 -5,4 -2.5,0" transform="translate(${midX},${midY}) rotate(${angleDeg.toFixed(2)})" fill="${stroke}" stroke="${isDark ? '#0b1018' : '#ffffff'}" stroke-width="0.8"/>`
+        );
+      }
+
+      if (options.showLabels && bestSegLen >= 10 && c.ratePerMin > 0.01) {
+        const rateTxt = `${snapRational(c.ratePerMin).formatted}${isFluid ? 'm³' : '/m'}`;
+        parts.push(
+          `<rect x="${midX - 36}" y="${midY - 17}" width="72" height="15" rx="4" fill="${isDark ? '#0f172a' : '#ffffff'}" fill-opacity="0.92" stroke="${stroke}" stroke-width="1"/>`
+        );
+        parts.push(
+          `<text x="${midX}" y="${midY - 6}" text-anchor="middle" font-size="8.5" font-weight="700" font-family="ui-monospace, monospace" fill="${isDark ? '#f1f5f9' : '#0f172a'}">${esc(rateTxt)}</text>`
+        );
+      }
     }
   }
 
@@ -153,7 +188,16 @@ export function serializeLayoutToSvg(
       `<line x1="${x + 3}" y1="${y + 1.5}" x2="${x + w - 3}" y2="${y + 1.5}" stroke="${statusColor}" stroke-width="2.5" stroke-linecap="round"/>`
     );
 
+    const hasMachineIcon = Boolean(m.icon && h >= 44 && w >= 60);
+    if (hasMachineIcon && m.icon) {
+      const iconSize = Math.min(34, h * 0.45);
+      parts.push(
+        `<image href="${esc(m.icon)}" x="${x + 6}" y="${y + Math.min(20, h * 0.3) + 2}" width="${iconSize}" height="${iconSize}" preserveAspectRatio="xMidYMid meet"/>`
+      );
+    }
+
     if (options.showLabels) {
+      const textLeft = x + (hasMachineIcon ? Math.min(44, h * 0.45 + 12) : 6);
       parts.push(
         `<text x="${x + 6}" y="${y + 13}" font-size="9.5" font-weight="700" font-family="Inter, system-ui, sans-serif" fill="${isDark ? '#e2e8f0' : '#0f172a'}">${esc(truncateText(m.machineName, 16))} #${m.instanceIndex}</text>`
       );
@@ -168,11 +212,12 @@ export function serializeLayoutToSvg(
       }
       if (h >= 48) {
         parts.push(
-          `<text x="${x + 6}" y="${y + Math.min(20, h * 0.3) + 15}" font-size="9" font-weight="600" font-family="Inter, system-ui, sans-serif" fill="${isDark ? '#cbd5e1' : '#334155'}">${esc(truncateText(m.recipeName, 18))}</text>`
+          `<text x="${textLeft}" y="${y + Math.min(20, h * 0.3) + 15}" font-size="9" font-weight="600" font-family="Inter, system-ui, sans-serif" fill="${isDark ? '#cbd5e1' : '#334155'}">${esc(truncateText(m.recipeName, hasMachineIcon ? 16 : 18))}</text>`
         );
       }
+      const clockLabel = `${clockPct}%${m.somersloops > 0 ? ` · 🟣×${m.somersloops}` : ''}`;
       parts.push(
-        `<text x="${x + 6}" y="${y + h - 7}" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace" fill="${clockColor}">${clockPct}%</text>`
+        `<text x="${textLeft}" y="${y + h - 7}" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace" fill="${clockColor}">${esc(clockLabel)}</text>`
       );
     }
 
@@ -215,16 +260,29 @@ export function serializeLayoutToSvg(
         parts.push(
           `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${vis.stroke}" stroke-width="1.6"/>`
         );
+        const hasLogisticsIcon = Boolean(l.icon && w >= 60 && h >= 50);
+        if (hasLogisticsIcon && l.icon) {
+          const iconSz = Math.min(32, h - 14);
+          parts.push(
+            `<image href="${esc(l.icon)}" x="${x + 6}" y="${y + 6}" width="${iconSz}" height="${iconSz}" preserveAspectRatio="xMidYMid meet"/>`
+          );
+        }
         if (w >= 60 && h >= 50 && options.showLabels) {
+          const tx = x + (hasLogisticsIcon ? Math.min(42, h - 8) : 8);
           parts.push(
-            `<text x="${x + 8}" y="${y + 19}" font-size="9.5" font-weight="700" font-family="Inter, system-ui, sans-serif" fill="${isDark ? '#f8fafc' : '#0f172a'}">${esc(truncateText(l.label, 14))}</text>`
+            `<text x="${tx}" y="${y + 19}" font-size="9.5" font-weight="700" font-family="Inter, system-ui, sans-serif" fill="${isDark ? '#f8fafc' : '#0f172a'}">${esc(truncateText(l.label, 14))}</text>`
           );
           parts.push(
-            `<text x="${x + 8}" y="${y + 33}" font-size="9" font-weight="700" font-family="ui-monospace, monospace" fill="${isDark ? vis.text : vis.stroke}">${snapRational(l.throughputPerMin).formatted}/m</text>`
+            `<text x="${tx}" y="${y + 33}" font-size="9" font-weight="700" font-family="ui-monospace, monospace" fill="${isDark ? vis.text : vis.stroke}">${snapRational(l.throughputPerMin).formatted}/m</text>`
           );
-        } else {
+        } else if (!hasLogisticsIcon) {
           parts.push(
             `<text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="${w >= 44 ? 13 : 10}" font-weight="800" font-family="ui-monospace, monospace" fill="${isDark ? vis.text : vis.stroke}">${vis.short}</text>`
+          );
+        }
+        if (l.badge && options.showLabels) {
+          parts.push(
+            `<text x="${x + w / 2}" y="${y + h - 4}" text-anchor="middle" font-size="7.5" font-weight="700" font-family="Inter, system-ui, sans-serif" fill="${isDark ? '#e2e8f0' : '#0f172a'}">${esc(l.badge)}</text>`
           );
         }
       }

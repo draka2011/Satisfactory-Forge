@@ -301,29 +301,52 @@ export class LayoutSpatialIndex {
       }
     }
 
-    // 4. Conduits (check current cell + neighbors within tolerance)
+    // 4. Conduits (check all 64m cells overlapping [worldX ± tol, worldY ± tol] so zoomed-out taps never miss across cell boundaries)
     if (opts.showConduits) {
       const tol = opts.conduitToleranceM ?? 1.25;
       const tolSq = tol * tol;
-      const cBucket = this.conduitCells.get(k);
-      if (cBucket) {
-        let bestConduit: RoutedConduit | null = null;
-        let bestDistSq = tolSq;
-        for (let i = 0; i < cBucket.length; i++) {
-          const c = this.layout.conduits[cBucket[i]];
-          for (let s = 0; s < c.points.length - 1; s++) {
-            const a = c.points[s];
-            const b = c.points[s + 1];
-            const dSq = pointToSegmentDistSq(worldX, worldY, a.x, a.y, b.x, b.y);
-            if (dSq <= bestDistSq) {
-              bestDistSq = dSq;
-              bestConduit = c;
+      const cx1 = Math.floor((worldX - tol) / CELL_SIZE_M);
+      const cy1 = Math.floor((worldY - tol) / CELL_SIZE_M);
+      const cx2 = Math.floor((worldX + tol) / CELL_SIZE_M);
+      const cy2 = Math.floor((worldY + tol) / CELL_SIZE_M);
+      const epoch = this.nextEpoch();
+
+      let bestConduit: RoutedConduit | null = null;
+      let bestDistSq = tolSq;
+
+      for (let cellY = cy1; cellY <= cy2; cellY++) {
+        for (let cellX = cx1; cellX <= cx2; cellX++) {
+          const cBucket = this.conduitCells.get(cellKey(cellX, cellY));
+          if (!cBucket) continue;
+          for (let i = 0; i < cBucket.length; i++) {
+            const idx = cBucket[i];
+            if (this.conduitStamp[idx] === epoch) continue;
+            this.conduitStamp[idx] = epoch;
+            const off = idx * 4;
+            if (
+              worldX + tol < this.conduitBBox[off] ||
+              worldX - tol > this.conduitBBox[off + 2] ||
+              worldY + tol < this.conduitBBox[off + 1] ||
+              worldY - tol > this.conduitBBox[off + 3]
+            ) {
+              continue;
+            }
+            const c = this.layout.conduits[idx];
+            for (let s = 0; s < c.points.length - 1; s++) {
+              const a = c.points[s];
+              const b = c.points[s + 1];
+              const dSq = pointToSegmentDistSq(worldX, worldY, a.x, a.y, b.x, b.y);
+              if (dSq <= bestDistSq) {
+                bestDistSq = dSq;
+                bestConduit = c;
+              }
             }
           }
         }
-        if (bestConduit) {
-          return { kind: 'conduit', data: bestConduit };
-        }
+      }
+
+      if (bestConduit) {
+        return { kind: 'conduit', data: bestConduit };
       }
     }
 

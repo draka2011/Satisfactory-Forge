@@ -144,7 +144,28 @@ export function FactoryLayoutView() {
     typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
   );
   const [layersMenuOpen, setLayersMenuOpen] = useState(false);
+  const layersMenuRef = useRef<HTMLDivElement | null>(null);
   const lastFitSigRef = useRef<string>('');
+
+  useEffect(() => {
+    if (!layersMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (layersMenuRef.current && !layersMenuRef.current.contains(e.target as Node)) {
+        setLayersMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLayersMenuOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [layersMenuOpen]);
 
   const selectedSet = useMemo(() => new Set(selectedNodeIds), [selectedNodeIds]);
 
@@ -736,7 +757,7 @@ export function FactoryLayoutView() {
             color: 'var(--theme-text)',
           }}
         >
-          <div className="relative">
+          <div ref={layersMenuRef} className="relative">
             <button
               type="button"
               onClick={() => setLayersMenuOpen((v) => !v)}
