@@ -22,13 +22,16 @@ import { getCookie, setCookie } from '../utils/cookies';
 import { autoLayoutGraph } from '../utils/layout';
 import { getMaxProfileTier } from '../utils/search';
 import { parseSfmdToFactoryGraph, type SfmdDocument, type SfmdImportResult } from '../utils/sfmdImporter';
+import { DEFAULT_LAYOUT_OPTIONS, type LayoutOptions } from '../layout/types';
 
 const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
 const COLOR_MODE_KEY = 'sf_forge_color_mode';
 const PANES_STATE_KEY = 'sf_forge_panes_v1';
 const CANVAS_SETTINGS_KEY = 'sf_forge_canvas_settings_v1';
+const LAYOUT_OPTIONS_KEY = 'sf_forge_layout_options_v1';
 const ACTIVE_PROFILE_COOKIE = 'sf_forge_active_profile';
+const ACTIVE_VIEW_COOKIE = 'sf_forge_active_view';
 const VALID_PROFILE_IDS: readonly ModProfileId[] = [
   'vanilla',
   'sf_plus',
@@ -39,6 +42,7 @@ const profileCache = new Map<ModProfileId, ModProfile>();
 
 export type ColorMode = 'dark' | 'light';
 export type ConnectionStyle = 'curved' | 'angled' | 'avoidance';
+export type ActiveView = 'flow' | 'layout';
 
 export interface CanvasSettings {
   gridSize: number;
@@ -100,6 +104,50 @@ function loadSavedProfileId(): ModProfileId {
 
 function saveActiveProfileId(id: ModProfileId) {
   setCookie(ACTIVE_PROFILE_COOKIE, id);
+}
+
+function loadActiveView(): ActiveView {
+  return getCookie(ACTIVE_VIEW_COOKIE) === 'layout' ? 'layout' : 'flow';
+}
+
+function saveActiveView(view: ActiveView) {
+  setCookie(ACTIVE_VIEW_COOKIE, view);
+}
+
+function loadLayoutOptions(): LayoutOptions {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return { ...DEFAULT_LAYOUT_OPTIONS };
+    const raw = storage.getItem(LAYOUT_OPTIONS_KEY);
+    if (!raw) return { ...DEFAULT_LAYOUT_OPTIONS };
+    const parsed = JSON.parse(raw) as Partial<LayoutOptions>;
+    return {
+      ...DEFAULT_LAYOUT_OPTIONS,
+      clockMode: parsed.clockMode === 'balanced_even' ? 'balanced_even' : 'underclock_last',
+      distributionMode: parsed.distributionMode === 'load_balanced' ? 'load_balanced' : 'manifold',
+      beltTierStrategy:
+        parsed.beltTierStrategy === 'uniform_max' ? 'uniform_max' : 'optimize_per_segment',
+      scopeMode: parsed.scopeMode === 'active' ? 'active' : 'flattened',
+      colorMode: parsed.colorMode === 'by_tier' ? 'by_tier' : 'by_item',
+      includeIdleMachines: parsed.includeIdleMachines !== false,
+      showFoundations: parsed.showFoundations !== false,
+      showConduits: parsed.showConduits !== false,
+      showLogistics: parsed.showLogistics !== false,
+      showLabels: parsed.showLabels !== false,
+    };
+  } catch {
+    return { ...DEFAULT_LAYOUT_OPTIONS };
+  }
+}
+
+function saveLayoutOptions(opts: LayoutOptions) {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return;
+    storage.setItem(LAYOUT_OPTIONS_KEY, JSON.stringify(opts));
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 function getBrowserStorage(): Storage | null {
@@ -630,6 +678,8 @@ interface FactoryStoreState {
   leftPaneOpen: boolean;
   rightPaneOpen: boolean;
   canvasSettings: CanvasSettings;
+  activeView: ActiveView;
+  layoutOptions: LayoutOptions;
 
   factoryName: string;
   graph: FactoryGraph;
@@ -660,6 +710,8 @@ interface FactoryStoreState {
   setRightPaneOpen: (open: boolean) => void;
   toggleRightPane: () => void;
   updateCanvasSettings: (patch: Partial<CanvasSettings>) => void;
+  setActiveView: (view: ActiveView) => void;
+  updateLayoutOptions: (patch: Partial<LayoutOptions>) => void;
   setFactoryName: (name: string) => void;
   setSelectedBeltTierId: (tierId: string) => void;
   setSelectedPipeTierId: (tierId: string) => void;
@@ -911,6 +963,8 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     leftPaneOpen: initialPanes.left,
     rightPaneOpen: initialPanes.right,
     canvasSettings: loadCanvasSettings(),
+    activeView: loadActiveView(),
+    layoutOptions: loadLayoutOptions(),
 
     factoryName: 'Untitled Factory',
     graph: { nodes: [], edges: [] },
@@ -1020,6 +1074,20 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       };
       saveCanvasSettings(next);
       set({ canvasSettings: next });
+    },
+
+    setActiveView: (view) => {
+      saveActiveView(view);
+      set({ activeView: view });
+    },
+
+    updateLayoutOptions: (patch) => {
+      const next: LayoutOptions = {
+        ...get().layoutOptions,
+        ...patch,
+      };
+      saveLayoutOptions(next);
+      set({ layoutOptions: next });
     },
 
     setFactoryName: (name) => set({ factoryName: name }),

@@ -17,6 +17,7 @@ import {
   Trash2,
   Undo2,
   Upload,
+  Workflow,
 } from 'lucide-react';
 import type { ModProfileId } from '../types/profile';
 import type { SavedFactoryDocument } from '../types/graph';
@@ -74,6 +75,8 @@ export function TopBar() {
   const toggleRightPane = useFactoryStore((s) => s.toggleRightPane);
   const canvasSettings = useFactoryStore((s) => s.canvasSettings);
   const updateCanvasSettings = useFactoryStore((s) => s.updateCanvasSettings);
+  const activeView = useFactoryStore((s) => s.activeView);
+  const setActiveView = useFactoryStore((s) => s.setActiveView);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const settingsRef = useRef<HTMLDivElement | null>(null);
@@ -205,6 +208,44 @@ export function TopBar() {
               </button>
             );
           })}
+        </div>
+
+        {/* View Switcher: Flow Graph | Physical Factory Layout */}
+        <div
+          className="flex items-center rounded-lg p-0.5 border shrink-0"
+          style={{
+            backgroundColor: 'var(--theme-bg)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setActiveView('flow')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+              activeView === 'flow'
+                ? 'text-white shadow-sm'
+                : 'text-[var(--theme-text-muted)] hover:opacity-80'
+            }`}
+            style={activeView === 'flow' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+            title="Flow Graph View (Recipe & Rate Simulator)"
+          >
+            <Workflow className="w-3.5 h-3.5" />
+            <span>Flow</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView('layout')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+              activeView === 'layout'
+                ? 'text-white shadow-sm'
+                : 'text-[var(--theme-text-muted)] hover:opacity-80'
+            }`}
+            style={activeView === 'layout' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+            title="Physical Factory Layout View (8m Foundations, Manifolds, Splitters & Mergers)"
+          >
+            <Grid3x3 className="w-3.5 h-3.5" />
+            <span>Layout</span>
+          </button>
         </div>
       </div>
 

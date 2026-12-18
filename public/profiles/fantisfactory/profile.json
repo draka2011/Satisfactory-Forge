@@ -1910,6 +1910,11 @@
           "amount": 4
         }
       ],
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 9,
+        "heightM": 9
+      },
       "icon": "/profiles/fantisfactory/icons/machine_stone_bloomery.png"
     },
     "guild_shaping_mill": {
@@ -1939,6 +1944,11 @@
           "amount": 4
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 8
+      },
       "icon": "/profiles/fantisfactory/icons/machine_guild_shaping_mill.png"
     },
     "cobble_gear_mason": {
@@ -1968,6 +1978,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 15,
+        "heightM": 11
+      },
       "icon": "/profiles/fantisfactory/icons/machine_cobble_gear_mason.png"
     },
     "brass_foundry": {
@@ -1993,6 +2008,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 9,
+        "heightM": 9
+      },
       "icon": "/profiles/fantisfactory/icons/machine_brass_foundry.png"
     },
     "distillation_alembic": {
@@ -2022,6 +2042,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 20,
+        "heightM": 31
+      },
       "icon": "/profiles/fantisfactory/icons/machine_distillation_alembic.png"
     },
     "alchemical_bottler": {
@@ -2047,6 +2072,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      },
       "icon": "/profiles/fantisfactory/icons/machine_alchemical_bottler.png"
     },
     "clockwork_grand_assembler": {
@@ -2076,6 +2106,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 20,
+        "heightM": 12
+      },
       "icon": "/profiles/fantisfactory/icons/machine_clockwork_grand_assembler.png"
     },
     "pressurized_alchemical_calcinator": {
@@ -2105,6 +2140,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 16,
+        "heightM": 15
+      },
       "icon": "/profiles/fantisfactory/icons/machine_pressurized_alchemical_calcinator.png"
     },
     "runic_resonance_monolith": {
@@ -2140,6 +2180,11 @@
           "amount": 500
         }
       ],
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 38,
+        "heightM": 32
+      },
       "icon": "/profiles/fantisfactory/icons/machine_runic_resonance_monolith.png"
     },
     "celestial_transmutation_altar": {
@@ -2171,6 +2216,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 16
+      },
       "icon": "/profiles/fantisfactory/icons/machine_celestial_transmutation_altar.png"
     },
     "arcane_singularity_forge": {
@@ -2206,6 +2256,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 22,
+        "lengthM": 50,
+        "heightM": 18
+      },
       "icon": "/profiles/fantisfactory/icons/machine_arcane_singularity_forge.png"
     },
     "firetube_steam_boiler": {
@@ -2236,6 +2291,11 @@
           "amount": 6
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 14,
+        "heightM": 14
+      },
       "icon": "/profiles/fantisfactory/icons/machine_firetube_steam_boiler.png"
     },
     "mithril_watertube_boiler_mk_2": {
@@ -2270,6 +2330,11 @@
           "amount": 24
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 18,
+        "heightM": 18
+      },
       "icon": "/profiles/fantisfactory/icons/machine_mithril_watertube_boiler_mk_2.png"
     },
     "runic_aether_core_boiler_mk_3": {
@@ -2304,6 +2369,11 @@
           "amount": 30
         }
       ],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 20,
+        "heightM": 24
+      },
       "icon": "/profiles/fantisfactory/icons/machine_runic_aether_core_boiler_mk_3.png"
     },
     "brass_steam_turbine": {
@@ -2336,6 +2406,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 18,
+        "heightM": 16
+      },
       "icon": "/profiles/fantisfactory/icons/machine_brass_steam_turbine.png"
     },
     "mithril_compound_turbine": {
@@ -2371,6 +2446,11 @@
           "amount": 60
         }
       ],
+      "footprint": {
+        "widthM": 14,
+        "lengthM": 22,
+        "heightM": 20
+      },
       "icon": "/profiles/fantisfactory/icons/machine_mithril_compound_turbine.png"
     },
     "astral_steam_dynamo": {
@@ -2406,6 +2486,11 @@
           "amount": 80
         }
       ],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 24,
+        "heightM": 24
+      },
       "icon": "/profiles/fantisfactory/icons/machine_astral_steam_dynamo.png"
     },
     "timber_windmill": {
@@ -2441,6 +2526,11 @@
           "amount": 12
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 10,
+        "heightM": 18
+      },
       "icon": "/profiles/fantisfactory/icons/machine_timber_windmill.png"
     },
     "masonry_windmill": {
@@ -2476,6 +2566,11 @@
           "amount": 16
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 26
+      },
       "icon": "/profiles/fantisfactory/icons/machine_masonry_windmill.png"
     },
     "aether_wind_spire": {
@@ -2511,6 +2606,11 @@
           "amount": 40
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 36
+      },
       "icon": "/profiles/fantisfactory/icons/machine_aether_wind_spire.png"
     },
     "hearth_burner": {
@@ -2542,6 +2642,11 @@
           "amount": 8
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 7
+      },
       "icon": "/profiles/fantisfactory/icons/machine_hearth_burner.png"
     },
     "alchemical_fuel_dynamo": {
@@ -2576,6 +2681,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 27
+      },
       "icon": "/profiles/fantisfactory/icons/machine_alchemical_fuel_dynamo.png"
     },
     "mana_core_reactor": {
@@ -2610,6 +2720,11 @@
           "amount": 250
         }
       ],
+      "footprint": {
+        "widthM": 36,
+        "lengthM": 43,
+        "heightM": 49
+      },
       "icon": "/profiles/fantisfactory/icons/machine_mana_core_reactor.png"
     },
     "astral_power_conduit": {
@@ -2648,6 +2763,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 28,
+        "lengthM": 28,
+        "heightM": 38
+      },
       "icon": "/profiles/fantisfactory/icons/machine_astral_power_conduit.png"
     },
     "arcane_tribute_altar": {
@@ -2674,6 +2794,11 @@
           "amount": 30
         }
       ],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 13,
+        "heightM": 24
+      },
       "icon": "/profiles/fantisfactory/icons/machine_arcane_tribute_altar.png"
     },
     "grand_storage_vault": {
@@ -2697,6 +2822,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 8
+      },
       "icon": "/profiles/fantisfactory/icons/machine_grand_storage_vault.png"
     }
   },

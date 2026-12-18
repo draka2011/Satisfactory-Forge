@@ -1295,6 +1295,11 @@
           "amount": 8
         }
       ],
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 9,
+        "heightM": 9
+      },
       "icon": "/profiles/vanilla/icons/machine_smelter.svg"
     },
     "constructor": {
@@ -1313,6 +1318,11 @@
           "amount": 8
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 8
+      },
       "icon": "/profiles/vanilla/icons/machine_constructor.svg"
     },
     "assembler": {
@@ -1335,6 +1345,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 15,
+        "heightM": 11
+      },
       "icon": "/profiles/vanilla/icons/machine_assembler.svg"
     },
     "foundry": {
@@ -1357,6 +1372,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 9,
+        "heightM": 9
+      },
       "icon": "/profiles/vanilla/icons/machine_foundry.svg"
     },
     "refinery": {
@@ -1383,6 +1403,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 20,
+        "heightM": 31
+      },
       "icon": "/profiles/vanilla/icons/machine_refinery.svg"
     },
     "packager": {
@@ -1405,6 +1430,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      },
       "icon": "/profiles/vanilla/icons/machine_packager.svg"
     },
     "manufacturer": {
@@ -1431,6 +1461,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 20,
+        "heightM": 12
+      },
       "icon": "/profiles/vanilla/icons/machine_manufacturer.svg"
     },
     "blender": {
@@ -1457,6 +1492,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 16,
+        "heightM": 15
+      },
       "icon": "/profiles/vanilla/icons/machine_blender.svg"
     },
     "particle_accelerator": {
@@ -1489,6 +1529,11 @@
           "amount": 500
         }
       ],
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 38,
+        "heightM": 32
+      },
       "icon": "/profiles/vanilla/icons/machine_particle_accelerator.svg"
     },
     "converter": {
@@ -1517,6 +1562,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 16
+      },
       "icon": "/profiles/vanilla/icons/machine_converter.svg"
     },
     "quantum_encoder": {
@@ -1549,6 +1599,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 22,
+        "lengthM": 50,
+        "heightM": 18
+      },
       "icon": "/profiles/vanilla/icons/machine_quantum_encoder.svg"
     },
     "miner_mk_1": {
@@ -1571,6 +1626,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      },
       "icon": "/profiles/vanilla/icons/machine_miner_mk_1.svg"
     },
     "miner_mk_2": {
@@ -1597,6 +1657,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      },
       "icon": "/profiles/vanilla/icons/machine_miner_mk_2.svg"
     },
     "miner_mk_3": {
@@ -1627,6 +1692,11 @@
           "amount": 3
         }
       ],
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      },
       "icon": "/profiles/vanilla/icons/machine_miner_mk_3.svg"
     },
     "water_extractor": {
@@ -1649,6 +1719,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 26
+      },
       "icon": "/profiles/vanilla/icons/machine_water_extractor.svg"
     },
     "oil_extractor": {
@@ -1671,6 +1746,11 @@
           "amount": 60
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 16,
+        "heightM": 20
+      },
       "icon": "/profiles/vanilla/icons/machine_oil_extractor.svg"
     },
     "resource_well_pressurizer": {
@@ -1701,6 +1781,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 28
+      },
       "icon": "/profiles/vanilla/icons/machine_resource_well_pressurizer.svg"
     },
     "biomass_burner": {
@@ -1724,6 +1809,11 @@
           "amount": 25
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 7
+      },
       "icon": "/profiles/vanilla/icons/machine_biomass_burner.svg"
     },
     "coal_powered_generator": {
@@ -1747,6 +1837,11 @@
           "amount": 30
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 26,
+        "heightM": 36
+      },
       "icon": "/profiles/vanilla/icons/machine_coal_powered_generator.svg"
     },
     "fuel_powered_generator": {
@@ -1778,6 +1873,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 27
+      },
       "icon": "/profiles/vanilla/icons/machine_fuel_powered_generator.svg"
     },
     "geothermal_generator": {
@@ -1809,6 +1909,11 @@
           "amount": 250
         }
       ],
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 32
+      },
       "icon": "/profiles/vanilla/icons/machine_geothermal_generator.svg"
     },
     "nuclear_power_plant": {
@@ -1840,6 +1945,11 @@
           "amount": 250
         }
       ],
+      "footprint": {
+        "widthM": 36,
+        "lengthM": 43,
+        "heightM": 49
+      },
       "icon": "/profiles/vanilla/icons/machine_nuclear_power_plant.svg"
     },
     "alien_power_augmenter": {
@@ -1875,6 +1985,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 28,
+        "lengthM": 28,
+        "heightM": 38
+      },
       "icon": "/profiles/vanilla/icons/machine_alien_power_augmenter.svg"
     },
     "awesome_sink": {
@@ -1898,6 +2013,11 @@
           "amount": 45
         }
       ],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 13,
+        "heightM": 24
+      },
       "icon": "/profiles/vanilla/icons/machine_awesome_sink.svg"
     },
     "dimensional_depot_uploader": {
@@ -1925,6 +2045,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 8
+      },
       "icon": "/profiles/vanilla/icons/machine_dimensional_depot_uploader.svg"
     },
     "storage_container": {
@@ -1944,6 +2069,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 4
+      },
       "icon": "/profiles/vanilla/icons/machine_storage_container.svg"
     },
     "industrial_storage_container": {
@@ -1963,6 +2093,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 8
+      },
       "icon": "/profiles/vanilla/icons/machine_industrial_storage_container.svg"
     }
   },

@@ -43,6 +43,15 @@ export type LogisticsRole =
   | 'splitter'
   | 'merger';
 
+export interface MachineFootprint {
+  /** Building width perpendicular to belt flow, in Satisfactory meters (1 Foundation = 8 m). */
+  widthM: number;
+  /** Building length along belt flow (input side -> output side), in Satisfactory meters. */
+  lengthM: number;
+  /** Optional building height in meters. */
+  heightM?: number;
+}
+
 export interface ProfileMachine {
   id: string;
   name: string;
@@ -56,6 +65,8 @@ export interface ProfileMachine {
   powerGeneratedMW?: number;
   somersloopSlots: number;
   buildCost: Array<{ itemId: string; amount: number }>;
+  /** Physical 2D footprint in Satisfactory meters for the Factory Layout View. */
+  footprint?: MachineFootprint;
   icon: string;
 }
 

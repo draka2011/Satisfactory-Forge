@@ -60,6 +60,8 @@ describe('Phase 1 Hard Gate: ModProfile ETL Schema & Integrity Validation', () =
         for (const machine of machineList) {
           expect(['production', 'extraction', 'power', 'boiler', 'logistics']).toContain(machine.category);
           expect(machine.somersloopSlots).toBeGreaterThanOrEqual(0);
+          expect(machine.footprint?.widthM, `Machine ${machine.name} missing footprint`).toBeGreaterThan(0);
+          expect(machine.footprint?.lengthM, `Machine ${machine.name} missing footprint`).toBeGreaterThan(0);
           expect(machine.buildCost.length, `Machine ${machine.name} should have non-empty buildCost`).toBeGreaterThan(0);
           for (const cost of machine.buildCost) {
             expect(profile.items[cost.itemId], `Missing buildCost item ${cost.itemId} in ${machine.id}`).toBeDefined();

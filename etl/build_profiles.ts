@@ -6,6 +6,7 @@ import type {
   LogisticsRole,
   LogisticsTier,
   MachineCategory,
+  MachineFootprint,
   ModProfile,
   ModProfileId,
   ProfileItem,
@@ -39,6 +40,7 @@ interface MachineOverride {
   powerGeneratedMW?: number;
   somersloopSlots: number;
   aliases?: string[];
+  footprint?: MachineFootprint;
   buildCost?: Array<{ itemName: string; amount: number }>;
 }
 
@@ -194,6 +196,100 @@ function classifyEtlRawResource(
     }
   }
   return false;
+}
+
+const CANONICAL_FOOTPRINTS_M: Record<string, MachineFootprint> = {
+  smelter: { widthM: 6, lengthM: 9, heightM: 9 },
+  constructor: { widthM: 8, lengthM: 10, heightM: 8 },
+  foundry: { widthM: 10, lengthM: 9, heightM: 9 },
+  assembler: { widthM: 10, lengthM: 15, heightM: 11 },
+  refinery: { widthM: 10, lengthM: 20, heightM: 31 },
+  packager: { widthM: 8, lengthM: 8, heightM: 12 },
+  'a.i. fluid packer': { widthM: 8, lengthM: 10, heightM: 12 },
+  manufacturer: { widthM: 18, lengthM: 20, heightM: 12 },
+  blender: { widthM: 18, lengthM: 16, heightM: 15 },
+  'particle accelerator': { widthM: 24, lengthM: 38, heightM: 32 },
+  converter: { widthM: 16, lengthM: 16, heightM: 16 },
+  'quantum encoder': { widthM: 22, lengthM: 50, heightM: 18 },
+  'miner mk.1': { widthM: 6, lengthM: 14, heightM: 18 },
+  'miner mk.2': { widthM: 6, lengthM: 14, heightM: 18 },
+  'miner mk.3': { widthM: 6, lengthM: 14, heightM: 18 },
+  'modular miner': { widthM: 8, lengthM: 14, heightM: 18 },
+  'water extractor': { widthM: 20, lengthM: 20, heightM: 26 },
+  'mini water extractor': { widthM: 8, lengthM: 8, heightM: 10 },
+  'oil extractor': { widthM: 10, lengthM: 16, heightM: 20 },
+  'resource well pressurizer': { widthM: 20, lengthM: 20, heightM: 28 },
+  'biomass burner': { widthM: 8, lengthM: 8, heightM: 7 },
+  'coal-powered generator': { widthM: 10, lengthM: 26, heightM: 36 },
+  'fuel-powered generator': { widthM: 20, lengthM: 20, heightM: 27 },
+  'geothermal generator': { widthM: 20, lengthM: 20, heightM: 32 },
+  'nuclear power plant': { widthM: 36, lengthM: 43, heightM: 49 },
+  'alien power augmenter': { widthM: 28, lengthM: 28, heightM: 38 },
+  'awesome sink': { widthM: 16, lengthM: 13, heightM: 24 },
+  'storage container': { widthM: 5, lengthM: 10, heightM: 4 },
+  'industrial storage container': { widthM: 5, lengthM: 10, heightM: 8 },
+  'dimensional depot uploader': { widthM: 6, lengthM: 6, heightM: 8 },
+  'faxit storage nexus': { widthM: 12, lengthM: 12, heightM: 12 },
+  'conveyor rate splitter': { widthM: 4, lengthM: 4, heightM: 2 },
+  crusher: { widthM: 10, lengthM: 14, heightM: 12 },
+  sorter: { widthM: 10, lengthM: 14, heightM: 12 },
+  'wet washer': { widthM: 10, lengthM: 18, heightM: 16 },
+  'chemical reactor': { widthM: 12, lengthM: 18, heightM: 18 },
+  'flexible blast furnace': { widthM: 14, lengthM: 18, heightM: 22 },
+  reformer: { widthM: 12, lengthM: 18, heightM: 16 },
+  composter: { widthM: 8, lengthM: 10, heightM: 8 },
+  'cooking hub': { widthM: 10, lengthM: 12, heightM: 8 },
+  'crop plot': { widthM: 8, lengthM: 8, heightM: 4 },
+  'tree plot': { widthM: 8, lengthM: 8, heightM: 10 },
+  'mycelia plot': { widthM: 8, lengthM: 8, heightM: 6 },
+  'air collector': { widthM: 12, lengthM: 12, heightM: 16 },
+  'atmosphere collector': { widthM: 12, lengthM: 12, heightM: 16 },
+  'algal mass extractor': { widthM: 12, lengthM: 14, heightM: 10 },
+  'science processor': { widthM: 12, lengthM: 16, heightM: 14 },
+  'boiler mk1': { widthM: 10, lengthM: 14, heightM: 14 },
+  'boiler mk2': { widthM: 12, lengthM: 18, heightM: 18 },
+  'firetube steam boiler': { widthM: 10, lengthM: 14, heightM: 14 },
+  'mithril watertube boiler mk.2': { widthM: 12, lengthM: 18, heightM: 18 },
+  'runic aether-core boiler mk.3': { widthM: 16, lengthM: 20, heightM: 24 },
+  'steam turbine mk.1': { widthM: 10, lengthM: 18, heightM: 16 },
+  'steam turbine mk.2': { widthM: 14, lengthM: 22, heightM: 20 },
+  'brass steam turbine': { widthM: 10, lengthM: 18, heightM: 16 },
+  'mithril compound turbine': { widthM: 14, lengthM: 22, heightM: 20 },
+  'astral steam dynamo': { widthM: 16, lengthM: 24, heightM: 24 },
+  'water turbine mk1': { widthM: 12, lengthM: 16, heightM: 12 },
+  'solar panel mk1': { widthM: 12, lengthM: 12, heightM: 6 },
+  'solar panel mk2': { widthM: 12, lengthM: 12, heightM: 6 },
+  'wind turbine mk.1': { widthM: 12, lengthM: 12, heightM: 24 },
+  'wind turbine mk.2': { widthM: 12, lengthM: 12, heightM: 32 },
+  'wind turbine mk.3': { widthM: 12, lengthM: 12, heightM: 40 },
+  'timber windmill': { widthM: 10, lengthM: 10, heightM: 18 },
+  'masonry windmill': { widthM: 12, lengthM: 12, heightM: 26 },
+  'aether wind spire': { widthM: 12, lengthM: 12, heightM: 36 },
+};
+
+function resolveMachineFootprint(
+  name: string,
+  aliases: string[],
+  category: MachineCategory,
+  explicit?: MachineFootprint
+): MachineFootprint {
+  if (explicit) return explicit;
+  for (const candidate of [name, ...aliases]) {
+    const hit = CANONICAL_FOOTPRINTS_M[candidate.trim().toLowerCase()];
+    if (hit) return hit;
+  }
+  switch (category) {
+    case 'logistics':
+      return { widthM: 6, lengthM: 8, heightM: 6 };
+    case 'extraction':
+      return { widthM: 10, lengthM: 14, heightM: 16 };
+    case 'boiler':
+      return { widthM: 12, lengthM: 16, heightM: 16 };
+    case 'power':
+      return { widthM: 16, lengthM: 20, heightM: 24 };
+    default:
+      return { widthM: 10, lengthM: 14, heightM: 12 };
+  }
 }
 
 const NON_FACTORY_PRODUCERS = new Set([
@@ -791,12 +887,13 @@ function buildProfile(
 
     const category = ov?.category ?? 'production';
     const icon = resolveIconAsset(`machine_${id}`, cleanName, aliasList, category);
+    const footprint = resolveMachineFootprint(cleanName, aliasList, category, ov?.footprint);
 
     machines[id] = {
       id,
       name: cleanName,
       ...(aliasList.length > 0 ? { aliases: aliasList } : {}),
-      category: ov?.category ?? 'production',
+      category,
       ...(ov?.logisticsRole ? { logisticsRole: ov.logisticsRole } : {}),
       powerMW: ov?.powerMW ?? 15,
       ...(ov?.powerMinMW !== undefined ? { powerMinMW: ov.powerMinMW } : {}),
@@ -804,6 +901,7 @@ function buildProfile(
       ...(ov?.powerGeneratedMW !== undefined ? { powerGeneratedMW: ov.powerGeneratedMW } : {}),
       somersloopSlots: ov?.somersloopSlots ?? 0,
       buildCost,
+      footprint,
       icon,
     };
     machineIdByLowerName.set(lower, id);

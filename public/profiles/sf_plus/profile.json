@@ -2861,6 +2861,11 @@
           "amount": 2
         }
       ],
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 9,
+        "heightM": 9
+      },
       "icon": "/profiles/sf_plus/icons/machine_smelter.svg"
     },
     "constructor": {
@@ -2883,6 +2888,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 8
+      },
       "icon": "/profiles/sf_plus/icons/machine_constructor.svg"
     },
     "assembler": {
@@ -2909,6 +2919,11 @@
           "amount": 15
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 15,
+        "heightM": 11
+      },
       "icon": "/profiles/sf_plus/icons/machine_assembler.svg"
     },
     "foundry": {
@@ -2935,6 +2950,11 @@
           "amount": 15
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 9,
+        "heightM": 9
+      },
       "icon": "/profiles/sf_plus/icons/machine_foundry.svg"
     },
     "refinery": {
@@ -2965,6 +2985,11 @@
           "amount": 25
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 20,
+        "heightM": 31
+      },
       "icon": "/profiles/sf_plus/icons/machine_refinery.svg"
     },
     "a_i_fluid_packer": {
@@ -2991,6 +3016,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 12
+      },
       "icon": "/profiles/sf_plus/icons/machine_a_i_fluid_packer.svg"
     },
     "manufacturer": {
@@ -3021,6 +3051,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 20,
+        "heightM": 12
+      },
       "icon": "/profiles/sf_plus/icons/machine_manufacturer.svg"
     },
     "blender": {
@@ -3047,6 +3082,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 16,
+        "heightM": 15
+      },
       "icon": "/profiles/sf_plus/icons/machine_blender.svg"
     },
     "particle_accelerator": {
@@ -3079,6 +3119,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 38,
+        "heightM": 32
+      },
       "icon": "/profiles/sf_plus/icons/machine_particle_accelerator.svg"
     },
     "converter": {
@@ -3107,6 +3152,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 16
+      },
       "icon": "/profiles/sf_plus/icons/machine_converter.svg"
     },
     "quantum_encoder": {
@@ -3159,6 +3209,11 @@
           "amount": 200
         }
       ],
+      "footprint": {
+        "widthM": 22,
+        "lengthM": 50,
+        "heightM": 18
+      },
       "icon": "/profiles/sf_plus/icons/machine_quantum_encoder.svg"
     },
     "crusher": {
@@ -3185,6 +3240,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 14,
+        "heightM": 12
+      },
       "icon": "/profiles/sf_plus/icons/machine_crusher.svg"
     },
     "sorter": {
@@ -3211,6 +3271,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 14,
+        "heightM": 12
+      },
       "icon": "/profiles/sf_plus/icons/machine_sorter.svg"
     },
     "wet_washer": {
@@ -3237,6 +3302,11 @@
           "amount": 15
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 18,
+        "heightM": 16
+      },
       "icon": "/profiles/sf_plus/icons/machine_wet_washer.svg"
     },
     "chemical_reactor": {
@@ -3263,6 +3333,11 @@
           "amount": 25
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 18,
+        "heightM": 18
+      },
       "icon": "/profiles/sf_plus/icons/machine_chemical_reactor.svg"
     },
     "flexible_blast_furnace": {
@@ -3289,6 +3364,11 @@
           "amount": 25
         }
       ],
+      "footprint": {
+        "widthM": 14,
+        "lengthM": 18,
+        "heightM": 22
+      },
       "icon": "/profiles/sf_plus/icons/machine_flexible_blast_furnace.svg"
     },
     "reformer": {
@@ -3315,6 +3395,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 18,
+        "heightM": 16
+      },
       "icon": "/profiles/sf_plus/icons/machine_reformer.svg"
     },
     "composter": {
@@ -3341,6 +3426,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 8
+      },
       "icon": "/profiles/sf_plus/icons/machine_composter.svg"
     },
     "cooking_hub": {
@@ -3367,6 +3457,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 12,
+        "heightM": 8
+      },
       "icon": "/profiles/sf_plus/icons/machine_cooking_hub.svg"
     },
     "crop_plot": {
@@ -3393,6 +3488,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 4
+      },
       "icon": "/profiles/sf_plus/icons/machine_crop_plot.svg"
     },
     "tree_plot": {
@@ -3419,6 +3519,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 10
+      },
       "icon": "/profiles/sf_plus/icons/machine_tree_plot.svg"
     },
     "mycelia_plot": {
@@ -3445,6 +3550,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 6
+      },
       "icon": "/profiles/sf_plus/icons/machine_mycelia_plot.svg"
     },
     "water_extractor": {
@@ -3471,6 +3581,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 26
+      },
       "icon": "/profiles/sf_plus/icons/machine_water_extractor.svg"
     },
     "mini_water_extractor": {
@@ -3497,6 +3612,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 10
+      },
       "icon": "/profiles/sf_plus/icons/machine_mini_water_extractor.svg"
     },
     "oil_extractor": {
@@ -3527,6 +3647,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 16,
+        "heightM": 20
+      },
       "icon": "/profiles/sf_plus/icons/machine_oil_extractor.svg"
     },
     "air_collector": {
@@ -3557,6 +3682,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 16
+      },
       "icon": "/profiles/sf_plus/icons/machine_air_collector.svg"
     },
     "algal_mass_extractor": {
@@ -3583,6 +3713,11 @@
           "amount": 15
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 14,
+        "heightM": 10
+      },
       "icon": "/profiles/sf_plus/icons/machine_algal_mass_extractor.svg"
     },
     "modular_miner": {
@@ -3613,6 +3748,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 14,
+        "heightM": 18
+      },
       "icon": "/profiles/sf_plus/icons/machine_modular_miner.svg"
     },
     "boiler_mk1": {
@@ -3635,6 +3775,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 14,
+        "heightM": 14
+      },
       "icon": "/profiles/sf_plus/icons/machine_boiler_mk1.svg"
     },
     "boiler_mk2": {
@@ -3661,6 +3806,11 @@
           "amount": 20
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 18,
+        "heightM": 18
+      },
       "icon": "/profiles/sf_plus/icons/machine_boiler_mk2.svg"
     },
     "steam_turbine_mk_1": {
@@ -3688,6 +3838,11 @@
           "amount": 5
         }
       ],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 18,
+        "heightM": 16
+      },
       "icon": "/profiles/sf_plus/icons/machine_steam_turbine_mk_1.svg"
     },
     "steam_turbine_mk_2": {
@@ -3715,6 +3870,11 @@
           "amount": 5
         }
       ],
+      "footprint": {
+        "widthM": 14,
+        "lengthM": 22,
+        "heightM": 20
+      },
       "icon": "/profiles/sf_plus/icons/machine_steam_turbine_mk_2.svg"
     },
     "water_turbine_mk1": {
@@ -3742,6 +3902,11 @@
           "amount": 5
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 16,
+        "heightM": 12
+      },
       "icon": "/profiles/sf_plus/icons/machine_water_turbine_mk1.svg"
     },
     "solar_panel_mk1": {
@@ -3769,6 +3934,11 @@
           "amount": 10
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 6
+      },
       "icon": "/profiles/sf_plus/icons/machine_solar_panel_mk1.svg"
     },
     "solar_panel_mk2": {
@@ -3800,6 +3970,11 @@
           "amount": 5
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 6
+      },
       "icon": "/profiles/sf_plus/icons/machine_solar_panel_mk2.svg"
     },
     "wind_turbine_mk_1": {
@@ -3827,6 +4002,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 24
+      },
       "icon": "/profiles/sf_plus/icons/machine_wind_turbine_mk_1.svg"
     },
     "wind_turbine_mk_2": {
@@ -3858,6 +4038,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 32
+      },
       "icon": "/profiles/sf_plus/icons/machine_wind_turbine_mk_2.svg"
     },
     "wind_turbine_mk_3": {
@@ -3889,6 +4074,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 40
+      },
       "icon": "/profiles/sf_plus/icons/machine_wind_turbine_mk_3.svg"
     },
     "fuel_powered_generator": {
@@ -3920,6 +4110,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 27
+      },
       "icon": "/profiles/sf_plus/icons/machine_fuel_powered_generator.svg"
     },
     "nuclear_power_plant": {
@@ -3951,6 +4146,11 @@
           "amount": 250
         }
       ],
+      "footprint": {
+        "widthM": 36,
+        "lengthM": 43,
+        "heightM": 49
+      },
       "icon": "/profiles/sf_plus/icons/machine_nuclear_power_plant.svg"
     },
     "alien_power_augmenter": {
@@ -3982,6 +4182,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 28,
+        "lengthM": 28,
+        "heightM": 38
+      },
       "icon": "/profiles/sf_plus/icons/machine_alien_power_augmenter.svg"
     },
     "conveyor_rate_splitter": {
@@ -4004,6 +4209,11 @@
           "amount": 2
         }
       ],
+      "footprint": {
+        "widthM": 4,
+        "lengthM": 4,
+        "heightM": 2
+      },
       "icon": "/profiles/sf_plus/icons/machine_conveyor_rate_splitter.svg"
     },
     "awesome_sink": {
@@ -4039,6 +4249,11 @@
           "amount": 50
         }
       ],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 13,
+        "heightM": 24
+      },
       "icon": "/profiles/sf_plus/icons/machine_awesome_sink.svg"
     },
     "faxit_storage_nexus": {
@@ -4070,6 +4285,11 @@
           "amount": 200
         }
       ],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 12
+      },
       "icon": "/profiles/sf_plus/icons/machine_faxit_storage_nexus.svg"
     },
     "dimensional_depot_uploader": {
@@ -4101,6 +4321,11 @@
           "amount": 100
         }
       ],
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 8
+      },
       "icon": "/profiles/sf_plus/icons/machine_dimensional_depot_uploader.svg"
     },
     "storage_container": {
@@ -4124,6 +4349,11 @@
           "amount": 5
         }
       ],
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 4
+      },
       "icon": "/profiles/sf_plus/icons/machine_storage_container.svg"
     },
     "industrial_storage_container": {
@@ -4151,6 +4381,11 @@
           "amount": 25
         }
       ],
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 8
+      },
       "icon": "/profiles/sf_plus/icons/machine_industrial_storage_container.svg"
     }
   },

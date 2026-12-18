@@ -4,6 +4,7 @@ import { TopBar } from './components/TopBar';
 import { PaletteSidebar } from './components/panels/PaletteSidebar';
 import { LedgerDrawer } from './components/panels/LedgerDrawer';
 import { FactoryCanvas } from './components/canvas/FactoryCanvas';
+import { FactoryLayoutView } from './components/layout/FactoryLayoutView';
 import { AutoExpandModal } from './components/wizard/AutoExpandModal';
 import { useFactoryStore } from './store/factoryStore';
 
@@ -19,6 +20,7 @@ export function App() {
   const toggleLeftPane = useFactoryStore((s) => s.toggleLeftPane);
   const toggleRightPane = useFactoryStore((s) => s.toggleRightPane);
   const selectedNodeIdsCount = useFactoryStore((s) => s.selectedNodeIds.length);
+  const activeView = useFactoryStore((s) => s.activeView);
   const profileError = useFactoryStore((s) => s.profileError);
 
   useEffect(() => {
@@ -99,7 +101,7 @@ export function App() {
             <ChevronRight className="w-4 h-4" />
           </button>
         )}
-        <FactoryCanvas />
+        {activeView === 'layout' ? <FactoryLayoutView /> : <FactoryCanvas />}
         {!rightPaneOpen && (
           <button
             type="button"
