@@ -142,6 +142,23 @@ export function AutoExpandModal() {
     }
   };
 
+  const selectTargetItem = (nextId: string) => {
+    setTargetItemId(nextId);
+    setPreferredRecipeId('');
+    setPreview(null);
+    setPlanError(null);
+    const reqTier = getRequiredTierForItem(nextId);
+    if (reqTier > maxTier) {
+      const bumped = Math.min(reqTier, maxProfileTier);
+      setMaxTier(bumped);
+      setTierNotice(
+        `Auto-raised Tier filter to ≤ ${bumped} so standard recipes for ${profile.items[nextId]?.name ?? nextId} are unlocked.`
+      );
+    } else {
+      setTierNotice(null);
+    }
+  };
+
   const handleInsert = () => {
     if (!preview) return;
     const label = wrapAsOutpost
@@ -201,6 +218,12 @@ export function AutoExpandModal() {
                   type="text"
                   value={itemSearch}
                   onChange={(e) => setItemSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && craftableItems.length > 0) {
+                      e.preventDefault();
+                      selectTargetItem(craftableItems[0].id);
+                    }
+                  }}
                   placeholder="Filter items or [vanilla aliases]…"
                   className="w-full rounded-md border pl-8 pr-2.5 py-1.5 text-xs outline-none focus:border-[var(--theme-primary)]"
                   style={{
@@ -209,43 +232,80 @@ export function AutoExpandModal() {
                   }}
                 />
               </div>
-              <select
-                value={targetItemId}
-                onChange={(e) => {
-                  const nextId = e.target.value;
-                  setTargetItemId(nextId);
-                  setPreferredRecipeId('');
-                  setPreview(null);
-                  setPlanError(null);
-                  const reqTier = getRequiredTierForItem(nextId);
-                  if (reqTier > maxTier) {
-                    const bumped = Math.min(reqTier, maxProfileTier);
-                    setMaxTier(bumped);
-                    setTierNotice(
-                      `Auto-raised Tier filter to ≤ ${bumped} so standard recipes for ${profile.items[nextId]?.name ?? nextId} are unlocked.`
-                    );
-                  } else {
-                    setTierNotice(null);
-                  }
-                }}
-                size={6}
-                className="w-full rounded-md border p-1 text-xs outline-none"
+              <div
+                role="listbox"
+                aria-label="Target Item"
+                className="h-44 overflow-y-auto rounded-md border p-1 space-y-0.5 text-xs"
                 style={{
                   backgroundColor: 'var(--theme-bg)',
                   borderColor: 'var(--theme-border)',
                 }}
               >
-                {craftableItems.map((it) => {
-                  const alias = getDisplayAlias(it.aliases);
-                  const itemTier = getRequiredTierForItem(it.id);
-                  return (
-                    <option key={it.id} value={it.id} className="py-0.5 px-1">
-                      {it.name}
-                      {alias ? ` [${alias}]` : ''} · T{itemTier}
-                    </option>
-                  );
-                })}
-              </select>
+                {craftableItems.length === 0 ? (
+                  <div className="px-2 py-4 text-center text-[11px] text-[var(--theme-text-muted)]">
+                    No matching craftable items.
+                  </div>
+                ) : (
+                  craftableItems.map((it) => {
+                    const alias = getDisplayAlias(it.aliases);
+                    const itemTier = getRequiredTierForItem(it.id);
+                    const isSelected = it.id === targetItemId;
+                    return (
+                      <button
+                        key={it.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => selectTargetItem(it.id)}
+                        className={`w-full flex items-center justify-between gap-2 rounded px-2 py-1 text-left transition cursor-pointer ${
+                          isSelected
+                            ? 'text-white font-semibold'
+                            : 'hover:bg-[var(--theme-surface-alt)] text-[var(--theme-text)]'
+                        }`}
+                        style={
+                          isSelected
+                            ? { backgroundColor: 'var(--theme-primary)' }
+                            : undefined
+                        }
+                      >
+                        <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                          {it.icon && (
+                            <img
+                              src={it.icon}
+                              alt=""
+                              className="w-4 h-4 object-contain shrink-0"
+                            />
+                          )}
+                          <span className="truncate">
+                            {it.name}
+                            {alias ? (
+                              <span
+                                className={
+                                  isSelected
+                                    ? ' opacity-85'
+                                    : ' text-[var(--theme-text-muted)]'
+                                }
+                              >
+                                {' '}
+                                [{alias}]
+                              </span>
+                            ) : null}
+                          </span>
+                        </span>
+                        <span
+                          className={`shrink-0 font-mono text-[10px] px-1 py-0.5 rounded ${
+                            isSelected
+                              ? 'bg-black/20 text-white'
+                              : 'bg-[var(--theme-surface)] text-[var(--theme-text-muted)]'
+                          }`}
+                        >
+                          T{itemTier}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
             </div>
 
             <div className="space-y-3">
