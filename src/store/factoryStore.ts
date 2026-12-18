@@ -26,6 +26,7 @@ const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
 const COLOR_MODE_KEY = 'sf_forge_color_mode';
 const PANES_STATE_KEY = 'sf_forge_panes_v1';
+const CANVAS_SETTINGS_KEY = 'sf_forge_canvas_settings_v1';
 const ACTIVE_PROFILE_COOKIE = 'sf_forge_active_profile';
 const VALID_PROFILE_IDS: readonly ModProfileId[] = [
   'vanilla',
@@ -36,6 +37,57 @@ const VALID_PROFILE_IDS: readonly ModProfileId[] = [
 const profileCache = new Map<ModProfileId, ModProfile>();
 
 export type ColorMode = 'dark' | 'light';
+export type ConnectionStyle = 'curved' | 'angled' | 'avoidance';
+
+export interface CanvasSettings {
+  gridSize: number;
+  snapToGrid: boolean;
+  showGrid: boolean;
+  connectionStyle: ConnectionStyle;
+}
+
+const DEFAULT_CANVAS_SETTINGS: CanvasSettings = {
+  gridSize: 20,
+  snapToGrid: true,
+  showGrid: true,
+  connectionStyle: 'curved',
+};
+
+function loadCanvasSettings(): CanvasSettings {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return { ...DEFAULT_CANVAS_SETTINGS };
+    const raw = storage.getItem(CANVAS_SETTINGS_KEY);
+    if (!raw) return { ...DEFAULT_CANVAS_SETTINGS };
+    const parsed = JSON.parse(raw) as Partial<CanvasSettings>;
+    const gridSize =
+      typeof parsed.gridSize === 'number' && Number.isFinite(parsed.gridSize)
+        ? Math.max(8, Math.min(64, Math.round(parsed.gridSize)))
+        : DEFAULT_CANVAS_SETTINGS.gridSize;
+    const connectionStyle: ConnectionStyle =
+      parsed.connectionStyle === 'angled' || parsed.connectionStyle === 'avoidance'
+        ? parsed.connectionStyle
+        : 'curved';
+    return {
+      gridSize,
+      snapToGrid: parsed.snapToGrid !== false,
+      showGrid: parsed.showGrid !== false,
+      connectionStyle,
+    };
+  } catch {
+    return { ...DEFAULT_CANVAS_SETTINGS };
+  }
+}
+
+function saveCanvasSettings(settings: CanvasSettings) {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return;
+    storage.setItem(CANVAS_SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function loadSavedProfileId(): ModProfileId {
   const v = getCookie(ACTIVE_PROFILE_COOKIE);
@@ -576,6 +628,7 @@ interface FactoryStoreState {
   colorMode: ColorMode;
   leftPaneOpen: boolean;
   rightPaneOpen: boolean;
+  canvasSettings: CanvasSettings;
 
   factoryName: string;
   graph: FactoryGraph;
@@ -605,6 +658,7 @@ interface FactoryStoreState {
   toggleLeftPane: () => void;
   setRightPaneOpen: (open: boolean) => void;
   toggleRightPane: () => void;
+  updateCanvasSettings: (patch: Partial<CanvasSettings>) => void;
   setFactoryName: (name: string) => void;
   setSelectedBeltTierId: (tierId: string) => void;
   setSelectedPipeTierId: (tierId: string) => void;
@@ -854,6 +908,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     colorMode: loadColorMode(),
     leftPaneOpen: initialPanes.left,
     rightPaneOpen: initialPanes.right,
+    canvasSettings: loadCanvasSettings(),
 
     factoryName: 'Untitled Factory',
     graph: { nodes: [], edges: [] },
@@ -949,6 +1004,20 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     toggleRightPane: () => {
       const next = !get().rightPaneOpen;
       get().setRightPaneOpen(next);
+    },
+
+    updateCanvasSettings: (patch) => {
+      const current = get().canvasSettings;
+      const next: CanvasSettings = {
+        ...current,
+        ...patch,
+        gridSize:
+          patch.gridSize !== undefined && Number.isFinite(patch.gridSize)
+            ? Math.max(8, Math.min(64, Math.round(patch.gridSize)))
+            : current.gridSize,
+      };
+      saveCanvasSettings(next);
+      set({ canvasSettings: next });
     },
 
     setFactoryName: (name) => set({ factoryName: name }),

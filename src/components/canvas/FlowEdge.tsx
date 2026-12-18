@@ -3,12 +3,15 @@ import {
   BaseEdge,
   EdgeLabelRenderer,
   getBezierPath,
+  getSmoothStepPath,
   type Edge,
   type EdgeProps,
 } from '@xyflow/react';
 import { AlertTriangle, ShieldAlert } from 'lucide-react';
 import type { ProfileItem } from '../../types/profile';
 import type { SolvedEdgeState } from '../../types/solver';
+import type { ConnectionStyle } from '../../store/factoryStore';
+import { computeObstacleAvoidingPath, type ObstacleRect } from '../../utils/edgeRouting';
 import { formatItemRateUnit } from '../../utils/search';
 
 export interface FlowEdgeData extends Record<string, unknown> {
@@ -16,6 +19,8 @@ export interface FlowEdgeData extends Record<string, unknown> {
   solved?: SolvedEdgeState;
   priority?: 'primary' | 'secondary';
   rateLimitPerMin?: number;
+  connectionStyle?: ConnectionStyle;
+  obstacles?: ObstacleRect[];
   onInspectEdge?: (edgeId: string) => void;
 }
 
@@ -23,6 +28,8 @@ export type FlowEdgeType = Edge<FlowEdgeData>;
 
 export const FlowEdge = React.memo(function FlowEdge({
   id,
+  source,
+  target,
   sourceX,
   sourceY,
   targetX,
@@ -32,14 +39,43 @@ export const FlowEdge = React.memo(function FlowEdge({
   data,
   selected,
 }: EdgeProps<FlowEdgeType>) {
-  const [edgePath, labelX, labelY] = getBezierPath({
-    sourceX,
-    sourceY,
-    sourcePosition,
-    targetX,
-    targetY,
-    targetPosition,
-  });
+  const style = data?.connectionStyle ?? 'curved';
+
+  let edgePath: string;
+  let labelX: number;
+  let labelY: number;
+
+  if (style === 'avoidance' && data?.obstacles) {
+    [edgePath, labelX, labelY] = computeObstacleAvoidingPath({
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+      sourceId: source,
+      targetId: target,
+      obstacles: data.obstacles,
+    });
+  } else if (style === 'angled') {
+    [edgePath, labelX, labelY] = getSmoothStepPath({
+      sourceX,
+      sourceY,
+      sourcePosition,
+      targetX,
+      targetY,
+      targetPosition,
+      borderRadius: 10,
+      offset: 24,
+    });
+  } else {
+    [edgePath, labelX, labelY] = getBezierPath({
+      sourceX,
+      sourceY,
+      sourcePosition,
+      targetX,
+      targetY,
+      targetPosition,
+    });
+  }
 
   const solved = data?.solved;
   const item = data?.item;

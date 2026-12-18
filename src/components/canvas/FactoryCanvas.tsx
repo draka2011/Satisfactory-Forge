@@ -23,6 +23,7 @@ import {
   type ProfileRecipe,
 } from '../../types/profile';
 import { genId, getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
+import type { ObstacleRect } from '../../utils/edgeRouting';
 import { factoryNodeTypes, type FactoryFlowNode } from './nodes';
 import { factoryEdgeTypes, type FlowEdgeType } from './FlowEdge';
 import { SubGraphBreadcrumbs } from './SubGraphBreadcrumbs';
@@ -177,6 +178,7 @@ function FactoryCanvasInner() {
 
   const profile = useFactoryStore((s) => s.profile);
   const colorMode = useFactoryStore((s) => s.colorMode);
+  const canvasSettings = useFactoryStore((s) => s.canvasSettings);
   const graph = useFactoryStore((s) => s.graph);
   const activePath = useFactoryStore((s) => s.activeSubGraphPath);
   const solverResult = useFactoryStore((s) => s.solverResult);
@@ -248,6 +250,28 @@ function FactoryCanvasInner() {
     });
   }, [scope.nodes, profile, solverResult, selectedIdSet, measuredDims, enterSubGraph]);
 
+  const snapPos = useCallback(
+    (x: number, y: number) => {
+      if (!canvasSettings.snapToGrid) {
+        return { x: Math.round(x), y: Math.round(y) };
+      }
+      const g = Math.max(1, canvasSettings.gridSize);
+      return { x: Math.round(x / g) * g, y: Math.round(y / g) * g };
+    },
+    [canvasSettings.snapToGrid, canvasSettings.gridSize]
+  );
+
+  const avoidanceObstacles: ObstacleRect[] | undefined = useMemo(() => {
+    if (canvasSettings.connectionStyle !== 'avoidance') return undefined;
+    return rfNodes.map((n) => ({
+      id: n.id,
+      x: n.position.x,
+      y: n.position.y,
+      width: n.measured?.width ?? n.initialWidth ?? 220,
+      height: n.measured?.height ?? n.initialHeight ?? 110,
+    }));
+  }, [canvasSettings.connectionStyle, rfNodes]);
+
   const rfEdges: FlowEdgeType[] = useMemo(() => {
     if (!profile) return [];
     return scope.edges.map((edge) => ({
@@ -263,10 +287,20 @@ function FactoryCanvasInner() {
         solved: solverResult?.edges[edge.id],
         priority: edge.priority,
         rateLimitPerMin: edge.rateLimitPerMin,
+        connectionStyle: canvasSettings.connectionStyle,
+        obstacles: avoidanceObstacles,
         onInspectEdge: selectEdge,
       },
     }));
-  }, [scope.edges, profile, solverResult, selectedEdgeId, selectEdge]);
+  }, [
+    scope.edges,
+    profile,
+    solverResult,
+    selectedEdgeId,
+    selectEdge,
+    canvasSettings.connectionStyle,
+    avoidanceObstacles,
+  ]);
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
@@ -652,13 +686,13 @@ function FactoryCanvasInner() {
   const handleAddNodeRecipe = useCallback(
     (recipe: ProfileRecipe) => {
       if (!addNodeMenu) return;
-      addMachineByRecipe(recipe.id, {
-        x: Math.round(addNodeMenu.flowPosition.x - 125),
-        y: Math.round(addNodeMenu.flowPosition.y - 60),
-      });
+      addMachineByRecipe(
+        recipe.id,
+        snapPos(addNodeMenu.flowPosition.x - 125, addNodeMenu.flowPosition.y - 60)
+      );
       setAddNodeMenu(null);
     },
-    [addNodeMenu, addMachineByRecipe]
+    [addNodeMenu, addMachineByRecipe, snapPos]
   );
 
   const handleAddNodeRawSource = useCallback(
@@ -667,25 +701,19 @@ function FactoryCanvasInner() {
       addNode({
         id: genId('source'),
         kind: 'source',
-        position: {
-          x: Math.round(addNodeMenu.flowPosition.x - 90),
-          y: Math.round(addNodeMenu.flowPosition.y - 30),
-        },
+        position: snapPos(addNodeMenu.flowPosition.x - 90, addNodeMenu.flowPosition.y - 30),
         itemId: item.id,
         ratePerMin: item.form === 'solid' ? 120 : 300,
       });
       setAddNodeMenu(null);
     },
-    [addNodeMenu, addNode]
+    [addNodeMenu, addNode, snapPos]
   );
 
   const handleAddQuickNodeAtCursor = useCallback(
     (kind: CanvasQuickNodeKind) => {
       if (!addNodeMenu || !profile) return;
-      const pos = {
-        x: Math.round(addNodeMenu.flowPosition.x - 85),
-        y: Math.round(addNodeMenu.flowPosition.y - 35),
-      };
+      const pos = snapPos(addNodeMenu.flowPosition.x - 85, addNodeMenu.flowPosition.y - 35);
 
       if (kind === 'sink_storage' || kind === 'sink_awesome') {
         addNode({
@@ -958,6 +986,8 @@ function FactoryCanvasInner() {
           selectEdge(null);
         }}
         onPaneContextMenu={onPaneContextMenu}
+        snapToGrid={canvasSettings.snapToGrid}
+        snapGrid={[canvasSettings.gridSize, canvasSettings.gridSize]}
         onlyRenderVisibleElements
         fitView
         minZoom={0.15}
@@ -965,12 +995,14 @@ function FactoryCanvasInner() {
         deleteKeyCode={['Delete', 'Backspace']}
         proOptions={{ hideAttribution: true }}
       >
-        <Background
-          variant={BackgroundVariant.Dots}
-          gap={22}
-          size={1.2}
-          color="var(--theme-border)"
-        />
+        {canvasSettings.showGrid && (
+          <Background
+            variant={BackgroundVariant.Dots}
+            gap={canvasSettings.gridSize}
+            size={1.25}
+            color="var(--theme-border)"
+          />
+        )}
         <Controls position="bottom-left" />
         <MiniMap
           position="bottom-right"

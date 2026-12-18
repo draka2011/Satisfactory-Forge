@@ -1,13 +1,18 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertOctagon,
+  CornerDownRight,
   Download,
+  Grid3x3,
   LayoutGrid,
   Moon,
   PanelLeft,
   PanelRight,
   Redo2,
+  Route,
+  Settings,
   Sparkles,
+  Spline,
   Sun,
   Trash2,
   Undo2,
@@ -15,7 +20,20 @@ import {
 } from 'lucide-react';
 import type { ModProfileId } from '../types/profile';
 import type { SavedFactoryDocument } from '../types/graph';
-import { useFactoryStore } from '../store/factoryStore';
+import { useFactoryStore, type ConnectionStyle } from '../store/factoryStore';
+
+const GRID_PRESETS = [10, 16, 20, 32, 48] as const;
+
+const CONNECTION_STYLE_OPTIONS: Array<{
+  id: ConnectionStyle;
+  label: string;
+  desc: string;
+  icon: typeof Spline;
+}> = [
+  { id: 'curved', label: 'Curved', desc: 'Smooth Bézier lines', icon: Spline },
+  { id: 'angled', label: 'Angled', desc: '90° orthogonal elbows', icon: CornerDownRight },
+  { id: 'avoidance', label: 'Auto-Avoid', desc: 'Routes around buildings', icon: Route },
+];
 
 const PROFILE_OPTIONS: Array<{ id: ModProfileId; label: string; dotColor: string }> = [
   { id: 'vanilla', label: 'Vanilla 1.2', dotColor: '#f97316' },
@@ -52,8 +70,30 @@ export function TopBar() {
   const toggleLeftPane = useFactoryStore((s) => s.toggleLeftPane);
   const rightPaneOpen = useFactoryStore((s) => s.rightPaneOpen);
   const toggleRightPane = useFactoryStore((s) => s.toggleRightPane);
+  const canvasSettings = useFactoryStore((s) => s.canvasSettings);
+  const updateCanvasSettings = useFactoryStore((s) => s.updateCanvasSettings);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const settingsRef = useRef<HTMLDivElement | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
+        setSettingsOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSettingsOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [settingsOpen]);
 
   const handleSave = () => {
     const doc = exportDocument();
@@ -278,6 +318,148 @@ export function TopBar() {
           onChange={handleLoadFile}
           className="hidden"
         />
+
+        {/* Canvas Settings Popover (Grid Size & Connection Style) */}
+        <div ref={settingsRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setSettingsOpen((o) => !o)}
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            style={{
+              backgroundColor: settingsOpen ? 'var(--theme-surface-alt)' : 'transparent',
+              borderColor: settingsOpen ? 'var(--theme-primary)' : 'var(--theme-border)',
+              color: settingsOpen ? 'var(--theme-primary)' : 'var(--theme-text)',
+            }}
+            title="Canvas Settings (Grid Size & Connection Style)"
+            aria-label="Canvas Settings"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">Settings</span>
+          </button>
+
+          {settingsOpen && (
+            <div
+              className="absolute right-0 top-full mt-2 z-50 w-76 rounded-xl border shadow-2xl p-3 space-y-3 text-xs"
+              style={{
+                backgroundColor: 'var(--theme-surface)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-text)',
+              }}
+            >
+              <div className="flex items-center justify-between pb-1.5 border-b border-[var(--theme-border)]">
+                <span className="font-bold font-display text-xs">Canvas Settings</span>
+                <span className="text-[10px] text-[var(--theme-text-muted)]">Auto-saved</span>
+              </div>
+
+              {/* Grid Settings */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+                    <Grid3x3 className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
+                    Grid Size
+                  </span>
+                  <span className="font-mono font-bold text-[11px]">
+                    {canvasSettings.gridSize} px
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-5 gap-1">
+                  {GRID_PRESETS.map((sz) => {
+                    const active = canvasSettings.gridSize === sz;
+                    return (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => updateCanvasSettings({ gridSize: sz })}
+                        className={`rounded-md border py-1 text-[11px] font-mono font-semibold cursor-pointer ${
+                          active ? 'text-white' : 'hover:border-[var(--theme-primary)]'
+                        }`}
+                        style={{
+                          backgroundColor: active
+                            ? 'var(--theme-primary)'
+                            : 'var(--theme-surface-alt)',
+                          borderColor: active ? 'var(--theme-primary)' : 'var(--theme-border)',
+                        }}
+                      >
+                        {sz}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <input
+                  type="range"
+                  min={8}
+                  max={64}
+                  step={2}
+                  value={canvasSettings.gridSize}
+                  onChange={(e) => updateCanvasSettings({ gridSize: Number(e.target.value) })}
+                  className="w-full accent-[var(--theme-primary)]"
+                />
+
+                <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={canvasSettings.snapToGrid}
+                      onChange={(e) => updateCanvasSettings({ snapToGrid: e.target.checked })}
+                      className="accent-[var(--theme-primary)]"
+                    />
+                    <span>Snap to grid</span>
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={canvasSettings.showGrid}
+                      onChange={(e) => updateCanvasSettings({ showGrid: e.target.checked })}
+                      className="accent-[var(--theme-primary)]"
+                    />
+                    <span>Show dots</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Connection Style */}
+              <div className="space-y-1.5 pt-2 border-t border-[var(--theme-border)]">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+                  Connection Style
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {CONNECTION_STYLE_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    const active = canvasSettings.connectionStyle === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => updateCanvasSettings({ connectionStyle: opt.id })}
+                        className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-center transition cursor-pointer ${
+                          active ? 'text-white shadow-sm' : 'hover:border-[var(--theme-primary)]'
+                        }`}
+                        style={{
+                          backgroundColor: active
+                            ? 'var(--theme-primary)'
+                            : 'var(--theme-surface-alt)',
+                          borderColor: active ? 'var(--theme-primary)' : 'var(--theme-border)',
+                        }}
+                        title={opt.desc}
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span className="text-[11px] font-bold leading-none">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="text-[10px] text-[var(--theme-text-muted)]">
+                  {
+                    CONNECTION_STYLE_OPTIONS.find((o) => o.id === canvasSettings.connectionStyle)
+                      ?.desc
+                  }
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
