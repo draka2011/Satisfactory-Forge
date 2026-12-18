@@ -113,6 +113,17 @@ interface ComponentLpContext {
   edgeUpperCaps: Map<string, number>;
 }
 
+function isMachineAutoScaled(
+  node: MachineNode,
+  recipe: ProfileRecipe | undefined,
+  outEdges: FlatEdge[]
+): boolean {
+  if (!node.autoScale || !recipe) return false;
+  if (recipe.inputs.length > 0) return true;
+  const outputItemIds = new Set(recipe.outputs.map((o) => o.itemId));
+  return outEdges.some((e) => outputItemIds.has(e.itemId));
+}
+
 function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolveOutput {
   const machineVar = new Map<string, string>();
   const edgeVar = new Map<string, string>();
@@ -135,9 +146,12 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
       } else {
         const recipe = ctx.profile.recipes[node.recipeId];
         const machine = recipe ? ctx.profile.machines[recipe.machineId] : undefined;
-        // Auto-scale machines can scale freely up to 500x (except 0-input recipes which stay bounded by 1x)
-        const allowUnconstrained =
-          Boolean(node.autoScale) && Boolean(recipe && recipe.inputs.length > 0);
+        // Auto-scale machines can scale freely up to 500x (including wired 0-input extractors)
+        const allowUnconstrained = isMachineAutoScaled(
+          node,
+          recipe,
+          ctx.outEdgesByNode.get(id) ?? []
+        );
         const upper = allowUnconstrained ? 500 : 1;
         bounds.push(` 0 <= ${v} <= ${upper}`);
 
@@ -275,7 +289,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
           constraints.push(` c${cIdx++}: ${fv} = 0`);
         }
       }
-      if (matchingOut.length > 0) {
+      if (matchingOut.length > 0 && !(src.autoSupply && !src.locked)) {
         const rate = Math.max(0, src.ratePerMin || 0);
         constraints.push(` c${cIdx++}: ${matchingOut.join(' + ')} <= ${fmtCoeff(rate)}`);
       }
@@ -491,7 +505,8 @@ function estimateUpstreamPushRate(
   if (!src) return 0;
 
   if (src.kind === 'source') {
-    return src.itemId === edge.itemId ? Math.max(0, src.ratePerMin || 0) : 0;
+    if (src.itemId !== edge.itemId) return 0;
+    return src.autoSupply && !src.locked ? 1_000_000 : Math.max(0, src.ratePerMin || 0);
   }
   if (src.kind === 'machine') {
     const recipe = profile.recipes[src.recipeId];
@@ -1123,7 +1138,7 @@ export async function solveFactoryGraph(
       const machine = recipe ? profile.machines[recipe.machineId] : undefined;
 
       // For autoScale machines, effective machineCount scales dynamically by rawUtil and utilization displays as 100% (or 0% if idle)
-      const isAutoScaled = Boolean(node.autoScale) && Boolean(recipe && recipe.inputs.length > 0);
+      const isAutoScaled = isMachineAutoScaled(node, recipe, outEdges);
       const effectiveNode: MachineNode = isAutoScaled
         ? { ...node, machineCount: Math.max(0, (node.machineCount || 1) * rawUtil) }
         : node;
@@ -1290,8 +1305,9 @@ export async function solveFactoryGraph(
           rawInputTotals.set(itemId, (rawInputTotals.get(itemId) ?? 0) + rate);
         }
       }
+      const isUnlimitedAuto = Boolean(node.autoSupply && !node.locked);
       const cap = Math.max(EPS, node.ratePerMin || 0);
-      const util = Math.min(1, totalOut / cap);
+      const util = isUnlimitedAuto ? (totalOut > EPS ? 1 : 0) : Math.min(1, totalOut / cap);
       solvedNodes[id] = {
         nodeId: id,
         utilization: util,

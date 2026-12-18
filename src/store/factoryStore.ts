@@ -183,6 +183,24 @@ export function applyProfileTheme(profile: ModProfile | null, colorMode: ColorMo
   root.style.setProperty('--theme-font-display', "'Inter', system-ui, sans-serif");
 }
 
+export function collectUpstreamNodeIds(scope: FactoryGraph, startNodeId: string): Set<string> {
+  const upstream = new Set<string>();
+  const queue: string[] = [startNodeId];
+  const visited = new Set<string>([startNodeId]);
+
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    for (const e of scope.edges) {
+      if (e.target === cur && !visited.has(e.source)) {
+        visited.add(e.source);
+        upstream.add(e.source);
+        queue.push(e.source);
+      }
+    }
+  }
+  return upstream;
+}
+
 export function getScopeAtPath(graph: FactoryGraph, path: string[]): FactoryGraph {
   let current: FactoryGraph = graph;
   for (const sgId of path) {
@@ -621,6 +639,8 @@ interface FactoryStoreState {
   addNode: (node: FactoryNode) => void;
   addMachineByRecipe: (recipeId: string, position?: { x: number; y: number }) => void;
   updateNode: (nodeId: string, patch: Partial<FactoryNode>) => void;
+  autoScaleUpstreamOfNode: (nodeId: string) => void;
+  lockUpstreamAutoScaleOfNode: (nodeId: string) => void;
   deleteNode: (nodeId: string) => void;
   deleteNodes: (nodeIds: string[]) => void;
   addEdge: (edge: FactoryEdge) => void;
@@ -1306,6 +1326,79 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
             n.id === nodeId ? ({ ...n, ...extraNodePatch, ...patch } as FactoryNode) : n
           ),
           edges: nextEdges,
+        };
+      }, true);
+    },
+
+    autoScaleUpstreamOfNode: (nodeId) => {
+      const solvedNodes = get().solverResult?.nodes;
+      get().updateActiveScope((scope) => {
+        const upstreamIds = collectUpstreamNodeIds(scope, nodeId);
+        if (upstreamIds.size === 0) return scope;
+        return {
+          ...scope,
+          nodes: scope.nodes.map((n) => {
+            if (n.id === nodeId && n.kind === 'machine' && n.autoScale) {
+              const solvedCount = solvedNodes?.[n.id]?.computedMachineCount;
+              return {
+                ...n,
+                autoScale: false,
+                machineCount:
+                  solvedCount && solvedCount > 0 ? Math.round(solvedCount * 1000) / 1000 : n.machineCount || 1,
+              };
+            }
+            if (!upstreamIds.has(n.id)) return n;
+            if (n.kind === 'machine') {
+              return {
+                ...n,
+                autoScale: true,
+                machineCount: n.machineCount > 0 ? n.machineCount : 1,
+              };
+            }
+            if (n.kind === 'source') {
+              // Never touch resources locked to a fixed limit!
+              if (n.locked) return n;
+              return { ...n, autoSupply: true };
+            }
+            return n;
+          }),
+        };
+      }, true);
+    },
+
+    lockUpstreamAutoScaleOfNode: (nodeId) => {
+      const solvedNodes = get().solverResult?.nodes;
+      get().updateActiveScope((scope) => {
+        const upstreamIds = collectUpstreamNodeIds(scope, nodeId);
+        if (upstreamIds.size === 0) return scope;
+        return {
+          ...scope,
+          nodes: scope.nodes.map((n) => {
+            if (!upstreamIds.has(n.id)) return n;
+            if (n.kind === 'machine' && n.autoScale) {
+              const solvedCount = solvedNodes?.[n.id]?.computedMachineCount;
+              return {
+                ...n,
+                autoScale: false,
+                machineCount:
+                  solvedCount && solvedCount > 0
+                    ? Math.round(solvedCount * 1000) / 1000
+                    : n.machineCount || 1,
+              };
+            }
+            if (n.kind === 'source' && n.autoSupply && !n.locked) {
+              const solvedOut = solvedNodes?.[n.id]?.outputRates[n.itemId];
+              return {
+                ...n,
+                autoSupply: false,
+                ratePerMin:
+                  solvedOut && solvedOut > 0
+                    ? Math.round(solvedOut * 1000) / 1000
+                    : n.ratePerMin,
+              };
+            }
+            return n;
+          }),
         };
       }, true);
     },

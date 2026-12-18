@@ -10,6 +10,7 @@ import {
   GitFork,
   GitMerge,
   Layers,
+  Lock,
   ShieldAlert,
   Sparkles,
   StickyNote,
@@ -113,6 +114,10 @@ export const MachineNodeView = React.memo(function MachineNodeView({
   const sloopOut = solved?.somersloopOutputMultiplier ?? 1;
 
   const isPowerOrBoiler = machine?.category === 'power' || machine?.category === 'boiler';
+  const displayMachineCount =
+    node.autoScale && solved?.computedMachineCount !== undefined
+      ? solved.computedMachineCount
+      : node.machineCount;
 
   return (
     <div
@@ -195,7 +200,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
           <div className="space-y-1">
             {recipe.inputs.map((inp) => {
               const item = profile.items[inp.itemId];
-              const reqRate = (inp.amount / recipe.durationSec) * 60 * node.machineCount * node.overclock;
+              const reqRate = (inp.amount / recipe.durationSec) * 60 * displayMachineCount * node.overclock;
               const actual = solved?.inputRates[inp.itemId] ?? 0;
               return (
                 <div key={`in-${inp.itemId}`} className="relative flex items-center gap-1.5 pl-1">
@@ -230,7 +235,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
             {recipe.outputs.map((out) => {
               const item = profile.items[out.itemId];
               const maxRate =
-                (out.amount / recipe.durationSec) * 60 * node.machineCount * node.overclock * sloopOut;
+                (out.amount / recipe.durationSec) * 60 * displayMachineCount * node.overclock * sloopOut;
               const actual = solved?.outputRates[out.itemId] ?? 0;
               return (
                 <div key={`out-${out.itemId}`} className="relative flex items-center gap-1.5 pr-1">
@@ -293,6 +298,7 @@ export const SourceNodeView = React.memo(function SourceNodeView({
   const node = data.factoryNode as SourceNode;
   const item = data.profile.items[node.itemId];
   const outRate = data.solved?.outputRates[node.itemId] ?? 0;
+  const isUnlimitedAuto = Boolean(node.autoSupply && !node.locked);
 
   return (
     <div
@@ -305,10 +311,27 @@ export const SourceNodeView = React.memo(function SourceNodeView({
         <ArrowUpFromLine className="w-4 h-4 text-emerald-500 shrink-0" />
         {item?.icon && <img src={item.icon} alt="" className="w-5 h-5 rounded object-contain shrink-0" />}
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-bold truncate">{node.label || item?.name || 'Source'}</div>
+          <div className="flex items-center gap-1">
+            <span className="text-xs font-bold truncate">{node.label || item?.name || 'Source'}</span>
+            {node.locked && (
+              <span title="Locked to set supply limit">
+                <Lock className="w-3 h-3 text-amber-500 shrink-0" />
+              </span>
+            )}
+          </div>
           <div className="text-[10px] font-mono text-[var(--theme-text-muted)]">
-            {snapRational(outRate).formatted} / {snapRational(node.ratePerMin).formatted}
-            {formatItemRateUnit(item)}
+            {isUnlimitedAuto ? (
+              <>
+                {snapRational(outRate).formatted}
+                {formatItemRateUnit(item)}{' '}
+                <span className="text-[var(--theme-accent)] font-bold">AUTO</span>
+              </>
+            ) : (
+              <>
+                {snapRational(outRate).formatted} / {snapRational(node.ratePerMin).formatted}
+                {formatItemRateUnit(item)}
+              </>
+            )}
           </div>
         </div>
       </div>

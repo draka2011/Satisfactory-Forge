@@ -379,4 +379,52 @@ describe('Audit v2 Regression Suite (H1–H4, M1, M4, M5, L1)', () => {
     expect(vanillaRes.edges['eo1'].flowPerMin).toBeCloseTo(30, 4);
     expect(vanillaRes.edges['eo2'].flowPerMin).toBeCloseTo(30, 4);
   });
+
+  it('Auto-Size All Upstream scales upstream machines & unlocked sources dynamically while respecting locked resource caps', async () => {
+    const ironOre = vanilla.items['iron_ore'];
+    const ironIngot = vanilla.items['iron_ingot'];
+    const ironPlate = vanilla.items['iron_plate'];
+    const smelterRec = Object.values(vanilla.recipes).find((r) => r.name === 'Iron Ingot')!; // 30 Ore -> 30 Ingot
+    const plateRec = Object.values(vanilla.recipes).find((r) => r.name === 'Iron Plate')!; // 30 Ingot -> 20 Plate
+
+    // Chain: Source (30/min unlocked) -> Smelter (1x) -> Constructor (1x @ 250% = wants 75/min Ingot -> 50/min Plate)
+    useFactoryStore.setState({
+      profile: vanilla,
+      profileId: 'vanilla',
+      activeSubGraphPath: [],
+      graph: {
+        nodes: [
+          { id: 'src_ore', kind: 'source', position: { x: 0, y: 0 }, itemId: ironOre.id, ratePerMin: 30 },
+          { id: 'sm1', kind: 'machine', position: { x: 200, y: 0 }, recipeId: smelterRec.id, machineCount: 1, overclock: 1, somersloops: 0 },
+          { id: 'ct1', kind: 'machine', position: { x: 400, y: 0 }, recipeId: plateRec.id, machineCount: 1, overclock: 2.5, somersloops: 0 },
+          { id: 'sk1', kind: 'sink', position: { x: 600, y: 0 }, itemId: ironPlate.id },
+        ],
+        edges: [
+          { id: 'e1', source: 'src_ore', target: 'sm1', itemId: ironOre.id },
+          { id: 'e2', source: 'sm1', target: 'ct1', itemId: ironIngot.id },
+          { id: 'e3', source: 'ct1', target: 'sk1', itemId: ironPlate.id },
+        ],
+      },
+    });
+
+    // Click "Auto-Size All Upstream" on Constructor (ct1) with unlocked source -> Smelter scales to 2.5x AUTO, Source supplies 75/min!
+    useFactoryStore.getState().autoScaleUpstreamOfNode('ct1');
+    let res = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
+    expect(res.nodes['sm1'].computedMachineCount).toBeCloseTo(2.5, 4);
+    expect(res.edges['e1'].flowPerMin).toBeCloseTo(75, 4);
+    expect(res.edges['e3'].flowPerMin).toBeCloseTo(50, 4);
+    expect(res.nodes['ct1'].utilization).toBeCloseTo(1.0, 4);
+
+    // Now LOCK the Iron Ore source to 45/min -> Smelter ONLY scales up to 1.5x AUTO (45/min cap), and Auto-Size All Upstream does NOT overwrite the locked source!
+    useFactoryStore.getState().updateNode('src_ore', { ratePerMin: 45, locked: true, autoSupply: false });
+    useFactoryStore.getState().autoScaleUpstreamOfNode('ct1');
+    const srcNode = useFactoryStore.getState().graph.nodes.find((n) => n.id === 'src_ore');
+    expect(srcNode?.kind === 'source' && srcNode.locked).toBe(true);
+    expect(srcNode?.kind === 'source' && srcNode.autoSupply).toBe(false);
+
+    res = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
+    expect(res.edges['e1'].flowPerMin).toBeCloseTo(45, 4);
+    expect(res.nodes['sm1'].computedMachineCount).toBeCloseTo(1.5, 4);
+    expect(res.nodes['ct1'].utilization).toBeCloseTo(0.6, 4); // 45 / 75 = 60%
+  });
 });

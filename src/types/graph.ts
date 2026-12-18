@@ -42,6 +42,10 @@ export interface SourceNode extends BaseFactoryNode {
   itemId: string;
   /** Available supply rate in items or m³ per minute. */
   ratePerMin: number;
+  /** When true, this resource is locked to its ratePerMin limit and untouched by Auto-Size All Upstream. */
+  locked?: boolean;
+  /** When true (and not locked), supplies unlimited demand-driven items so downstream machines never starve. */
+  autoSupply?: boolean;
 }
 
 export interface SinkNode extends BaseFactoryNode {

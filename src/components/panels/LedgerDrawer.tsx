@@ -6,6 +6,7 @@ import {
   Cpu,
   Flame,
   Layers,
+  Lock,
   Package,
   PanelRightClose,
   Scale,
@@ -14,6 +15,7 @@ import {
   Sparkles,
   Target,
   Trash2,
+  Unlock,
   X,
   Zap,
 } from 'lucide-react';
@@ -26,7 +28,11 @@ import type {
   SubGraphNode,
 } from '../../types/graph';
 import { profileSupportsRateSplitter } from '../../types/profile';
-import { getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
+import {
+  collectUpstreamNodeIds,
+  getScopeAtPath,
+  useFactoryStore,
+} from '../../store/factoryStore';
 import { getCookie, setCookie } from '../../utils/cookies';
 import { formatItemRateUnit, searchItems } from '../../utils/search';
 import {
@@ -70,6 +76,8 @@ export function LedgerDrawer() {
   const solverResult = useFactoryStore((s) => s.solverResult);
 
   const updateNode = useFactoryStore((s) => s.updateNode);
+  const autoScaleUpstreamOfNode = useFactoryStore((s) => s.autoScaleUpstreamOfNode);
+  const lockUpstreamAutoScaleOfNode = useFactoryStore((s) => s.lockUpstreamAutoScaleOfNode);
   const deleteNode = useFactoryStore((s) => s.deleteNode);
   const deleteNodes = useFactoryStore((s) => s.deleteNodes);
   const duplicateSelection = useFactoryStore((s) => s.duplicateSelection);
@@ -352,6 +360,65 @@ export function LedgerDrawer() {
                       <span className="font-semibold text-[var(--theme-accent)]">Auto-Size</span>
                     </label>
                   </div>
+
+                  {(() => {
+                    const upstreamIds = collectUpstreamNodeIds(scope, mNode.id);
+                    const upstreamMachines = scope.nodes.filter(
+                      (n): n is MachineNode => n.kind === 'machine' && upstreamIds.has(n.id)
+                    );
+                    const upstreamSources = scope.nodes.filter(
+                      (n): n is SourceNode => n.kind === 'source' && upstreamIds.has(n.id)
+                    );
+                    const lockedSrcCount = upstreamSources.filter((s) => s.locked).length;
+                    const anyUpstreamAuto =
+                      upstreamMachines.some((m) => m.autoScale) ||
+                      upstreamSources.some((s) => s.autoSupply && !s.locked);
+
+                    if (upstreamMachines.length === 0 && upstreamSources.length === 0) return null;
+
+                    return (
+                      <div className="flex items-center gap-1.5 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => autoScaleUpstreamOfNode(mNode.id)}
+                          className="flex-1 inline-flex items-center justify-center gap-1 rounded border px-2 py-1 text-[10px] font-bold hover:border-[var(--theme-accent)] text-[var(--theme-accent)] cursor-pointer"
+                          style={{
+                            backgroundColor: 'var(--theme-surface-alt)',
+                            borderColor: 'var(--theme-border)',
+                          }}
+                          title="Enable Auto-Size on all upstream machines (and Auto-Supply on unlocked resources). Locked resources keep their exact limit."
+                        >
+                          <Scale className="w-3 h-3 shrink-0" />
+                          <span>
+                            Auto-Size All Upstream ({upstreamMachines.length})
+                          </span>
+                        </button>
+                        {anyUpstreamAuto && (
+                          <button
+                            type="button"
+                            onClick={() => lockUpstreamAutoScaleOfNode(mNode.id)}
+                            className="rounded border px-2 py-1 text-[10px] font-semibold hover:border-[var(--theme-primary)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] cursor-pointer shrink-0"
+                            style={{
+                              backgroundColor: 'var(--theme-surface-alt)',
+                              borderColor: 'var(--theme-border)',
+                            }}
+                            title="Bake current solved upstream counts back into fixed numbers"
+                          >
+                            Bake
+                          </button>
+                        )}
+                        {lockedSrcCount > 0 && (
+                          <span
+                            className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-amber-600 dark:text-amber-400 shrink-0"
+                            title={`${lockedSrcCount} locked resource limit${lockedSrcCount > 1 ? 's' : ''} will be respected as upper cap${lockedSrcCount > 1 ? 's' : ''}`}
+                          >
+                            <Lock className="w-3 h-3" />
+                            {lockedSrcCount}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {mNode.autoScale ? (
                     <div
@@ -790,25 +857,75 @@ export function LedgerDrawer() {
                     ))}
                   </select>
                 </label>
-                <label className="block space-y-1">
-                  <span className="text-[11px] text-[var(--theme-text-muted)]">
-                    Supply Rate (/min or m³/min)
-                  </span>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-muted)]">
+                    <span>Supply Rate (/min or m³/min)</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateNode(sNode.id, {
+                          locked: !sNode.locked,
+                          ...( !sNode.locked ? { autoSupply: false } : {}),
+                        })
+                      }
+                      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold border cursor-pointer ${
+                        sNode.locked
+                          ? 'bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-300'
+                          : 'border-[var(--theme-border)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
+                      }`}
+                      title={
+                        sNode.locked
+                          ? 'Locked to this limit (Auto-Size All Upstream will cap at this rate)'
+                          : 'Click to lock this resource to a fixed upper limit'
+                      }
+                    >
+                      {sNode.locked ? (
+                        <>
+                          <Lock className="w-3 h-3" /> Locked
+                        </>
+                      ) : (
+                        <>
+                          <Unlock className="w-3 h-3" /> Unlocked
+                        </>
+                      )}
+                    </button>
+                  </div>
                   <input
                     type="number"
                     min={0}
                     step={10}
+                    disabled={Boolean(sNode.autoSupply && !sNode.locked)}
                     value={sNode.ratePerMin}
                     onChange={(e) =>
-                      updateNode(sNode.id, { ratePerMin: Math.max(0, Number(e.target.value) || 0) })
+                      updateNode(sNode.id, {
+                        ratePerMin: Math.max(0, Number(e.target.value) || 0),
+                        autoSupply: false,
+                        locked: true,
+                      })
                     }
-                    className="w-full rounded border px-2 py-1 text-xs font-mono"
+                    className="w-full rounded border px-2 py-1 text-xs font-mono disabled:opacity-50"
                     style={{
                       backgroundColor: 'var(--theme-bg)',
                       borderColor: 'var(--theme-border)',
                     }}
                   />
-                </label>
+                  <label className="flex items-center gap-2 pt-0.5 cursor-pointer select-none text-[11px]">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(sNode.autoSupply && !sNode.locked)}
+                      onChange={(e) =>
+                        updateNode(sNode.id, {
+                          autoSupply: e.target.checked,
+                          ...(e.target.checked ? { locked: false } : {}),
+                        })
+                      }
+                      className="accent-[var(--theme-accent)]"
+                    />
+                    <span className="text-[var(--theme-text-muted)]">
+                      Auto-Supply (unlimited demand)
+                    </span>
+                  </label>
+                </div>
               </div>
             );
           })()}
