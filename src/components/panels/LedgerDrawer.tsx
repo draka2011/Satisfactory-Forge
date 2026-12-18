@@ -464,14 +464,114 @@ export function LedgerDrawer() {
                       borderColor: 'var(--theme-border)',
                     }}
                   >
-                    {sameMachineRecipes.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name}
-                        {r.isAlternate ? ' [ALT]' : ''}
-                      </option>
-                    ))}
+                    {sameMachineRecipes.map((r) => {
+                      const mainOut = r.outputs[0];
+                      const mainOutItem = mainOut ? profile.items[mainOut.itemId] : undefined;
+                      const rate100 = mainOut ? (mainOut.amount / r.durationSec) * 60 : null;
+                      return (
+                        <option key={r.id} value={r.id}>
+                          {r.name}
+                          {rate100 !== null
+                            ? ` — ${snapRational(rate100).formatted}${formatItemRateUnit(mainOutItem)}`
+                            : ''}
+                          {r.isAlternate ? ' [ALT]' : ''}
+                        </option>
+                      );
+                    })}
                   </select>
                 </label>
+
+                {recipe && (
+                  <div
+                    className="rounded-lg border px-2 py-1.5 space-y-1 text-[10px]"
+                    style={{
+                      backgroundColor: 'var(--theme-surface-alt)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between text-[var(--theme-text-muted)]">
+                      <span className="font-bold uppercase tracking-wider">
+                        1× Machine @ 100%
+                      </span>
+                      <span className="font-mono">
+                        {recipe.durationSec}s
+                        {machine && machine.powerMW > 0 ? ` · ${machine.powerMW} MW` : ''}
+                      </span>
+                    </div>
+
+                    {recipe.outputs.length > 0 && (
+                      <div className="space-y-0.5 font-mono">
+                        {recipe.outputs.map((out) => {
+                          const it = profile.items[out.itemId];
+                          const base100 = (out.amount / recipe.durationSec) * 60;
+                          const sloopMult =
+                            maxSloops > 0 && mNode.somersloops > 0
+                              ? 1 + Math.min(mNode.somersloops, maxSloops) / maxSloops
+                              : 1;
+                          return (
+                            <div
+                              key={`m100-out-${out.itemId}`}
+                              className="flex items-center justify-between gap-1.5"
+                            >
+                              <span className="inline-flex items-center gap-1 min-w-0 truncate text-[var(--theme-text)]">
+                                <span className="text-[var(--theme-primary)] font-bold">Out</span>
+                                {it?.icon && (
+                                  <img
+                                    src={it.icon}
+                                    alt=""
+                                    className="w-3.5 h-3.5 object-contain shrink-0"
+                                  />
+                                )}
+                                <span className="truncate">{it?.name ?? out.itemId}</span>
+                              </span>
+                              <span className="font-bold text-[var(--theme-primary)] shrink-0">
+                                {snapRational(base100).formatted}
+                                {formatItemRateUnit(it)}
+                                {sloopMult > 1 && (
+                                  <span className="text-fuchsia-500">
+                                    {' '}
+                                    ({snapRational(base100 * sloopMult).formatted} slooped)
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {recipe.inputs.length > 0 && (
+                      <div className="space-y-0.5 font-mono text-[var(--theme-text-muted)]">
+                        {recipe.inputs.map((inp) => {
+                          const it = profile.items[inp.itemId];
+                          const base100 = (inp.amount / recipe.durationSec) * 60;
+                          return (
+                            <div
+                              key={`m100-in-${inp.itemId}`}
+                              className="flex items-center justify-between gap-1.5"
+                            >
+                              <span className="inline-flex items-center gap-1 min-w-0 truncate">
+                                <span>In</span>
+                                {it?.icon && (
+                                  <img
+                                    src={it.icon}
+                                    alt=""
+                                    className="w-3.5 h-3.5 object-contain shrink-0"
+                                  />
+                                )}
+                                <span className="truncate">{it?.name ?? inp.itemId}</span>
+                              </span>
+                              <span className="shrink-0">
+                                {snapRational(base100).formatted}
+                                {formatItemRateUnit(it)}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-muted)]">

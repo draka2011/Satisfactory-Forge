@@ -390,38 +390,191 @@ export function AutoExpandModal() {
                   </button>
                 </div>
               ) : (
-                candidateRecipes.length > 0 && (
-                  <label className="block space-y-1">
-                    <span className="text-[11px] font-semibold text-[var(--theme-text-muted)]">
-                      Preferred Target Recipe (Optional)
-                    </span>
-                    <select
-                      value={preferredRecipeId}
-                      onChange={(e) => {
-                        setPreferredRecipeId(e.target.value);
-                        setPreview(null);
-                        setPlanError(null);
-                      }}
-                      className="w-full rounded-md border px-2 py-1.5 text-xs"
-                      style={{
-                        backgroundColor: 'var(--theme-bg)',
-                        borderColor: 'var(--theme-border)',
-                      }}
-                    >
-                      <option value="">
-                        {allowAlternates
-                          ? 'Auto-select optimal recipe'
-                          : `Standard: ${candidateRecipes[0].name}`}
-                      </option>
-                      {candidateRecipes.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.name} ({profile.machines[r.machineId]?.name}) · T{r.tier}
-                          {r.isAlternate ? ' [ALT]' : ' [Standard]'}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )
+                candidateRecipes.length > 0 && (() => {
+                  const previewRecipe =
+                    (preferredRecipeId ? profile.recipes[preferredRecipeId] : null) ??
+                    candidateRecipes[0];
+                  const previewMachine = previewRecipe
+                    ? profile.machines[previewRecipe.machineId]
+                    : undefined;
+                  const targetOutEntry = previewRecipe?.outputs.find(
+                    (o) => o.itemId === targetItemId
+                  );
+                  const targetOutRate100 =
+                    previewRecipe && targetOutEntry
+                      ? (targetOutEntry.amount / previewRecipe.durationSec) * 60
+                      : 0;
+                  const previewMachinesNeeded =
+                    targetOutRate100 > 0 ? targetRate / targetOutRate100 : 0;
+
+                  const formatTargetRateOption = (r: (typeof candidateRecipes)[number]) => {
+                    const out = r.outputs.find((o) => o.itemId === targetItemId) ?? r.outputs[0];
+                    if (!out) return '';
+                    const rate = (out.amount / r.durationSec) * 60;
+                    const it = profile.items[out.itemId];
+                    return ` — ${snapRational(rate).formatted}${formatItemRateUnit(it)} @ 100%`;
+                  };
+
+                  return (
+                    <div className="space-y-2">
+                      <label className="block space-y-1">
+                        <span className="text-[11px] font-semibold text-[var(--theme-text-muted)]">
+                          Preferred Target Recipe (Optional)
+                        </span>
+                        <select
+                          value={preferredRecipeId}
+                          onChange={(e) => {
+                            setPreferredRecipeId(e.target.value);
+                            setPreview(null);
+                            setPlanError(null);
+                          }}
+                          className="w-full rounded-md border px-2 py-1.5 text-xs"
+                          style={{
+                            backgroundColor: 'var(--theme-bg)',
+                            borderColor: 'var(--theme-border)',
+                          }}
+                        >
+                          <option value="">
+                            {allowAlternates
+                              ? 'Auto-select optimal recipe'
+                              : `Standard: ${candidateRecipes[0].name}${formatTargetRateOption(candidateRecipes[0])}`}
+                          </option>
+                          {candidateRecipes.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.name} ({profile.machines[r.machineId]?.name})
+                              {formatTargetRateOption(r)} · T{r.tier}
+                              {r.isAlternate ? ' [ALT]' : ' [Standard]'}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      {previewRecipe && (
+                        <div
+                          className="rounded-lg border px-2.5 py-2 space-y-1.5 text-[11px]"
+                          style={{
+                            backgroundColor: 'var(--theme-bg)',
+                            borderColor: 'var(--theme-border)',
+                          }}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 min-w-0 font-semibold text-[var(--theme-text)]">
+                              {previewMachine?.icon && (
+                                <img
+                                  src={previewMachine.icon}
+                                  alt=""
+                                  className="w-4 h-4 object-contain shrink-0"
+                                />
+                              )}
+                              <span className="truncate">
+                                1× {previewMachine?.name ?? 'Machine'} @ 100%
+                              </span>
+                            </span>
+                            <span className="font-mono text-[10px] text-[var(--theme-text-muted)] shrink-0">
+                              {previewRecipe.durationSec}s
+                              {previewMachine && previewMachine.powerMW > 0
+                                ? ` · ${previewMachine.powerMW} MW`
+                                : ''}
+                            </span>
+                          </div>
+
+                          <div className="space-y-0.5 text-[10px] font-mono">
+                            {previewRecipe.outputs.map((out) => {
+                              const it = profile.items[out.itemId];
+                              const rate = (out.amount / previewRecipe.durationSec) * 60;
+                              const isTarget = out.itemId === targetItemId;
+                              return (
+                                <div
+                                  key={`out-${out.itemId}`}
+                                  className="flex items-center justify-between gap-2"
+                                >
+                                  <span
+                                    className={`inline-flex items-center gap-1 min-w-0 truncate ${
+                                      isTarget
+                                        ? 'font-bold text-[var(--theme-primary)]'
+                                        : 'text-[var(--theme-text-muted)]'
+                                    }`}
+                                  >
+                                    <span>Out:</span>
+                                    {it?.icon && (
+                                      <img
+                                        src={it.icon}
+                                        alt=""
+                                        className="w-3.5 h-3.5 object-contain shrink-0"
+                                      />
+                                    )}
+                                    <span className="truncate">{it?.name ?? out.itemId}</span>
+                                  </span>
+                                  <span
+                                    className={`shrink-0 ${
+                                      isTarget
+                                        ? 'font-bold text-[var(--theme-primary)]'
+                                        : 'text-[var(--theme-text)]'
+                                    }`}
+                                  >
+                                    {snapRational(rate).formatted}
+                                    {formatItemRateUnit(it)}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                            {previewRecipe.inputs.map((inp) => {
+                              const it = profile.items[inp.itemId];
+                              const rate = (inp.amount / previewRecipe.durationSec) * 60;
+                              return (
+                                <div
+                                  key={`in-${inp.itemId}`}
+                                  className="flex items-center justify-between gap-2 text-[var(--theme-text-muted)]"
+                                >
+                                  <span className="inline-flex items-center gap-1 min-w-0 truncate">
+                                    <span>In:</span>
+                                    {it?.icon && (
+                                      <img
+                                        src={it.icon}
+                                        alt=""
+                                        className="w-3.5 h-3.5 object-contain shrink-0"
+                                      />
+                                    )}
+                                    <span className="truncate">{it?.name ?? inp.itemId}</span>
+                                  </span>
+                                  <span className="shrink-0">
+                                    {snapRational(rate).formatted}
+                                    {formatItemRateUnit(it)}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {targetOutRate100 > 0 && (
+                            <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--theme-border)] text-[10px]">
+                              <span className="text-[var(--theme-text-muted)]">
+                                At target ({snapRational(targetRate).formatted}
+                                {formatItemRateUnit(targetItem)}):{' '}
+                                <strong className="font-mono text-[var(--theme-text)]">
+                                  {snapRational(previewMachinesNeeded).formatted}×
+                                </strong>
+                              </span>
+                              {Math.abs(targetRate - targetOutRate100) > 1e-3 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setTargetRate(Math.round(targetOutRate100 * 1000) / 1000);
+                                    setPreview(null);
+                                  }}
+                                  className="font-semibold text-[var(--theme-accent)] hover:underline cursor-pointer shrink-0"
+                                  title="Set target output rate to match 1 machine at 100%"
+                                >
+                                  Use 1× ({snapRational(targetOutRate100).formatted})
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()
               )}
 
               <div className="pt-1 space-y-1.5 border-t border-[var(--theme-border)]">
