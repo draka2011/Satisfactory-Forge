@@ -22,7 +22,7 @@ export function App() {
   const profileError = useFactoryStore((s) => s.profileError);
 
   useEffect(() => {
-    void loadProfile('vanilla', true);
+    void loadProfile(useFactoryStore.getState().profileId, true);
   }, [loadProfile]);
 
   useEffect(() => {

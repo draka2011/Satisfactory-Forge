@@ -14,15 +14,35 @@ import type { SolverResult } from '../types/solver';
 import { applyInsertOverflowSink, applyInsertPriorityMerger } from '../solver/fixes';
 import { solverClient } from '../solver/workerClient';
 import { assetUrl } from '../utils/assets';
+import { getCookie, setCookie } from '../utils/cookies';
 import { autoLayoutGraph } from '../utils/layout';
 
 const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
 const COLOR_MODE_KEY = 'sf_forge_color_mode';
 const PANES_STATE_KEY = 'sf_forge_panes_v1';
+const ACTIVE_PROFILE_COOKIE = 'sf_forge_active_profile';
+const VALID_PROFILE_IDS: readonly ModProfileId[] = [
+  'vanilla',
+  'sf_plus',
+  'pep',
+  'fantisfactory',
+];
 const profileCache = new Map<ModProfileId, ModProfile>();
 
 export type ColorMode = 'dark' | 'light';
+
+function loadSavedProfileId(): ModProfileId {
+  const v = getCookie(ACTIVE_PROFILE_COOKIE);
+  if (v && (VALID_PROFILE_IDS as readonly string[]).includes(v)) {
+    return v as ModProfileId;
+  }
+  return 'vanilla';
+}
+
+function saveActiveProfileId(id: ModProfileId) {
+  setCookie(ACTIVE_PROFILE_COOKIE, id);
+}
 
 function loadPaneState(): { left: boolean; right: boolean } {
   try {
@@ -715,7 +735,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
   const initialPanes = loadPaneState();
 
   return {
-    profileId: 'vanilla',
+    profileId: loadSavedProfileId(),
     profile: null,
     profileLoading: false,
     profileError: null,
@@ -744,7 +764,8 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     wizardOpen: false,
 
     loadProfile: async (id, resetGraph = true) => {
-      set({ profileLoading: true, profileError: null });
+      saveActiveProfileId(id);
+      set({ profileId: id, profileLoading: true, profileError: null });
       try {
         const profile = await fetchModProfile(id);
         applyProfileTheme(profile, get().colorMode);

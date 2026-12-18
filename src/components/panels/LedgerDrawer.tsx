@@ -26,6 +26,7 @@ import type {
   SubGraphNode,
 } from '../../types/graph';
 import { getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
+import { getCookie, setCookie } from '../../utils/cookies';
 import { formatItemRateUnit, searchItems } from '../../utils/search';
 import {
   computeMachinesAt100ForTargetOutput,
@@ -45,6 +46,17 @@ const COLOR_SWATCHES: Array<{ id: string; hex: string; label: string }> = [
 ];
 
 type SummaryTab = 'power' | 'io' | 'machines' | 'bom';
+
+const SUMMARY_TAB_COOKIE = 'sf_forge_ledger_tab';
+const VALID_SUMMARY_TABS: readonly SummaryTab[] = ['power', 'io', 'machines', 'bom'];
+
+function loadSavedSummaryTab(): SummaryTab {
+  const v = getCookie(SUMMARY_TAB_COOKIE);
+  if (v && (VALID_SUMMARY_TABS as readonly string[]).includes(v)) {
+    return v as SummaryTab;
+  }
+  return 'power';
+}
 
 export function LedgerDrawer() {
   const profile = useFactoryStore((s) => s.profile);
@@ -68,7 +80,11 @@ export function LedgerDrawer() {
   const exposePortOnCurrentSubGraph = useFactoryStore((s) => s.exposePortOnCurrentSubGraph);
   const removeSubGraphPort = useFactoryStore((s) => s.removeSubGraphPort);
 
-  const [summaryTab, setSummaryTab] = useState<SummaryTab>('power');
+  const [summaryTab, setSummaryTabState] = useState<SummaryTab>(() => loadSavedSummaryTab());
+  const setSummaryTab = (tab: SummaryTab) => {
+    setCookie(SUMMARY_TAB_COOKIE, tab);
+    setSummaryTabState(tab);
+  };
   const [targetOutputItemId, setTargetOutputItemId] = useState<string>('');
   const [targetRateDraft, setTargetRateDraft] = useState<string>('');
 
