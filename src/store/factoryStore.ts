@@ -21,6 +21,7 @@ import { assetUrl } from '../utils/assets';
 import { getCookie, setCookie } from '../utils/cookies';
 import { autoLayoutGraph } from '../utils/layout';
 import { getMaxProfileTier } from '../utils/search';
+import { parseSfmdToFactoryGraph, type SfmdDocument, type SfmdImportResult } from '../utils/sfmdImporter';
 
 const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
@@ -725,6 +726,7 @@ interface FactoryStoreState {
   // Save/Load
   exportDocument: () => SavedFactoryDocument;
   importDocument: (doc: SavedFactoryDocument) => Promise<void>;
+  importSfmdDocument: (doc: SfmdDocument, name?: string) => SfmdImportResult;
 
   // Solver Trigger
   runSolve: () => void;
@@ -1786,6 +1788,29 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         allowAlternates: doc.allowAlternates ?? s.allowAlternates,
       }));
       scheduleSolve();
+    },
+
+    importSfmdDocument: (doc, name) => {
+      const profile = get().profile;
+      if (!profile) {
+        throw new Error('Wait for the active profile to finish loading before importing an .sfmd file.');
+      }
+      const res = parseSfmdToFactoryGraph(doc, profile);
+      set((s) => ({
+        factoryName: name ? name.replace(/\.sfmd$/i, '') : 'Imported Modeler Factory',
+        graph: res.graph,
+        past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
+        future: [],
+        activeSubGraphPath: [],
+        selectedNodeIds: [],
+        selectedNodeId: null,
+        selectedEdgeId: null,
+      }));
+      if (res.suggestedConnectionStyle) {
+        get().updateCanvasSettings({ connectionStyle: res.suggestedConnectionStyle });
+      }
+      scheduleSolve();
+      return res;
     },
 
     runSolve: () => {

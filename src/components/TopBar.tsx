@@ -21,6 +21,7 @@ import {
 import type { ModProfileId } from '../types/profile';
 import type { SavedFactoryDocument } from '../types/graph';
 import { useFactoryStore, type ConnectionStyle } from '../store/factoryStore';
+import { isSfmdDocument } from '../utils/sfmdImporter';
 
 const GRID_PRESETS = [10, 16, 20, 32, 48] as const;
 
@@ -61,6 +62,7 @@ export function TopBar() {
   const setWizardOpen = useFactoryStore((s) => s.setWizardOpen);
   const exportDocument = useFactoryStore((s) => s.exportDocument);
   const importDocument = useFactoryStore((s) => s.importDocument);
+  const importSfmdDocument = useFactoryStore((s) => s.importSfmdDocument);
   const clearCanvas = useFactoryStore((s) => s.clearCanvas);
   const loadDeadlockDemo = useFactoryStore((s) => s.loadDeadlockDemo);
   const autoLayoutActiveScope = useFactoryStore((s) => s.autoLayoutActiveScope);
@@ -111,10 +113,19 @@ export function TopBar() {
     if (!file) return;
     try {
       const text = await file.text();
-      const doc = JSON.parse(text) as SavedFactoryDocument;
-      await importDocument(doc);
+      const parsed = JSON.parse(text) as unknown;
+      if (isSfmdDocument(parsed)) {
+        const res = importSfmdDocument(parsed, file.name);
+        if (res.warnings.length > 0) {
+          alert(
+            `Imported ${res.importedNodeCount} nodes & ${res.importedEdgeCount} connections from Satisfactory Modeler (.sfmd).\n\nNotes:\n• ${res.warnings.join('\n• ')}`
+          );
+        }
+      } else {
+        await importDocument(parsed as SavedFactoryDocument);
+      }
     } catch (err) {
-      alert(`Failed to load factory JSON: ${err instanceof Error ? err.message : String(err)}`);
+      alert(`Failed to load factory file: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
@@ -307,14 +318,14 @@ export function TopBar() {
           type="button"
           onClick={() => fileInputRef.current?.click()}
           className="p-1.5 rounded-md border border-transparent hover:border-[var(--theme-border)] cursor-pointer"
-          title="Load Factory JSON"
+          title="Load Factory (.json or Satisfactory Modeler .sfmd)"
         >
           <Upload className="w-4 h-4" />
         </button>
         <input
           ref={fileInputRef}
           type="file"
-          accept="application/json,.json"
+          accept=".json,.sfmd,application/json,text/plain"
           onChange={handleLoadFile}
           className="hidden"
         />
