@@ -64,19 +64,29 @@ export function LedgerDrawer() {
         color: 'var(--theme-text)',
       }}
     >
-      {/* Selected Node Inspector */}
+      {/* Selected Building / Node Inspector */}
+      {!selectedNode && (
+        <section
+          className="p-3 border-b border-[var(--theme-border)] text-[11px] text-[var(--theme-text-muted)] leading-relaxed"
+          style={{ backgroundColor: 'var(--theme-surface-alt)' }}
+        >
+          Click any building on the canvas to configure its settings, or drag from any input/output
+          port onto empty canvas to spawn a connected recipe.
+        </section>
+      )}
+
       {selectedNode && (
         <section className="p-3 border-b border-[var(--theme-border)] space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--theme-primary)]">
               <Sliders className="w-3.5 h-3.5" />
-              <span>Node Inspector</span>
+              <span>Building Settings</span>
             </div>
             <button
               type="button"
               onClick={() => deleteNode(selectedNode.id)}
               className="p-1 rounded hover:bg-red-500/20 text-red-400 cursor-pointer"
-              title="Delete Node"
+              title="Delete Building"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -87,13 +97,50 @@ export function LedgerDrawer() {
             const recipe = profile.recipes[mNode.recipeId];
             const machine = recipe ? profile.machines[recipe.machineId] : undefined;
             const maxSloops = machine?.somersloopSlots ?? 0;
+            const solvedNode = solverResult?.nodes[mNode.id];
+            const sameMachineRecipes = Object.values(profile.recipes)
+              .filter((r) => !recipe || r.machineId === recipe.machineId)
+              .sort((a, b) => a.name.localeCompare(b.name));
 
             return (
-              <div className="space-y-2 text-xs">
-                <div className="font-bold font-display">{recipe?.name ?? mNode.recipeId}</div>
-                <div className="text-[11px] text-[var(--theme-text-muted)]">
-                  {machine?.name} ({machine?.category})
+              <div className="space-y-2.5 text-xs">
+                <div className="flex items-center gap-2">
+                  {machine?.icon && (
+                    <img src={machine.icon} alt="" className="w-7 h-7 rounded object-contain shrink-0" />
+                  )}
+                  <div className="min-w-0">
+                    <div className="font-bold font-display truncate">{machine?.name ?? 'Machine'}</div>
+                    <div className="text-[10px] text-[var(--theme-text-muted)]">
+                      {solvedNode
+                        ? `${Math.round(solvedNode.utilization * 100)}% util • ${
+                            solvedNode.powerGeneratedMW > 0
+                              ? `+${solvedNode.powerGeneratedMW.toFixed(1)} MW`
+                              : `${solvedNode.powerConsumedMW.avg.toFixed(1)} MW`
+                          }`
+                        : machine?.category}
+                    </div>
+                  </div>
                 </div>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] text-[var(--theme-text-muted)]">Active Recipe</span>
+                  <select
+                    value={mNode.recipeId}
+                    onChange={(e) => updateNode(mNode.id, { recipeId: e.target.value })}
+                    className="w-full rounded border px-2 py-1 text-xs"
+                    style={{
+                      backgroundColor: 'var(--theme-bg)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  >
+                    {sameMachineRecipes.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                        {r.isAlternate ? ' [ALT]' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
                 <label className="block space-y-1">
                   <span className="text-[11px] text-[var(--theme-text-muted)]">Machine Count</span>
@@ -116,12 +163,28 @@ export function LedgerDrawer() {
                   />
                 </label>
 
-                <label className="block space-y-1">
-                  <div className="flex justify-between text-[11px] text-[var(--theme-text-muted)]">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-muted)]">
                     <span>Overclock</span>
-                    <span className="font-mono font-semibold text-[var(--theme-text)]">
-                      {Math.round(mNode.overclock * 100)}%
-                    </span>
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        min={1}
+                        max={250}
+                        step={1}
+                        value={Math.round(mNode.overclock * 100)}
+                        onChange={(e) => {
+                          const pct = Math.max(1, Math.min(250, Number(e.target.value) || 100));
+                          updateNode(mNode.id, { overclock: pct / 100 });
+                        }}
+                        className="w-14 rounded border px-1.5 py-0.5 text-right font-mono text-[11px]"
+                        style={{
+                          backgroundColor: 'var(--theme-bg)',
+                          borderColor: 'var(--theme-border)',
+                        }}
+                      />
+                      <span>%</span>
+                    </div>
                   </div>
                   <input
                     type="range"
@@ -134,7 +197,7 @@ export function LedgerDrawer() {
                     }
                     className="w-full accent-[var(--theme-primary)]"
                   />
-                </label>
+                </div>
 
                 {maxSloops > 0 && (
                   <label className="block space-y-1">
@@ -143,7 +206,8 @@ export function LedgerDrawer() {
                         <Sparkles className="w-3 h-3 text-fuchsia-400" /> Somersloops
                       </span>
                       <span className="font-mono font-semibold text-fuchsia-400">
-                        {mNode.somersloops} / {maxSloops}
+                        {mNode.somersloops} / {maxSloops} (
+                        {(1 + mNode.somersloops / maxSloops).toFixed(2)}× out)
                       </span>
                     </div>
                     <input
@@ -162,6 +226,67 @@ export function LedgerDrawer() {
               </div>
             );
           })()}
+
+          {(selectedNode.kind === 'splitter' ||
+            selectedNode.kind === 'merger' ||
+            selectedNode.kind === 'priority_merger') && (
+            <div className="space-y-2 text-xs">
+              <label className="block space-y-1">
+                <span className="text-[11px] text-[var(--theme-text-muted)]">Label</span>
+                <input
+                  type="text"
+                  value={selectedNode.label ?? ''}
+                  placeholder={
+                    selectedNode.kind === 'splitter'
+                      ? 'Splitter'
+                      : selectedNode.kind === 'priority_merger'
+                        ? 'Priority Merger'
+                        : 'Merger'
+                  }
+                  onChange={(e) =>
+                    updateNode(selectedNode.id, { label: e.target.value || undefined })
+                  }
+                  className="w-full rounded border px-2 py-1 text-xs"
+                  style={{
+                    backgroundColor: 'var(--theme-bg)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                />
+              </label>
+
+              {selectedNode.kind === 'merger' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateNode(selectedNode.id, {
+                      kind: 'priority_merger',
+                      label: selectedNode.label || 'Priority Merger',
+                    })
+                  }
+                  className="w-full rounded-md border px-2.5 py-1.5 text-xs font-semibold hover:border-emerald-500 text-emerald-400 cursor-pointer"
+                  style={{ borderColor: 'var(--theme-border)' }}
+                >
+                  Upgrade to Priority Merger
+                </button>
+              )}
+
+              {selectedNode.kind === 'priority_merger' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateNode(selectedNode.id, {
+                      kind: 'merger',
+                      label: 'Merger',
+                    })
+                  }
+                  className="w-full rounded-md border px-2.5 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+                  style={{ borderColor: 'var(--theme-border)' }}
+                >
+                  Convert to Regular Merger
+                </button>
+              )}
+            </div>
+          )}
 
           {selectedNode.kind === 'source' && (() => {
             const sNode = selectedNode as SourceNode;
