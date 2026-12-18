@@ -17,6 +17,7 @@ import {
 import { BoxSelect, Hand } from 'lucide-react';
 import type { FactoryEdge, FactoryGraph, FactoryNode, MachineNode } from '../../types/graph';
 import {
+  getProfileAwesomeSinkName,
   profileSupportsRateSplitter,
   type ModProfile,
   type ProfileItem,
@@ -576,7 +577,8 @@ function FactoryCanvasInner() {
           position: pos,
           itemId,
           sinkMode: kind === 'sink_awesome' ? 'awesome' : 'storage',
-          label: kind === 'sink_awesome' ? 'AWESOME Sink' : 'Target / Storage',
+          label:
+            kind === 'sink_awesome' ? getProfileAwesomeSinkName(profile) : 'Target / Storage',
         };
         newNodeHandle = 'in-sink';
       } else if (kind === 'splitter') {
@@ -721,7 +723,8 @@ function FactoryCanvasInner() {
           kind: 'sink',
           position: pos,
           sinkMode: kind === 'sink_awesome' ? 'awesome' : 'storage',
-          label: kind === 'sink_awesome' ? 'AWESOME Sink' : 'Target / Storage',
+          label:
+            kind === 'sink_awesome' ? getProfileAwesomeSinkName(profile) : 'Target / Storage',
         });
       } else if (kind === 'splitter') {
         addNode({ id: genId('splitter'), kind: 'splitter', position: pos });

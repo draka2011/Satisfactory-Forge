@@ -27,7 +27,7 @@ import type {
   SourceNode,
   SubGraphNode,
 } from '../../types/graph';
-import { profileSupportsRateSplitter } from '../../types/profile';
+import { getProfileAwesomeSinkName, profileSupportsRateSplitter } from '../../types/profile';
 import {
   collectUpstreamNodeIds,
   getScopeAtPath,
@@ -939,7 +939,11 @@ export function LedgerDrawer() {
                   <input
                     type="text"
                     value={skNode.label ?? ''}
-                    placeholder={skNode.sinkMode === 'awesome' ? 'AWESOME Sink' : 'Target / Storage'}
+                    placeholder={
+                      skNode.sinkMode === 'awesome'
+                        ? getProfileAwesomeSinkName(profile)
+                        : 'Target / Storage'
+                    }
                     onChange={(e) => updateNode(skNode.id, { label: e.target.value || undefined })}
                     className="w-full rounded border px-2 py-1 text-xs"
                     style={{
@@ -965,7 +969,9 @@ export function LedgerDrawer() {
                     }}
                   >
                     <option value="storage">Target Output / Fluid Drain (0 MW)</option>
-                    <option value="awesome">AWESOME Sink / Tribute Altar (30 MW + Points)</option>
+                    <option value="awesome">
+                      {getProfileAwesomeSinkName(profile)} (30 MW + Points)
+                    </option>
                   </select>
                 </label>
 
@@ -1314,7 +1320,9 @@ export function LedgerDrawer() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[var(--theme-text-muted)]">AWESOME Sink Points:</span>
+                <span className="text-[var(--theme-text-muted)]">
+                  {getProfileAwesomeSinkName(profile)} Points:
+                </span>
                 <span className="font-mono font-semibold">
                   {Math.round(solverResult?.sinkPointsPerMin ?? 0).toLocaleString()} pts/m
                 </span>

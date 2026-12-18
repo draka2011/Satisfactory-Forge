@@ -30,7 +30,11 @@ import type {
   SplitterNode,
   SubGraphNode,
 } from '../../types/graph';
-import { profileSupportsRateSplitter, type ModProfile } from '../../types/profile';
+import {
+  getProfileAwesomeSinkName,
+  profileSupportsRateSplitter,
+  type ModProfile,
+} from '../../types/profile';
 import type { SolvedNodeState } from '../../types/solver';
 import { formatItemRateUnit, getDisplayAlias } from '../../utils/search';
 import { snapRational } from '../../solver/rational';
@@ -386,7 +390,7 @@ export const SinkNodeView = React.memo(function SinkNodeView({
           <div className="text-xs font-bold truncate">
             {node.label ||
               (node.sinkMode === 'awesome'
-                ? 'AWESOME Sink'
+                ? getProfileAwesomeSinkName(data.profile)
                 : node.isOverflowSink
                   ? 'Overflow Drain'
                   : 'Target / Storage')}

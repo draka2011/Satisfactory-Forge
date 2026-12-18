@@ -9,6 +9,7 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  getProfileAwesomeSinkName,
   profileSupportsRateSplitter,
   type ModProfile,
   type ProfileRecipe,
@@ -215,7 +216,7 @@ export function QuickConnectMenu({
                 style={{ backgroundColor: 'var(--theme-surface-alt)', borderColor: 'var(--theme-border)' }}
               >
                 <Zap className="w-3 h-3 text-[var(--theme-primary)]" />
-                AWESOME Sink
+                {getProfileAwesomeSinkName(profile)}
               </button>
             </>
           ) : (

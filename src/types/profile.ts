@@ -107,3 +107,12 @@ export function profileSupportsRateSplitter(profile: ModProfile | null | undefin
   if (!profile) return false;
   return Object.values(profile.machines).some((m) => m.logisticsRole === 'rate_splitter');
 }
+
+/** Returns the active ModProfile's display name for its point-generating sink building (e.g. "AWESOME Sink" or "Arcane Tribute Altar"). */
+export function getProfileAwesomeSinkName(profile: ModProfile | null | undefined): string {
+  if (!profile) return 'AWESOME Sink';
+  return (
+    Object.values(profile.machines).find((m) => m.logisticsRole === 'sink_awesome')?.name ??
+    'AWESOME Sink'
+  );
+}
