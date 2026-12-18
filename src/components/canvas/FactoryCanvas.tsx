@@ -19,6 +19,7 @@ import type { FactoryEdge, FactoryGraph, FactoryNode, MachineNode } from '../../
 import {
   profileSupportsRateSplitter,
   type ModProfile,
+  type ProfileItem,
   type ProfileRecipe,
 } from '../../types/profile';
 import { genId, getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
@@ -27,6 +28,11 @@ import { factoryEdgeTypes, type FlowEdgeType } from './FlowEdge';
 import { SubGraphBreadcrumbs } from './SubGraphBreadcrumbs';
 import { DeadlockInspectorPopover } from '../panels/DeadlockInspectorPopover';
 import { QuickConnectMenu, type QuickConnectContext } from './QuickConnectMenu';
+import {
+  CanvasAddNodeMenu,
+  type CanvasAddNodeContext,
+  type CanvasQuickNodeKind,
+} from './CanvasAddNodeMenu';
 
 function inferConnectionItem(
   conn: Connection,
@@ -186,12 +192,15 @@ function FactoryCanvasInner() {
   const updateActiveScope = useFactoryStore((s) => s.updateActiveScope);
   const moveNodesInActiveScope = useFactoryStore((s) => s.moveNodesInActiveScope);
   const deleteNodes = useFactoryStore((s) => s.deleteNodes);
+  const addNode = useFactoryStore((s) => s.addNode);
+  const addMachineByRecipe = useFactoryStore((s) => s.addMachineByRecipe);
   const addEdge = useFactoryStore((s) => s.addEdge);
   const wrapNodesInSubGraph = useFactoryStore((s) => s.wrapNodesInSubGraph);
 
   const [interactionMode, setInteractionMode] = useState<'pan' | 'box'>('pan');
   const [measuredDims, setMeasuredDims] = useState<Record<string, { width: number; height: number }>>({});
   const [quickConnect, setQuickConnect] = useState<QuickConnectContext | null>(null);
+  const [addNodeMenu, setAddNodeMenu] = useState<CanvasAddNodeContext | null>(null);
   const dragStartGraphRef = useRef<FactoryGraph | null>(null);
   const connectStartRef = useRef<{
     nodeId: string;
@@ -386,6 +395,7 @@ function FactoryCanvasInner() {
         handleType: params.handleType,
       };
       setQuickConnect(null);
+      setAddNodeMenu(null);
     },
     []
   );
@@ -614,6 +624,134 @@ function FactoryCanvasInner() {
     setSelectedNodeIds([]);
   }, [selectedNodeIds, wrapNodesInSubGraph, setSelectedNodeIds]);
 
+  const onPaneContextMenu = useCallback(
+    (event: MouseEvent | React.MouseEvent) => {
+      event.preventDefault();
+      if (!profile) return;
+      setQuickConnect(null);
+
+      const flowPos = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+      const rect = containerRef.current?.getBoundingClientRect();
+      const relX = rect ? event.clientX - rect.left : event.clientX;
+      const relY = rect ? event.clientY - rect.top : event.clientY;
+      const maxX = rect ? Math.max(12, rect.width - 365) : relX;
+      const maxY = rect ? Math.max(12, rect.height - 470) : relY;
+
+      setAddNodeMenu({
+        flowPosition: flowPos,
+        screenPosition: {
+          x: Math.max(12, Math.min(relX, maxX)),
+          y: Math.max(12, Math.min(relY, maxY)),
+        },
+      });
+    },
+    [profile, screenToFlowPosition]
+  );
+
+  const handleAddNodeRecipe = useCallback(
+    (recipe: ProfileRecipe) => {
+      if (!addNodeMenu) return;
+      addMachineByRecipe(recipe.id, {
+        x: Math.round(addNodeMenu.flowPosition.x - 125),
+        y: Math.round(addNodeMenu.flowPosition.y - 60),
+      });
+      setAddNodeMenu(null);
+    },
+    [addNodeMenu, addMachineByRecipe]
+  );
+
+  const handleAddNodeRawSource = useCallback(
+    (item: ProfileItem) => {
+      if (!addNodeMenu) return;
+      addNode({
+        id: genId('source'),
+        kind: 'source',
+        position: {
+          x: Math.round(addNodeMenu.flowPosition.x - 90),
+          y: Math.round(addNodeMenu.flowPosition.y - 30),
+        },
+        itemId: item.id,
+        ratePerMin: item.form === 'solid' ? 120 : 300,
+      });
+      setAddNodeMenu(null);
+    },
+    [addNodeMenu, addNode]
+  );
+
+  const handleAddQuickNodeAtCursor = useCallback(
+    (kind: CanvasQuickNodeKind) => {
+      if (!addNodeMenu || !profile) return;
+      const pos = {
+        x: Math.round(addNodeMenu.flowPosition.x - 85),
+        y: Math.round(addNodeMenu.flowPosition.y - 35),
+      };
+
+      if (kind === 'sink_storage' || kind === 'sink_awesome') {
+        addNode({
+          id: genId('sink'),
+          kind: 'sink',
+          position: pos,
+          sinkMode: kind === 'sink_awesome' ? 'awesome' : 'storage',
+          label: kind === 'sink_awesome' ? 'AWESOME Sink' : 'Target / Storage',
+        });
+      } else if (kind === 'splitter') {
+        addNode({ id: genId('splitter'), kind: 'splitter', position: pos });
+      } else if (kind === 'priority_splitter') {
+        addNode({
+          id: genId('psplitter'),
+          kind: 'priority_splitter',
+          position: pos,
+          label: 'Priority Splitter',
+        });
+      } else if (kind === 'rate_splitter') {
+        if (!profileSupportsRateSplitter(profile)) return;
+        const rsMach = Object.values(profile.machines).find(
+          (m) => m.logisticsRole === 'rate_splitter'
+        );
+        if (!rsMach) return;
+        addNode({
+          id: genId('rsplitter'),
+          kind: 'rate_splitter',
+          position: pos,
+          machineId: rsMach.id,
+          label: rsMach.name,
+          outputLimits: [null, null, null],
+        });
+      } else if (kind === 'merger') {
+        addNode({ id: genId('merger'), kind: 'merger', position: pos });
+      } else if (kind === 'priority_merger') {
+        addNode({
+          id: genId('pmerger'),
+          kind: 'priority_merger',
+          position: pos,
+          label: 'Priority Merger',
+        });
+      } else if (kind === 'note') {
+        addNode({
+          id: genId('note'),
+          kind: 'note',
+          position: pos,
+          title: 'Factory Note',
+          text: 'Add notes or ratios here…',
+          color: 'amber',
+        });
+      } else if (kind === 'subgraph') {
+        addNode({
+          id: genId('outpost'),
+          kind: 'subgraph',
+          position: pos,
+          label: 'New Outpost',
+          nodes: [],
+          edges: [],
+          inputPorts: [],
+          outputPorts: [],
+        });
+      }
+      setAddNodeMenu(null);
+    },
+    [addNodeMenu, profile, addNode]
+  );
+
   return (
     <div ref={containerRef} className="relative flex-1 h-full w-full overflow-hidden">
       <SubGraphBreadcrumbs
@@ -670,6 +808,19 @@ function FactoryCanvasInner() {
         />
       )}
 
+      {addNodeMenu && profile && (
+        <CanvasAddNodeMenu
+          context={addNodeMenu}
+          profile={profile}
+          maxUnlockedTier={maxUnlockedTier}
+          allowAlternates={allowAlternates}
+          onSelectRecipe={handleAddNodeRecipe}
+          onSelectRawSource={handleAddNodeRawSource}
+          onSelectQuickNode={handleAddQuickNodeAtCursor}
+          onClose={() => setAddNodeMenu(null)}
+        />
+      )}
+
       <ReactFlow
         nodes={rfNodes}
         edges={rfEdges}
@@ -687,19 +838,23 @@ function FactoryCanvasInner() {
         selectionMode={SelectionMode.Partial}
         onNodeClick={(e, node) => {
           setQuickConnect(null);
+          setAddNodeMenu(null);
           if (!e.shiftKey) {
             selectNode(node.id);
           }
         }}
         onEdgeClick={(_e, edge) => {
           setQuickConnect(null);
+          setAddNodeMenu(null);
           selectEdge(edge.id);
         }}
         onPaneClick={() => {
           setQuickConnect(null);
+          setAddNodeMenu(null);
           setSelectedNodeIds([]);
           selectEdge(null);
         }}
+        onPaneContextMenu={onPaneContextMenu}
         onlyRenderVisibleElements
         fitView
         minZoom={0.15}
