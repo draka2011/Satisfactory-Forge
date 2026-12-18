@@ -4,6 +4,8 @@ import {
   Download,
   LayoutGrid,
   Moon,
+  PanelLeft,
+  PanelRight,
   Redo2,
   Sparkles,
   Sun,
@@ -46,6 +48,10 @@ export function TopBar() {
   const autoLayoutActiveScope = useFactoryStore((s) => s.autoLayoutActiveScope);
   const colorMode = useFactoryStore((s) => s.colorMode);
   const toggleColorMode = useFactoryStore((s) => s.toggleColorMode);
+  const leftPaneOpen = useFactoryStore((s) => s.leftPaneOpen);
+  const toggleLeftPane = useFactoryStore((s) => s.toggleLeftPane);
+  const rightPaneOpen = useFactoryStore((s) => s.rightPaneOpen);
+  const toggleRightPane = useFactoryStore((s) => s.toggleRightPane);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -85,6 +91,21 @@ export function TopBar() {
     >
       {/* Left: Brand & Profile Switcher */}
       <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={toggleLeftPane}
+          className="p-1.5 rounded-md border transition cursor-pointer shrink-0"
+          style={{
+            backgroundColor: leftPaneOpen ? 'var(--theme-surface-alt)' : 'transparent',
+            borderColor: leftPaneOpen ? 'var(--theme-border)' : 'transparent',
+            color: leftPaneOpen ? 'var(--theme-primary)' : 'var(--theme-text-muted)',
+          }}
+          title={leftPaneOpen ? 'Collapse Left Catalog Pane ([)' : 'Expand Left Catalog Pane ([)'}
+          aria-label="Toggle Left Catalog Pane"
+        >
+          <PanelLeft className="w-4 h-4" />
+        </button>
+
         <div className="flex items-center gap-2 shrink-0">
           <div
             className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-white text-sm shadow"
@@ -288,6 +309,21 @@ export function TopBar() {
           title="Clear Canvas"
         >
           <Trash2 className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleRightPane}
+          className="p-1.5 rounded-md border transition cursor-pointer shrink-0"
+          style={{
+            backgroundColor: rightPaneOpen ? 'var(--theme-surface-alt)' : 'transparent',
+            borderColor: rightPaneOpen ? 'var(--theme-border)' : 'transparent',
+            color: rightPaneOpen ? 'var(--theme-primary)' : 'var(--theme-text-muted)',
+          }}
+          title={rightPaneOpen ? 'Collapse Right Inspector Pane (])' : 'Expand Right Inspector Pane (])'}
+          aria-label="Toggle Right Inspector Pane"
+        >
+          <PanelRight className="w-4 h-4" />
         </button>
       </div>
     </header>

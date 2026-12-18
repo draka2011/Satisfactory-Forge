@@ -6,6 +6,7 @@ import {
   GitFork,
   GitMerge,
   Layers,
+  PanelLeftClose,
   Plus,
   Search,
   StickyNote,
@@ -23,6 +24,8 @@ import { snapRational } from '../../solver/rational';
 
 export function PaletteSidebar() {
   const profile = useFactoryStore((s) => s.profile);
+  const leftPaneOpen = useFactoryStore((s) => s.leftPaneOpen);
+  const toggleLeftPane = useFactoryStore((s) => s.toggleLeftPane);
   const searchQuery = useFactoryStore((s) => s.searchQuery);
   const maxUnlockedTier = useFactoryStore((s) => s.maxUnlockedTier);
   const allowAlternates = useFactoryStore((s) => s.allowAlternates);
@@ -105,6 +108,8 @@ export function PaletteSidebar() {
   useEffect(() => {
     setVisibleLimit(120);
   }, [profile?.id, searchQuery, maxUnlockedTier, allowAlternates]);
+
+  if (!leftPaneOpen) return null;
 
   if (!profile) {
     return (
@@ -200,8 +205,19 @@ export function PaletteSidebar() {
     >
       {/* Quick-Add Logistics & Outpost Primitives */}
       <div className="p-3 border-b border-[var(--theme-border)]">
-        <div className="text-[10px] uppercase tracking-wider font-bold text-[var(--theme-text-muted)] mb-2">
-          Add Logistics & Outpost
+        <div className="flex items-center justify-between mb-2">
+          <div className="text-[10px] uppercase tracking-wider font-bold text-[var(--theme-text-muted)]">
+            Add Logistics & Outpost
+          </div>
+          <button
+            type="button"
+            onClick={toggleLeftPane}
+            className="p-1 -mr-1 rounded hover:bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] cursor-pointer"
+            title="Collapse Left Pane ([)"
+            aria-label="Collapse Left Pane"
+          >
+            <PanelLeftClose className="w-3.5 h-3.5" />
+          </button>
         </div>
         <div className="grid grid-cols-4 gap-1">
           <button

@@ -7,6 +7,7 @@ import {
   Flame,
   Layers,
   Package,
+  PanelRightClose,
   Scale,
   ShieldAlert,
   Sliders,
@@ -47,6 +48,8 @@ type SummaryTab = 'power' | 'io' | 'machines' | 'bom';
 
 export function LedgerDrawer() {
   const profile = useFactoryStore((s) => s.profile);
+  const rightPaneOpen = useFactoryStore((s) => s.rightPaneOpen);
+  const toggleRightPane = useFactoryStore((s) => s.toggleRightPane);
   const graph = useFactoryStore((s) => s.graph);
   const activePath = useFactoryStore((s) => s.activeSubGraphPath);
   const selectedNodeIds = useFactoryStore((s) => s.selectedNodeIds);
@@ -127,7 +130,7 @@ export function LedgerDrawer() {
     return list;
   }, [solverResult]);
 
-  if (!profile) return null;
+  if (!profile || !rightPaneOpen) return null;
 
   const power = solverResult?.power;
   const hasVariablePower =
@@ -143,6 +146,25 @@ export function LedgerDrawer() {
         color: 'var(--theme-text)',
       }}
     >
+      {/* Pane Header with Collapse Control */}
+      <div
+        className="px-3 py-2 border-b flex items-center justify-between shrink-0"
+        style={{ borderColor: 'var(--theme-border)' }}
+      >
+        <button
+          type="button"
+          onClick={toggleRightPane}
+          className="p-1 -ml-1 rounded hover:bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] cursor-pointer"
+          title="Collapse Right Pane (])"
+          aria-label="Collapse Right Pane"
+        >
+          <PanelRightClose className="w-3.5 h-3.5" />
+        </button>
+        <span className="text-[10px] uppercase tracking-wider font-bold text-[var(--theme-text-muted)]">
+          Inspector & Factory Ledger
+        </span>
+      </div>
+
       {/* Multi-Selection Batch Actions */}
       {selectedNodeIds.length >= 2 && (
         <section

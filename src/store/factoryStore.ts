@@ -19,9 +19,34 @@ import { autoLayoutGraph } from '../utils/layout';
 const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
 const COLOR_MODE_KEY = 'sf_forge_color_mode';
+const PANES_STATE_KEY = 'sf_forge_panes_v1';
 const profileCache = new Map<ModProfileId, ModProfile>();
 
 export type ColorMode = 'dark' | 'light';
+
+function loadPaneState(): { left: boolean; right: boolean } {
+  try {
+    if (typeof localStorage === 'undefined') return { left: true, right: true };
+    const raw = localStorage.getItem(PANES_STATE_KEY);
+    if (!raw) return { left: true, right: true };
+    const parsed = JSON.parse(raw) as Partial<{ left: boolean; right: boolean }>;
+    return {
+      left: parsed.left !== false,
+      right: parsed.right !== false,
+    };
+  } catch {
+    return { left: true, right: true };
+  }
+}
+
+function savePaneState(left: boolean, right: boolean) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(PANES_STATE_KEY, JSON.stringify({ left, right }));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function loadColorMode(): ColorMode {
   try {
@@ -490,6 +515,8 @@ interface FactoryStoreState {
   profileLoading: boolean;
   profileError: string | null;
   colorMode: ColorMode;
+  leftPaneOpen: boolean;
+  rightPaneOpen: boolean;
 
   factoryName: string;
   graph: FactoryGraph;
@@ -515,6 +542,10 @@ interface FactoryStoreState {
   loadProfile: (id: ModProfileId, resetGraph?: boolean) => Promise<void>;
   setColorMode: (mode: ColorMode) => void;
   toggleColorMode: () => void;
+  setLeftPaneOpen: (open: boolean) => void;
+  toggleLeftPane: () => void;
+  setRightPaneOpen: (open: boolean) => void;
+  toggleRightPane: () => void;
   setFactoryName: (name: string) => void;
   setSelectedBeltTierId: (tierId: string) => void;
   setSelectedPipeTierId: (tierId: string) => void;
@@ -681,12 +712,16 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     }, 35);
   };
 
+  const initialPanes = loadPaneState();
+
   return {
     profileId: 'vanilla',
     profile: null,
     profileLoading: false,
     profileError: null,
     colorMode: loadColorMode(),
+    leftPaneOpen: initialPanes.left,
+    rightPaneOpen: initialPanes.right,
 
     factoryName: 'Untitled Factory',
     graph: { nodes: [], edges: [] },
@@ -753,6 +788,26 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     toggleColorMode: () => {
       const next: ColorMode = get().colorMode === 'dark' ? 'light' : 'dark';
       get().setColorMode(next);
+    },
+
+    setLeftPaneOpen: (open) => {
+      savePaneState(open, get().rightPaneOpen);
+      set({ leftPaneOpen: open });
+    },
+
+    toggleLeftPane: () => {
+      const next = !get().leftPaneOpen;
+      get().setLeftPaneOpen(next);
+    },
+
+    setRightPaneOpen: (open) => {
+      savePaneState(get().leftPaneOpen, open);
+      set({ rightPaneOpen: open });
+    },
+
+    toggleRightPane: () => {
+      const next = !get().rightPaneOpen;
+      get().setRightPaneOpen(next);
     },
 
     setFactoryName: (name) => set({ factoryName: name }),
