@@ -3,16 +3,16 @@
   "name": "FantisFactory",
   "version": "1.2.0-FF",
   "theme": {
-    "primary": "#b45309",
-    "surface": "#f4ecd8",
-    "accent": "#6d28d9",
-    "bg": "#e9dec3",
-    "surfaceAlt": "#ede2c6",
-    "border": "#c4ad83",
-    "text": "#291e12",
-    "textMuted": "#6b573e",
-    "isLight": true,
-    "fontDisplay": "'Georgia', 'Times New Roman', serif"
+    "primary": "#d97706",
+    "surface": "#161b24",
+    "accent": "#8b5cf6",
+    "bg": "#0e1219",
+    "surfaceAlt": "#1e2532",
+    "border": "#2d3748",
+    "text": "#f1f5f9",
+    "textMuted": "#94a3b8",
+    "isLight": false,
+    "fontDisplay": "'Inter', system-ui, sans-serif"
   },
   "logistics": {
     "belts": [

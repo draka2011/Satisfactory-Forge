@@ -3,8 +3,10 @@ import {
   AlertOctagon,
   Download,
   LayoutGrid,
+  Moon,
   Redo2,
   Sparkles,
+  Sun,
   Trash2,
   Undo2,
   Upload,
@@ -42,6 +44,8 @@ export function TopBar() {
   const clearCanvas = useFactoryStore((s) => s.clearCanvas);
   const loadDeadlockDemo = useFactoryStore((s) => s.loadDeadlockDemo);
   const autoLayoutActiveScope = useFactoryStore((s) => s.autoLayoutActiveScope);
+  const colorMode = useFactoryStore((s) => s.colorMode);
+  const toggleColorMode = useFactoryStore((s) => s.toggleColorMode);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -253,6 +257,29 @@ export function TopBar() {
           onChange={handleLoadFile}
           className="hidden"
         />
+
+        <button
+          type="button"
+          onClick={toggleColorMode}
+          className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+          style={{
+            backgroundColor: 'var(--theme-surface-alt)',
+            borderColor: 'var(--theme-border)',
+          }}
+          title={colorMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        >
+          {colorMode === 'dark' ? (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden xl:inline">Light</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-3.5 h-3.5 text-indigo-500" />
+              <span className="hidden xl:inline">Dark</span>
+            </>
+          )}
+        </button>
 
         <button
           type="button"

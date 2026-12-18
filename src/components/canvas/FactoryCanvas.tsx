@@ -165,6 +165,7 @@ function FactoryCanvasInner() {
   const { screenToFlowPosition } = useReactFlow();
 
   const profile = useFactoryStore((s) => s.profile);
+  const colorMode = useFactoryStore((s) => s.colorMode);
   const graph = useFactoryStore((s) => s.graph);
   const activePath = useFactoryStore((s) => s.activeSubGraphPath);
   const solverResult = useFactoryStore((s) => s.solverResult);
@@ -705,8 +706,8 @@ function FactoryCanvasInner() {
           pannable
           zoomable
           nodeStrokeWidth={2}
-          bgColor={profile?.theme.surface ?? '#161b24'}
-          maskColor={profile?.theme.isLight ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.35)'}
+          bgColor={colorMode === 'light' ? '#ffffff' : '#161b24'}
+          maskColor={colorMode === 'light' ? 'rgba(15,23,42,0.12)' : 'rgba(0,0,0,0.35)'}
           nodeColor={(n) => {
             const d = n.data as FactoryFlowNode['data'] | undefined;
             const st = d?.solved?.status;

@@ -18,7 +18,29 @@ import { autoLayoutGraph } from '../utils/layout';
 
 const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
+const COLOR_MODE_KEY = 'sf_forge_color_mode';
 const profileCache = new Map<ModProfileId, ModProfile>();
+
+export type ColorMode = 'dark' | 'light';
+
+function loadColorMode(): ColorMode {
+  try {
+    if (typeof localStorage === 'undefined') return 'dark';
+    const v = localStorage.getItem(COLOR_MODE_KEY);
+    return v === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+function saveColorMode(mode: ColorMode) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(COLOR_MODE_KEY, mode);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function saveAutosave(doc: SavedFactoryDocument) {
   try {
@@ -63,21 +85,37 @@ export async function fetchModProfile(id: ModProfileId): Promise<ModProfile> {
   return data;
 }
 
-export function applyProfileTheme(profile: ModProfile) {
+const DARK_PALETTE = {
+  bg: '#0e1219',
+  surface: '#161b24',
+  surfaceAlt: '#1e2532',
+  border: '#2d3748',
+  text: '#f1f5f9',
+  textMuted: '#94a3b8',
+};
+
+const LIGHT_PALETTE = {
+  bg: '#eef2f6',
+  surface: '#ffffff',
+  surfaceAlt: '#f8fafc',
+  border: '#cbd5e1',
+  text: '#0f172a',
+  textMuted: '#475569',
+};
+
+export function applyProfileTheme(profile: ModProfile | null, colorMode: ColorMode) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const t = profile.theme;
-  root.style.setProperty('--theme-primary', t.primary);
-  root.style.setProperty('--theme-surface', t.surface);
-  root.style.setProperty('--theme-accent', t.accent);
-  root.style.setProperty('--theme-bg', t.bg ?? '#0e1219');
-  root.style.setProperty('--theme-surface-alt', t.surfaceAlt ?? t.surface);
-  root.style.setProperty('--theme-border', t.border ?? '#2d3748');
-  root.style.setProperty('--theme-text', t.text ?? '#f1f5f9');
-  root.style.setProperty('--theme-text-muted', t.textMuted ?? '#94a3b8');
-  if (t.fontDisplay) {
-    root.style.setProperty('--theme-font-display', t.fontDisplay);
-  }
+  const pal = colorMode === 'light' ? LIGHT_PALETTE : DARK_PALETTE;
+  root.style.setProperty('--theme-primary', profile?.theme.primary ?? '#f97316');
+  root.style.setProperty('--theme-accent', profile?.theme.accent ?? '#38bdf8');
+  root.style.setProperty('--theme-bg', pal.bg);
+  root.style.setProperty('--theme-surface', pal.surface);
+  root.style.setProperty('--theme-surface-alt', pal.surfaceAlt);
+  root.style.setProperty('--theme-border', pal.border);
+  root.style.setProperty('--theme-text', pal.text);
+  root.style.setProperty('--theme-text-muted', pal.textMuted);
+  root.style.setProperty('--theme-font-display', "'Inter', system-ui, sans-serif");
 }
 
 export function getScopeAtPath(graph: FactoryGraph, path: string[]): FactoryGraph {
@@ -451,6 +489,7 @@ interface FactoryStoreState {
   profile: ModProfile | null;
   profileLoading: boolean;
   profileError: string | null;
+  colorMode: ColorMode;
 
   factoryName: string;
   graph: FactoryGraph;
@@ -474,6 +513,8 @@ interface FactoryStoreState {
 
   // Actions
   loadProfile: (id: ModProfileId, resetGraph?: boolean) => Promise<void>;
+  setColorMode: (mode: ColorMode) => void;
+  toggleColorMode: () => void;
   setFactoryName: (name: string) => void;
   setSelectedBeltTierId: (tierId: string) => void;
   setSelectedPipeTierId: (tierId: string) => void;
@@ -645,6 +686,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     profile: null,
     profileLoading: false,
     profileError: null,
+    colorMode: loadColorMode(),
 
     factoryName: 'Untitled Factory',
     graph: { nodes: [], edges: [] },
@@ -670,7 +712,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       set({ profileLoading: true, profileError: null });
       try {
         const profile = await fetchModProfile(id);
-        applyProfileTheme(profile);
+        applyProfileTheme(profile, get().colorMode);
         const defaultBelt =
           profile.logistics.belts[profile.logistics.belts.length - 1]?.id ?? 'belt_mk5';
         const defaultPipe =
@@ -700,6 +742,17 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           profileError: err instanceof Error ? err.message : String(err),
         });
       }
+    },
+
+    setColorMode: (mode) => {
+      saveColorMode(mode);
+      set({ colorMode: mode });
+      applyProfileTheme(get().profile, mode);
+    },
+
+    toggleColorMode: () => {
+      const next: ColorMode = get().colorMode === 'dark' ? 'light' : 'dark';
+      get().setColorMode(next);
     },
 
     setFactoryName: (name) => set({ factoryName: name }),
