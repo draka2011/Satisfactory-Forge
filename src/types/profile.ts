@@ -1,3 +1,5 @@
+import type { GameRulesSettings } from './gameRules';
+
 export type ModProfileId = 'vanilla' | 'sf_plus' | 'pep' | 'fantisfactory';
 
 export type ItemForm = 'solid' | 'fluid' | 'gas';
@@ -111,6 +113,8 @@ export interface ModProfile {
     belts: LogisticsTier[];
     pipes: LogisticsTier[];
   };
+  /** Present when Satisfactory 1.2 Game Modes / Creative rules have been applied to this profile. */
+  appliedGameRules?: GameRulesSettings;
 }
 
 /** True only when the active ModProfile catalog defines a rate_splitter building (e.g. SF+). */

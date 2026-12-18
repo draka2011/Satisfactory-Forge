@@ -1246,14 +1246,20 @@ export async function solveFactoryGraph(
       const sinkMachine =
         explicitMachine ??
         (isAwesome
-          ? Object.values(profile.machines).find(
-              (m) => m.category === 'logistics' && m.powerMW > 0
-            )
+          ? (Object.values(profile.machines).find(
+              (m) => m.category === 'logistics' && m.logisticsRole === 'sink_awesome'
+            ) ??
+              Object.values(profile.machines).find(
+                (m) => m.category === 'logistics' && m.powerMW > 0
+              ))
           : undefined);
+      const fallbackAwesomeMW = profile.appliedGameRules?.noPower
+        ? 0
+        : 30 * (profile.appliedGameRules?.powerCostMultiplier ?? 1);
       const sinkMW = explicitMachine
         ? explicitMachine.powerMW
         : isAwesome
-          ? (sinkMachine?.powerMW ?? 30)
+          ? (sinkMachine ? sinkMachine.powerMW : fallbackAwesomeMW)
           : 0;
       const totalIn = Object.values(inputRates).reduce((a, b) => a + b, 0);
       const active = totalIn > EPS;

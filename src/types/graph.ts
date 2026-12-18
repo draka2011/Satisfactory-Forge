@@ -1,3 +1,4 @@
+import type { GameRulesSettings } from './gameRules';
 import type { ModProfileId } from './profile';
 
 export type FactoryNodeKind =
@@ -166,5 +167,6 @@ export interface SavedFactoryDocument {
   selectedPipeTierId?: string;
   maxUnlockedTier?: number;
   allowAlternates?: boolean;
+  gameRules?: GameRulesSettings;
   graph: FactoryGraph;
 }

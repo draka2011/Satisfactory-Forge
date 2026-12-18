@@ -3,13 +3,16 @@ import {
   AlertOctagon,
   CornerDownRight,
   Download,
+  Flame,
   Grid3x3,
   LayoutGrid,
   Moon,
   MoreHorizontal,
+  Package,
   PanelLeft,
   PanelRight,
   Redo2,
+  RotateCcw,
   Route,
   Settings,
   Smartphone,
@@ -20,10 +23,21 @@ import {
   Undo2,
   Upload,
   Workflow,
+  Zap,
 } from 'lucide-react';
 import type { ModProfileId } from '../types/profile';
 import type { SavedFactoryDocument } from '../types/graph';
+import {
+  PARTS_COST_PRESETS,
+  POWER_COST_PRESETS,
+  SPACE_PARTS_COST_PRESETS,
+} from '../types/gameRules';
 import { useFactoryStore, type ConnectionStyle } from '../store/factoryStore';
+import {
+  formatActiveGameRulesBadge,
+  isDefaultGameRules,
+  VANILLA_SPACE_ELEVATOR_PHASES,
+} from '../utils/gameRules';
 import { isSfmdDocument } from '../utils/sfmdImporter';
 import { usePwaInstall } from '../utils/pwa';
 
@@ -79,6 +93,9 @@ export function TopBar() {
   const toggleRightPane = useFactoryStore((s) => s.toggleRightPane);
   const canvasSettings = useFactoryStore((s) => s.canvasSettings);
   const updateCanvasSettings = useFactoryStore((s) => s.updateCanvasSettings);
+  const gameRules = useFactoryStore((s) => s.gameRules);
+  const updateGameRules = useFactoryStore((s) => s.updateGameRules);
+  const resetGameRules = useFactoryStore((s) => s.resetGameRules);
   const activeView = useFactoryStore((s) => s.activeView);
   const setActiveView = useFactoryStore((s) => s.setActiveView);
 
@@ -86,8 +103,13 @@ export function TopBar() {
   const settingsRef = useRef<HTMLDivElement | null>(null);
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<'rules' | 'canvas'>('rules');
+  const [showElevatorPhases, setShowElevatorPhases] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { canInstall, promptInstall } = usePwaInstall();
+
+  const rulesBadge = formatActiveGameRulesBadge(gameRules);
+  const hasCustomRules = !isDefaultGameRules(gameRules);
 
   useEffect(() => {
     if (!settingsOpen && !mobileMenuOpen) return;
@@ -150,6 +172,228 @@ export function TopBar() {
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
+
+  const renderGameRulesControls = () => (
+    <div className="space-y-3">
+      {/* Recipe Parts Cost Multiplier (FG.GameMode.PartsCostMultiplier) */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+            <Package className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
+            Recipe Parts Cost
+          </span>
+          <label className="inline-flex items-center gap-1">
+            <input
+              type="number"
+              min={0.1}
+              max={10}
+              step={0.25}
+              value={gameRules.partsCostMultiplier}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                if (Number.isFinite(v) && v >= 0.1) updateGameRules({ partsCostMultiplier: v });
+              }}
+              className="w-16 rounded border px-1.5 py-0.5 text-right font-mono text-[11px] font-bold outline-none"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-text)',
+              }}
+            />
+            <span className="text-[11px] font-mono text-[var(--theme-text-muted)]">×</span>
+          </label>
+        </div>
+        <div className="grid grid-cols-4 gap-1">
+          {PARTS_COST_PRESETS.map((m) => {
+            const active = Math.abs(gameRules.partsCostMultiplier - m) < 1e-4;
+            return (
+              <button
+                key={m}
+                type="button"
+                onClick={() => updateGameRules({ partsCostMultiplier: m })}
+                className={`rounded-md border py-1 text-[11px] font-mono font-semibold cursor-pointer ${
+                  active ? 'text-white' : 'hover:border-[var(--theme-primary)]'
+                }`}
+                style={{
+                  backgroundColor: active ? 'var(--theme-primary)' : 'var(--theme-surface-alt)',
+                  borderColor: active ? 'var(--theme-primary)' : 'var(--theme-border)',
+                }}
+              >
+                {m}×
+              </button>
+            );
+          })}
+        </div>
+        <div className="text-[10px] text-[var(--theme-text-muted)] leading-snug">
+          Scales recipe inputs with Satisfactory 1.2 integer rounding (1 mL for fluids).
+        </div>
+      </div>
+
+      {/* Power Consumption Multiplier (FG.GameMode.EnergyCostMultiplier) */}
+      <div
+        className={`space-y-1.5 pt-2 border-t border-[var(--theme-border)] ${
+          gameRules.noPower ? 'opacity-50' : ''
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+            <Zap className="w-3.5 h-3.5 text-amber-400" />
+            Power Consumption
+          </span>
+          <label className="inline-flex items-center gap-1">
+            <input
+              type="number"
+              min={0.05}
+              max={20}
+              step={0.25}
+              disabled={gameRules.noPower}
+              value={gameRules.powerCostMultiplier}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                if (Number.isFinite(v) && v >= 0.05) updateGameRules({ powerCostMultiplier: v });
+              }}
+              className="w-16 rounded border px-1.5 py-0.5 text-right font-mono text-[11px] font-bold outline-none disabled:opacity-50"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-text)',
+              }}
+            />
+            <span className="text-[11px] font-mono text-[var(--theme-text-muted)]">×</span>
+          </label>
+        </div>
+        <div className="grid grid-cols-6 gap-1">
+          {POWER_COST_PRESETS.map((m) => {
+            const active = !gameRules.noPower && Math.abs(gameRules.powerCostMultiplier - m) < 1e-4;
+            return (
+              <button
+                key={m}
+                type="button"
+                disabled={gameRules.noPower}
+                onClick={() => updateGameRules({ powerCostMultiplier: m })}
+                className={`rounded-md border py-1 text-[10px] font-mono font-semibold cursor-pointer disabled:cursor-not-allowed ${
+                  active ? 'text-white' : 'hover:border-[var(--theme-primary)]'
+                }`}
+                style={{
+                  backgroundColor: active ? 'var(--theme-primary)' : 'var(--theme-surface-alt)',
+                  borderColor: active ? 'var(--theme-primary)' : 'var(--theme-border)',
+                }}
+              >
+                {m}×
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Space Elevator Deliverables Cost Multiplier (FG.GameMode.SpacePartsCostMultiplier) */}
+      <div className="space-y-1.5 pt-2 border-t border-[var(--theme-border)]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+            <Flame className="w-3.5 h-3.5 text-sky-400" />
+            Space Elevator Cost
+          </span>
+          <select
+            value={gameRules.spacePartsCostMultiplier}
+            onChange={(e) => updateGameRules({ spacePartsCostMultiplier: Number(e.target.value) })}
+            className="rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold outline-none cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-surface-alt)',
+              borderColor: 'var(--theme-border)',
+              color: 'var(--theme-text)',
+            }}
+          >
+            {SPACE_PARTS_COST_PRESETS.map((m) => (
+              <option key={m} value={m}>
+                {m}×
+              </option>
+            ))}
+          </select>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowElevatorPhases((v) => !v)}
+          className="text-[10px] underline text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] cursor-pointer"
+        >
+          {showElevatorPhases ? 'Hide' : 'Preview'} scaled Phase 1–5 quotas
+        </button>
+        {showElevatorPhases && (
+          <div
+            className="rounded-lg border p-2 space-y-1.5 max-h-36 overflow-y-auto text-[10px]"
+            style={{
+              backgroundColor: 'var(--theme-bg)',
+              borderColor: 'var(--theme-border)',
+            }}
+          >
+            {VANILLA_SPACE_ELEVATOR_PHASES.map((ph) => (
+              <div key={ph.phase}>
+                <div className="font-bold text-[var(--theme-primary)]">{ph.label}</div>
+                {ph.parts.map((pt) => (
+                  <div key={pt.name} className="flex justify-between text-[var(--theme-text-muted)]">
+                    <span>{pt.name}</span>
+                    <span className="font-mono font-semibold text-[var(--theme-text)]">
+                      {Math.max(1, Math.round(pt.amount * gameRules.spacePartsCostMultiplier)).toLocaleString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Creative Mode Rules (FG.GameRules.*) */}
+      <div className="space-y-1.5 pt-2 border-t border-[var(--theme-border)]">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+          Creative Rules
+        </div>
+        <div className="grid grid-cols-1 gap-1.5 text-[11px]">
+          <label className="flex items-center justify-between cursor-pointer select-none">
+            <span>No Power (0 MW consumption)</span>
+            <input
+              type="checkbox"
+              checked={gameRules.noPower}
+              onChange={(e) => updateGameRules({ noPower: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+          <label className="flex items-center justify-between cursor-pointer select-none">
+            <span>No Fuel Cost (free generator power)</span>
+            <input
+              type="checkbox"
+              checked={gameRules.noFuelCost}
+              onChange={(e) => updateGameRules({ noFuelCost: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+          <label className="flex items-center justify-between cursor-pointer select-none">
+            <span>No Build Cost (0 BOM materials)</span>
+            <input
+              type="checkbox"
+              checked={gameRules.noBuildCost}
+              onChange={(e) => updateGameRules({ noBuildCost: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+        </div>
+      </div>
+
+      {hasCustomRules && (
+        <button
+          type="button"
+          onClick={resetGameRules}
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+          style={{
+            backgroundColor: 'var(--theme-surface-alt)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          <RotateCcw className="w-3 h-3" />
+          <span>Reset All to Standard (1×)</span>
+        </button>
+      )}
+    </div>
+  );
 
   const renderCanvasSettingsControls = () => (
     <>
@@ -510,83 +754,147 @@ export function TopBar() {
             <Upload className="w-4 h-4" />
           </button>
 
-          {/* Desktop Canvas Settings Popover */}
+          {/* Desktop Settings Popover (1.2 Game Rules + Canvas Settings) */}
           <div ref={settingsRef} className="relative">
             <button
               type="button"
               onClick={() => setSettingsOpen((o) => !o)}
-              className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+              className="relative inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
               style={{
-                backgroundColor: settingsOpen ? 'var(--theme-surface-alt)' : 'transparent',
-                borderColor: settingsOpen ? 'var(--theme-primary)' : 'var(--theme-border)',
-                color: settingsOpen ? 'var(--theme-primary)' : 'var(--theme-text)',
+                backgroundColor: settingsOpen
+                  ? 'var(--theme-surface-alt)'
+                  : hasCustomRules
+                    ? 'rgba(245, 158, 11, 0.14)'
+                    : 'transparent',
+                borderColor: settingsOpen
+                  ? 'var(--theme-primary)'
+                  : hasCustomRules
+                    ? 'rgba(245, 158, 11, 0.55)'
+                    : 'var(--theme-border)',
+                color: settingsOpen
+                  ? 'var(--theme-primary)'
+                  : hasCustomRules
+                    ? '#f59e0b'
+                    : 'var(--theme-text)',
               }}
-              title="Canvas Settings (Grid Size & Connection Style)"
-              aria-label="Canvas Settings"
+              title={
+                rulesBadge
+                  ? `Active 1.2 Game Rules: ${rulesBadge} (click to edit)`
+                  : 'Settings (1.2 Game Rules & Canvas Settings)'
+              }
+              aria-label="Settings"
             >
               <Settings className="w-3.5 h-3.5" />
-              <span className="hidden 2xl:inline">Settings</span>
+              <span className="hidden 2xl:inline">
+                {rulesBadge ? rulesBadge : 'Settings'}
+              </span>
+              {hasCustomRules && (
+                <span className="2xl:hidden w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+              )}
             </button>
 
             {settingsOpen && (
               <div
-                className="absolute right-0 top-full mt-2 z-50 w-76 rounded-xl border shadow-2xl p-3 space-y-3 text-xs"
+                className="absolute right-0 top-full mt-2 z-50 w-80 max-h-[82dvh] overflow-y-auto rounded-xl border shadow-2xl p-3 space-y-3 text-xs"
                 style={{
                   backgroundColor: 'var(--theme-surface)',
                   borderColor: 'var(--theme-border)',
                   color: 'var(--theme-text)',
                 }}
               >
-                <div className="flex items-center justify-between pb-1.5 border-b border-[var(--theme-border)]">
-                  <span className="font-bold font-display text-xs">Canvas Settings</span>
-                  <span className="text-[10px] text-[var(--theme-text-muted)]">Auto-saved</span>
+                <div
+                  className="flex items-center rounded-lg p-0.5 border"
+                  style={{
+                    backgroundColor: 'var(--theme-bg)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSettingsTab('rules')}
+                    className={`flex-1 rounded-md py-1 text-[11px] font-bold transition cursor-pointer ${
+                      settingsTab === 'rules'
+                        ? 'text-white shadow-sm'
+                        : 'text-[var(--theme-text-muted)] hover:opacity-80'
+                    }`}
+                    style={
+                      settingsTab === 'rules'
+                        ? { backgroundColor: 'var(--theme-primary)' }
+                        : undefined
+                    }
+                  >
+                    Game Rules (1.2)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSettingsTab('canvas')}
+                    className={`flex-1 rounded-md py-1 text-[11px] font-bold transition cursor-pointer ${
+                      settingsTab === 'canvas'
+                        ? 'text-white shadow-sm'
+                        : 'text-[var(--theme-text-muted)] hover:opacity-80'
+                    }`}
+                    style={
+                      settingsTab === 'canvas'
+                        ? { backgroundColor: 'var(--theme-primary)' }
+                        : undefined
+                    }
+                  >
+                    Canvas &amp; Grid
+                  </button>
                 </div>
-                {profile && (
-                  <div className="xl:hidden space-y-2 pb-2 border-b border-[var(--theme-border)]">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
-                      Max Belt &amp; Pipe Tiers
-                    </div>
-                    <label className="flex items-center justify-between gap-2">
-                      <span className="text-[var(--theme-text-muted)]">Belt:</span>
-                      <select
-                        value={selectedBeltTierId}
-                        onChange={(e) => setSelectedBeltTierId(e.target.value)}
-                        className="flex-1 rounded-md border px-2 py-1 text-xs font-medium outline-none"
-                        style={{
-                          backgroundColor: 'var(--theme-surface-alt)',
-                          borderColor: 'var(--theme-border)',
-                          color: 'var(--theme-text)',
-                        }}
-                      >
-                        {profile.logistics.belts.map((b) => (
-                          <option key={b.id} value={b.id}>
-                            {b.name} ({b.ratePerMin}/m)
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="flex items-center justify-between gap-2">
-                      <span className="text-[var(--theme-text-muted)]">Pipe:</span>
-                      <select
-                        value={selectedPipeTierId}
-                        onChange={(e) => setSelectedPipeTierId(e.target.value)}
-                        className="flex-1 rounded-md border px-2 py-1 text-xs font-medium outline-none"
-                        style={{
-                          backgroundColor: 'var(--theme-surface-alt)',
-                          borderColor: 'var(--theme-border)',
-                          color: 'var(--theme-text)',
-                        }}
-                      >
-                        {profile.logistics.pipes.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} ({p.ratePerMin} m³/m)
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
+
+                {settingsTab === 'rules' ? (
+                  renderGameRulesControls()
+                ) : (
+                  <>
+                    {profile && (
+                      <div className="xl:hidden space-y-2 pb-2 border-b border-[var(--theme-border)]">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+                          Max Belt &amp; Pipe Tiers
+                        </div>
+                        <label className="flex items-center justify-between gap-2">
+                          <span className="text-[var(--theme-text-muted)]">Belt:</span>
+                          <select
+                            value={selectedBeltTierId}
+                            onChange={(e) => setSelectedBeltTierId(e.target.value)}
+                            className="flex-1 rounded-md border px-2 py-1 text-xs font-medium outline-none"
+                            style={{
+                              backgroundColor: 'var(--theme-surface-alt)',
+                              borderColor: 'var(--theme-border)',
+                              color: 'var(--theme-text)',
+                            }}
+                          >
+                            {profile.logistics.belts.map((b) => (
+                              <option key={b.id} value={b.id}>
+                                {b.name} ({b.ratePerMin}/m)
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="flex items-center justify-between gap-2">
+                          <span className="text-[var(--theme-text-muted)]">Pipe:</span>
+                          <select
+                            value={selectedPipeTierId}
+                            onChange={(e) => setSelectedPipeTierId(e.target.value)}
+                            className="flex-1 rounded-md border px-2 py-1 text-xs font-medium outline-none"
+                            style={{
+                              backgroundColor: 'var(--theme-surface-alt)',
+                              borderColor: 'var(--theme-border)',
+                              color: 'var(--theme-text)',
+                            }}
+                          >
+                            {profile.logistics.pipes.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.ratePerMin} m³/m)
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                    )}
+                    {renderCanvasSettingsControls()}
+                  </>
                 )}
-                {renderCanvasSettingsControls()}
               </div>
             )}
           </div>
@@ -646,16 +954,35 @@ export function TopBar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="p-2 rounded-md border transition cursor-pointer"
+            className="relative p-2 rounded-md border transition cursor-pointer"
             style={{
-              backgroundColor: mobileMenuOpen ? 'var(--theme-surface-alt)' : 'transparent',
-              borderColor: mobileMenuOpen ? 'var(--theme-primary)' : 'var(--theme-border)',
-              color: mobileMenuOpen ? 'var(--theme-primary)' : 'var(--theme-text)',
+              backgroundColor: mobileMenuOpen
+                ? 'var(--theme-surface-alt)'
+                : hasCustomRules
+                  ? 'rgba(245, 158, 11, 0.14)'
+                  : 'transparent',
+              borderColor: mobileMenuOpen
+                ? 'var(--theme-primary)'
+                : hasCustomRules
+                  ? 'rgba(245, 158, 11, 0.55)'
+                  : 'var(--theme-border)',
+              color: mobileMenuOpen
+                ? 'var(--theme-primary)'
+                : hasCustomRules
+                  ? '#f59e0b'
+                  : 'var(--theme-text)',
             }}
-            title="More Tools, Belt Tiers & Settings"
+            title={
+              rulesBadge
+                ? `Active 1.2 Game Rules: ${rulesBadge}`
+                : 'More Tools, 1.2 Game Rules, Belt Tiers & Settings'
+            }
             aria-label="More Tools and Settings"
           >
             <MoreHorizontal className="w-4 h-4" />
+            {hasCustomRules && (
+              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400" />
+            )}
           </button>
 
           {mobileMenuOpen && (
@@ -843,6 +1170,14 @@ export function TopBar() {
                     <Smartphone className="w-3.5 h-3.5" /> Install App (Offline)
                   </button>
                 )}
+              </div>
+
+              {/* Satisfactory 1.2 Game Rules */}
+              <div className="pb-2.5 border-b border-[var(--theme-border)]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-primary)] mb-2">
+                  Game Rules (1.2)
+                </div>
+                {renderGameRulesControls()}
               </div>
 
               {/* Canvas Settings */}

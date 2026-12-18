@@ -23,6 +23,8 @@ import { autoLayoutGraph } from '../utils/layout';
 import { getMaxProfileTier } from '../utils/search';
 import { parseSfmdToFactoryGraph, type SfmdDocument, type SfmdImportResult } from '../utils/sfmdImporter';
 import { DEFAULT_LAYOUT_OPTIONS, type LayoutOptions } from '../layout/types';
+import { DEFAULT_GAME_RULES, type GameRulesSettings } from '../types/gameRules';
+import { applyGameRulesToProfile, sanitizeGameRules } from '../utils/gameRules';
 
 const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
@@ -30,6 +32,7 @@ const COLOR_MODE_KEY = 'sf_forge_color_mode';
 const PANES_STATE_KEY = 'sf_forge_panes_v1';
 const CANVAS_SETTINGS_KEY = 'sf_forge_canvas_settings_v1';
 const LAYOUT_OPTIONS_KEY = 'sf_forge_layout_options_v1';
+const GAME_RULES_KEY = 'sf_forge_game_rules_v1';
 const ACTIVE_PROFILE_COOKIE = 'sf_forge_active_profile';
 const ACTIVE_VIEW_COOKIE = 'sf_forge_active_view';
 const VALID_PROFILE_IDS: readonly ModProfileId[] = [
@@ -146,6 +149,28 @@ function saveLayoutOptions(opts: LayoutOptions) {
     const storage = getBrowserStorage();
     if (!storage) return;
     storage.setItem(LAYOUT_OPTIONS_KEY, JSON.stringify(opts));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadGameRules(): GameRulesSettings {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return { ...DEFAULT_GAME_RULES };
+    const raw = storage.getItem(GAME_RULES_KEY);
+    if (!raw) return { ...DEFAULT_GAME_RULES };
+    return sanitizeGameRules(JSON.parse(raw) as Partial<GameRulesSettings>);
+  } catch {
+    return { ...DEFAULT_GAME_RULES };
+  }
+}
+
+function saveGameRules(rules: GameRulesSettings) {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return;
+    storage.setItem(GAME_RULES_KEY, JSON.stringify(rules));
   } catch {
     // Ignore storage errors
   }
@@ -688,6 +713,7 @@ export function buildDeadlockDemoGraph(profile: ModProfile): FactoryGraph {
 
 interface FactoryStoreState {
   profileId: ModProfileId;
+  baseProfile: ModProfile | null;
   profile: ModProfile | null;
   profileLoading: boolean;
   profileError: string | null;
@@ -697,6 +723,7 @@ interface FactoryStoreState {
   canvasSettings: CanvasSettings;
   activeView: ActiveView;
   layoutOptions: LayoutOptions;
+  gameRules: GameRulesSettings;
 
   factoryName: string;
   graph: FactoryGraph;
@@ -729,6 +756,8 @@ interface FactoryStoreState {
   updateCanvasSettings: (patch: Partial<CanvasSettings>) => void;
   setActiveView: (view: ActiveView) => void;
   updateLayoutOptions: (patch: Partial<LayoutOptions>) => void;
+  updateGameRules: (patch: Partial<GameRulesSettings>) => void;
+  resetGameRules: () => void;
   setFactoryName: (name: string) => void;
   setSelectedBeltTierId: (tierId: string) => void;
   setSelectedPipeTierId: (tierId: string) => void;
@@ -973,6 +1002,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
 
   return {
     profileId: loadSavedProfileId(),
+    baseProfile: null,
     profile: null,
     profileLoading: false,
     profileError: null,
@@ -982,6 +1012,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     canvasSettings: loadCanvasSettings(),
     activeView: loadActiveView(),
     layoutOptions: loadLayoutOptions(),
+    gameRules: loadGameRules(),
 
     factoryName: 'Untitled Factory',
     graph: { nodes: [], edges: [] },
@@ -1008,14 +1039,16 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       saveActiveProfileId(id);
       set({ profileId: id, profileLoading: true, profileError: null });
       try {
-        const profile = await fetchModProfile(id);
+        const fetchedBase = await fetchModProfile(id);
         if (myLoadSeq !== profileLoadSeq) return;
+        const saved = resetGraph ? loadAutosave(id) : null;
+        const resolvedRules = saved?.gameRules ? sanitizeGameRules(saved.gameRules) : get().gameRules;
+        const profile = applyGameRulesToProfile(fetchedBase, resolvedRules);
         applyProfileTheme(profile, get().colorMode);
         const defaultBelt =
           profile.logistics.belts[profile.logistics.belts.length - 1]?.id ?? 'belt_mk5';
         const defaultPipe =
           profile.logistics.pipes[profile.logistics.pipes.length - 1]?.id ?? 'pipe_mk2';
-        const saved = resetGraph ? loadAutosave(id) : null;
         const nextGraph = resetGraph ? (saved?.graph ?? buildStarterGraph(profile)) : get().graph;
         const maxProfileTier = getMaxProfileTier(profile);
         const resolvedMaxTier =
@@ -1025,7 +1058,9 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
 
         set({
           profileId: id,
+          baseProfile: fetchedBase,
           profile,
+          gameRules: resolvedRules,
           profileLoading: false,
           selectedBeltTierId: saved?.selectedBeltTierId ?? defaultBelt,
           selectedPipeTierId: saved?.selectedPipeTierId ?? defaultPipe,
@@ -1109,6 +1144,21 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       };
       saveLayoutOptions(next);
       set({ layoutOptions: next });
+    },
+
+    updateGameRules: (patch) => {
+      const next = sanitizeGameRules({ ...get().gameRules, ...patch });
+      saveGameRules(next);
+      const base = get().baseProfile;
+      set({
+        gameRules: next,
+        ...(base ? { profile: applyGameRulesToProfile(base, next) } : {}),
+      });
+      scheduleSolve();
+    },
+
+    resetGameRules: () => {
+      get().updateGameRules({ ...DEFAULT_GAME_RULES });
     },
 
     setFactoryName: (name) => set({ factoryName: name }),
@@ -1834,6 +1884,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         selectedPipeTierId: s.selectedPipeTierId,
         maxUnlockedTier: s.maxUnlockedTier,
         allowAlternates: s.allowAlternates,
+        gameRules: s.gameRules,
         graph: s.graph,
       };
     },
@@ -1860,11 +1911,18 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           throw new Error(get().profileError ?? `Failed to load profile "${targetProfileId}".`);
         }
       }
-      const loadedProfile = get().profile;
+      const loadedBase = get().baseProfile;
+      const importedRules = doc.gameRules ? sanitizeGameRules(doc.gameRules) : get().gameRules;
+      if (doc.gameRules) saveGameRules(importedRules);
+      const loadedProfile = loadedBase
+        ? applyGameRulesToProfile(loadedBase, importedRules)
+        : get().profile;
       const maxProfileTier = loadedProfile ? getMaxProfileTier(loadedProfile) : 9;
       set((s) => ({
         factoryName: doc.name || 'Imported Factory',
         graph: doc.graph,
+        ...(loadedProfile ? { profile: loadedProfile } : {}),
+        gameRules: importedRules,
         past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
         future: [],
         activeSubGraphPath: [],
