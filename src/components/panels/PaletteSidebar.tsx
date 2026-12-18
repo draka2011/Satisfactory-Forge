@@ -316,7 +316,7 @@ export function PaletteSidebar() {
         <div className="flex items-center justify-between gap-2 text-[11px]">
           <div className="flex items-center gap-1.5 font-medium text-[var(--theme-text-muted)]">
             <Filter className="w-3.5 h-3.5" />
-            <span>Tier ≤ {maxUnlockedTier}</span>
+            <span>Tier ≤ {Math.min(maxUnlockedTier, maxTier)}</span>
           </div>
           <input
             type="range"

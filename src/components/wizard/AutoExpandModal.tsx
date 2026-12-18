@@ -50,7 +50,8 @@ export function AutoExpandModal() {
   // Initialize default target item when modal opens or profile switches
   useEffect(() => {
     if (!wizardOpen || !profile) return;
-    setMaxTier(storeMaxTier);
+    const cap = getMaxProfileTier(profile);
+    setMaxTier(Math.min(storeMaxTier, cap));
     setAllowAlternates(storeAllowAlts);
     if (!targetItemId || !profile.items[targetItemId]) {
       const first = craftableItems[0]?.id ?? Object.keys(profile.items)[0] ?? '';
@@ -216,7 +217,9 @@ export function AutoExpandModal() {
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px] text-[var(--theme-text-muted)]">
                   <span>Unlocked Milestone Tier</span>
-                  <span className="font-bold text-[var(--theme-text)]">Tier ≤ {maxTier}</span>
+                  <span className="font-bold text-[var(--theme-text)]">
+                    Tier ≤ {Math.min(maxTier, maxProfileTier)}
+                  </span>
                 </div>
                 <input
                   type="range"

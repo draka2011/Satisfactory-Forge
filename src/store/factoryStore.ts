@@ -20,6 +20,7 @@ import { solverClient } from '../solver/workerClient';
 import { assetUrl } from '../utils/assets';
 import { getCookie, setCookie } from '../utils/cookies';
 import { autoLayoutGraph } from '../utils/layout';
+import { getMaxProfileTier } from '../utils/search';
 
 const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
@@ -866,7 +867,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
 
     selectedBeltTierId: 'belt_mk5',
     selectedPipeTierId: 'pipe_mk2',
-    maxUnlockedTier: 10,
+    maxUnlockedTier: 9,
     allowAlternates: true,
     searchQuery: '',
 
@@ -888,6 +889,11 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           profile.logistics.pipes[profile.logistics.pipes.length - 1]?.id ?? 'pipe_mk2';
         const saved = resetGraph ? loadAutosave(id) : null;
         const nextGraph = resetGraph ? (saved?.graph ?? buildStarterGraph(profile)) : get().graph;
+        const maxProfileTier = getMaxProfileTier(profile);
+        const resolvedMaxTier =
+          saved?.maxUnlockedTier !== undefined
+            ? Math.min(saved.maxUnlockedTier, maxProfileTier)
+            : maxProfileTier;
 
         set({
           profileId: id,
@@ -895,7 +901,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           profileLoading: false,
           selectedBeltTierId: saved?.selectedBeltTierId ?? defaultBelt,
           selectedPipeTierId: saved?.selectedPipeTierId ?? defaultPipe,
-          ...(saved?.maxUnlockedTier !== undefined ? { maxUnlockedTier: saved.maxUnlockedTier } : {}),
+          maxUnlockedTier: resolvedMaxTier,
           ...(saved?.allowAlternates !== undefined ? { allowAlternates: saved.allowAlternates } : {}),
           ...(saved?.name ? { factoryName: saved.name } : {}),
           activeSubGraphPath: [],
@@ -1694,6 +1700,8 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           throw new Error(get().profileError ?? `Failed to load profile "${targetProfileId}".`);
         }
       }
+      const loadedProfile = get().profile;
+      const maxProfileTier = loadedProfile ? getMaxProfileTier(loadedProfile) : 9;
       set((s) => ({
         factoryName: doc.name || 'Imported Factory',
         graph: doc.graph,
@@ -1705,7 +1713,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         selectedEdgeId: null,
         selectedBeltTierId: doc.selectedBeltTierId ?? s.selectedBeltTierId,
         selectedPipeTierId: doc.selectedPipeTierId ?? s.selectedPipeTierId,
-        maxUnlockedTier: doc.maxUnlockedTier ?? s.maxUnlockedTier,
+        maxUnlockedTier: Math.min(doc.maxUnlockedTier ?? maxProfileTier, maxProfileTier),
         allowAlternates: doc.allowAlternates ?? s.allowAlternates,
       }));
       scheduleSolve();
