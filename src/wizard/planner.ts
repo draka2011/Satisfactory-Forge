@@ -74,13 +74,23 @@ export async function planProductionChain(
   const preferredSet = new Set(Object.values(req.preferredRecipeByItem ?? {}));
   const rawOverrideSet = new Set(req.rawResourceOverrides ?? []);
 
+  // If the user explicitly selected a preferred recipe above maxTier, lift effectiveMaxTier
+  // so its required intermediate ingredients can also be crafted instead of falling back to raw import.
+  let effectiveMaxTier = req.maxTier;
+  for (const prefId of preferredSet) {
+    const rec = profile.recipes[prefId];
+    if (rec && rec.tier > effectiveMaxTier) {
+      effectiveMaxTier = rec.tier;
+    }
+  }
+
   // Filter eligible production/boiler recipes
   const eligibleRecipes = Object.values(profile.recipes).filter((r) => {
     if (r.outputs.length === 0) return false;
     const machine = profile.machines[r.machineId];
     if (!machine || machine.category === 'power') return false;
     if (preferredSet.has(r.id)) return true;
-    if (r.tier > req.maxTier) return false;
+    if (r.tier > effectiveMaxTier) return false;
     if (!req.allowAlternates && r.isAlternate) return false;
     // Skip zero-input recipes for non-target raw harvesting if raw source handles it cleanly
     if (r.inputs.length === 0 && !r.outputs.some((o) => o.itemId === req.targetItemId)) {
@@ -140,6 +150,32 @@ export async function planProductionChain(
 
   const recipeList = Array.from(relevantRecipes.values());
   const itemList = Array.from(relevantItems);
+
+  // Never silently return a 0-machine "Raw Input -> Target" plan when the target item is craftable
+  // but all of its recipes were filtered out by maxTier or allowAlternates.
+  if (recipeList.length === 0) {
+    const allTargetProducers = Object.values(profile.recipes).filter((r) => {
+      const m = profile.machines[r.machineId];
+      return m && m.category !== 'power' && r.outputs.some((o) => o.itemId === req.targetItemId);
+    });
+    if (allTargetProducers.length > 0) {
+      const stdProducers = allTargetProducers.filter((r) => !r.isAlternate);
+      const minAnyTier = Math.min(...allTargetProducers.map((r) => r.tier));
+      const minStdTier =
+        stdProducers.length > 0 ? Math.min(...stdProducers.map((r) => r.tier)) : minAnyTier;
+      const itemName = profile.items[req.targetItemId]?.name ?? req.targetItemId;
+      if (minStdTier > effectiveMaxTier) {
+        throw new Error(
+          `No unlocked recipes produce "${itemName}" at Tier ≤ ${effectiveMaxTier}. Raise the Milestone Tier slider to at least Tier ${minStdTier}.`
+        );
+      }
+      if (!req.allowAlternates && stdProducers.length === 0) {
+        throw new Error(
+          `"${itemName}" only has Alternate recipes available at Tier ≤ ${effectiveMaxTier}. Enable "Allow Alternate Recipes" to plan it.`
+        );
+      }
+    }
+  }
 
   const recipeVar = new Map<string, string>();
   const rawVar = new Map<string, string>();

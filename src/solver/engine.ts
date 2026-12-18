@@ -587,6 +587,63 @@ function runSplitterFairnessPass(
 
   if (splitters.length === 0) return initial;
 
+  // Determine whether a splitter's downstream branches are ALREADY 100% satisfied in `initial`.
+  // Unstarved splitters (where every consumer already runs at 100% demand) must never be clamped!
+  const isBranchFullySatisfied = (startEdge: FlatEdge): boolean => {
+    const visited = new Set<string>();
+    const queue: string[] = [startEdge.target];
+    let sawTerminalConsumer = false;
+
+    while (queue.length > 0) {
+      const nid = queue.shift()!;
+      if (visited.has(nid)) continue;
+      visited.add(nid);
+      const node = ctx.leafNodes.get(nid);
+      if (!node) continue;
+
+      if (node.kind === 'machine') {
+        sawTerminalConsumer = true;
+        if (node.autoScale) return false;
+        if ((initial.machineUtil.get(nid) ?? 0) < 1 - 1e-4) return false;
+      } else if (node.kind === 'sink') {
+        if (node.isOverflowSink) continue;
+        sawTerminalConsumer = true;
+        if (node.rateCapPerMin === undefined) return false;
+        const inSum = (ctx.inEdgesByNode.get(nid) ?? []).reduce(
+          (acc, e) => acc + (initial.edgeFlow.get(e.id) ?? 0),
+          0
+        );
+        if (inSum < node.rateCapPerMin - 1e-4) return false;
+      } else {
+        for (const out of ctx.outEdgesByNode.get(nid) ?? []) {
+          if (!ctx.forcedZeroEdges.has(out.id)) {
+            queue.push(out.target);
+          }
+        }
+      }
+    }
+    return sawTerminalConsumer;
+  };
+
+  const activeSplitters = splitters.filter((sp) => {
+    const outs = (ctx.outEdgesByNode.get(sp.id) ?? []).filter((e) => {
+      if (ctx.forcedZeroEdges.has(e.id)) return false;
+      const tgt = ctx.leafNodes.get(e.target);
+      return !(tgt?.kind === 'sink' && tgt.isOverflowSink);
+    });
+    if (outs.length < 2) return false;
+    return !outs.every((e) => isBranchFullySatisfied(e));
+  });
+
+  if (activeSplitters.length === 0) return initial;
+
+  const totalMachineUtil = (sol: ComponentSolveOutput): number => {
+    let sum = 0;
+    for (const u of sol.machineUtil.values()) sum += u;
+    return sum;
+  };
+  const initialTotalUtil = totalMachineUtil(initial);
+
   let current = initial;
   const edgeCaps = new Map<string, number>(ctx.edgeUpperCaps);
   // Track branches observed to saturate below their allotted fair share
@@ -595,7 +652,7 @@ function runSplitterFairnessPass(
   for (let iter = 0; iter < maxIterations; iter++) {
     let anyChanged = false;
 
-    for (const splitter of splitters) {
+    for (const splitter of activeSplitters) {
       // Do not force equal-share splitting into an Overflow Sink — overflow sinks only take excess!
       const outs = (ctx.outEdgesByNode.get(splitter.id) ?? []).filter((e) => {
         if (ctx.forcedZeroEdges.has(e.id)) return false;
@@ -661,6 +718,11 @@ function runSplitterFairnessPass(
       edgeUpperCaps: edgeCaps,
     });
     current = next;
+  }
+
+  // Never accept a fairness clamp that reduces total feasible factory utilization (e.g. reconvergent diamond)
+  if (totalMachineUtil(current) < initialTotalUtil - 1e-3) {
+    return initial;
   }
 
   return current;

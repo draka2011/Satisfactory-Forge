@@ -1061,6 +1061,48 @@ function buildProfile(
     }
   }
 
+  // Normalize Hard-Drive Alternate recipe tiers so alternates never falsely unlock at Tier 0
+  // before their producing machine, primary output's standard recipe, or non-raw ingredients!
+  const minMachineTier = new Map<string, number>();
+  const minStdItemTier = new Map<string, number>();
+  const minStdPrimaryItemTier = new Map<string, number>();
+  for (const r of Object.values(recipes)) {
+    if (r.isAlternate) continue;
+    const mach = machines[r.machineId];
+    if (!mach || mach.category === 'power') continue;
+    const prevM = minMachineTier.get(r.machineId);
+    if (prevM === undefined || r.tier < prevM) {
+      minMachineTier.set(r.machineId, r.tier);
+    }
+    const primaryOut = r.outputs[0];
+    if (primaryOut) {
+      const prevP = minStdPrimaryItemTier.get(primaryOut.itemId);
+      if (prevP === undefined || r.tier < prevP) {
+        minStdPrimaryItemTier.set(primaryOut.itemId, r.tier);
+      }
+    }
+    for (const o of r.outputs) {
+      const prevI = minStdItemTier.get(o.itemId);
+      if (prevI === undefined || r.tier < prevI) {
+        minStdItemTier.set(o.itemId, r.tier);
+      }
+    }
+  }
+  for (const r of Object.values(recipes)) {
+    if (!r.isAlternate) continue;
+    const machineFloor = minMachineTier.get(r.machineId) ?? 0;
+    const primaryId = r.outputs[0]?.itemId ?? '';
+    const primaryOutFloor =
+      minStdPrimaryItemTier.get(primaryId) ?? minStdItemTier.get(primaryId) ?? 0;
+    let inputFloor = 0;
+    for (const inp of r.inputs) {
+      if (items[inp.itemId]?.isRawResource) continue;
+      const t = minStdItemTier.get(inp.itemId) ?? 0;
+      if (t > inputFloor) inputFloor = t;
+    }
+    r.tier = Math.max(r.tier, machineFloor, primaryOutFloor, inputFloor);
+  }
+
   // Referential integrity check (fail fast if anything is dangling)
   for (const r of Object.values(recipes)) {
     if (!machines[r.machineId]) {

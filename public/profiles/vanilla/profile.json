@@ -6467,7 +6467,7 @@
       "machineId": "assembler",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "iron_plate",
@@ -6492,7 +6492,7 @@
       "machineId": "assembler",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "aluminum_ingot",
@@ -6517,7 +6517,7 @@
       "machineId": "constructor",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "aluminum_ingot",
@@ -6538,7 +6538,7 @@
       "machineId": "constructor",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "aluminum_ingot",
@@ -6559,7 +6559,7 @@
       "machineId": "assembler",
       "durationSec": 60,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "steel_pipe",
@@ -6584,7 +6584,7 @@
       "machineId": "manufacturer",
       "durationSec": 32,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 4,
       "inputs": [
         {
           "itemId": "stator",
@@ -6613,7 +6613,7 @@
       "machineId": "foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "iron_ore",
@@ -6638,7 +6638,7 @@
       "machineId": "constructor",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 3,
+      "tier": 4,
       "inputs": [
         {
           "itemId": "biomass",
@@ -6659,7 +6659,7 @@
       "machineId": "assembler",
       "durationSec": 24,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 2,
       "inputs": [
         {
           "itemId": "reinforced_iron_plate",
@@ -6755,7 +6755,7 @@
       "machineId": "manufacturer",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 5,
+      "tier": 6,
       "inputs": [
         {
           "itemId": "circuit_board",
@@ -6805,7 +6805,7 @@
       "machineId": "constructor",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 3,
+      "tier": 4,
       "inputs": [
         {
           "itemId": "wood",
@@ -6851,7 +6851,7 @@
       "machineId": "manufacturer",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "sulfur",
@@ -6884,7 +6884,7 @@
       "machineId": "particle_accelerator",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "coal",
@@ -6911,7 +6911,7 @@
       "machineId": "refinery",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "wire",
@@ -6936,7 +6936,7 @@
       "machineId": "assembler",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "iron_plate",
@@ -6961,7 +6961,7 @@
       "machineId": "assembler",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "iron_ingot",
@@ -6986,7 +6986,7 @@
       "machineId": "foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "iron_ore",
@@ -7036,7 +7036,7 @@
       "machineId": "blender",
       "durationSec": 24,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "heat_sink",
@@ -7065,7 +7065,7 @@
       "machineId": "foundry",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "copper_ore",
@@ -7090,7 +7090,7 @@
       "machineId": "assembler",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 2,
       "inputs": [
         {
           "itemId": "copper_sheet",
@@ -7115,7 +7115,7 @@
       "machineId": "assembler",
       "durationSec": 36,
       "isAlternate": true,
-      "tier": 5,
+      "tier": 6,
       "inputs": [
         {
           "itemId": "circuit_board",
@@ -7140,7 +7140,7 @@
       "machineId": "particle_accelerator",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "dark_matter_residue",
@@ -7163,7 +7163,7 @@
       "machineId": "particle_accelerator",
       "durationSec": 2,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "time_crystal",
@@ -7190,7 +7190,7 @@
       "machineId": "converter",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "packaged_rocket_fuel",
@@ -7221,7 +7221,7 @@
       "machineId": "blender",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "heavy_oil_residue",
@@ -7246,7 +7246,7 @@
       "machineId": "refinery",
       "durationSec": 2,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "heavy_oil_residue",
@@ -7271,7 +7271,7 @@
       "machineId": "blender",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "dissolved_silica",
@@ -7304,7 +7304,7 @@
       "machineId": "assembler",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "electromagnetic_control_rod",
@@ -7329,7 +7329,7 @@
       "machineId": "refinery",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "alumina_solution",
@@ -7358,7 +7358,7 @@
       "machineId": "assembler",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "rubber",
@@ -7383,7 +7383,7 @@
       "machineId": "assembler",
       "durationSec": 15,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "stator",
@@ -7433,7 +7433,7 @@
       "machineId": "blender",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "uranium",
@@ -7520,7 +7520,7 @@
       "machineId": "manufacturer",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "modular_frame",
@@ -7549,7 +7549,7 @@
       "machineId": "foundry",
       "durationSec": 20,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "raw_quartz",
@@ -7599,7 +7599,7 @@
       "machineId": "assembler",
       "durationSec": 20,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "copper_ingot",
@@ -7624,7 +7624,7 @@
       "machineId": "assembler",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "aluminum_casing",
@@ -7649,7 +7649,7 @@
       "machineId": "blender",
       "durationSec": 20,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "heavy_modular_frame",
@@ -7682,7 +7682,7 @@
       "machineId": "manufacturer",
       "durationSec": 64,
       "isAlternate": true,
-      "tier": 4,
+      "tier": 6,
       "inputs": [
         {
           "itemId": "modular_frame",
@@ -7715,7 +7715,7 @@
       "machineId": "manufacturer",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 6,
       "inputs": [
         {
           "itemId": "modular_frame",
@@ -7748,7 +7748,7 @@
       "machineId": "refinery",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "crude_oil",
@@ -7773,7 +7773,7 @@
       "machineId": "manufacturer",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "uranium",
@@ -7806,7 +7806,7 @@
       "machineId": "particle_accelerator",
       "durationSec": 120,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "non_fissile_uranium",
@@ -7833,7 +7833,7 @@
       "machineId": "blender",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "bauxite",
@@ -7924,7 +7924,7 @@
       "machineId": "foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 1,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "iron_ore",
@@ -7949,7 +7949,7 @@
       "machineId": "constructor",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "iron_ingot",
@@ -7991,7 +7991,7 @@
       "machineId": "refinery",
       "durationSec": 10,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "caterium_ore",
@@ -8016,7 +8016,7 @@
       "machineId": "refinery",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "copper_ore",
@@ -8041,7 +8041,7 @@
       "machineId": "refinery",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "iron_ore",
@@ -8066,7 +8066,7 @@
       "machineId": "foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "steel_ingot",
@@ -8091,7 +8091,7 @@
       "machineId": "foundry",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "steel_ingot",
@@ -8116,7 +8116,7 @@
       "machineId": "blender",
       "durationSec": 2.4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "fuel",
@@ -8153,7 +8153,7 @@
       "machineId": "assembler",
       "durationSec": 20,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "radio_control_unit",
@@ -8178,7 +8178,7 @@
       "machineId": "particle_accelerator",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "crude_oil",
@@ -8201,7 +8201,7 @@
       "machineId": "particle_accelerator",
       "durationSec": 2,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "petroleum_coke",
@@ -8224,7 +8224,7 @@
       "machineId": "converter",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "coal",
@@ -8251,7 +8251,7 @@
       "machineId": "assembler",
       "durationSec": 15,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "quickwire",
@@ -8276,7 +8276,7 @@
       "machineId": "manufacturer",
       "durationSec": 24,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "reinforced_iron_plate",
@@ -8305,7 +8305,7 @@
       "machineId": "assembler",
       "durationSec": 120,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "encased_plutonium_cell",
@@ -8330,7 +8330,7 @@
       "machineId": "refinery",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "crude_oil",
@@ -8355,7 +8355,7 @@
       "machineId": "smelter",
       "durationSec": 2,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "aluminum_scrap",
@@ -8376,7 +8376,7 @@
       "machineId": "refinery",
       "durationSec": 5,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "caterium_ore",
@@ -8401,7 +8401,7 @@
       "machineId": "refinery",
       "durationSec": 24,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "copper_ore",
@@ -8426,7 +8426,7 @@
       "machineId": "refinery",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "iron_ore",
@@ -8451,7 +8451,7 @@
       "machineId": "refinery",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "raw_quartz",
@@ -8476,7 +8476,7 @@
       "machineId": "refinery",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "raw_quartz",
@@ -8555,7 +8555,7 @@
       "machineId": "manufacturer",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "heat_sink",
@@ -8584,7 +8584,7 @@
       "machineId": "manufacturer",
       "durationSec": 40,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "crystal_oscillator",
@@ -8642,7 +8642,7 @@
       "machineId": "refinery",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "plastic",
@@ -8696,7 +8696,7 @@
       "machineId": "assembler",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "limestone",
@@ -8775,7 +8775,7 @@
       "machineId": "refinery",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "bauxite",
@@ -8825,7 +8825,7 @@
       "machineId": "refinery",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "copper_ingot",
@@ -8850,7 +8850,7 @@
       "machineId": "constructor",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "steel_ingot",
@@ -8871,7 +8871,7 @@
       "machineId": "foundry",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "iron_ingot",
@@ -8896,7 +8896,7 @@
       "machineId": "constructor",
       "durationSec": 5,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "steel_ingot",
@@ -9013,7 +9013,7 @@
       "machineId": "manufacturer",
       "durationSec": 25,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "computer",
@@ -9046,7 +9046,7 @@
       "machineId": "foundry",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "caterium_ore",
@@ -9071,7 +9071,7 @@
       "machineId": "foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "copper_ore",
@@ -9096,7 +9096,7 @@
       "machineId": "blender",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "fuel",
@@ -9129,7 +9129,7 @@
       "machineId": "particle_accelerator",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "coal",
@@ -9156,7 +9156,7 @@
       "machineId": "manufacturer",
       "durationSec": 64,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "motor",
@@ -9189,7 +9189,7 @@
       "machineId": "refinery",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "heavy_oil_residue",
@@ -9214,7 +9214,7 @@
       "machineId": "manufacturer",
       "durationSec": 32,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "motor",
@@ -9247,7 +9247,7 @@
       "machineId": "manufacturer",
       "durationSec": 300,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "encased_uranium_cell",
@@ -9280,7 +9280,7 @@
       "machineId": "refinery",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "limestone",

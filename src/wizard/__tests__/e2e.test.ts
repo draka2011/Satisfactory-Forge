@@ -137,4 +137,52 @@ describe('Phase 4 Hard Gate: E2E Wizard Generation & Deadlock 1-Click Fixes acro
       expect(Object.values(after.edges).some((e) => e.flowPerMin > 0)).toBe(true);
     }
   });
+
+  it('Wizard tier integrity: Alternates never unlock before Standard recipes, locked targets error clearly, and Standard Guild Trussing expands cleanly', async () => {
+    for (const id of ['vanilla', 'sf_plus', 'pep', 'fantisfactory'] as ModProfileId[]) {
+      const profile = loadProfile(id);
+      for (const item of Object.values(profile.items)) {
+        if (item.isRawResource) continue;
+        const recs = Object.values(profile.recipes).filter((r) => {
+          const m = profile.machines[r.machineId];
+          return m && m.category !== 'power' && r.outputs[0]?.itemId === item.id;
+        });
+        const stds = recs.filter((r) => !r.isAlternate);
+        const alts = recs.filter((r) => r.isAlternate);
+        if (stds.length > 0 && alts.length > 0) {
+          const minStd = Math.min(...stds.map((r) => r.tier));
+          const minAlt = Math.min(...alts.map((r) => r.tier));
+          expect(minAlt, `${id}: ${item.name} alt tier ${minAlt} < std tier ${minStd}`).toBeGreaterThanOrEqual(minStd);
+        }
+      }
+    }
+
+    const ff = loadProfile('fantisfactory');
+    const guildTrussing = findItem(ff, 'Heavy Modular Frame');
+    expect(guildTrussing.name).toBe('Guild Trussing');
+
+    // Tier 3 cannot craft Tier 6 Guild Trussing -> throws clear actionable error instead of 0-stage raw fallback!
+    await expect(
+      planProductionChain(ff, {
+        targetItemId: guildTrussing.id,
+        targetRatePerMin: 30,
+        maxTier: 3,
+        allowAlternates: false,
+      })
+    ).rejects.toThrow(/Tier 6/i);
+
+    // Tier 6 with Allow Alternates OFF -> cleanly expands full Standard Guild Trussing chain!
+    const plan = await planProductionChain(ff, {
+      targetItemId: guildTrussing.id,
+      targetRatePerMin: 30,
+      maxTier: 6,
+      allowAlternates: false,
+    });
+    expect(plan.summary.selectedRecipes.length).toBeGreaterThanOrEqual(5);
+    expect(plan.summary.selectedRecipes.every((sr) => !ff.recipes[sr.recipeId].isAlternate)).toBe(true);
+
+    const solved = await solveFactoryGraph(plan.graph, ff);
+    const targetSink = plan.graph.nodes.find((n) => n.kind === 'sink' && !n.isOverflowSink);
+    expect(solved.nodes[targetSink!.id].inputRates[guildTrussing.id]).toBeCloseTo(30, 2);
+  });
 });

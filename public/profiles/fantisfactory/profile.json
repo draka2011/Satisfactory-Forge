@@ -8234,7 +8234,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "crude_aether",
@@ -8318,7 +8318,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 120,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "cased_astral_cell",
@@ -8371,7 +8371,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 60,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "brass_tubing",
@@ -8399,7 +8399,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 300,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "runed_void_cell",
@@ -8435,7 +8435,7 @@
       "machineId": "pressurized_alchemical_calcinator",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "distilled_aether_spirits",
@@ -8471,7 +8471,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "runed_sky_silver_casing",
@@ -8523,7 +8523,7 @@
       "machineId": "runic_resonance_monolith",
       "durationSec": 2,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "chrono_shard",
@@ -8553,7 +8553,7 @@
       "machineId": "runic_resonance_monolith",
       "durationSec": 2,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "alchemical_cinder",
@@ -8579,7 +8579,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "elastic_resin",
@@ -8607,7 +8607,7 @@
       "machineId": "brass_foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "bog_iron",
@@ -8687,7 +8687,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 2,
       "inputs": [
         {
           "itemId": "hammered_copper_sheet",
@@ -8715,7 +8715,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "sky_silver_ingot",
@@ -8743,7 +8743,7 @@
       "machineId": "brass_foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 1,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "bog_iron",
@@ -8771,7 +8771,7 @@
       "machineId": "runic_resonance_monolith",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "crude_aether",
@@ -8797,7 +8797,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 36,
       "isAlternate": true,
-      "tier": 5,
+      "tier": 6,
       "inputs": [
         {
           "itemId": "clockwork_cogitator",
@@ -8825,7 +8825,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 40,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "crystal_oscillator",
@@ -8893,7 +8893,7 @@
       "machineId": "pressurized_alchemical_calcinator",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "philosophical_mercury",
@@ -8921,7 +8921,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 2,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "philosophical_mercury",
@@ -8949,7 +8949,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "brimstone_ore",
@@ -8985,7 +8985,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "aetheric_control_rod",
@@ -9013,7 +9013,7 @@
       "machineId": "pressurized_alchemical_calcinator",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "void_shard_ore",
@@ -9053,7 +9053,7 @@
       "machineId": "runic_resonance_monolith",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "anthracite_coal",
@@ -9163,7 +9163,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 15,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "sun_gold_wire",
@@ -9191,7 +9191,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 24,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "riveted_iron_plate",
@@ -9223,7 +9223,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "crude_wrought_iron",
@@ -9251,7 +9251,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "copper_heat_vane",
@@ -9283,7 +9283,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 15,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "mainspring_drum",
@@ -9311,7 +9311,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "sky_silver_ore",
@@ -9364,7 +9364,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "void_shard_ore",
@@ -9400,7 +9400,7 @@
       "machineId": "runic_resonance_monolith",
       "durationSec": 120,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "purified_void_dust",
@@ -9430,7 +9430,7 @@
       "machineId": "pressurized_alchemical_calcinator",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "sky_silver_ore",
@@ -9499,7 +9499,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "wrought_iron_plate",
@@ -9551,7 +9551,7 @@
       "machineId": "brass_foundry",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "malachite",
@@ -9579,7 +9579,7 @@
       "machineId": "brass_foundry",
       "durationSec": 20,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "raw_quartz",
@@ -9607,7 +9607,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "sky_silver_slurry",
@@ -9639,7 +9639,7 @@
       "machineId": "brass_foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "bog_iron",
@@ -9667,7 +9667,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 64,
       "isAlternate": true,
-      "tier": 7,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "clockwork_escapement",
@@ -9727,7 +9727,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "philosophical_mercury",
@@ -9755,7 +9755,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "drawn_copper_wire",
@@ -9783,7 +9783,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 64,
       "isAlternate": true,
-      "tier": 4,
+      "tier": 6,
       "inputs": [
         {
           "itemId": "dressed_stone_frame",
@@ -9847,7 +9847,7 @@
       "machineId": "pressurized_alchemical_calcinator",
       "durationSec": 2.4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "distilled_aether_spirits",
@@ -9887,7 +9887,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 20,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "astral_resonator",
@@ -9915,7 +9915,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "crude_aether",
@@ -9943,7 +9943,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 32,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "clockwork_escapement",
@@ -9976,7 +9976,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 24,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "malachite",
@@ -10001,7 +10001,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "bog_iron",
@@ -10026,7 +10026,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "raw_quartz",
@@ -10054,7 +10054,7 @@
       "machineId": "stone_bloomery",
       "durationSec": 2,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "sky_silver_shards",
@@ -10078,7 +10078,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 5,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "sun_gold_ore",
@@ -10106,7 +10106,7 @@
       "machineId": "runic_resonance_monolith",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "void_essence",
@@ -10220,7 +10220,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "tempered_alchemical_glass",
@@ -10301,7 +10301,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "wrought_iron_plate",
@@ -10329,7 +10329,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "rough_fieldstone",
@@ -10385,7 +10385,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 6,
       "inputs": [
         {
           "itemId": "dressed_stone_frame",
@@ -10421,7 +10421,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "dressed_stone_frame",
@@ -10453,7 +10453,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 24,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 2,
       "inputs": [
         {
           "itemId": "riveted_iron_plate",
@@ -10481,7 +10481,7 @@
       "machineId": "celestial_transmutation_altar",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "anthracite_coal",
@@ -10563,7 +10563,7 @@
       "machineId": "guild_shaping_mill",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "sky_silver_ingot",
@@ -10587,7 +10587,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 25,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "arcane_computing_matrix",
@@ -10623,7 +10623,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "raw_quartz",
@@ -10796,7 +10796,7 @@
       "machineId": "pressurized_alchemical_calcinator",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "dissolved_silica",
@@ -10879,7 +10879,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "smelted_copper_bar",
@@ -10907,7 +10907,7 @@
       "machineId": "brass_foundry",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "crude_wrought_iron",
@@ -10935,7 +10935,7 @@
       "machineId": "guild_shaping_mill",
       "durationSec": 5,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "crucible_steel_ingot",
@@ -10959,7 +10959,7 @@
       "machineId": "guild_shaping_mill",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "crucible_steel_ingot",
@@ -10983,7 +10983,7 @@
       "machineId": "brass_foundry",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "brass_ingot",
@@ -11011,7 +11011,7 @@
       "machineId": "brass_foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "crucible_steel_ingot",
@@ -11039,7 +11039,7 @@
       "machineId": "cobble_gear_mason",
       "durationSec": 20,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "smelted_copper_bar",
@@ -11067,7 +11067,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 16,
       "isAlternate": true,
-      "tier": 5,
+      "tier": 6,
       "inputs": [
         {
           "itemId": "clockwork_cogitator",
@@ -11099,7 +11099,7 @@
       "machineId": "clockwork_grand_assembler",
       "durationSec": 32,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 4,
       "inputs": [
         {
           "itemId": "mainspring_drum",
@@ -11211,7 +11211,7 @@
       "machineId": "pressurized_alchemical_calcinator",
       "durationSec": 24,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "copper_heat_vane",
@@ -11293,7 +11293,7 @@
       "machineId": "brass_foundry",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "malachite",
@@ -11321,7 +11321,7 @@
       "machineId": "brass_foundry",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 5,
       "inputs": [
         {
           "itemId": "sun_gold_ore",
@@ -11405,7 +11405,7 @@
       "machineId": "runic_resonance_monolith",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "anthracite_coal",
@@ -11435,7 +11435,7 @@
       "machineId": "pressurized_alchemical_calcinator",
       "durationSec": 20,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 8,
       "inputs": [
         {
           "itemId": "guild_trussing",
@@ -11471,7 +11471,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 6,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "bog_iron",
@@ -11499,7 +11499,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "malachite",
@@ -11527,7 +11527,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 10,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 7,
       "inputs": [
         {
           "itemId": "sun_gold_ore",
@@ -11555,7 +11555,7 @@
       "machineId": "celestial_transmutation_altar",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 9,
       "inputs": [
         {
           "itemId": "bottled_starfire_elixir",
@@ -11589,7 +11589,7 @@
       "machineId": "distillation_alembic",
       "durationSec": 3,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "rough_fieldstone",
@@ -11645,7 +11645,7 @@
       "machineId": "guild_shaping_mill",
       "durationSec": 12,
       "isAlternate": true,
-      "tier": 0,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "crude_wrought_iron",

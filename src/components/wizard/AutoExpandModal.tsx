@@ -31,45 +31,89 @@ export function AutoExpandModal() {
 
   const [planning, setPlanning] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
+  const [tierNotice, setTierNotice] = useState<string | null>(null);
   const [preview, setPreview] = useState<WizardPlanResult | null>(null);
 
   const maxProfileTier = useMemo(() => (profile ? getMaxProfileTier(profile) : 10), [profile]);
 
-  const craftableItems = useMemo(() => {
-    if (!profile) return [];
-    const producedSet = new Set<string>();
+  // Minimum unlock tier per craftable item (preferring Standard recipe tier so normal recipes always unlock cleanly)
+  const itemUnlockTierMap = useMemo(() => {
+    const stdMin = new Map<string, number>();
+    const anyMin = new Map<string, number>();
+    if (!profile) return { stdMin, anyMin };
     for (const r of Object.values(profile.recipes)) {
       const m = profile.machines[r.machineId];
-      if (m && m.category !== 'power') {
-        for (const o of r.outputs) producedSet.add(o.itemId);
+      if (!m || m.category === 'power') continue;
+      for (const o of r.outputs) {
+        const prevAny = anyMin.get(o.itemId);
+        if (prevAny === undefined || r.tier < prevAny) anyMin.set(o.itemId, r.tier);
+        if (!r.isAlternate) {
+          const prevStd = stdMin.get(o.itemId);
+          if (prevStd === undefined || r.tier < prevStd) stdMin.set(o.itemId, r.tier);
+        }
       }
     }
+    return { stdMin, anyMin };
+  }, [profile]);
+
+  const getRequiredTierForItem = (itemId: string): number =>
+    itemUnlockTierMap.stdMin.get(itemId) ?? itemUnlockTierMap.anyMin.get(itemId) ?? 0;
+
+  const craftableItems = useMemo(() => {
+    if (!profile) return [];
+    const producedSet = new Set<string>(itemUnlockTierMap.anyMin.keys());
     return searchItems(profile, itemSearch).filter((it) => producedSet.has(it.id));
-  }, [profile, itemSearch]);
+  }, [profile, itemSearch, itemUnlockTierMap]);
 
   // Initialize default target item when modal opens or profile switches
   useEffect(() => {
     if (!wizardOpen || !profile) return;
     const cap = getMaxProfileTier(profile);
-    setMaxTier(Math.min(storeMaxTier, cap));
-    setAllowAlternates(storeAllowAlts);
-    if (!targetItemId || !profile.items[targetItemId]) {
-      const first = craftableItems[0]?.id ?? Object.keys(profile.items)[0] ?? '';
-      setTargetItemId(first);
+    let nextTarget = targetItemId;
+    if (!nextTarget || !profile.items[nextTarget]) {
+      nextTarget = craftableItems[0]?.id ?? Object.keys(profile.items)[0] ?? '';
+      setTargetItemId(nextTarget);
+      setPreferredRecipeId('');
     }
+    const reqTier = nextTarget ? getRequiredTierForItem(nextTarget) : 0;
+    const baseTier = Math.min(storeMaxTier, cap);
+    if (reqTier > baseTier) {
+      setMaxTier(Math.min(reqTier, cap));
+      setTierNotice(
+        `Tier raised to ≤ ${Math.min(reqTier, cap)} so standard recipes for ${profile.items[nextTarget]?.name ?? nextTarget} are available.`
+      );
+    } else {
+      setMaxTier(baseTier);
+      setTierNotice(null);
+    }
+    setAllowAlternates(storeAllowAlts);
     setPreview(null);
     setPlanError(null);
   }, [wizardOpen, profile, storeMaxTier, storeAllowAlts]);
 
   const candidateRecipes = useMemo(() => {
     if (!profile || !targetItemId) return [];
-    return Object.values(profile.recipes).filter(
-      (r) =>
-        r.outputs.some((o) => o.itemId === targetItemId) &&
-        r.tier <= maxTier &&
-        (allowAlternates || !r.isAlternate)
-    );
+    return Object.values(profile.recipes)
+      .filter((r) => {
+        const m = profile.machines[r.machineId];
+        return (
+          m &&
+          m.category !== 'power' &&
+          r.outputs.some((o) => o.itemId === targetItemId) &&
+          r.tier <= maxTier &&
+          (allowAlternates || !r.isAlternate)
+        );
+      })
+      .sort((a, b) => {
+        // Always list Standard recipes first, then Alternates, sorted by tier & name
+        if (a.isAlternate !== b.isAlternate) return a.isAlternate ? 1 : -1;
+        if (a.tier !== b.tier) return a.tier - b.tier;
+        return a.name.localeCompare(b.name);
+      });
   }, [profile, targetItemId, maxTier, allowAlternates]);
+
+  const requiredTargetTier = targetItemId ? getRequiredTierForItem(targetItemId) : 0;
+  const targetLockedByTier = Boolean(targetItemId) && candidateRecipes.length === 0 && requiredTargetTier > maxTier;
 
   if (!wizardOpen || !profile) return null;
 
@@ -168,9 +212,21 @@ export function AutoExpandModal() {
               <select
                 value={targetItemId}
                 onChange={(e) => {
-                  setTargetItemId(e.target.value);
+                  const nextId = e.target.value;
+                  setTargetItemId(nextId);
                   setPreferredRecipeId('');
                   setPreview(null);
+                  setPlanError(null);
+                  const reqTier = getRequiredTierForItem(nextId);
+                  if (reqTier > maxTier) {
+                    const bumped = Math.min(reqTier, maxProfileTier);
+                    setMaxTier(bumped);
+                    setTierNotice(
+                      `Auto-raised Tier filter to ≤ ${bumped} so standard recipes for ${profile.items[nextId]?.name ?? nextId} are unlocked.`
+                    );
+                  } else {
+                    setTierNotice(null);
+                  }
                 }}
                 size={6}
                 className="w-full rounded-md border p-1 text-xs outline-none"
@@ -181,10 +237,11 @@ export function AutoExpandModal() {
               >
                 {craftableItems.map((it) => {
                   const alias = getDisplayAlias(it.aliases);
+                  const itemTier = getRequiredTierForItem(it.id);
                   return (
                     <option key={it.id} value={it.id} className="py-0.5 px-1">
                       {it.name}
-                      {alias ? ` [${alias}]` : ''}
+                      {alias ? ` [${alias}]` : ''} · T{itemTier}
                     </option>
                   );
                 })}
@@ -228,10 +285,15 @@ export function AutoExpandModal() {
                   value={Math.min(maxTier, maxProfileTier)}
                   onChange={(e) => {
                     setMaxTier(Number(e.target.value));
+                    setTierNotice(null);
                     setPreview(null);
+                    setPlanError(null);
                   }}
                   className="w-full accent-[var(--theme-primary)]"
                 />
+                {tierNotice && (
+                  <p className="text-[10px] text-sky-400 leading-snug">{tierNotice}</p>
+                )}
               </div>
 
               <label className="flex items-center gap-2 cursor-pointer">
@@ -241,38 +303,65 @@ export function AutoExpandModal() {
                   onChange={(e) => {
                     setAllowAlternates(e.target.checked);
                     setPreview(null);
+                    setPlanError(null);
                   }}
                   className="accent-[var(--theme-primary)]"
                 />
                 <span>Allow Alternate Recipes</span>
               </label>
 
-              {candidateRecipes.length > 0 && (
-                <label className="block space-y-1">
-                  <span className="text-[11px] font-semibold text-[var(--theme-text-muted)]">
-                    Preferred Target Recipe (Optional)
+              {targetLockedByTier ? (
+                <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-300 flex items-center justify-between gap-2">
+                  <span>
+                    <strong>{targetItem?.name}</strong> unlocks at{' '}
+                    <strong>Tier {requiredTargetTier}</strong> (currently Tier ≤ {maxTier}).
                   </span>
-                  <select
-                    value={preferredRecipeId}
-                    onChange={(e) => {
-                      setPreferredRecipeId(e.target.value);
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMaxTier(Math.min(requiredTargetTier, maxProfileTier));
+                      setTierNotice(null);
+                      setPlanError(null);
                       setPreview(null);
                     }}
-                    className="w-full rounded-md border px-2 py-1.5 text-xs"
-                    style={{
-                      backgroundColor: 'var(--theme-bg)',
-                      borderColor: 'var(--theme-border)',
-                    }}
+                    className="shrink-0 rounded px-2 py-1 text-[10px] font-bold bg-amber-500 text-slate-950 cursor-pointer hover:opacity-90"
                   >
-                    <option value="">Auto-select optimal recipe</option>
-                    {candidateRecipes.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name} ({profile.machines[r.machineId]?.name})
-                        {r.isAlternate ? ' [ALT]' : ''}
+                    Set Tier {requiredTargetTier}
+                  </button>
+                </div>
+              ) : (
+                candidateRecipes.length > 0 && (
+                  <label className="block space-y-1">
+                    <span className="text-[11px] font-semibold text-[var(--theme-text-muted)]">
+                      Preferred Target Recipe (Optional)
+                    </span>
+                    <select
+                      value={preferredRecipeId}
+                      onChange={(e) => {
+                        setPreferredRecipeId(e.target.value);
+                        setPreview(null);
+                        setPlanError(null);
+                      }}
+                      className="w-full rounded-md border px-2 py-1.5 text-xs"
+                      style={{
+                        backgroundColor: 'var(--theme-bg)',
+                        borderColor: 'var(--theme-border)',
+                      }}
+                    >
+                      <option value="">
+                        {allowAlternates
+                          ? 'Auto-select optimal recipe'
+                          : `Standard: ${candidateRecipes[0].name}`}
                       </option>
-                    ))}
-                  </select>
-                </label>
+                      {candidateRecipes.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name} ({profile.machines[r.machineId]?.name}) · T{r.tier}
+                          {r.isAlternate ? ' [ALT]' : ' [Standard]'}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )
               )}
 
               <div className="pt-1 space-y-1.5 border-t border-[var(--theme-border)]">
@@ -395,7 +484,7 @@ export function AutoExpandModal() {
 
           <button
             type="button"
-            disabled={planning || !targetItemId}
+            disabled={planning || !targetItemId || targetLockedByTier}
             onClick={handleComputePlan}
             className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-bold hover:border-[var(--theme-primary)] disabled:opacity-50 cursor-pointer"
             style={{
