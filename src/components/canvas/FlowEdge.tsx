@@ -116,12 +116,12 @@ export const FlowEdge = React.memo(function FlowEdge({
             )}
             <span>{rateText}</span>
             {data?.rateLimitPerMin !== undefined && (
-              <span className="ml-0.5 rounded bg-sky-500/25 text-sky-300 px-1 text-[9px] font-bold">
+              <span className="ml-0.5 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300 px-1 text-[9px] font-bold">
                 ≤{data.rateLimitPerMin}
               </span>
             )}
             {exceedsLogistics && solved && (
-              <span className="ml-0.5 rounded bg-black/25 px-1 text-[9px] font-bold">
+              <span className="ml-0.5 rounded bg-black/15 dark:bg-black/25 px-1 text-[9px] font-bold">
                 {solved.requiredLines}×
               </span>
             )}

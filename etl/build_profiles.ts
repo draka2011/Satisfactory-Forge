@@ -94,6 +94,108 @@ interface GlossaryEntry {
   abbrev?: string;
 }
 
+const ETL_RAW_KEYWORDS = [
+  'ore',
+  'water',
+  'crude oil',
+  'limestone',
+  'fieldstone',
+  'coal',
+  'bauxite',
+  'sulfur',
+  'brimstone',
+  'raw quartz',
+  'quartz',
+  'nitrogen',
+  'uranium',
+  'void-shard',
+  'sam',
+  'wood',
+  'timber logs',
+  'leaves',
+  'mycelia',
+  'air',
+  'salt',
+  'dirt',
+  'loam',
+  'peat',
+  'kerr crystal',
+  'bio water',
+  'oil',
+  'bog iron',
+  'malachite',
+  'sun-gold',
+  'sky-silver',
+  'aether vapor',
+];
+
+const ETL_PROCESSED_WORDS = [
+  'ingot',
+  'plate',
+  'rod',
+  'wire',
+  'sheet',
+  'beam',
+  'pipe',
+  'bar',
+  'dust',
+  'crystal oscillator',
+  'packaged',
+  'bottled',
+  'flask',
+  'fuel',
+  'solution',
+  'slurry',
+  'scrap',
+  'casing',
+  'powder',
+  'coke',
+  'compacted',
+  'reanimated',
+  'fluctuator',
+  'residue',
+  'resin',
+  'plastic',
+  'rubber',
+  'acid',
+  'soda',
+  'steam',
+  'toxic',
+  'chlorine',
+  'fragment',
+  'cell',
+  'waste',
+];
+
+function classifyEtlRawResource(
+  item: ProfileItem,
+  producingRecipes: ProfileRecipe[],
+  machines: Record<string, ProfileMachine>
+): boolean {
+  if (producingRecipes.length === 0) return true;
+  if (producingRecipes.every((r) => r.inputs.length === 0)) return true;
+  if (
+    producingRecipes.some(
+      (r) => r.inputs.length === 0 && machines[r.machineId]?.category === 'extraction'
+    )
+  ) {
+    return true;
+  }
+
+  const names = [item.name.toLowerCase(), ...(item.aliases ?? []).map((a) => a.toLowerCase())];
+  for (const n of names) {
+    if (ETL_PROCESSED_WORDS.some((pw) => n.includes(pw))) continue;
+    if (
+      ETL_RAW_KEYWORDS.some(
+        (kw) => n === kw || n.endsWith(` ${kw}`) || n.startsWith(`${kw} `)
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 const NON_FACTORY_PRODUCERS = new Set([
   'Craft Bench',
   'Stone Workbench',
@@ -509,7 +611,12 @@ function buildProfile(
           ...aliases,
           displayName.replace(/^Pressurized\s+/i, ''),
           displayName === 'Arcane Tribute Altar' ? 'Guild Tribute Kiln' : '',
-          displayName === 'Guild Shaping Mill' ? 'Shaping Mill' : '',
+          displayName === 'Guild Shaping Mill' ? 'Timber Sawmill' : '',
+          displayName === 'Celestial Transmutation Altar' ? 'Celestial Altar' : '',
+          displayName === 'Firetube Steam Boiler' ? 'Steam Boiler' : '',
+          displayName === 'Brass Steam Turbine' ? 'Steam Turbine' : '',
+          displayName === 'Alchemical Fuel Dynamo' ? 'Aether Combustion Engine' : '',
+          displayName === 'Astral Power Conduit' ? 'Astral Power Augmenter' : '',
         ].filter(Boolean);
         for (const c of candidates) {
           const norm = c.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -518,7 +625,7 @@ function buildProfile(
         }
       }
       if (!sourcePng) {
-        for (const a of aliases) {
+        for (const a of [displayName, ...aliases]) {
           sourcePng = iconByVanilla.get(a.toLowerCase());
           if (sourcePng) break;
         }
@@ -549,7 +656,13 @@ function buildProfile(
     return `/profiles/${override.id}/icons/${destName}`;
   }
 
-  function ensureItem(displayName: string, isFluidOrGasToken: boolean, alias?: string, explicitForm?: ItemForm): string {
+  function ensureItem(
+    displayName: string,
+    isFluidOrGasToken: boolean,
+    alias?: string,
+    explicitForm?: ItemForm,
+    allowPromoteToFluid = true
+  ): string {
     const cleanName = displayName.trim();
     const lower = cleanName.toLowerCase();
     const existingId = itemIdByLowerName.get(lower);
@@ -560,7 +673,9 @@ function buildProfile(
         set.add(alias);
         item.aliases = Array.from(set);
       }
-      if (isFluidOrGasToken && item.form === 'solid') {
+      if (explicitForm) {
+        item.form = explicitForm;
+      } else if (allowPromoteToFluid && isFluidOrGasToken && item.form === 'solid') {
         item.form = inferFormFromName(cleanName, true);
       }
       return existingId;
@@ -767,7 +882,7 @@ function buildProfile(
     };
   }
 
-  // Third pass: ingest extra recipes from overrides (Generators, Steam Turbines, Boilers, PEPPlus recipes)
+  // Third pass: ingest extra recipes from overrides (Generators, Steam Turbines, Boilers, Extractors)
   for (const extra of override.extraRecipes ?? []) {
     const machineId = ensureMachine(extra.machineName);
     const inputs = extra.inputs.map((inp) => {
@@ -775,10 +890,13 @@ function buildProfile(
       const isFluidOrGas =
         inp.form === 'fluid' ||
         inp.form === 'gas' ||
-        (existing ? items[existing].form !== 'solid' : false) ||
-        /water|steam|fuel|oil|acid|gas|air/i.test(inp.itemName);
+        (existing
+          ? items[existing].form !== 'solid'
+          : /\b(water|steam|crude oil|liquid biofuel|turbofuel|rocket fuel|ionized fuel|acid|gas|air)\b/i.test(
+              inp.itemName
+            ));
       return {
-        itemId: ensureItem(inp.itemName, isFluidOrGas, undefined, inp.form),
+        itemId: ensureItem(inp.itemName, isFluidOrGas, undefined, inp.form, false),
         amount: inp.amount,
       };
     });
@@ -787,10 +905,13 @@ function buildProfile(
       const isFluidOrGas =
         out.form === 'fluid' ||
         out.form === 'gas' ||
-        (existing ? items[existing].form !== 'solid' : false) ||
-        /water|steam|fuel|oil|acid|gas|air/i.test(out.itemName);
+        (existing
+          ? items[existing].form !== 'solid'
+          : /\b(water|steam|crude oil|liquid biofuel|turbofuel|rocket fuel|ionized fuel|acid|gas|air)\b/i.test(
+              out.itemName
+            ));
       return {
-        itemId: ensureItem(out.itemName, isFluidOrGas, undefined, out.form),
+        itemId: ensureItem(out.itemName, isFluidOrGas, undefined, out.form, false),
         amount: out.amount,
       };
     });
@@ -823,6 +944,22 @@ function buildProfile(
   for (const itemId of Object.keys(items)) {
     if (!referencedItems.has(itemId)) {
       delete items[itemId];
+    }
+  }
+
+  // Precompute isRawResource per item at ETL time so runtime Wizard has zero mod-specific string lists
+  const nonPowerProducersByItem = new Map<string, ProfileRecipe[]>();
+  for (const r of Object.values(recipes)) {
+    const mach = machines[r.machineId];
+    if (!mach || mach.category === 'power') continue;
+    for (const o of r.outputs) {
+      if (!nonPowerProducersByItem.has(o.itemId)) nonPowerProducersByItem.set(o.itemId, []);
+      nonPowerProducersByItem.get(o.itemId)!.push(r);
+    }
+  }
+  for (const item of Object.values(items)) {
+    if (classifyEtlRawResource(item, nonPowerProducersByItem.get(item.id) ?? [], machines)) {
+      item.isRawResource = true;
     }
   }
 

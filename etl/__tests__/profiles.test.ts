@@ -76,6 +76,11 @@ describe('Phase 1 Hard Gate: ModProfile ETL Schema & Integrity Validation', () =
         for (const item of Object.values(profile.items)) {
           expect(['solid', 'fluid', 'gas']).toContain(item.form);
           expect(item.stackSize).toBeGreaterThan(0);
+          if (item.form === 'solid') {
+            expect(item.stackSize, `Solid item ${item.id} in ${id} has fluid stackSize`).toBeLessThan(50000);
+          } else {
+            expect(item.stackSize, `Fluid/gas item ${item.id} in ${id} has solid stackSize`).toBeGreaterThanOrEqual(50000);
+          }
           expect(item.icon.startsWith(`/profiles/${id}/icons/`)).toBe(true);
           const diskPath = path.join(PUBLIC_DIR, item.icon.replace(/^\//, ''));
           expect(fs.existsSync(diskPath), `Missing item icon on disk: ${diskPath}`).toBe(true);

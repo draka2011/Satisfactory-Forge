@@ -7,6 +7,7 @@ import type { SolverWorkerRequest, SolverWorkerResponse } from './worker';
 class SolverWorkerClient {
   private worker: Worker | null = null;
   private nextRequestId = 1;
+  private transferredProfiles = new WeakSet<ModProfile>();
   private pending = new Map<
     number,
     {
@@ -17,6 +18,7 @@ class SolverWorkerClient {
 
   private ensureWorker(): Worker {
     if (!this.worker) {
+      this.transferredProfiles = new WeakSet<ModProfile>();
       this.worker = new Worker(new URL('./worker.ts', import.meta.url), {
         type: 'module',
       });
@@ -49,13 +51,17 @@ class SolverWorkerClient {
   ): Promise<SolverResult> {
     const worker = this.ensureWorker();
     const requestId = this.nextRequestId++;
+    const sendProfile = !this.transferredProfiles.has(profile);
+    this.transferredProfiles.add(profile);
+
     const resp = await new Promise<SolverWorkerResponse>((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject });
       const msg: SolverWorkerRequest = {
         kind: 'solve',
         requestId,
+        profileId: profile.id,
+        ...(sendProfile ? { profile } : {}),
         graph,
-        profile,
         options,
       };
       worker.postMessage(msg);
@@ -72,12 +78,16 @@ class SolverWorkerClient {
   ): Promise<WizardPlanResult> {
     const worker = this.ensureWorker();
     const requestId = this.nextRequestId++;
+    const sendProfile = !this.transferredProfiles.has(profile);
+    this.transferredProfiles.add(profile);
+
     const resp = await new Promise<SolverWorkerResponse>((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject });
       const msg: SolverWorkerRequest = {
         kind: 'plan',
         requestId,
-        profile,
+        profileId: profile.id,
+        ...(sendProfile ? { profile } : {}),
         planRequest,
       };
       worker.postMessage(msg);
@@ -93,6 +103,7 @@ class SolverWorkerClient {
       this.worker.terminate();
       this.worker = null;
     }
+    this.transferredProfiles = new WeakSet<ModProfile>();
     this.pending.clear();
   }
 }

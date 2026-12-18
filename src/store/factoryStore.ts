@@ -9,7 +9,11 @@ import {
   type SubGraphNode,
   type SubGraphPort,
 } from '../types/graph';
-import type { ModProfile, ModProfileId } from '../types/profile';
+import {
+  profileSupportsRateSplitter,
+  type ModProfile,
+  type ModProfileId,
+} from '../types/profile';
 import type { SolverResult } from '../types/solver';
 import { applyInsertOverflowSink, applyInsertPriorityMerger } from '../solver/fixes';
 import { solverClient } from '../solver/workerClient';
@@ -44,10 +48,20 @@ function saveActiveProfileId(id: ModProfileId) {
   setCookie(ACTIVE_PROFILE_COOKIE, id);
 }
 
+function getBrowserStorage(): Storage | null {
+  try {
+    if (typeof window === 'undefined') return null;
+    return window.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function loadPaneState(): { left: boolean; right: boolean } {
   try {
-    if (typeof localStorage === 'undefined') return { left: true, right: true };
-    const raw = localStorage.getItem(PANES_STATE_KEY);
+    const storage = getBrowserStorage();
+    if (!storage) return { left: true, right: true };
+    const raw = storage.getItem(PANES_STATE_KEY);
     if (!raw) return { left: true, right: true };
     const parsed = JSON.parse(raw) as Partial<{ left: boolean; right: boolean }>;
     return {
@@ -61,8 +75,9 @@ function loadPaneState(): { left: boolean; right: boolean } {
 
 function savePaneState(left: boolean, right: boolean) {
   try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(PANES_STATE_KEY, JSON.stringify({ left, right }));
+    const storage = getBrowserStorage();
+    if (!storage) return;
+    storage.setItem(PANES_STATE_KEY, JSON.stringify({ left, right }));
   } catch {
     // Ignore storage errors
   }
@@ -70,8 +85,9 @@ function savePaneState(left: boolean, right: boolean) {
 
 function loadColorMode(): ColorMode {
   try {
-    if (typeof localStorage === 'undefined') return 'dark';
-    const v = localStorage.getItem(COLOR_MODE_KEY);
+    const storage = getBrowserStorage();
+    if (!storage) return 'dark';
+    const v = storage.getItem(COLOR_MODE_KEY);
     return v === 'light' ? 'light' : 'dark';
   } catch {
     return 'dark';
@@ -80,8 +96,9 @@ function loadColorMode(): ColorMode {
 
 function saveColorMode(mode: ColorMode) {
   try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(COLOR_MODE_KEY, mode);
+    const storage = getBrowserStorage();
+    if (!storage) return;
+    storage.setItem(COLOR_MODE_KEY, mode);
   } catch {
     // Ignore storage errors
   }
@@ -89,8 +106,9 @@ function saveColorMode(mode: ColorMode) {
 
 function saveAutosave(doc: SavedFactoryDocument) {
   try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(`${AUTOSAVE_PREFIX}${doc.profileId}`, JSON.stringify(doc));
+    const storage = getBrowserStorage();
+    if (!storage) return;
+    storage.setItem(`${AUTOSAVE_PREFIX}${doc.profileId}`, JSON.stringify(doc));
   } catch {
     // Ignore storage quota or private-mode errors
   }
@@ -98,8 +116,9 @@ function saveAutosave(doc: SavedFactoryDocument) {
 
 function loadAutosave(id: ModProfileId): SavedFactoryDocument | null {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const raw = localStorage.getItem(`${AUTOSAVE_PREFIX}${id}`);
+    const storage = getBrowserStorage();
+    if (!storage) return null;
+    const raw = storage.getItem(`${AUTOSAVE_PREFIX}${id}`);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SavedFactoryDocument;
     if (parsed && parsed.profileId === id && parsed.graph && Array.isArray(parsed.graph.nodes)) {
@@ -151,6 +170,7 @@ const LIGHT_PALETTE = {
 export function applyProfileTheme(profile: ModProfile | null, colorMode: ColorMode) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
+  root.dataset.colorMode = colorMode;
   const pal = colorMode === 'light' ? LIGHT_PALETTE : DARK_PALETTE;
   root.style.setProperty('--theme-primary', profile?.theme.primary ?? '#f97316');
   root.style.setProperty('--theme-accent', profile?.theme.accent ?? '#38bdf8');
@@ -594,6 +614,10 @@ interface FactoryStoreState {
   // Graph Mutations (with Undo/Redo)
   commitGraph: (nextGraph: FactoryGraph) => void;
   updateActiveScope: (updater: (scope: FactoryGraph) => FactoryGraph, recordHistory?: boolean) => void;
+  moveNodesInActiveScope: (
+    positions: Map<string, { x: number; y: number }>,
+    commitHistoryFrom?: FactoryGraph | null
+  ) => void;
   addNode: (node: FactoryNode) => void;
   addMachineByRecipe: (recipeId: string, position?: { x: number; y: number }) => void;
   updateNode: (nodeId: string, patch: Partial<FactoryNode>) => void;
@@ -634,41 +658,108 @@ interface FactoryStoreState {
 let solveTimer: ReturnType<typeof setTimeout> | null = null;
 let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
 let solveSeq = 0;
+let profileLoadSeq = 0;
 let clipboardFragment: FactoryGraph | null = null;
 
-function cloneFragmentWithFreshIds(fragment: FactoryGraph, offset = 48): FactoryGraph {
-  const idMap = new Map<string, string>();
-  function cloneNodes(nodes: FactoryNode[], shift: number): FactoryNode[] {
-    return nodes.map((n) => {
-      const newId = genId(n.kind);
-      idMap.set(n.id, newId);
+function sanitizeSubGraphPath(graph: FactoryGraph, path: string[]): string[] {
+  const valid: string[] = [];
+  let current: FactoryGraph = graph;
+  for (const sgId of path) {
+    const sg = current.nodes.find(
+      (n): n is SubGraphNode => n.kind === 'subgraph' && n.id === sgId
+    );
+    if (!sg) break;
+    valid.push(sgId);
+    current = { nodes: sg.nodes, edges: sg.edges };
+  }
+  return valid;
+}
+
+export function cloneFragmentWithFreshIds(fragment: FactoryGraph, offset = 48): FactoryGraph {
+  const nodeIdMap = new Map<string, string>();
+  const portIdMap = new Map<string, string>();
+  const edgeIdMap = new Map<string, string>();
+
+  function assignIds(nodes: FactoryNode[], edges: FactoryEdge[]) {
+    for (const n of nodes) {
+      nodeIdMap.set(n.id, genId(n.kind));
       if (n.kind === 'subgraph') {
-        const inner = cloneFragmentWithFreshIds({ nodes: n.nodes, edges: n.edges }, 0);
+        for (const p of n.inputPorts) portIdMap.set(p.id, genId('inport'));
+        for (const p of n.outputPorts) portIdMap.set(p.id, genId('outport'));
+        assignIds(n.nodes, n.edges);
+      }
+    }
+    for (const e of edges) {
+      edgeIdMap.set(e.id, genId('edge'));
+    }
+  }
+
+  assignIds(fragment.nodes, fragment.edges);
+
+  function buildScope(nodes: FactoryNode[], edges: FactoryEdge[], shift: number): FactoryGraph {
+    const clonedNodes: FactoryNode[] = nodes.map((n) => {
+      const newId = nodeIdMap.get(n.id)!;
+      const nextPos = { x: n.position.x + shift, y: n.position.y + shift };
+
+      if (n.kind === 'subgraph') {
+        const inner = buildScope(n.nodes, n.edges, 0);
+        const remapPort = (p: SubGraphPort): SubGraphPort => ({
+          ...p,
+          id: portIdMap.get(p.id) ?? p.id,
+          internalNodeId: nodeIdMap.get(p.internalNodeId) ?? p.internalNodeId,
+          ...(p.internalHandleId && portIdMap.has(p.internalHandleId)
+            ? { internalHandleId: portIdMap.get(p.internalHandleId) }
+            : {}),
+        });
         return {
           ...n,
           id: newId,
-          position: { x: n.position.x + shift, y: n.position.y + shift },
+          position: nextPos,
           nodes: inner.nodes,
           edges: inner.edges,
+          inputPorts: n.inputPorts.map(remapPort),
+          outputPorts: n.outputPorts.map(remapPort),
         };
       }
+
+      if (
+        (n.kind === 'priority_merger' || n.kind === 'priority_splitter') &&
+        n.priorityEdgeId !== undefined
+      ) {
+        return {
+          ...n,
+          id: newId,
+          position: nextPos,
+          priorityEdgeId: edgeIdMap.get(n.priorityEdgeId),
+        };
+      }
+
       return {
         ...n,
         id: newId,
-        position: { x: n.position.x + shift, y: n.position.y + shift },
+        position: nextPos,
       };
     });
+
+    const clonedEdges: FactoryEdge[] = edges
+      .filter((e) => nodeIdMap.has(e.source) && nodeIdMap.has(e.target))
+      .map((e) => ({
+        ...e,
+        id: edgeIdMap.get(e.id)!,
+        source: nodeIdMap.get(e.source)!,
+        target: nodeIdMap.get(e.target)!,
+        ...(e.sourceHandle && portIdMap.has(e.sourceHandle)
+          ? { sourceHandle: portIdMap.get(e.sourceHandle) }
+          : {}),
+        ...(e.targetHandle && portIdMap.has(e.targetHandle)
+          ? { targetHandle: portIdMap.get(e.targetHandle) }
+          : {}),
+      }));
+
+    return { nodes: clonedNodes, edges: clonedEdges };
   }
-  const clonedNodes = cloneNodes(fragment.nodes, offset);
-  const clonedEdges: FactoryEdge[] = fragment.edges
-    .filter((e) => idMap.has(e.source) && idMap.has(e.target))
-    .map((e) => ({
-      ...e,
-      id: genId('edge'),
-      source: idMap.get(e.source)!,
-      target: idMap.get(e.target)!,
-    }));
-  return { nodes: clonedNodes, edges: clonedEdges };
+
+  return buildScope(fragment.nodes, fragment.edges, offset);
 }
 
 export const useFactoryStore = create<FactoryStoreState>((set, get) => {
@@ -764,10 +855,12 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     wizardOpen: false,
 
     loadProfile: async (id, resetGraph = true) => {
+      const myLoadSeq = ++profileLoadSeq;
       saveActiveProfileId(id);
       set({ profileId: id, profileLoading: true, profileError: null });
       try {
         const profile = await fetchModProfile(id);
+        if (myLoadSeq !== profileLoadSeq) return;
         applyProfileTheme(profile, get().colorMode);
         const defaultBelt =
           profile.logistics.belts[profile.logistics.belts.length - 1]?.id ?? 'belt_mk5';
@@ -793,6 +886,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         });
         scheduleSolve();
       } catch (err) {
+        if (myLoadSeq !== profileLoadSeq) return;
         set({
           profileLoading: false,
           profileError: err instanceof Error ? err.message : String(err),
@@ -1050,7 +1144,35 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       scheduleSolve();
     },
 
+    moveNodesInActiveScope: (positions, commitHistoryFrom) => {
+      if (positions.size === 0 && !commitHistoryFrom) return;
+      const s = get();
+      const nextGraph =
+        positions.size > 0
+          ? updateScopeAtPath(s.graph, s.activeSubGraphPath, (scope) => ({
+              ...scope,
+              nodes: scope.nodes.map((n) =>
+                positions.has(n.id) ? { ...n, position: positions.get(n.id)! } : n
+              ),
+            }))
+          : s.graph;
+
+      if (commitHistoryFrom) {
+        set({
+          past: [...s.past.slice(-(MAX_HISTORY - 1)), commitHistoryFrom],
+          graph: nextGraph,
+          future: [],
+        });
+        scheduleAutosave();
+      } else {
+        set({ graph: nextGraph });
+      }
+    },
+
     addNode: (node) => {
+      if (node.kind === 'rate_splitter' && !profileSupportsRateSplitter(get().profile)) {
+        return;
+      }
       get().updateActiveScope(
         (scope) => ({
           ...scope,
@@ -1077,25 +1199,113 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     updateNode: (nodeId, patch) => {
+      const profile = get().profile;
       get().updateActiveScope((scope) => {
         const target = scope.nodes.find((n) => n.id === nodeId);
+        if (!target) return scope;
+
+        let extraNodePatch: Record<string, unknown> = {};
+        let nextEdges = scope.edges;
+
+        // 1. SourceNode itemId change -> sync outgoing edges & stable handle
         const newSourceItemId =
-          target?.kind === 'source' && 'itemId' in patch && typeof patch.itemId === 'string'
+          target.kind === 'source' && 'itemId' in patch && typeof patch.itemId === 'string'
             ? patch.itemId
             : null;
+        if (newSourceItemId) {
+          nextEdges = nextEdges.map((e) =>
+            e.source === nodeId
+              ? { ...e, itemId: newSourceItemId, sourceHandle: 'out-source' }
+              : e
+          );
+        }
+
+        // 2. MachineNode recipeId change -> keep compatible port handles and prune orphaned item belts
+        const newRecipeId =
+          target.kind === 'machine' && 'recipeId' in patch && typeof patch.recipeId === 'string'
+            ? patch.recipeId
+            : null;
+        if (newRecipeId && profile?.recipes[newRecipeId]) {
+          const nextRec = profile.recipes[newRecipeId];
+          const validInputs = new Set(nextRec.inputs.map((i) => i.itemId));
+          const validOutputs = new Set(nextRec.outputs.map((o) => o.itemId));
+          nextEdges = nextEdges
+            .filter((e) => {
+              if (e.target === nodeId && !validInputs.has(e.itemId)) return false;
+              if (e.source === nodeId && !validOutputs.has(e.itemId)) return false;
+              return true;
+            })
+            .map((e) => {
+              if (e.target === nodeId) return { ...e, targetHandle: `in-${e.itemId}` };
+              if (e.source === nodeId) return { ...e, sourceHandle: `out-${e.itemId}` };
+              return e;
+            });
+        }
+
+        // 3. Logistics kind conversion -> remap sourceHandle / targetHandle & priority so XYFlow never orphans belts
+        const newKind = 'kind' in patch && typeof patch.kind === 'string' ? patch.kind : null;
+        if (newKind === 'rate_splitter' && !profileSupportsRateSplitter(profile)) {
+          return scope;
+        }
+        if (newKind && newKind !== target.kind) {
+          if (newKind === 'priority_splitter') {
+            let outIdx = 0;
+            let firstEdgeId: string | undefined;
+            nextEdges = nextEdges.map((e) => {
+              if (e.target === nodeId) return { ...e, targetHandle: 'in-0' };
+              if (e.source !== nodeId) return e;
+              const isPri = outIdx++ === 0;
+              if (isPri) firstEdgeId = e.id;
+              return {
+                ...e,
+                sourceHandle: isPri ? 'out-priority' : 'out-overflow',
+                priority: isPri ? ('primary' as const) : ('secondary' as const),
+              };
+            });
+            extraNodePatch = { priorityEdgeId: firstEdgeId };
+          } else if (newKind === 'splitter' || newKind === 'rate_splitter') {
+            let outIdx = 0;
+            nextEdges = nextEdges.map((e) => {
+              if (e.target === nodeId) return { ...e, targetHandle: 'in-0' };
+              if (e.source !== nodeId) return e;
+              const port = `out-${Math.min(2, outIdx++)}`;
+              const { priority: _p, ...rest } = e;
+              return { ...rest, sourceHandle: port };
+            });
+            extraNodePatch = { priorityEdgeId: undefined };
+          } else if (newKind === 'priority_merger') {
+            let inIdx = 0;
+            let firstEdgeId: string | undefined;
+            nextEdges = nextEdges.map((e) => {
+              if (e.source === nodeId) return { ...e, sourceHandle: 'out-0' };
+              if (e.target !== nodeId) return e;
+              const isPri = inIdx++ === 0;
+              if (isPri) firstEdgeId = e.id;
+              return {
+                ...e,
+                targetHandle: isPri ? 'in-priority' : 'in-secondary',
+                priority: isPri ? ('primary' as const) : ('secondary' as const),
+              };
+            });
+            extraNodePatch = { priorityEdgeId: firstEdgeId };
+          } else if (newKind === 'merger') {
+            let inIdx = 0;
+            nextEdges = nextEdges.map((e) => {
+              if (e.source === nodeId) return { ...e, sourceHandle: 'out-0' };
+              if (e.target !== nodeId) return e;
+              const port = `in-${Math.min(2, inIdx++)}`;
+              const { priority: _p, ...rest } = e;
+              return { ...rest, targetHandle: port };
+            });
+            extraNodePatch = { priorityEdgeId: undefined };
+          }
+        }
 
         return {
           nodes: scope.nodes.map((n) =>
-            n.id === nodeId ? ({ ...n, ...patch } as FactoryNode) : n
+            n.id === nodeId ? ({ ...n, ...extraNodePatch, ...patch } as FactoryNode) : n
           ),
-          // H1 Fix: Sync outgoing edges' itemId & stable handle whenever a SourceNode's itemId changes
-          edges: newSourceItemId
-            ? scope.edges.map((e) =>
-                e.source === nodeId
-                  ? { ...e, itemId: newSourceItemId, sourceHandle: 'out-source' }
-                  : e
-              )
-            : scope.edges,
+          edges: nextEdges,
         };
       }, true);
     },
@@ -1107,15 +1317,51 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     deleteNodes: (nodeIds) => {
       const idSet = new Set(nodeIds);
       if (idSet.size === 0) return;
-      get().updateActiveScope(
-        (scope) => ({
-          nodes: scope.nodes.filter((n) => !idSet.has(n.id)),
-          edges: scope.edges.filter((e) => !idSet.has(e.source) && !idSet.has(e.target)),
-        }),
-        true
-      );
-      set((s) => {
-        const remaining = s.selectedNodeIds.filter((id) => !idSet.has(id));
+      const s = get();
+      let nextGraph = updateScopeAtPath(s.graph, s.activeSubGraphPath, (scope) => ({
+        nodes: scope.nodes.filter((n) => !idSet.has(n.id)),
+        edges: scope.edges.filter((e) => !idSet.has(e.source) && !idSet.has(e.target)),
+      }));
+
+      // M4 Fix: If deleting internal nodes inside an Outpost, also prune dangling boundary ports on parent SubGraphNode
+      if (s.activeSubGraphPath.length > 0) {
+        const parentPath = s.activeSubGraphPath.slice(0, -1);
+        const currentSgId = s.activeSubGraphPath[s.activeSubGraphPath.length - 1];
+        nextGraph = updateScopeAtPath(nextGraph, parentPath, (parentScope) => {
+          const removedPortIds = new Set<string>();
+          const nodes = parentScope.nodes.map((n) => {
+            if (n.kind !== 'subgraph' || n.id !== currentSgId) return n;
+            const inputPorts = n.inputPorts.filter((p) => {
+              if (idSet.has(p.internalNodeId)) {
+                removedPortIds.add(p.id);
+                return false;
+              }
+              return true;
+            });
+            const outputPorts = n.outputPorts.filter((p) => {
+              if (idSet.has(p.internalNodeId)) {
+                removedPortIds.add(p.id);
+                return false;
+              }
+              return true;
+            });
+            return { ...n, inputPorts, outputPorts };
+          });
+          const edges =
+            removedPortIds.size > 0
+              ? parentScope.edges.filter(
+                  (e) =>
+                    !(e.target === currentSgId && e.targetHandle && removedPortIds.has(e.targetHandle)) &&
+                    !(e.source === currentSgId && e.sourceHandle && removedPortIds.has(e.sourceHandle))
+                )
+              : parentScope.edges;
+          return { nodes, edges };
+        });
+      }
+
+      get().commitGraph(nextGraph);
+      set((cur) => {
+        const remaining = cur.selectedNodeIds.filter((id) => !idSet.has(id));
         return {
           selectedNodeIds: remaining,
           selectedNodeId: remaining.length === 1 ? remaining[0] : null,
@@ -1287,13 +1533,14 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     undo: () => {
-      const { past, graph, future } = get();
+      const { past, graph, future, activeSubGraphPath } = get();
       if (past.length === 0) return;
       const previous = past[past.length - 1];
       set({
         past: past.slice(0, -1),
         graph: previous,
         future: [graph, ...future.slice(0, MAX_HISTORY - 1)],
+        activeSubGraphPath: sanitizeSubGraphPath(previous, activeSubGraphPath),
         selectedNodeIds: [],
         selectedNodeId: null,
         selectedEdgeId: null,
@@ -1302,13 +1549,14 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     redo: () => {
-      const { past, graph, future } = get();
+      const { past, graph, future, activeSubGraphPath } = get();
       if (future.length === 0) return;
       const next = future[0];
       set({
         past: [...past.slice(-(MAX_HISTORY - 1)), graph],
         graph: next,
         future: future.slice(1),
+        activeSubGraphPath: sanitizeSubGraphPath(next, activeSubGraphPath),
         selectedNodeIds: [],
         selectedNodeId: null,
         selectedEdgeId: null,
@@ -1332,11 +1580,26 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     },
 
     importDocument: async (doc) => {
-      if (!doc || typeof doc !== 'object' || !doc.graph || !doc.profileId) {
+      if (
+        !doc ||
+        typeof doc !== 'object' ||
+        !doc.graph ||
+        !Array.isArray(doc.graph.nodes) ||
+        !Array.isArray(doc.graph.edges) ||
+        !doc.profileId
+      ) {
         throw new Error('Invalid factory save document format.');
       }
-      if (doc.profileId !== get().profileId || !get().profile) {
-        await get().loadProfile(doc.profileId, false);
+      const rawId = String(doc.profileId) === 'sf_plus_pep' ? 'sf_plus' : String(doc.profileId);
+      if (!(VALID_PROFILE_IDS as readonly string[]).includes(rawId)) {
+        throw new Error(`Unsupported profileId "${String(doc.profileId)}" in save document.`);
+      }
+      const targetProfileId = rawId as ModProfileId;
+      if (targetProfileId !== get().profileId || !get().profile) {
+        await get().loadProfile(targetProfileId, false);
+        if (get().profileError || !get().profile) {
+          throw new Error(get().profileError ?? `Failed to load profile "${targetProfileId}".`);
+        }
       }
       set((s) => ({
         factoryName: doc.name || 'Imported Factory',

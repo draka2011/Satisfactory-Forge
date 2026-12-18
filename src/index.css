@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
+@custom-variant dark (&:where([data-color-mode="dark"], [data-color-mode="dark"] *));
+
 :root {
   --theme-primary: #f97316;
   --theme-surface: #161b24;

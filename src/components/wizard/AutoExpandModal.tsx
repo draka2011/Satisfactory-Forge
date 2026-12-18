@@ -136,7 +136,7 @@ export function AutoExpandModal() {
           <button
             type="button"
             onClick={() => setWizardOpen(false)}
-            className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-[var(--theme-surface)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -384,7 +384,7 @@ export function AutoExpandModal() {
           <button
             type="button"
             onClick={() => setWizardOpen(false)}
-            className="rounded-lg border px-3.5 py-1.5 text-xs font-semibold hover:bg-white/10 cursor-pointer"
+            className="rounded-lg border px-3.5 py-1.5 text-xs font-semibold hover:bg-[var(--theme-surface)] cursor-pointer"
             style={{ borderColor: 'var(--theme-border)' }}
           >
             Cancel

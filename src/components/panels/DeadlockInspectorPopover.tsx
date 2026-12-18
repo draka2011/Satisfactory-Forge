@@ -87,7 +87,7 @@ export function DeadlockInspectorPopover() {
           <button
             type="button"
             onClick={() => selectEdge(null)}
-            className="p-1 rounded hover:bg-white/10 cursor-pointer"
+            className="p-1 rounded hover:bg-[var(--theme-surface)] cursor-pointer"
             title="Close Inspector"
           >
             <X className="w-3.5 h-3.5" />

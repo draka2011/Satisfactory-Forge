@@ -10,7 +10,12 @@ import type {
   SourceNode,
   SplitterNode,
 } from '../types/graph';
-import type { ModProfile, ProfileMachine, ProfileRecipe } from '../types/profile';
+import {
+  profileSupportsRateSplitter,
+  type ModProfile,
+  type ProfileMachine,
+  type ProfileRecipe,
+} from '../types/profile';
 import type {
   BomEntry,
   EdgeDiagnostic,
@@ -129,12 +134,27 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
         bounds.push(` 0 <= ${v} <= 0`);
       } else {
         const recipe = ctx.profile.recipes[node.recipeId];
+        const machine = recipe ? ctx.profile.machines[recipe.machineId] : undefined;
         // Auto-scale machines can scale freely up to 500x (except 0-input recipes which stay bounded by 1x)
         const allowUnconstrained =
           Boolean(node.autoScale) && Boolean(recipe && recipe.inputs.length > 0);
         const upper = allowUnconstrained ? 500 : 1;
         bounds.push(` 0 <= ${v} <= ${upper}`);
-        objTerms.push(`+ ${allowUnconstrained ? '100' : '1000'} ${v}`);
+
+        // Zero-input extraction machines act as rate-proportional supply sources (+0.05 per item/min)
+        // so Priority Merger [PRI] (+0.50/item) always drains recycled/primary inputs ahead of [SEC] extractors.
+        const isZeroInputExtractor =
+          Boolean(recipe && recipe.inputs.length === 0) && machine?.category === 'extraction';
+        let uWeight = allowUnconstrained ? 100 : 1000;
+        if (isZeroInputExtractor && recipe && machine) {
+          const { outputMult } = getSloopMultipliers(node, machine);
+          const totalOutRate = recipe.outputs.reduce(
+            (acc, o) => acc + getMachineRate(o.amount, recipe.durationSec, node, outputMult),
+            0
+          );
+          uWeight = Math.max(1, 0.05 * totalOutRate);
+        }
+        objTerms.push(`+ ${fmtCoeff(uWeight)} ${v}`);
       }
     }
   }
@@ -154,9 +174,10 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
           ? Math.max(0, edge.rateLimitPerMin)
           : undefined;
 
-      // Rate Splitter per-port cap (out-0, out-1, out-2)
+      // Rate Splitter per-port cap (out-0, out-1, out-2) — only active on profiles supporting rate splitters
+      const allowRateSplitter = profileSupportsRateSplitter(ctx.profile);
       let rateSplitterCap: number | undefined;
-      if (sourceNode?.kind === 'rate_splitter') {
+      if (allowRateSplitter && sourceNode?.kind === 'rate_splitter') {
         const rs = sourceNode as RateSplitterNode;
         const portIdx =
           edge.sourceHandle === 'out-0'
@@ -183,7 +204,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
       if (upperCap !== undefined) {
         bounds.push(` 0 <= ${v} <= ${fmtCoeff(Math.max(0, upperCap))}`);
       } else {
-        bounds.push(` 0 <= ${v}`);
+        bounds.push(` 0 <= ${v} <= 1000000`);
       }
     }
 
@@ -196,7 +217,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
         edge.sourceHandle === 'out-priority' ||
         (ps.priorityEdgeId !== undefined && ps.priorityEdgeId === edge.id);
       weight = isPrimaryOut ? 0.5 : 0.02;
-    } else if (sourceNode?.kind === 'rate_splitter') {
+    } else if (profileSupportsRateSplitter(ctx.profile) && sourceNode?.kind === 'rate_splitter') {
       const rs = sourceNode as RateSplitterNode;
       const portIdx =
         edge.sourceHandle === 'out-0'
@@ -218,7 +239,8 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
         edge.priority === 'primary' ||
         edge.targetHandle === 'in-priority' ||
         (pm.priorityEdgeId !== undefined && pm.priorityEdgeId === edge.id);
-      weight = isPrimaryIn ? 0.5 : -0.1;
+      // Keep SEC strictly positive (+0.002) so passive Source -> PriorityMerger[SEC] -> Sink paths still flow!
+      weight = isPrimaryIn ? 0.5 : 0.002;
     } else if (targetNode?.kind === 'sink' && (targetNode as SinkNode).isOverflowSink) {
       weight = -0.05;
     }
@@ -520,9 +542,13 @@ function runSplitterFairnessPass(
   initial: ComponentSolveOutput,
   maxIterations: number
 ): ComponentSolveOutput {
+  const allowRateSplitter = profileSupportsRateSplitter(ctx.profile);
   const splitters = ctx.nodeIds
     .map((id) => ctx.leafNodes.get(id))
-    .filter((n): n is SplitterNode => n?.kind === 'splitter')
+    .filter(
+      (n): n is SplitterNode =>
+        n?.kind === 'splitter' || (!allowRateSplitter && n?.kind === 'rate_splitter')
+    )
     .filter((s) => (ctx.outEdgesByNode.get(s.id)?.length ?? 0) >= 2);
 
   if (splitters.length === 0) return initial;

@@ -8,7 +8,11 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import type { ModProfile, ProfileRecipe } from '../../types/profile';
+import {
+  profileSupportsRateSplitter,
+  type ModProfile,
+  type ProfileRecipe,
+} from '../../types/profile';
 import { formatItemRateUnit, getDisplayAlias, matchesBilingualQuery } from '../../utils/search';
 import { snapRational } from '../../solver/rational';
 
@@ -160,7 +164,7 @@ export function QuickConnectMenu({
         <button
           type="button"
           onClick={onClose}
-          className="p-1 rounded hover:bg-white/10 cursor-pointer"
+          className="p-1 rounded hover:bg-[var(--theme-surface)] cursor-pointer"
           title="Close (Esc)"
         >
           <X className="w-3.5 h-3.5" />
@@ -244,7 +248,7 @@ export function QuickConnectMenu({
             <GitFork className="w-3 h-3 text-emerald-500" />
             Pri-Split
           </button>
-          {Object.values(profile.machines).some((m) => m.logisticsRole === 'rate_splitter') && (
+          {profileSupportsRateSplitter(profile) && (
             <button
               type="button"
               onClick={() => onSelectQuickNode('rate_splitter')}

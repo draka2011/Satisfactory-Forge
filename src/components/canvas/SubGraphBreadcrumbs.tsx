@@ -39,7 +39,7 @@ export function SubGraphBreadcrumbs({
                 className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors cursor-pointer ${
                   isLast
                     ? 'font-bold text-[var(--theme-primary)]'
-                    : 'hover:bg-white/10 text-[var(--theme-text-muted)]'
+                    : 'hover:bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
                 }`}
               >
                 {idx === 0 && <Home className="w-3.5 h-3.5" />}

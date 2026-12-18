@@ -261,7 +261,8 @@
       "form": "solid",
       "sinkPoints": 50,
       "stackSize": 200,
-      "icon": "/profiles/sf_plus/icons/item_quartz_crystal.png"
+      "icon": "/profiles/sf_plus/icons/item_quartz_crystal.png",
+      "isRawResource": true
     },
     "fused_modular_frame": {
       "id": "fused_modular_frame",
@@ -341,7 +342,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_dirt.svg"
+      "icon": "/profiles/sf_plus/icons/item_dirt.svg",
+      "isRawResource": true
     },
     "bronze_frame": {
       "id": "bronze_frame",
@@ -493,7 +495,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_poled_kerr_crystal.svg"
+      "icon": "/profiles/sf_plus/icons/item_poled_kerr_crystal.svg",
+      "isRawResource": true
     },
     "power_shard": {
       "id": "power_shard",
@@ -613,7 +616,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_siterite_ore.svg"
+      "icon": "/profiles/sf_plus/icons/item_siterite_ore.svg",
+      "isRawResource": true
     },
     "fabric": {
       "id": "fabric",
@@ -645,7 +649,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_salt.svg"
+      "icon": "/profiles/sf_plus/icons/item_salt.svg",
+      "isRawResource": true
     },
     "water": {
       "id": "water",
@@ -653,7 +658,8 @@
       "form": "fluid",
       "sinkPoints": 5,
       "stackSize": 50000,
-      "icon": "/profiles/sf_plus/icons/item_water.png"
+      "icon": "/profiles/sf_plus/icons/item_water.png",
+      "isRawResource": true
     },
     "caustic_soda": {
       "id": "caustic_soda",
@@ -741,7 +747,8 @@
       "form": "gas",
       "sinkPoints": 100,
       "stackSize": 50000,
-      "icon": "/profiles/sf_plus/icons/item_excited_photonic_matter.png"
+      "icon": "/profiles/sf_plus/icons/item_excited_photonic_matter.png",
+      "isRawResource": true
     },
     "ai_expansion_server": {
       "id": "ai_expansion_server",
@@ -813,7 +820,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_crushed_bauxite.svg"
+      "icon": "/profiles/sf_plus/icons/item_crushed_bauxite.svg",
+      "isRawResource": true
     },
     "carbon_powder": {
       "id": "carbon_powder",
@@ -861,7 +869,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_apple_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_apple_seed.svg",
+      "isRawResource": true
     },
     "apple": {
       "id": "apple",
@@ -877,7 +886,8 @@
       "form": "solid",
       "sinkPoints": 3,
       "stackSize": 500,
-      "icon": "/profiles/sf_plus/icons/item_leaves.png"
+      "icon": "/profiles/sf_plus/icons/item_leaves.png",
+      "isRawResource": true
     },
     "wheat": {
       "id": "wheat",
@@ -901,7 +911,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 200,
-      "icon": "/profiles/sf_plus/icons/item_mycelia.png"
+      "icon": "/profiles/sf_plus/icons/item_mycelia.png",
+      "isRawResource": true
     },
     "nutrient_mixture": {
       "id": "nutrient_mixture",
@@ -941,7 +952,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_callanite_ore.svg"
+      "icon": "/profiles/sf_plus/icons/item_callanite_ore.svg",
+      "isRawResource": true
     },
     "aurovite_ore": {
       "id": "aurovite_ore",
@@ -949,7 +961,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_aurovite_ore.svg"
+      "icon": "/profiles/sf_plus/icons/item_aurovite_ore.svg",
+      "isRawResource": true
     },
     "raw_kyalite": {
       "id": "raw_kyalite",
@@ -1005,7 +1018,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_banana_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_banana_seed.svg",
+      "isRawResource": true
     },
     "banana": {
       "id": "banana",
@@ -1061,7 +1075,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_wheat_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_wheat_seed.svg",
+      "isRawResource": true
     },
     "corn_seed": {
       "id": "corn_seed",
@@ -1069,7 +1084,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_corn_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_corn_seed.svg",
+      "isRawResource": true
     },
     "grain_meal": {
       "id": "grain_meal",
@@ -1117,7 +1133,8 @@
       "form": "solid",
       "sinkPoints": 30,
       "stackSize": 200,
-      "icon": "/profiles/sf_plus/icons/item_wood.png"
+      "icon": "/profiles/sf_plus/icons/item_wood.png",
+      "isRawResource": true
     },
     "sulfur": {
       "id": "sulfur",
@@ -1125,7 +1142,8 @@
       "form": "solid",
       "sinkPoints": 11,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_sulfur.png"
+      "icon": "/profiles/sf_plus/icons/item_sulfur.png",
+      "isRawResource": true
     },
     "coal": {
       "id": "coal",
@@ -1133,7 +1151,8 @@
       "form": "solid",
       "sinkPoints": 3,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_coal.png"
+      "icon": "/profiles/sf_plus/icons/item_coal.png",
+      "isRawResource": true
     },
     "black_powder": {
       "id": "black_powder",
@@ -1149,7 +1168,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_blue_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_blue_slug.svg",
+      "isRawResource": true
     },
     "brass_ingot": {
       "id": "brass_ingot",
@@ -1197,7 +1217,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_larrussite_ore.svg"
+      "icon": "/profiles/sf_plus/icons/item_larrussite_ore.svg",
+      "isRawResource": true
     },
     "carrot_seed": {
       "id": "carrot_seed",
@@ -1205,7 +1226,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_carrot_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_carrot_seed.svg",
+      "isRawResource": true
     },
     "carrot": {
       "id": "carrot",
@@ -1245,7 +1267,8 @@
       "form": "gas",
       "sinkPoints": 0,
       "stackSize": 50000,
-      "icon": "/profiles/sf_plus/icons/item_air.svg"
+      "icon": "/profiles/sf_plus/icons/item_air.svg",
+      "isRawResource": true
     },
     "molten_caterium": {
       "id": "molten_caterium",
@@ -1413,7 +1436,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_kerr_crystal.svg"
+      "icon": "/profiles/sf_plus/icons/item_kerr_crystal.svg",
+      "isRawResource": true
     },
     "chlorine_gas": {
       "id": "chlorine_gas",
@@ -1581,7 +1605,8 @@
       "form": "gas",
       "sinkPoints": 10,
       "stackSize": 50000,
-      "icon": "/profiles/sf_plus/icons/item_nitrogen_gas.png"
+      "icon": "/profiles/sf_plus/icons/item_nitrogen_gas.png",
+      "isRawResource": true
     },
     "crushed_copper": {
       "id": "crushed_copper",
@@ -1605,7 +1630,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_cotton_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_cotton_seed.svg",
+      "isRawResource": true
     },
     "crushed_aurovite": {
       "id": "crushed_aurovite",
@@ -1685,7 +1711,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_montanion_ore.svg"
+      "icon": "/profiles/sf_plus/icons/item_montanion_ore.svg",
+      "isRawResource": true
     },
     "crushed_nickel": {
       "id": "crushed_nickel",
@@ -1741,7 +1768,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_white_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_white_slug.svg",
+      "isRawResource": true
     },
     "purified_crude_oil": {
       "id": "purified_crude_oil",
@@ -1749,7 +1777,8 @@
       "form": "fluid",
       "sinkPoints": 0,
       "stackSize": 50000,
-      "icon": "/profiles/sf_plus/icons/item_purified_crude_oil.svg"
+      "icon": "/profiles/sf_plus/icons/item_purified_crude_oil.svg",
+      "isRawResource": true
     },
     "heavy_oil_residue": {
       "id": "heavy_oil_residue",
@@ -1821,7 +1850,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 500,
-      "icon": "/profiles/sf_plus/icons/item_non_fissile_uranium.png"
+      "icon": "/profiles/sf_plus/icons/item_non_fissile_uranium.png",
+      "isRawResource": true
     },
     "encased_plutonium_cell": {
       "id": "encased_plutonium_cell",
@@ -1837,7 +1867,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_mycelia_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_mycelia_seed.svg",
+      "isRawResource": true
     },
     "pumpkin_seed": {
       "id": "pumpkin_seed",
@@ -1845,7 +1876,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_pumpkin_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_pumpkin_seed.svg",
+      "isRawResource": true
     },
     "uranium_chloride": {
       "id": "uranium_chloride",
@@ -1853,7 +1885,8 @@
       "form": "fluid",
       "sinkPoints": 0,
       "stackSize": 50000,
-      "icon": "/profiles/sf_plus/icons/item_uranium_chloride.svg"
+      "icon": "/profiles/sf_plus/icons/item_uranium_chloride.svg",
+      "isRawResource": true
     },
     "encased_uranium_cell": {
       "id": "encased_uranium_cell",
@@ -1869,7 +1902,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_yosse_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_yosse_seed.svg",
+      "isRawResource": true
     },
     "iron_rebar": {
       "id": "iron_rebar",
@@ -1893,7 +1927,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_potato_seed.svg"
+      "icon": "/profiles/sf_plus/icons/item_potato_seed.svg",
+      "isRawResource": true
     },
     "ficsit_coffee_cup": {
       "id": "ficsit_coffee_cup",
@@ -1933,7 +1968,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 500,
-      "icon": "/profiles/sf_plus/icons/item_plutonium_waste.png"
+      "icon": "/profiles/sf_plus/icons/item_plutonium_waste.png",
+      "isRawResource": true
     },
     "ficsonium": {
       "id": "ficsonium",
@@ -1957,7 +1993,8 @@
       "form": "solid",
       "sinkPoints": 35,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_uranium.png"
+      "icon": "/profiles/sf_plus/icons/item_uranium.png",
+      "isRawResource": true
     },
     "gas_filter": {
       "id": "gas_filter",
@@ -2005,7 +2042,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/sf_plus/icons/item_hatcher_remains.png"
+      "icon": "/profiles/sf_plus/icons/item_hatcher_remains.png",
+      "isRawResource": true
     },
     "hazmat_filter": {
       "id": "hazmat_filter",
@@ -2021,7 +2059,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/sf_plus/icons/item_hog_remains.png"
+      "icon": "/profiles/sf_plus/icons/item_hog_remains.png",
+      "isRawResource": true
     },
     "rifle_ammo": {
       "id": "rifle_ammo",
@@ -2149,7 +2188,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 500,
-      "icon": "/profiles/sf_plus/icons/item_uranium_waste.png"
+      "icon": "/profiles/sf_plus/icons/item_uranium_waste.png",
+      "isRawResource": true
     },
     "nuclear_pasta": {
       "id": "nuclear_pasta",
@@ -2333,7 +2373,8 @@
       "form": "fluid",
       "sinkPoints": 30,
       "stackSize": 50000,
-      "icon": "/profiles/sf_plus/icons/item_crude_oil.png"
+      "icon": "/profiles/sf_plus/icons/item_crude_oil.png",
+      "isRawResource": true
     },
     "packaged_oil": {
       "id": "packaged_oil",
@@ -2509,7 +2550,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_pink_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_pink_slug.svg",
+      "isRawResource": true
     },
     "plutonium_fuel_rod": {
       "id": "plutonium_fuel_rod",
@@ -2541,7 +2583,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_slug_dna_blue.svg"
+      "icon": "/profiles/sf_plus/icons/item_slug_dna_blue.svg",
+      "isRawResource": true
     },
     "slug_dna_yellow": {
       "id": "slug_dna_yellow",
@@ -2549,7 +2592,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_slug_dna_yellow.svg"
+      "icon": "/profiles/sf_plus/icons/item_slug_dna_yellow.svg",
+      "isRawResource": true
     },
     "slug_dna_purple": {
       "id": "slug_dna_purple",
@@ -2557,7 +2601,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_slug_dna_purple.svg"
+      "icon": "/profiles/sf_plus/icons/item_slug_dna_purple.svg",
+      "isRawResource": true
     },
     "pretty_good_pioneering": {
       "id": "pretty_good_pioneering",
@@ -2597,7 +2642,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_purple_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_purple_slug.svg",
+      "isRawResource": true
     },
     "sam": {
       "id": "sam",
@@ -2605,7 +2651,8 @@
       "form": "solid",
       "sinkPoints": 20,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_sam.png"
+      "icon": "/profiles/sf_plus/icons/item_sam.png",
+      "isRawResource": true
     },
     "red_slug": {
       "id": "red_slug",
@@ -2613,7 +2660,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_red_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_red_slug.svg",
+      "isRawResource": true
     },
     "sulfur_powder": {
       "id": "sulfur_powder",
@@ -2645,7 +2693,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_lime_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_lime_slug.svg",
+      "isRawResource": true
     },
     "orange_slug": {
       "id": "orange_slug",
@@ -2653,7 +2702,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_orange_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_orange_slug.svg",
+      "isRawResource": true
     },
     "turquoise_slug": {
       "id": "turquoise_slug",
@@ -2661,7 +2711,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_turquoise_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_turquoise_slug.svg",
+      "isRawResource": true
     },
     "spitter_remains": {
       "id": "spitter_remains",
@@ -2669,7 +2720,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/sf_plus/icons/item_spitter_remains.png"
+      "icon": "/profiles/sf_plus/icons/item_spitter_remains.png",
+      "isRawResource": true
     },
     "stinger_remains": {
       "id": "stinger_remains",
@@ -2677,7 +2729,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/sf_plus/icons/item_stinger_remains.png"
+      "icon": "/profiles/sf_plus/icons/item_stinger_remains.png",
+      "isRawResource": true
     },
     "stun_rebar": {
       "id": "stun_rebar",
@@ -2709,7 +2762,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_copper_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_copper_slug.svg",
+      "isRawResource": true
     },
     "golden_slug": {
       "id": "golden_slug",
@@ -2717,7 +2771,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_golden_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_golden_slug.svg",
+      "isRawResource": true
     },
     "iron_slug": {
       "id": "iron_slug",
@@ -2725,12 +2780,13 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_iron_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_iron_slug.svg",
+      "isRawResource": true
     },
     "uranium_fuel_rod": {
       "id": "uranium_fuel_rod",
       "name": "Uranium Fuel Rod",
-      "form": "fluid",
+      "form": "solid",
       "sinkPoints": 43468,
       "stackSize": 50,
       "icon": "/profiles/sf_plus/icons/item_uranium_fuel_rod.png"
@@ -2741,7 +2797,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_yellow_slug.svg"
+      "icon": "/profiles/sf_plus/icons/item_yellow_slug.svg",
+      "isRawResource": true
     },
     "compact_biomass": {
       "id": "compact_biomass",
@@ -2757,7 +2814,8 @@
       "form": "fluid",
       "sinkPoints": 0,
       "stackSize": 50000,
-      "icon": "/profiles/sf_plus/icons/item_bio_water.svg"
+      "icon": "/profiles/sf_plus/icons/item_bio_water.svg",
+      "isRawResource": true
     },
     "iron_ore": {
       "id": "iron_ore",
@@ -2765,7 +2823,8 @@
       "form": "solid",
       "sinkPoints": 1,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_iron_ore.png"
+      "icon": "/profiles/sf_plus/icons/item_iron_ore.png",
+      "isRawResource": true
     },
     "copper_ore": {
       "id": "copper_ore",
@@ -2773,7 +2832,8 @@
       "form": "solid",
       "sinkPoints": 3,
       "stackSize": 100,
-      "icon": "/profiles/sf_plus/icons/item_copper_ore.png"
+      "icon": "/profiles/sf_plus/icons/item_copper_ore.png",
+      "isRawResource": true
     }
   },
   "machines": {

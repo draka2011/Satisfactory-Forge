@@ -338,7 +338,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/fantisfactory/icons/item_somersloop.png"
+      "icon": "/profiles/fantisfactory/icons/item_somersloop.png",
+      "isRawResource": true
     },
     "astral_fluctuator": {
       "id": "astral_fluctuator",
@@ -414,7 +415,8 @@
       "form": "solid",
       "sinkPoints": 50,
       "stackSize": 200,
-      "icon": "/profiles/fantisfactory/icons/item_quartz_crystal.png"
+      "icon": "/profiles/fantisfactory/icons/item_quartz_crystal.png",
+      "isRawResource": true
     },
     "sky_silver_lattice_frame": {
       "id": "sky_silver_lattice_frame",
@@ -426,7 +428,8 @@
       "form": "solid",
       "sinkPoints": 62840,
       "stackSize": 50,
-      "icon": "/profiles/fantisfactory/icons/item_sky_silver_lattice_frame.png"
+      "icon": "/profiles/fantisfactory/icons/item_sky_silver_lattice_frame.png",
+      "isRawResource": true
     },
     "hand_dredge_rig": {
       "id": "hand_dredge_rig",
@@ -474,7 +477,8 @@
       "form": "solid",
       "sinkPoints": 3,
       "stackSize": 500,
-      "icon": "/profiles/fantisfactory/icons/item_brushwood_herbs.png"
+      "icon": "/profiles/fantisfactory/icons/item_brushwood_herbs.png",
+      "isRawResource": true
     },
     "mulched_biomass": {
       "id": "mulched_biomass",
@@ -509,7 +513,8 @@
       "form": "solid",
       "sinkPoints": 30,
       "stackSize": 200,
-      "icon": "/profiles/fantisfactory/icons/item_timber_logs.png"
+      "icon": "/profiles/fantisfactory/icons/item_timber_logs.png",
+      "isRawResource": true
     },
     "rough_fieldstone": {
       "id": "rough_fieldstone",
@@ -521,7 +526,8 @@
       "form": "solid",
       "sinkPoints": 2,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_rough_fieldstone.png"
+      "icon": "/profiles/fantisfactory/icons/item_rough_fieldstone.png",
+      "isRawResource": true
     },
     "bog_iron": {
       "id": "bog_iron",
@@ -532,7 +538,8 @@
       "form": "solid",
       "sinkPoints": 1,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_bog_iron.png"
+      "icon": "/profiles/fantisfactory/icons/item_bog_iron.png",
+      "isRawResource": true
     },
     "awakened_astral_matter": {
       "id": "awakened_astral_matter",
@@ -545,7 +552,8 @@
       "form": "solid",
       "sinkPoints": 160,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_awakened_astral_matter.png"
+      "icon": "/profiles/fantisfactory/icons/item_awakened_astral_matter.png",
+      "isRawResource": true
     },
     "spire_framing_truss": {
       "id": "spire_framing_truss",
@@ -629,7 +637,8 @@
       "form": "fluid",
       "sinkPoints": 5,
       "stackSize": 50000,
-      "icon": "/profiles/fantisfactory/icons/item_pure_spring_water.png"
+      "icon": "/profiles/fantisfactory/icons/item_pure_spring_water.png",
+      "isRawResource": true
     },
     "fireball_orb": {
       "id": "fireball_orb",
@@ -665,7 +674,8 @@
       "form": "solid",
       "sinkPoints": 8,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_sky_silver_ore.png"
+      "icon": "/profiles/fantisfactory/icons/item_sky_silver_ore.png",
+      "isRawResource": true
     },
     "aether_vapor": {
       "id": "aether_vapor",
@@ -676,7 +686,8 @@
       "form": "gas",
       "sinkPoints": 10,
       "stackSize": 50000,
-      "icon": "/profiles/fantisfactory/icons/item_aether_vapor.png"
+      "icon": "/profiles/fantisfactory/icons/item_aether_vapor.png",
+      "isRawResource": true
     },
     "sun_gold_ore": {
       "id": "sun_gold_ore",
@@ -689,7 +700,8 @@
       "form": "solid",
       "sinkPoints": 7,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_sun_gold_ore.png"
+      "icon": "/profiles/fantisfactory/icons/item_sun_gold_ore.png",
+      "isRawResource": true
     },
     "ascendant_aetherium": {
       "id": "ascendant_aetherium",
@@ -713,7 +725,8 @@
       "form": "gas",
       "sinkPoints": 100,
       "stackSize": 50000,
-      "icon": "/profiles/fantisfactory/icons/item_starlight_condensate.png"
+      "icon": "/profiles/fantisfactory/icons/item_starlight_condensate.png",
+      "isRawResource": true
     },
     "aetherium_mana_rod": {
       "id": "aetherium_mana_rod",
@@ -794,7 +807,8 @@
       "form": "solid",
       "sinkPoints": 3,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_anthracite_coal.png"
+      "icon": "/profiles/fantisfactory/icons/item_anthracite_coal.png",
+      "isRawResource": true
     },
     "arcane_containment_cube": {
       "id": "arcane_containment_cube",
@@ -852,7 +866,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 500,
-      "icon": "/profiles/fantisfactory/icons/item_astral_ash_cinder.png"
+      "icon": "/profiles/fantisfactory/icons/item_astral_ash_cinder.png",
+      "isRawResource": true
     },
     "singularity_vessel": {
       "id": "singularity_vessel",
@@ -912,7 +927,8 @@
       "form": "solid",
       "sinkPoints": 131,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_sky_silver_ingot.png"
+      "icon": "/profiles/fantisfactory/icons/item_sky_silver_ingot.png",
+      "isRawResource": true
     },
     "astral_ingot": {
       "id": "astral_ingot",
@@ -1019,7 +1035,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 500,
-      "icon": "/profiles/fantisfactory/icons/item_purified_void_dust.png"
+      "icon": "/profiles/fantisfactory/icons/item_purified_void_dust.png",
+      "isRawResource": true
     },
     "spent_void_ash": {
       "id": "spent_void_ash",
@@ -1031,7 +1048,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 500,
-      "icon": "/profiles/fantisfactory/icons/item_spent_void_ash.png"
+      "icon": "/profiles/fantisfactory/icons/item_spent_void_ash.png",
+      "isRawResource": true
     },
     "astral_slag_pellet": {
       "id": "astral_slag_pellet",
@@ -1091,7 +1109,8 @@
       "form": "solid",
       "sinkPoints": 20,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_astral_ore.png"
+      "icon": "/profiles/fantisfactory/icons/item_astral_ore.png",
+      "isRawResource": true
     },
     "beast_protein": {
       "id": "beast_protein",
@@ -1123,7 +1142,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/fantisfactory/icons/item_hatcher_remains.png"
+      "icon": "/profiles/fantisfactory/icons/item_hatcher_remains.png",
+      "isRawResource": true
     },
     "hog_remains": {
       "id": "hog_remains",
@@ -1131,7 +1151,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/fantisfactory/icons/item_hog_remains.png"
+      "icon": "/profiles/fantisfactory/icons/item_hog_remains.png",
+      "isRawResource": true
     },
     "spitter_remains": {
       "id": "spitter_remains",
@@ -1139,7 +1160,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/fantisfactory/icons/item_spitter_remains.png"
+      "icon": "/profiles/fantisfactory/icons/item_spitter_remains.png",
+      "isRawResource": true
     },
     "stinger_remains": {
       "id": "stinger_remains",
@@ -1147,7 +1169,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/fantisfactory/icons/item_stinger_remains.png"
+      "icon": "/profiles/fantisfactory/icons/item_stinger_remains.png",
+      "isRawResource": true
     },
     "iron_bolt": {
       "id": "iron_bolt",
@@ -1190,7 +1213,8 @@
       "form": "solid",
       "sinkPoints": 11,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_brimstone_ore.png"
+      "icon": "/profiles/fantisfactory/icons/item_brimstone_ore.png",
+      "isRawResource": true
     },
     "blasting_powder": {
       "id": "blasting_powder",
@@ -1308,7 +1332,8 @@
       "form": "fluid",
       "sinkPoints": 30,
       "stackSize": 50000,
-      "icon": "/profiles/fantisfactory/icons/item_crude_aether.png"
+      "icon": "/profiles/fantisfactory/icons/item_crude_aether.png",
+      "isRawResource": true
     },
     "bottled_crude_aether": {
       "id": "bottled_crude_aether",
@@ -1356,7 +1381,8 @@
       "form": "solid",
       "sinkPoints": 130,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_bottled_spring_water.png"
+      "icon": "/profiles/fantisfactory/icons/item_bottled_spring_water.png",
+      "isRawResource": true
     },
     "starfire_elixir": {
       "id": "starfire_elixir",
@@ -1475,7 +1501,8 @@
       "form": "solid",
       "sinkPoints": 3,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_malachite.png"
+      "icon": "/profiles/fantisfactory/icons/item_malachite.png",
+      "isRawResource": true
     },
     "breath_ward_filter": {
       "id": "breath_ward_filter",
@@ -1603,7 +1630,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 200,
-      "icon": "/profiles/fantisfactory/icons/item_mycelia.png"
+      "icon": "/profiles/fantisfactory/icons/item_mycelia.png",
+      "isRawResource": true
     },
     "grand_grimoire_nexus": {
       "id": "grand_grimoire_nexus",
@@ -1662,7 +1690,8 @@
       "form": "solid",
       "sinkPoints": 15,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_raw_quartz.png"
+      "icon": "/profiles/fantisfactory/icons/item_raw_quartz.png",
+      "isRawResource": true
     },
     "pressurized_aether_vessel": {
       "id": "pressurized_aether_vessel",
@@ -1686,7 +1715,8 @@
       "form": "solid",
       "sinkPoints": 35,
       "stackSize": 100,
-      "icon": "/profiles/fantisfactory/icons/item_void_shard_ore.png"
+      "icon": "/profiles/fantisfactory/icons/item_void_shard_ore.png",
+      "isRawResource": true
     },
     "runic_shot": {
       "id": "runic_shot",
@@ -1755,7 +1785,8 @@
       "form": "solid",
       "sinkPoints": 27,
       "stackSize": 500,
-      "icon": "/profiles/fantisfactory/icons/item_sky_silver_shards.png"
+      "icon": "/profiles/fantisfactory/icons/item_sky_silver_shards.png",
+      "isRawResource": true
     },
     "solar_nova_orb": {
       "id": "solar_nova_orb",
@@ -1792,7 +1823,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/fantisfactory/icons/item_blue_temporal_leech.png"
+      "icon": "/profiles/fantisfactory/icons/item_blue_temporal_leech.png",
+      "isRawResource": true
     },
     "purple_temporal_leech": {
       "id": "purple_temporal_leech",
@@ -1804,7 +1836,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/fantisfactory/icons/item_purple_temporal_leech.png"
+      "icon": "/profiles/fantisfactory/icons/item_purple_temporal_leech.png",
+      "isRawResource": true
     },
     "yellow_temporal_leech": {
       "id": "yellow_temporal_leech",
@@ -1816,7 +1849,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/fantisfactory/icons/item_yellow_temporal_leech.png"
+      "icon": "/profiles/fantisfactory/icons/item_yellow_temporal_leech.png",
+      "isRawResource": true
     },
     "venom_miasma_orb": {
       "id": "venom_miasma_orb",
@@ -1849,7 +1883,7 @@
       "form": "fluid",
       "sinkPoints": 0,
       "stackSize": 50000,
-      "icon": "/profiles/fantisfactory/icons/item_dissolved_silica.svg"
+      "icon": "/profiles/fantisfactory/icons/item_dissolved_silica.png"
     }
   },
   "machines": {
@@ -1905,7 +1939,7 @@
           "amount": 4
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_guild_shaping_mill.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_guild_shaping_mill.png"
     },
     "cobble_gear_mason": {
       "id": "cobble_gear_mason",
@@ -2137,7 +2171,7 @@
           "amount": 100
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_celestial_transmutation_altar.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_celestial_transmutation_altar.png"
     },
     "arcane_singularity_forge": {
       "id": "arcane_singularity_forge",
@@ -2202,7 +2236,7 @@
           "amount": 6
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_firetube_steam_boiler.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_firetube_steam_boiler.png"
     },
     "mithril_watertube_boiler_mk_2": {
       "id": "mithril_watertube_boiler_mk_2",
@@ -2302,7 +2336,7 @@
           "amount": 10
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_brass_steam_turbine.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_brass_steam_turbine.png"
     },
     "mithril_compound_turbine": {
       "id": "mithril_compound_turbine",
@@ -2542,7 +2576,7 @@
           "amount": 50
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_alchemical_fuel_dynamo.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_alchemical_fuel_dynamo.png"
     },
     "mana_core_reactor": {
       "id": "mana_core_reactor",
@@ -2614,7 +2648,7 @@
           "amount": 10
         }
       ],
-      "icon": "/profiles/fantisfactory/icons/machine_astral_power_conduit.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_astral_power_conduit.png"
     },
     "arcane_tribute_altar": {
       "id": "arcane_tribute_altar",

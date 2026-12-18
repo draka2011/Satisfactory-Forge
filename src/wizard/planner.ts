@@ -34,97 +34,11 @@ export interface WizardPlanResult {
   };
 }
 
-const RAW_KEYWORDS = [
-  'ore',
-  'water',
-  'crude oil',
-  'limestone',
-  'fieldstone',
-  'coal',
-  'bauxite',
-  'sulfur',
-  'brimstone',
-  'raw quartz',
-  'quartz',
-  'nitrogen',
-  'uranium',
-  'void-shard',
-  'sam',
-  'wood',
-  'timber logs',
-  'leaves',
-  'mycelia',
-  'air',
-  'salt',
-  'dirt',
-  'loam',
-  'peat',
-  'kerr crystal',
-  'bio water',
-  'oil',
-  'bog iron',
-  'malachite',
-  'sun-gold',
-  'sky-silver',
-  'aether vapor',
-];
-
 function isNaturalRawItem(item: ProfileItem, producingRecipes: ProfileRecipe[]): boolean {
+  if (item.isRawResource) return true;
   if (producingRecipes.length === 0) return true;
   // Extractor-only recipes (0 inputs) mean the item is a natural raw resource
-  if (producingRecipes.every((r) => r.inputs.length === 0)) return true;
-
-  const lower = item.name.toLowerCase();
-  const aliasLower = (item.aliases ?? []).map((a) => a.toLowerCase());
-  const names = [lower, ...aliasLower];
-
-  // Exclude processed derivatives even if they contain a raw word
-  const processedWords = [
-    'ingot',
-    'plate',
-    'rod',
-    'wire',
-    'sheet',
-    'beam',
-    'pipe',
-    'bar',
-    'dust',
-    'crystal oscillator',
-    'packaged',
-    'fuel',
-    'solution',
-    'scrap',
-    'casing',
-    'powder',
-    'coke',
-    'compacted',
-    'reanimated',
-    'fluctuator',
-    'residue',
-    'resin',
-    'plastic',
-    'rubber',
-    'acid',
-    'soda',
-    'steam',
-    'toxic',
-    'chlorine',
-    'fragment',
-    'cell',
-    'waste',
-  ];
-
-  for (const n of names) {
-    if (processedWords.some((pw) => n.includes(pw))) continue;
-    if (
-      RAW_KEYWORDS.some(
-        (kw) => n === kw || n.endsWith(` ${kw}`) || n.startsWith(`${kw} `)
-      )
-    ) {
-      return true;
-    }
-  }
-  return false;
+  return producingRecipes.every((r) => r.inputs.length === 0);
 }
 
 function fmtCoeff(n: number): string {
@@ -453,7 +367,7 @@ export async function planProductionChain(
       feedHandle = 'out-0';
     }
 
-    // Step B: Fan out to consumers (insert Splitter if >1 consumers)
+    // Step B: Fan out to consumers (cascade 3-way Splitters so no splitter ever exceeds 3 output ports!)
     if (consumers.length === 1) {
       edges.push({
         id: wid('e'),
@@ -464,33 +378,59 @@ export async function planProductionChain(
         itemId,
       });
     } else {
-      const spId = wid('sp');
-      const sp: SplitterNode = {
-        id: spId,
-        kind: 'splitter',
-        position: { x: 0, y: 0 },
-        label: 'Splitter',
-        itemId,
-      };
-      nodes.push(sp);
-      edges.push({
-        id: wid('e'),
-        source: feedNodeId,
-        sourceHandle: feedHandle,
-        target: spId,
-        targetHandle: 'in-0',
-        itemId,
-      });
-      consumers.forEach((con, idx) => {
+      let curSourceId = feedNodeId;
+      let curSourceHandle = feedHandle;
+      let remaining = [...consumers];
+
+      while (remaining.length > 1) {
+        const spId = wid('sp');
+        const sp: SplitterNode = {
+          id: spId,
+          kind: 'splitter',
+          position: { x: 0, y: 0 },
+          label: 'Splitter',
+          itemId,
+        };
+        nodes.push(sp);
         edges.push({
           id: wid('e'),
-          source: spId,
-          sourceHandle: `out-${idx % 3}`,
-          target: con.nodeId,
-          targetHandle: con.handle,
+          source: curSourceId,
+          sourceHandle: curSourceHandle,
+          target: spId,
+          targetHandle: 'in-0',
           itemId,
         });
-      });
+
+        if (remaining.length <= 3) {
+          remaining.forEach((con, idx) => {
+            edges.push({
+              id: wid('e'),
+              source: spId,
+              sourceHandle: `out-${idx}`,
+              target: con.nodeId,
+              targetHandle: con.handle,
+              itemId,
+            });
+          });
+          remaining = [];
+        } else {
+          // Attach 2 consumers on out-0 and out-1, and cascade remaining consumers via out-2
+          for (let idx = 0; idx < 2; idx++) {
+            const con = remaining[idx];
+            edges.push({
+              id: wid('e'),
+              source: spId,
+              sourceHandle: `out-${idx}`,
+              target: con.nodeId,
+              targetHandle: con.handle,
+              itemId,
+            });
+          }
+          curSourceId = spId;
+          curSourceHandle = 'out-2';
+          remaining = remaining.slice(2);
+        }
+      }
     }
   }
 

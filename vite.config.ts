@@ -13,5 +13,24 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/@xyflow/')) return 'vendor-xyflow';
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/scheduler/') ||
+            id.includes('node_modules/zustand/')
+          ) {
+            return 'vendor-react';
+          }
+          if (id.includes('node_modules/lucide-react/') || id.includes('node_modules/@dagrejs/')) {
+            return 'vendor-ui';
+          }
+          return undefined;
+        },
+      },
+    },
   },
 });

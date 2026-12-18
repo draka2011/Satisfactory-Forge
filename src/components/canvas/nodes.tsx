@@ -29,7 +29,7 @@ import type {
   SplitterNode,
   SubGraphNode,
 } from '../../types/graph';
-import type { ModProfile } from '../../types/profile';
+import { profileSupportsRateSplitter, type ModProfile } from '../../types/profile';
 import type { SolvedNodeState } from '../../types/solver';
 import { formatItemRateUnit, getDisplayAlias } from '../../utils/search';
 import { snapRational } from '../../solver/rational';
@@ -88,7 +88,13 @@ function StatusBadge({ status, utilPct }: { status?: SolvedNodeState['status']; 
     );
   }
   return (
-    <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold bg-slate-600/40 text-[var(--theme-text-muted)]">
+    <span
+      className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold border text-[var(--theme-text-muted)]"
+      style={{
+        backgroundColor: 'var(--theme-surface)',
+        borderColor: 'var(--theme-border)',
+      }}
+    >
       IDLE
     </span>
   );
@@ -161,7 +167,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
         </span>
         <div className="flex items-center gap-1.5">
           {node.somersloops > 0 && (
-            <span className="inline-flex items-center gap-0.5 text-fuchsia-400 font-semibold">
+            <span className="inline-flex items-center gap-0.5 text-fuchsia-600 dark:text-fuchsia-400 font-semibold">
               <Sparkles className="w-3 h-3" /> {node.somersloops} ({sloopOut.toFixed(1)}×)
             </span>
           )}
@@ -262,7 +268,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
       </div>
 
       {/* Utilization bar */}
-      <div className="h-1 w-full bg-black/20 rounded-b-lg overflow-hidden">
+      <div className="h-1 w-full bg-black/10 dark:bg-black/25 rounded-b-lg overflow-hidden">
         <div
           className="h-full transition-all duration-200"
           style={{
@@ -386,7 +392,8 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
   const totalFlow = Object.values(data.solved?.inputRates ?? {}).reduce((a, b) => a + b, 0);
   const isSplitter = node.kind === 'splitter';
   const isPrioritySplitter = node.kind === 'priority_splitter';
-  const isRateSplitter = node.kind === 'rate_splitter';
+  const isRateSplitter =
+    node.kind === 'rate_splitter' && profileSupportsRateSplitter(data.profile);
   const isPriorityMerger = node.kind === 'priority_merger';
 
   return (
@@ -503,7 +510,8 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
             return (
               <span
                 key={lbl}
-                className="rounded px-1 bg-black/20 text-[var(--theme-text-muted)]"
+                className="rounded px-1 text-[var(--theme-text-muted)]"
+                style={{ backgroundColor: 'var(--theme-surface-alt)' }}
               >
                 {lbl}:{lim !== null && lim !== undefined ? lim : '∞'}
               </span>

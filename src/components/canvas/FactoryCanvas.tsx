@@ -15,8 +15,12 @@ import {
   type OnConnectStartParams,
 } from '@xyflow/react';
 import { BoxSelect, Hand } from 'lucide-react';
-import type { FactoryEdge, FactoryNode, MachineNode } from '../../types/graph';
-import type { ModProfile, ProfileRecipe } from '../../types/profile';
+import type { FactoryEdge, FactoryGraph, FactoryNode, MachineNode } from '../../types/graph';
+import {
+  profileSupportsRateSplitter,
+  type ModProfile,
+  type ProfileRecipe,
+} from '../../types/profile';
 import { genId, getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
 import { factoryNodeTypes, type FactoryFlowNode } from './nodes';
 import { factoryEdgeTypes, type FlowEdgeType } from './FlowEdge';
@@ -180,12 +184,15 @@ function FactoryCanvasInner() {
   const selectEdge = useFactoryStore((s) => s.selectEdge);
   const enterSubGraph = useFactoryStore((s) => s.enterSubGraph);
   const updateActiveScope = useFactoryStore((s) => s.updateActiveScope);
+  const moveNodesInActiveScope = useFactoryStore((s) => s.moveNodesInActiveScope);
+  const deleteNodes = useFactoryStore((s) => s.deleteNodes);
   const addEdge = useFactoryStore((s) => s.addEdge);
   const wrapNodesInSubGraph = useFactoryStore((s) => s.wrapNodesInSubGraph);
 
   const [interactionMode, setInteractionMode] = useState<'pan' | 'box'>('pan');
   const [measuredDims, setMeasuredDims] = useState<Record<string, { width: number; height: number }>>({});
   const [quickConnect, setQuickConnect] = useState<QuickConnectContext | null>(null);
+  const dragStartGraphRef = useRef<FactoryGraph | null>(null);
   const connectStartRef = useRef<{
     nodeId: string;
     handleId?: string;
@@ -297,22 +304,26 @@ function FactoryCanvasInner() {
         applyNodeSelectionChanges(selectUpdates);
       }
 
-      if (posUpdates.size === 0 && removals.size === 0) return;
+      if (removals.size > 0) {
+        dragStartGraphRef.current = null;
+        deleteNodes(Array.from(removals));
+      }
 
-      updateActiveScope(
-        (cur) => ({
-          nodes: cur.nodes
-            .filter((n) => !removals.has(n.id))
-            .map((n) => (posUpdates.has(n.id) ? { ...n, position: posUpdates.get(n.id)! } : n)),
-          edges:
-            removals.size > 0
-              ? cur.edges.filter((e) => !removals.has(e.source) && !removals.has(e.target))
-              : cur.edges,
-        }),
-        removals.size > 0 || isDragEnd
-      );
+      if (posUpdates.size > 0) {
+        // M1 Fix: Capture pre-drag graph snapshot on first drag tick and skip redundant LP solves during drag
+        if (!dragStartGraphRef.current) {
+          dragStartGraphRef.current = useFactoryStore.getState().graph;
+        }
+        if (isDragEnd) {
+          const preDragSnapshot = dragStartGraphRef.current;
+          dragStartGraphRef.current = null;
+          moveNodesInActiveScope(posUpdates, preDragSnapshot);
+        } else {
+          moveNodesInActiveScope(posUpdates, null);
+        }
+      }
     },
-    [updateActiveScope, applyNodeSelectionChanges]
+    [moveNodesInActiveScope, deleteNodes, applyNodeSelectionChanges]
   );
 
   const onEdgesChange = useCallback(
@@ -536,16 +547,18 @@ function FactoryCanvasInner() {
         };
         newNodeHandle = isConsumer ? 'in-0' : 'out-priority';
       } else if (kind === 'rate_splitter') {
+        if (!profileSupportsRateSplitter(profile)) return;
         const rsMach = Object.values(profile.machines).find(
           (m) => m.logisticsRole === 'rate_splitter'
         );
+        if (!rsMach) return;
         newNode = {
           id: genId('rsplitter'),
           kind: 'rate_splitter',
           position: pos,
           itemId,
-          machineId: rsMach?.id,
-          label: rsMach?.name ?? 'Rate Splitter',
+          machineId: rsMach.id,
+          label: rsMach.name,
           outputLimits: [null, null, null],
         };
         newNodeHandle = isConsumer ? 'in-0' : 'out-0';

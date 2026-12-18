@@ -8,14 +8,16 @@ export type SolverWorkerRequest =
   | {
       kind: 'solve';
       requestId: number;
+      profileId: string;
+      profile?: ModProfile;
       graph: FactoryGraph;
-      profile: ModProfile;
       options?: SolverOptions;
     }
   | {
       kind: 'plan';
       requestId: number;
-      profile: ModProfile;
+      profileId: string;
+      profile?: ModProfile;
       planRequest: WizardPlanRequest;
     };
 
@@ -26,15 +28,25 @@ export interface SolverWorkerResponse {
   error?: string;
 }
 
+const cachedProfiles = new Map<string, ModProfile>();
+
 self.onmessage = async (event: MessageEvent<SolverWorkerRequest>) => {
   const msg = event.data;
   try {
+    if (msg.profile) {
+      cachedProfiles.set(msg.profileId, msg.profile);
+    }
+    const profile = msg.profile ?? cachedProfiles.get(msg.profileId);
+    if (!profile) {
+      throw new Error(`Profile "${msg.profileId}" not loaded in solver worker.`);
+    }
+
     if (msg.kind === 'plan') {
-      const planResult = await planProductionChain(msg.profile, msg.planRequest);
+      const planResult = await planProductionChain(profile, msg.planRequest);
       const response: SolverWorkerResponse = { requestId: msg.requestId, planResult };
       self.postMessage(response);
     } else {
-      const solveResult = await solveFactoryGraph(msg.graph, msg.profile, msg.options);
+      const solveResult = await solveFactoryGraph(msg.graph, profile, msg.options);
       const response: SolverWorkerResponse = { requestId: msg.requestId, solveResult };
       self.postMessage(response);
     }

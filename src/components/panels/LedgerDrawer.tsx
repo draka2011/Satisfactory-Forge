@@ -25,6 +25,7 @@ import type {
   SourceNode,
   SubGraphNode,
 } from '../../types/graph';
+import { profileSupportsRateSplitter } from '../../types/profile';
 import { getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
 import { getCookie, setCookie } from '../../utils/cookies';
 import { formatItemRateUnit, searchItems } from '../../utils/search';
@@ -257,7 +258,7 @@ export function LedgerDrawer() {
               <button
                 type="button"
                 onClick={duplicateSelection}
-                className="p-1 rounded hover:bg-white/10 text-[var(--theme-text-muted)] cursor-pointer"
+                className="p-1 rounded hover:bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] cursor-pointer"
                 title="Duplicate Building (Ctrl+D)"
               >
                 <Copy className="w-3.5 h-3.5" />
@@ -579,9 +580,9 @@ export function LedgerDrawer() {
                   <label className="block space-y-1">
                     <div className="flex justify-between text-[11px] text-[var(--theme-text-muted)]">
                       <span className="inline-flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-fuchsia-400" /> Somersloops
+                        <Sparkles className="w-3 h-3 text-fuchsia-600 dark:text-fuchsia-400" /> Somersloops
                       </span>
-                      <span className="font-mono font-semibold text-fuchsia-400">
+                      <span className="font-mono font-semibold text-fuchsia-600 dark:text-fuchsia-400">
                         {mNode.somersloops} / {maxSloops} (
                         {(1 + mNode.somersloops / maxSloops).toFixed(2)}×)
                       </span>
@@ -626,7 +627,7 @@ export function LedgerDrawer() {
                 />
               </label>
 
-              {selectedNode.kind === 'rate_splitter' && (() => {
+              {selectedNode.kind === 'rate_splitter' && profileSupportsRateSplitter(profile) && (() => {
                 const rsNode = selectedNode as RateSplitterNode;
                 const limits = rsNode.outputLimits ?? [null, null, null];
                 const updateLimit = (idx: 0 | 1 | 2, raw: string) => {
@@ -651,7 +652,7 @@ export function LedgerDrawer() {
                       borderColor: 'var(--theme-border)',
                     }}
                   >
-                    <div className="text-[10px] font-bold uppercase text-sky-400">
+                    <div className="text-[10px] font-bold uppercase text-sky-600 dark:text-sky-400">
                       Per-Output Rate Caps (/min, blank = Overflow)
                     </div>
                     {(['Left (Top)', 'Center (Mid)', 'Right (Bot)'] as const).map((lbl, i) => {
@@ -680,7 +681,11 @@ export function LedgerDrawer() {
               })()}
 
               {selectedNode.kind === 'splitter' && (
-                <div className="grid grid-cols-2 gap-1.5">
+                <div
+                  className={
+                    profileSupportsRateSplitter(profile) ? 'grid grid-cols-2 gap-1.5' : 'block'
+                  }
+                >
                   <button
                     type="button"
                     onClick={() =>
@@ -689,29 +694,32 @@ export function LedgerDrawer() {
                         label: 'Priority Splitter',
                       })
                     }
-                    className="rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-emerald-500 text-emerald-400 cursor-pointer"
+                    className="w-full rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-emerald-500 text-emerald-600 dark:text-emerald-400 cursor-pointer"
                     style={{ borderColor: 'var(--theme-border)' }}
                   >
                     Priority Split
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const rsMach = Object.values(profile.machines).find(
-                        (m) => m.logisticsRole === 'rate_splitter'
-                      );
-                      updateNode(selectedNode.id, {
-                        kind: 'rate_splitter',
-                        machineId: rsMach?.id,
-                        label: rsMach?.name ?? 'Rate Splitter',
-                        outputLimits: [null, null, null],
-                      });
-                    }}
-                    className="rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-sky-400 text-sky-400 cursor-pointer"
-                    style={{ borderColor: 'var(--theme-border)' }}
-                  >
-                    Rate Splitter
-                  </button>
+                  {profileSupportsRateSplitter(profile) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const rsMach = Object.values(profile.machines).find(
+                          (m) => m.logisticsRole === 'rate_splitter'
+                        );
+                        if (!rsMach) return;
+                        updateNode(selectedNode.id, {
+                          kind: 'rate_splitter',
+                          machineId: rsMach.id,
+                          label: rsMach.name,
+                          outputLimits: [null, null, null],
+                        });
+                      }}
+                      className="w-full rounded-md border px-2 py-1.5 text-[11px] font-semibold hover:border-sky-500 text-sky-600 dark:text-sky-400 cursor-pointer"
+                      style={{ borderColor: 'var(--theme-border)' }}
+                    >
+                      Rate Splitter
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -737,7 +745,7 @@ export function LedgerDrawer() {
                       label: 'Priority Merger',
                     })
                   }
-                  className="w-full rounded-md border px-2.5 py-1.5 text-xs font-semibold hover:border-emerald-500 text-emerald-400 cursor-pointer"
+                  className="w-full rounded-md border px-2.5 py-1.5 text-xs font-semibold hover:border-emerald-500 text-emerald-600 dark:text-emerald-400 cursor-pointer"
                   style={{ borderColor: 'var(--theme-border)' }}
                 >
                   Upgrade to Priority Merger
@@ -895,7 +903,9 @@ export function LedgerDrawer() {
                       type="button"
                       onClick={() => updateNode(nNode.id, { color: c.id })}
                       className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
-                        nNode.color === c.id ? 'border-white scale-110' : 'border-transparent'
+                        nNode.color === c.id
+                          ? 'border-[var(--theme-surface)] ring-2 ring-[var(--theme-text)] scale-110'
+                          : 'border-transparent'
                       }`}
                       style={{ backgroundColor: c.hex }}
                       title={c.label}
@@ -933,7 +943,7 @@ export function LedgerDrawer() {
                       onClick={() => updateNode(sgNode.id, { color: c.id || undefined })}
                       className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
                         (sgNode.color ?? '') === c.id
-                          ? 'border-white scale-110'
+                          ? 'border-[var(--theme-surface)] ring-2 ring-[var(--theme-text)] scale-110'
                           : 'border-transparent'
                       }`}
                       style={{ backgroundColor: c.hex }}
@@ -1057,7 +1067,7 @@ export function LedgerDrawer() {
       {/* Diagnostics Alert List */}
       {activeDiagnostics.length > 0 && (
         <section className="p-3 border-b border-[var(--theme-border)] space-y-1.5">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-400">
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
             <ShieldAlert className="w-3.5 h-3.5" />
             <span>Diagnostics ({activeDiagnostics.length})</span>
           </div>
@@ -1069,8 +1079,8 @@ export function LedgerDrawer() {
                 onClick={() => selectEdge(d.edgeId)}
                 className={`w-full text-left rounded-md border px-2 py-1 text-[11px] flex items-start gap-1.5 cursor-pointer ${
                   d.severity === 'error'
-                    ? 'bg-red-500/15 border-red-500/40 text-red-300'
-                    : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                    ? 'bg-red-500/15 border-red-500/40 text-red-700 dark:text-red-300'
+                    : 'bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300'
                 }`}
               >
                 {d.severity === 'error' ? (
@@ -1150,12 +1160,12 @@ export function LedgerDrawer() {
                   +{(power?.boostedGeneratedMW ?? 0).toFixed(1)} MW
                 </div>
                 {(power?.powerBoostPercent ?? 0) > 0 && (
-                  <div className="text-[9px] font-mono text-fuchsia-400 font-semibold">
+                  <div className="text-[9px] font-mono text-fuchsia-600 dark:text-fuchsia-400 font-semibold">
                     +{power!.powerBoostPercent.toFixed(0)}% Augmenter Boost
                   </div>
                 )}
                 {(power?.boilerGeneratedMW ?? 0) > 0 && (
-                  <div className="text-[9px] inline-flex items-center gap-0.5 text-amber-400">
+                  <div className="text-[9px] inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
                     <Flame className="w-2.5 h-2.5" /> Boilers: {power!.boilerGeneratedMW.toFixed(0)} MW
                   </div>
                 )}
@@ -1176,13 +1186,13 @@ export function LedgerDrawer() {
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--theme-text-muted)]">Power Shards Needed:</span>
-                <span className="font-mono font-bold text-sky-400">
+                <span className="font-mono font-bold text-sky-600 dark:text-sky-400">
                   {power?.totalPowerShards ?? 0}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--theme-text-muted)]">Somersloops Needed:</span>
-                <span className="font-mono font-bold text-fuchsia-400">
+                <span className="font-mono font-bold text-fuchsia-600 dark:text-fuchsia-400">
                   {power?.totalSomersloops ?? 0}
                 </span>
               </div>
@@ -1201,7 +1211,7 @@ export function LedgerDrawer() {
             {/* Missing / Unmade Inputs */}
             {solverResult && solverResult.factoryIO.missingInputs.length > 0 && (
               <div className="space-y-1">
-                <div className="text-[10px] font-bold uppercase text-red-400">
+                <div className="text-[10px] font-bold uppercase text-red-600 dark:text-red-400">
                   Missing / Starved Inputs
                 </div>
                 {solverResult.factoryIO.missingInputs.map((m) => {
@@ -1211,7 +1221,7 @@ export function LedgerDrawer() {
                       key={m.itemId}
                       type="button"
                       onClick={() => m.nodeIds[0] && selectNode(m.nodeIds[0])}
-                      className="w-full flex items-center justify-between gap-2 rounded border border-red-500/40 bg-red-500/10 px-2 py-1 text-red-300 cursor-pointer"
+                      className="w-full flex items-center justify-between gap-2 rounded border border-red-500/40 bg-red-500/10 px-2 py-1 text-red-700 dark:text-red-300 cursor-pointer"
                     >
                       <span className="truncate">{it?.name ?? m.itemId}</span>
                       <span className="font-mono font-bold shrink-0">

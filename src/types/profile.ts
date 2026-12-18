@@ -27,6 +27,8 @@ export interface ProfileItem {
   name: string;
   aliases?: string[];
   form: ItemForm;
+  /** Precomputed at ETL time: true if item is a natural raw / harvestable resource rather than an intermediate part. */
+  isRawResource?: boolean;
   sinkPoints: number;
   stackSize: number;
   icon: string;
@@ -98,4 +100,10 @@ export interface ModProfile {
     belts: LogisticsTier[];
     pipes: LogisticsTier[];
   };
+}
+
+/** True only when the active ModProfile catalog defines a rate_splitter building (e.g. SF+). */
+export function profileSupportsRateSplitter(profile: ModProfile | null | undefined): boolean {
+  if (!profile) return false;
+  return Object.values(profile.machines).some((m) => m.logisticsRole === 'rate_splitter');
 }

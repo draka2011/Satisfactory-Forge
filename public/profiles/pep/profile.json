@@ -21,7 +21,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/pep/icons/item_somersloop.png"
+      "icon": "/profiles/pep/icons/item_somersloop.png",
+      "isRawResource": true
     },
     "sam_fluctuator": {
       "id": "sam_fluctuator",
@@ -261,7 +262,8 @@
       "form": "solid",
       "sinkPoints": 50,
       "stackSize": 200,
-      "icon": "/profiles/pep/icons/item_quartz_crystal.png"
+      "icon": "/profiles/pep/icons/item_quartz_crystal.png",
+      "isRawResource": true
     },
     "crystal_oscillator": {
       "id": "crystal_oscillator",
@@ -277,7 +279,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/pep/icons/item_mercer_sphere.png"
+      "icon": "/profiles/pep/icons/item_mercer_sphere.png",
+      "isRawResource": true
     },
     "high_speed_connector": {
       "id": "high_speed_connector",
@@ -357,7 +360,8 @@
       "form": "solid",
       "sinkPoints": 1,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_iron_ore.png"
+      "icon": "/profiles/pep/icons/item_iron_ore.png",
+      "isRawResource": true
     },
     "automated_wiring": {
       "id": "automated_wiring",
@@ -397,7 +401,8 @@
       "form": "gas",
       "sinkPoints": 100,
       "stackSize": 50000,
-      "icon": "/profiles/pep/icons/item_excited_photonic_matter.png"
+      "icon": "/profiles/pep/icons/item_excited_photonic_matter.png",
+      "isRawResource": true
     },
     "ai_expansion_server": {
       "id": "ai_expansion_server",
@@ -469,7 +474,8 @@
       "form": "solid",
       "sinkPoints": 3,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_coal.png"
+      "icon": "/profiles/pep/icons/item_coal.png",
+      "isRawResource": true
     },
     "sulfur": {
       "id": "sulfur",
@@ -477,7 +483,8 @@
       "form": "solid",
       "sinkPoints": 11,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_sulfur.png"
+      "icon": "/profiles/pep/icons/item_sulfur.png",
+      "isRawResource": true
     },
     "compacted_coal": {
       "id": "compacted_coal",
@@ -501,7 +508,8 @@
       "form": "fluid",
       "sinkPoints": 5,
       "stackSize": 50000,
-      "icon": "/profiles/pep/icons/item_water.png"
+      "icon": "/profiles/pep/icons/item_water.png",
+      "isRawResource": true
     },
     "fabric": {
       "id": "fabric",
@@ -517,7 +525,8 @@
       "form": "solid",
       "sinkPoints": 8,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_bauxite.png"
+      "icon": "/profiles/pep/icons/item_bauxite.png",
+      "isRawResource": true
     },
     "alumina_solution": {
       "id": "alumina_solution",
@@ -597,7 +606,8 @@
       "form": "solid",
       "sinkPoints": 7,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_caterium_ore.png"
+      "icon": "/profiles/pep/icons/item_caterium_ore.png",
+      "isRawResource": true
     },
     "copper_ore": {
       "id": "copper_ore",
@@ -605,7 +615,8 @@
       "form": "solid",
       "sinkPoints": 3,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_copper_ore.png"
+      "icon": "/profiles/pep/icons/item_copper_ore.png",
+      "isRawResource": true
     },
     "biochemical_sculptor": {
       "id": "biochemical_sculptor",
@@ -621,7 +632,8 @@
       "form": "solid",
       "sinkPoints": 3,
       "stackSize": 500,
-      "icon": "/profiles/pep/icons/item_leaves.png"
+      "icon": "/profiles/pep/icons/item_leaves.png",
+      "isRawResource": true
     },
     "mycelia": {
       "id": "mycelia",
@@ -629,7 +641,8 @@
       "form": "solid",
       "sinkPoints": 10,
       "stackSize": 200,
-      "icon": "/profiles/pep/icons/item_mycelia.png"
+      "icon": "/profiles/pep/icons/item_mycelia.png",
+      "isRawResource": true
     },
     "wood": {
       "id": "wood",
@@ -637,7 +650,8 @@
       "form": "solid",
       "sinkPoints": 30,
       "stackSize": 200,
-      "icon": "/profiles/pep/icons/item_wood.png"
+      "icon": "/profiles/pep/icons/item_wood.png",
+      "isRawResource": true
     },
     "black_powder": {
       "id": "black_powder",
@@ -661,7 +675,8 @@
       "form": "solid",
       "sinkPoints": 15,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_raw_quartz.png"
+      "icon": "/profiles/pep/icons/item_raw_quartz.png",
+      "isRawResource": true
     },
     "nobelisk": {
       "id": "nobelisk",
@@ -693,7 +708,8 @@
       "form": "solid",
       "sinkPoints": 2,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_limestone.png"
+      "icon": "/profiles/pep/icons/item_limestone.png",
+      "isRawResource": true
     },
     "heat_sink": {
       "id": "heat_sink",
@@ -709,7 +725,8 @@
       "form": "gas",
       "sinkPoints": 10,
       "stackSize": 50000,
-      "icon": "/profiles/pep/icons/item_nitrogen_gas.png"
+      "icon": "/profiles/pep/icons/item_nitrogen_gas.png",
+      "isRawResource": true
     },
     "copper_powder": {
       "id": "copper_powder",
@@ -773,7 +790,8 @@
       "form": "solid",
       "sinkPoints": 35,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_uranium.png"
+      "icon": "/profiles/pep/icons/item_uranium.png",
+      "isRawResource": true
     },
     "encased_uranium_cell": {
       "id": "encased_uranium_cell",
@@ -821,7 +839,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 500,
-      "icon": "/profiles/pep/icons/item_plutonium_waste.png"
+      "icon": "/profiles/pep/icons/item_plutonium_waste.png",
+      "isRawResource": true
     },
     "ficsonium": {
       "id": "ficsonium",
@@ -834,7 +853,7 @@
     "ficsonium_fuel_rod": {
       "id": "ficsonium_fuel_rod",
       "name": "Ficsonium Fuel Rod",
-      "form": "fluid",
+      "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
       "icon": "/profiles/pep/icons/item_ficsonium_fuel_rod.png"
@@ -845,7 +864,8 @@
       "form": "fluid",
       "sinkPoints": 30,
       "stackSize": 50000,
-      "icon": "/profiles/pep/icons/item_crude_oil.png"
+      "icon": "/profiles/pep/icons/item_crude_oil.png",
+      "isRawResource": true
     },
     "fuel": {
       "id": "fuel",
@@ -877,7 +897,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/pep/icons/item_hatcher_remains.png"
+      "icon": "/profiles/pep/icons/item_hatcher_remains.png",
+      "isRawResource": true
     },
     "hog_remains": {
       "id": "hog_remains",
@@ -885,7 +906,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/pep/icons/item_hog_remains.png"
+      "icon": "/profiles/pep/icons/item_hog_remains.png",
+      "isRawResource": true
     },
     "rifle_ammo": {
       "id": "rifle_ammo",
@@ -930,7 +952,7 @@
     "solid_biofuel": {
       "id": "solid_biofuel",
       "name": "Solid Biofuel",
-      "form": "fluid",
+      "form": "solid",
       "sinkPoints": 48,
       "stackSize": 200,
       "icon": "/profiles/pep/icons/item_solid_biofuel.png"
@@ -981,7 +1003,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 500,
-      "icon": "/profiles/pep/icons/item_uranium_waste.png"
+      "icon": "/profiles/pep/icons/item_uranium_waste.png",
+      "isRawResource": true
     },
     "non_fissile_uranium": {
       "id": "non_fissile_uranium",
@@ -989,7 +1012,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 500,
-      "icon": "/profiles/pep/icons/item_non_fissile_uranium.png"
+      "icon": "/profiles/pep/icons/item_non_fissile_uranium.png",
+      "isRawResource": true
     },
     "pressure_conversion_cube": {
       "id": "pressure_conversion_cube",
@@ -1138,7 +1162,7 @@
     "plutonium_fuel_rod": {
       "id": "plutonium_fuel_rod",
       "name": "Plutonium Fuel Rod",
-      "form": "fluid",
+      "form": "solid",
       "sinkPoints": 153184,
       "stackSize": 50,
       "icon": "/profiles/pep/icons/item_plutonium_fuel_rod.png"
@@ -1149,7 +1173,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/pep/icons/item_blue_power_slug.png"
+      "icon": "/profiles/pep/icons/item_blue_power_slug.png",
+      "isRawResource": true
     },
     "yellow_power_slug": {
       "id": "yellow_power_slug",
@@ -1157,7 +1182,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/pep/icons/item_yellow_power_slug.png"
+      "icon": "/profiles/pep/icons/item_yellow_power_slug.png",
+      "isRawResource": true
     },
     "purple_power_slug": {
       "id": "purple_power_slug",
@@ -1165,7 +1191,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/pep/icons/item_purple_power_slug.png"
+      "icon": "/profiles/pep/icons/item_purple_power_slug.png",
+      "isRawResource": true
     },
     "pulse_nobelisk": {
       "id": "pulse_nobelisk",
@@ -1181,7 +1208,8 @@
       "form": "solid",
       "sinkPoints": 20,
       "stackSize": 100,
-      "icon": "/profiles/pep/icons/item_sam.png"
+      "icon": "/profiles/pep/icons/item_sam.png",
+      "isRawResource": true
     },
     "shatter_rebar": {
       "id": "shatter_rebar",
@@ -1197,7 +1225,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/pep/icons/item_spitter_remains.png"
+      "icon": "/profiles/pep/icons/item_spitter_remains.png",
+      "isRawResource": true
     },
     "steel_ingot": {
       "id": "steel_ingot",
@@ -1213,7 +1242,8 @@
       "form": "solid",
       "sinkPoints": 0,
       "stackSize": 50,
-      "icon": "/profiles/pep/icons/item_stinger_remains.png"
+      "icon": "/profiles/pep/icons/item_stinger_remains.png",
+      "isRawResource": true
     },
     "stun_rebar": {
       "id": "stun_rebar",
@@ -1234,7 +1264,7 @@
     "uranium_fuel_rod": {
       "id": "uranium_fuel_rod",
       "name": "Uranium Fuel Rod",
-      "form": "fluid",
+      "form": "solid",
       "sinkPoints": 43468,
       "stackSize": 50,
       "icon": "/profiles/pep/icons/item_uranium_fuel_rod.png"
