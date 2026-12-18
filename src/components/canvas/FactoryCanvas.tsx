@@ -172,7 +172,8 @@ function inferHandleItemAndRate(
 
 function FactoryCanvasInner() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, setCenter, fitBounds, getZoom } = useReactFlow();
+  const lastMiniMapClickRef = useRef<{ time: number; x: number; y: number } | null>(null);
 
   const profile = useFactoryStore((s) => s.profile);
   const colorMode = useFactoryStore((s) => s.colorMode);
@@ -752,6 +753,108 @@ function FactoryCanvasInner() {
     [addNodeMenu, profile, addNode]
   );
 
+  const handleMiniMapClick = useCallback(
+    (event: React.MouseEvent, position: { x: number; y: number }) => {
+      const now = performance.now();
+      const prev = lastMiniMapClickRef.current;
+      const isDoubleClick =
+        event.detail >= 2 ||
+        (prev !== null &&
+          now - prev.time < 380 &&
+          Math.hypot(event.clientX - prev.x, event.clientY - prev.y) < 28);
+
+      if (!isDoubleClick) {
+        lastMiniMapClickRef.current = { time: now, x: event.clientX, y: event.clientY };
+        setCenter(position.x, position.y, { zoom: getZoom(), duration: 180 });
+        return;
+      }
+
+      lastMiniMapClickRef.current = null;
+
+      // Collect bounding boxes of all nodes in the active scope
+      const boxes = rfNodes.map((n) => {
+        const w = n.measured?.width ?? n.initialWidth ?? 220;
+        const h = n.measured?.height ?? n.initialHeight ?? 110;
+        return {
+          id: n.id,
+          x1: n.position.x,
+          y1: n.position.y,
+          x2: n.position.x + w,
+          y2: n.position.y + h,
+          cx: n.position.x + w / 2,
+          cy: n.position.y + h / 2,
+        };
+      });
+
+      const distPointToBox = (px: number, py: number, b: (typeof boxes)[number]) => {
+        const dx = Math.max(b.x1 - px, 0, px - b.x2);
+        const dy = Math.max(b.y1 - py, 0, py - b.y2);
+        return Math.hypot(dx, dy);
+      };
+
+      const distBoxToBox = (a: (typeof boxes)[number], b: (typeof boxes)[number]) => {
+        const dx = Math.max(a.x1 - b.x2, b.x1 - a.x2, 0);
+        const dy = Math.max(a.y1 - b.y2, b.y1 - a.y2, 0);
+        return Math.hypot(dx, dy);
+      };
+
+      // Seed with any nodes near the double-clicked MiniMap point
+      const seedIds = new Set<string>();
+      const queue: Array<(typeof boxes)[number]> = [];
+      for (const b of boxes) {
+        if (distPointToBox(position.x, position.y, b) <= 450) {
+          seedIds.add(b.id);
+          queue.push(b);
+        }
+      }
+
+      // Expand to contiguous local machine group (within 360px neighbor gap, capped at 1100px from click)
+      while (queue.length > 0) {
+        const cur = queue.shift()!;
+        for (const other of boxes) {
+          if (seedIds.has(other.id)) continue;
+          if (
+            distBoxToBox(cur, other) <= 360 &&
+            distPointToBox(position.x, position.y, other) <= 1100
+          ) {
+            seedIds.add(other.id);
+            queue.push(other);
+          }
+        }
+      }
+
+      if (seedIds.size > 0) {
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        for (const b of boxes) {
+          if (!seedIds.has(b.id)) continue;
+          if (b.x1 < minX) minX = b.x1;
+          if (b.y1 < minY) minY = b.y1;
+          if (b.x2 > maxX) maxX = b.x2;
+          if (b.y2 > maxY) maxY = b.y2;
+        }
+        // Keep a comfortable minimum framing box so 1–2 machines don't over-zoom
+        const rawW = maxX - minX;
+        const rawH = maxY - minY;
+        const targetW = Math.max(rawW, 680);
+        const targetH = Math.max(rawH, 440);
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        fitBounds(
+          { x: cx - targetW / 2, y: cy - targetH / 2, width: targetW, height: targetH },
+          { padding: 0.18, duration: 360 }
+        );
+      } else {
+        // Double-clicked open space -> zoom smoothly into that spot
+        const targetZoom = Math.min(1.8, Math.max(1.05, getZoom() * 1.6));
+        setCenter(position.x, position.y, { zoom: targetZoom, duration: 340 });
+      }
+    },
+    [rfNodes, setCenter, fitBounds, getZoom]
+  );
+
   return (
     <div ref={containerRef} className="relative flex-1 h-full w-full overflow-hidden">
       <SubGraphBreadcrumbs
@@ -873,6 +976,9 @@ function FactoryCanvasInner() {
           position="bottom-right"
           pannable
           zoomable
+          onClick={handleMiniMapClick}
+          style={{ cursor: 'pointer' }}
+          ariaLabel="Factory MiniMap (click to jump, double-click an area or machine group to zoom in)"
           nodeStrokeWidth={2}
           bgColor={colorMode === 'light' ? '#ffffff' : '#161b24'}
           maskColor={colorMode === 'light' ? 'rgba(15,23,42,0.12)' : 'rgba(0,0,0,0.35)'}
