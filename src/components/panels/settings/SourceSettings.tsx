@@ -1,0 +1,213 @@
+import { useMemo } from 'react';
+import { Lock, Unlock } from 'lucide-react';
+import type { SourceNode } from '../../../types/graph';
+import { machineSupportsPurity, type ModProfile } from '../../../types/profile';
+import { useFactoryStore } from '../../../store/factoryStore';
+import { searchItems } from '../../../utils/search';
+
+const PURITY_PRESETS = [
+  {
+    id: 'impure',
+    label: 'Imp',
+    mult: 0.5,
+    cls: 'hover:border-amber-500 text-amber-600 dark:text-amber-400',
+  },
+  {
+    id: 'normal',
+    label: 'Nrm',
+    mult: 1.0,
+    cls: 'hover:border-sky-500 text-sky-600 dark:text-sky-400',
+  },
+  {
+    id: 'pure',
+    label: 'Pure',
+    mult: 2.0,
+    cls: 'hover:border-emerald-500 text-emerald-600 dark:text-emerald-400',
+  },
+] as const;
+
+export interface SourceSettingsProps {
+  node: SourceNode;
+  profile: ModProfile;
+}
+
+export function SourceSettings({ node: sNode, profile }: SourceSettingsProps) {
+  const updateNode = useFactoryStore((s) => s.updateNode);
+  const allItems = useMemo(() => searchItems(profile, ''), [profile]);
+
+  const extRecipes = Object.values(profile.recipes)
+    .filter((r) => {
+      const m = profile.machines[r.machineId];
+      return (
+        machineSupportsPurity(m) &&
+        r.inputs.length === 0 &&
+        r.outputs.some((o) => o.itemId === sNode.itemId)
+      );
+    })
+    .sort((a, b) => {
+      const ra = (a.outputs[0]?.amount ?? 0) / a.durationSec;
+      const rb = (b.outputs[0]?.amount ?? 0) / b.durationSec;
+      return ra - rb;
+    });
+
+  return (
+    <div className="space-y-2 text-xs">
+      <label className="block space-y-1">
+        <span className="text-[11px] text-[var(--theme-text-muted)]">Source Item</span>
+        <select
+          value={sNode.itemId}
+          onChange={(e) => updateNode(sNode.id, { itemId: e.target.value })}
+          className="w-full rounded border px-2 py-1 text-xs"
+          style={{
+            backgroundColor: 'var(--theme-bg)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          {allItems.map((it) => (
+            <option key={it.id} value={it.id}>
+              {it.name}
+              {it.aliases?.[0] ? ` [${it.aliases[0]}]` : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div className="space-y-1">
+        <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-muted)]">
+          <span>Supply Rate (/min or m³/min)</span>
+          <button
+            type="button"
+            onClick={() =>
+              updateNode(sNode.id, {
+                locked: !sNode.locked,
+                ...(!sNode.locked ? { autoSupply: false } : {}),
+              })
+            }
+            className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold border cursor-pointer ${
+              sNode.locked
+                ? 'bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-300'
+                : 'border-[var(--theme-border)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
+            }`}
+            title={
+              sNode.locked
+                ? 'Locked to this limit (Auto-Size All Upstream will cap at this rate)'
+                : 'Click to lock this resource to a fixed upper limit'
+            }
+          >
+            {sNode.locked ? (
+              <>
+                <Lock className="w-3 h-3" /> Locked
+              </>
+            ) : (
+              <>
+                <Unlock className="w-3 h-3" /> Unlocked
+              </>
+            )}
+          </button>
+        </div>
+        <input
+          type="number"
+          min={0}
+          step={10}
+          disabled={Boolean(sNode.autoSupply && !sNode.locked)}
+          value={sNode.ratePerMin}
+          onChange={(e) =>
+            updateNode(sNode.id, {
+              ratePerMin: Math.max(0, Number(e.target.value) || 0),
+              autoSupply: false,
+              locked: true,
+            })
+          }
+          className="w-full rounded border px-2 py-1 text-xs font-mono disabled:opacity-50"
+          style={{
+            backgroundColor: 'var(--theme-bg)',
+            borderColor: 'var(--theme-border)',
+          }}
+        />
+        <label className="flex items-center gap-2 pt-0.5 cursor-pointer select-none text-[11px]">
+          <input
+            type="checkbox"
+            checked={Boolean(sNode.autoSupply && !sNode.locked)}
+            onChange={(e) =>
+              updateNode(sNode.id, {
+                autoSupply: e.target.checked,
+                ...(e.target.checked ? { locked: false } : {}),
+              })
+            }
+            className="accent-[var(--theme-accent)]"
+          />
+          <span className="text-[var(--theme-text-muted)]">
+            Auto-Supply (unlimited demand)
+          </span>
+        </label>
+      </div>
+
+      {extRecipes.length > 0 && (
+        <div
+          className="rounded-lg border p-2 space-y-1.5"
+          style={{
+            backgroundColor: 'var(--theme-surface-alt)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+            Node Purity Presets (100% Clock)
+          </div>
+          <div className="space-y-1">
+            {extRecipes.map((r) => {
+              const mach = profile.machines[r.machineId];
+              const out = r.outputs.find((o) => o.itemId === sNode.itemId)!;
+              const normalRate = (out.amount / r.durationSec) * 60;
+              const shortMach = (mach?.name ?? r.name)
+                .replace(/^Miner\s+/i, '')
+                .replace(/\s+Extractor$/i, '')
+                .replace(/\s+Pressurizer$/i, '');
+              return (
+                <div key={r.id} className="grid grid-cols-4 gap-1 items-center text-[10px]">
+                  <span
+                    className="font-semibold text-[var(--theme-text-muted)] truncate"
+                    title={mach?.name}
+                  >
+                    {shortMach}
+                  </span>
+                  {PURITY_PRESETS.map((p) => {
+                    const rate = Math.round(normalRate * p.mult * 100) / 100;
+                    const isMatch =
+                      !sNode.autoSupply && Math.abs(sNode.ratePerMin - rate) < 1e-3;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() =>
+                          updateNode(sNode.id, {
+                            ratePerMin: rate,
+                            autoSupply: false,
+                            locked: true,
+                          })
+                        }
+                        className={`rounded border px-1 py-0.5 font-mono font-bold cursor-pointer transition ${
+                          isMatch ? 'text-white border-[var(--theme-primary)]' : p.cls
+                        }`}
+                        style={{
+                          backgroundColor: isMatch
+                            ? 'var(--theme-primary)'
+                            : 'var(--theme-bg)',
+                          borderColor: isMatch
+                            ? 'var(--theme-primary)'
+                            : 'var(--theme-border)',
+                        }}
+                        title={`${mach?.name} on ${p.id} node @ 100% = ${rate}/min`}
+                      >
+                        {p.label} {rate}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
