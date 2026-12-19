@@ -34,6 +34,10 @@ import type { PhysicalFactoryLayout } from '../../layout/types';
 import { layoutWorkerClient } from '../../layout/workerClient';
 import { snapRational } from '../../solver/rational';
 import { getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
+import {
+  NodeSettingsPopover,
+  type NodeSettingsPopoverContext,
+} from '../canvas/NodeSettingsPopover';
 
 export function FactoryLayoutView() {
   const graph = useFactoryStore((s) => s.graph);
@@ -146,6 +150,7 @@ export function FactoryLayoutView() {
   panRef.current = pan;
 
   const [hoverTarget, setHoverTarget] = useState<LayoutHitResult>(null);
+  const [nodeSettingsMenu, setNodeSettingsMenu] = useState<NodeSettingsPopoverContext | null>(null);
   const hoverKeyRef = useRef<string>('');
   const [bomOpen, setBomOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
@@ -297,8 +302,9 @@ export function FactoryLayoutView() {
   }, []);
 
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
     if ((e.target as HTMLElement).closest('[data-layout-ui="true"]')) return;
+    setNodeSettingsMenu(null);
+    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
     const pointers = activePointersRef.current;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -451,6 +457,53 @@ export function FactoryLayoutView() {
     ]
   );
 
+  const handleContextMenu = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if ((e.target as HTMLElement).closest('[data-layout-ui="true"]')) return;
+      if (!spatialIndex) return;
+      const { wx, wy } = screenToWorldM(e.clientX, e.clientY);
+      const tolM = Math.max(1.0, 14 / (zoomRef.current * PX_PER_M));
+      const hit = spatialIndex.hitTest(wx, wy, {
+        showLogistics: layoutOptions.showLogistics,
+        showConduits: layoutOptions.showConduits,
+        conduitToleranceM: tolM,
+      });
+      const nodeId =
+        hit?.kind === 'machine' || hit?.kind === 'banner'
+          ? hit.data.sourceNodeId
+          : hit?.kind === 'logistics' && hit.data.sourceNodeId
+            ? hit.data.sourceNodeId
+            : null;
+      if (!nodeId) {
+        setNodeSettingsMenu(null);
+        return;
+      }
+      e.preventDefault();
+      selectNodes([nodeId]);
+      const rect = containerRef.current?.getBoundingClientRect();
+      const relX = rect ? e.clientX - rect.left : e.clientX;
+      const relY = rect ? e.clientY - rect.top : e.clientY;
+      const popW = 352;
+      const popH = Math.min(560, rect ? rect.height - 24 : 560);
+      const maxX = rect ? Math.max(12, rect.width - popW) : relX;
+      const maxY = rect ? Math.max(12, rect.height - popH) : relY;
+      setNodeSettingsMenu({
+        nodeId,
+        screenPosition: {
+          x: Math.max(12, Math.min(relX + 8, maxX)),
+          y: Math.max(12, Math.min(relY, maxY)),
+        },
+      });
+    },
+    [
+      spatialIndex,
+      screenToWorldM,
+      layoutOptions.showLogistics,
+      layoutOptions.showConduits,
+      selectNodes,
+    ]
+  );
+
   const handleExportSvg = useCallback(() => {
     if (!layout || !profile) return;
     const str = serializeLayoutToSvg(layout, layoutOptions, isDark, primaryColor);
@@ -533,6 +586,7 @@ export function FactoryLayoutView() {
         cursor: isPanning ? 'grabbing' : isClickableHover ? 'pointer' : 'grab',
       }}
       onWheel={handleWheel}
+      onContextMenu={handleContextMenu}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -546,6 +600,13 @@ export function FactoryLayoutView() {
       }}
     >
       {/* Top Floating Layout Control Bar */}
+      {nodeSettingsMenu && (
+        <NodeSettingsPopover
+          context={nodeSettingsMenu}
+          onClose={() => setNodeSettingsMenu(null)}
+        />
+      )}
+
       <div
         data-layout-ui="true"
         className="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none"

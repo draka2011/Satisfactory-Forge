@@ -43,6 +43,10 @@ import { factoryNodeTypes, type FactoryFlowNode } from './nodes';
 import { factoryEdgeTypes, type FlowEdgeType } from './FlowEdge';
 import { SubGraphBreadcrumbs } from './SubGraphBreadcrumbs';
 import { DeadlockInspectorPopover } from '../panels/DeadlockInspectorPopover';
+import {
+  NodeSettingsPopover,
+  type NodeSettingsPopoverContext,
+} from './NodeSettingsPopover';
 import { QuickConnectMenu, type QuickConnectContext } from './QuickConnectMenu';
 import {
   CanvasAddNodeMenu,
@@ -227,6 +231,7 @@ function FactoryCanvasInner() {
   } | null>(null);
   const [quickConnect, setQuickConnect] = useState<QuickConnectContext | null>(null);
   const [addNodeMenu, setAddNodeMenu] = useState<CanvasAddNodeContext | null>(null);
+  const [nodeSettingsMenu, setNodeSettingsMenu] = useState<NodeSettingsPopoverContext | null>(null);
   const dragStartGraphRef = useRef<FactoryGraph | null>(null);
   const rightDragRef = useRef<{
     startClientX: number;
@@ -771,6 +776,7 @@ function FactoryCanvasInner() {
   const openAddNodeAtCenter = useCallback(() => {
     if (!profile) return;
     setQuickConnect(null);
+    setNodeSettingsMenu(null);
     const rect = containerRef.current?.getBoundingClientRect();
     const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
     const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
@@ -792,6 +798,7 @@ function FactoryCanvasInner() {
       }
       if (!profile) return;
       setQuickConnect(null);
+      setNodeSettingsMenu(null);
 
       const flowPos = screenToFlowPosition({ x: event.clientX, y: event.clientY });
       const rect = containerRef.current?.getBoundingClientRect();
@@ -809,6 +816,37 @@ function FactoryCanvasInner() {
       });
     },
     [profile, screenToFlowPosition]
+  );
+
+  const onNodeContextMenu = useCallback(
+    (event: React.MouseEvent, node: FactoryFlowNode) => {
+      event.preventDefault();
+      if (suppressNextContextMenuRef.current || rightDragRef.current?.isDragging) {
+        suppressNextContextMenuRef.current = false;
+        return;
+      }
+      if (!profile) return;
+      setQuickConnect(null);
+      setAddNodeMenu(null);
+      selectNode(node.id);
+
+      const rect = containerRef.current?.getBoundingClientRect();
+      const relX = rect ? event.clientX - rect.left : event.clientX;
+      const relY = rect ? event.clientY - rect.top : event.clientY;
+      const popW = 352;
+      const popH = Math.min(560, rect ? rect.height - 24 : 560);
+      const maxX = rect ? Math.max(12, rect.width - popW) : relX;
+      const maxY = rect ? Math.max(12, rect.height - popH) : relY;
+
+      setNodeSettingsMenu({
+        nodeId: node.id,
+        screenPosition: {
+          x: Math.max(12, Math.min(relX + 8, maxX)),
+          y: Math.max(12, Math.min(relY, maxY)),
+        },
+      });
+    },
+    [profile, selectNode]
   );
 
   const handleAddNodeRecipe = useCallback(
@@ -1045,6 +1083,7 @@ function FactoryCanvasInner() {
           suppressNextContextMenuRef.current = true;
           setQuickConnect(null);
           setAddNodeMenu(null);
+          setNodeSettingsMenu(null);
         }
 
         const rect = containerRef.current?.getBoundingClientRect();
@@ -1238,6 +1277,13 @@ function FactoryCanvasInner() {
             onClose={() => setAddNodeMenu(null)}
           />
         )}
+
+        {nodeSettingsMenu && profile && (
+          <NodeSettingsPopover
+            context={nodeSettingsMenu}
+            onClose={() => setNodeSettingsMenu(null)}
+          />
+        )}
       </div>
 
       <ReactFlow
@@ -1258,18 +1304,22 @@ function FactoryCanvasInner() {
         onNodeClick={(e, node) => {
           setQuickConnect(null);
           setAddNodeMenu(null);
+          setNodeSettingsMenu(null);
           if (!e.shiftKey) {
             selectNode(node.id);
           }
         }}
+        onNodeContextMenu={onNodeContextMenu}
         onEdgeClick={(_e, edge) => {
           setQuickConnect(null);
           setAddNodeMenu(null);
+          setNodeSettingsMenu(null);
           selectEdge(edge.id);
         }}
         onPaneClick={() => {
           setQuickConnect(null);
           setAddNodeMenu(null);
+          setNodeSettingsMenu(null);
           setSelectedNodeIds([]);
           selectEdge(null);
         }}
