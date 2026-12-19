@@ -40,6 +40,12 @@
     "Runic Resonance Monolith": { "category": "production", "powerMW": 0, "powerMinMW": 250, "powerMaxMW": 1500, "somersloopSlots": 4 },
     "Celestial Transmutation Altar": { "category": "production", "powerMW": 0, "powerMinMW": 100, "powerMaxMW": 400, "somersloopSlots": 2 },
     "Arcane Singularity Forge": { "category": "production", "powerMW": 0, "powerMinMW": 0, "powerMaxMW": 2000, "somersloopSlots": 4 },
+    "Timber-Frame Auger": { "category": "extraction", "supportsPurity": true, "powerMW": 5, "somersloopSlots": 0, "aliases": ["Miner Mk.1"] },
+    "Deep-Core Drill Mk.2": { "category": "extraction", "supportsPurity": true, "powerMW": 15, "somersloopSlots": 0, "aliases": ["Miner Mk.2"] },
+    "Runed Deep-Bore Mk.3": { "category": "extraction", "supportsPurity": true, "powerMW": 45, "somersloopSlots": 0, "aliases": ["Miner Mk.3"] },
+    "Waterwheel Pump": { "category": "extraction", "powerMW": 20, "somersloopSlots": 0, "aliases": ["Water Extractor"] },
+    "Ley-Line Extractor": { "category": "extraction", "supportsPurity": true, "powerMW": 40, "somersloopSlots": 0, "aliases": ["Oil Extractor"] },
+    "Ley-Well Resonator": { "category": "extraction", "supportsPurity": true, "powerMW": 150, "somersloopSlots": 0, "aliases": ["Resource Well Pressurizer"] },
     "Firetube Steam Boiler": { "category": "boiler", "powerMW": 0, "somersloopSlots": 0, "aliases": ["Steam Boiler Mk.1"] },
     "Mithril Watertube Boiler Mk.2": { "category": "boiler", "powerMW": 0, "somersloopSlots": 0, "aliases": ["Mithril Boiler"] },
     "Runic Aether-Core Boiler Mk.3": { "category": "boiler", "powerMW": 0, "somersloopSlots": 0, "aliases": ["Arcane Boiler"] },
@@ -80,6 +86,39 @@
     }
   },
   "extraRecipes": [
+    {
+      "id": "ff_ext_water_extractor",
+      "name": "Extract Pure Spring Water (Waterwheel Pump)",
+      "aliases": ["Extract Water (Water Extractor)"],
+      "machineName": "Waterwheel Pump",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Pure Spring Water", "amount": 2, "form": "fluid" }]
+    },
+    {
+      "id": "ff_ext_oil_extractor",
+      "name": "Extract Crude Aether (Ley-Line Extractor)",
+      "aliases": ["Extract Crude Oil (Oil Extractor)"],
+      "machineName": "Ley-Line Extractor",
+      "durationSec": 1,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Crude Aether", "amount": 2, "form": "fluid" }]
+    },
+    {
+      "id": "ff_ext_well_aether_vapor",
+      "name": "Extract Aether Vapor (Ley-Well Resonator)",
+      "aliases": ["Extract Nitrogen Gas (Resource Well)"],
+      "machineName": "Ley-Well Resonator",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [{ "itemName": "Aether Vapor", "amount": 3, "form": "gas" }]
+    },
     {
       "id": "ff_turbine_brass_steam",
       "name": "Brass Steam Turbine Power",

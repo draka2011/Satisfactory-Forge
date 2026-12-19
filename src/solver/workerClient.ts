@@ -34,6 +34,15 @@ class SolverWorkerClient {
         }
       };
       this.worker.onerror = (event) => {
+        if (this.worker) {
+          try {
+            this.worker.terminate();
+          } catch {
+            // ignore
+          }
+          this.worker = null;
+        }
+        this.lastSentProfileById.clear();
         const err = new Error(event.message || 'Solver Web Worker error');
         for (const entry of this.pending.values()) {
           entry.reject(err);

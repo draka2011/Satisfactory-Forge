@@ -57,13 +57,16 @@ export function FactoryLayoutView() {
 
   const [layout, setLayout] = useState<PhysicalFactoryLayout | null>(null);
   const [compiling, setCompiling] = useState(false);
+  const [compileError, setCompileError] = useState<string | null>(null);
   const [compileTimeMs, setCompileTimeMs] = useState<number | null>(null);
+  const [retryToken, setRetryToken] = useState(0);
   const compileSeqRef = useRef(0);
 
   // Compile layout asynchronously off the main thread in a dedicated Web Worker
   useEffect(() => {
     if (!profile) {
       setLayout(null);
+      setCompileError(null);
       return;
     }
     const scopeGraph =
@@ -72,6 +75,7 @@ export function FactoryLayoutView() {
         : graph;
     const seq = ++compileSeqRef.current;
     setCompiling(true);
+    setCompileError(null);
     let cancelled = false;
 
     void layoutWorkerClient
@@ -87,10 +91,12 @@ export function FactoryLayoutView() {
         if (cancelled || seq !== compileSeqRef.current) return;
         setLayout(res.layout);
         setCompileTimeMs(res.compileTimeMs);
+        setCompileError(null);
         setCompiling(false);
       })
-      .catch(() => {
+      .catch((err) => {
         if (cancelled || seq !== compileSeqRef.current) return;
+        setCompileError(err instanceof Error ? err.message : String(err));
         setCompiling(false);
       });
 
@@ -105,6 +111,7 @@ export function FactoryLayoutView() {
     selectedBeltTierId,
     selectedPipeTierId,
     layoutOptions,
+    retryToken,
   ]);
 
   // Build O(1) spatial hash index whenever layout updates
@@ -169,7 +176,9 @@ export function FactoryLayoutView() {
 
   const selectedSet = useMemo(() => new Set(selectedNodeIds), [selectedNodeIds]);
 
-  // Track viewport size with ResizeObserver
+  const hasLayoutContainer = Boolean(profile && layout);
+
+  // Track viewport size with ResizeObserver (re-run once containerRef mounts after initial async compile!)
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -184,7 +193,7 @@ export function FactoryLayoutView() {
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [hasLayoutContainer]);
 
   const fitToView = useCallback(() => {
     const el = containerRef.current;
@@ -475,11 +484,33 @@ export function FactoryLayoutView() {
   if (!profile || !layout) {
     return (
       <div
-        className="flex-1 flex items-center justify-center gap-2 text-sm"
+        className="flex-1 flex flex-col items-center justify-center gap-3 text-sm px-4 text-center"
         style={{ backgroundColor: 'var(--theme-bg)', color: 'var(--theme-text-muted)' }}
       >
-        <Loader2 className="w-4 h-4 animate-spin" />
-        <span>Compiling Factory Layout…</span>
+        {compileError ? (
+          <>
+            <AlertTriangle className="w-5 h-5 text-amber-500" />
+            <div className="max-w-md space-y-1">
+              <div className="font-semibold text-[var(--theme-text)]">
+                Could not compile Factory Layout
+              </div>
+              <div className="text-xs font-mono break-words">{compileError}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRetryToken((t) => t + 1)}
+              className="rounded-md px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+              style={{ backgroundColor: 'var(--theme-primary)' }}
+            >
+              Retry Layout Compile
+            </button>
+          </>
+        ) : (
+          <div className="flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>Compiling Factory Layout…</span>
+          </div>
+        )}
       </div>
     );
   }

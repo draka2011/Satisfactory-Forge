@@ -183,4 +183,69 @@ describe('Resource Extractor Node Purity (Impure 0.5x / Normal 1x / Pure 2x)', (
     delete legacyWater.supportsPurity;
     expect(machineSupportsPurity(legacyWater)).toBe(false);
   });
+
+  it('5. FantisFactory includes all 6 lore extractors with purity support, 33 extraction recipes, bilingual search, and clean Layout compile', async () => {
+    const ff = JSON.parse(
+      fs.readFileSync(path.join(PUBLIC_DIR, 'profiles', 'fantisfactory', 'profile.json'), 'utf-8')
+    ) as ModProfile;
+
+    expect(ff.machines['timber_frame_auger']?.supportsPurity).toBe(true);
+    expect(ff.machines['deep_core_drill_mk_2']?.supportsPurity).toBe(true);
+    expect(ff.machines['runed_deep_bore_mk_3']?.supportsPurity).toBe(true);
+    expect(ff.machines['ley_line_extractor']?.supportsPurity).toBe(true);
+    expect(ff.machines['ley_well_resonator']?.supportsPurity).toBe(true);
+    expect(ff.machines['waterwheel_pump']?.supportsPurity).toBeUndefined();
+
+    const impureMatches = filterRecipes(ff, 'impure', 9, true);
+    expect(impureMatches.length).toBeGreaterThanOrEqual(32);
+    expect(impureMatches.some((r) => r.name.includes('Timber-Frame Auger'))).toBe(true);
+    expect(impureMatches.some((r) => r.name.includes('Ley-Line Extractor'))).toBe(true);
+    expect(impureMatches.some((r) => r.machineId === 'waterwheel_pump')).toBe(false);
+
+    // Bilingual search ("miner" finds Timber-Frame Auger in FantisFactory)
+    const minerMatches = filterRecipes(ff, 'miner', 9, true);
+    expect(minerMatches.some((r) => r.machineId === 'timber_frame_auger')).toBe(true);
+
+    // Impure Timber-Frame Auger -> Stone Bloomery -> Sink solves to 30/min and compiles cleanly in Layout Mode
+    const augerRec = ff.recipes['ext_miner_mk1_iron_ore'];
+    expect(augerRec).toBeDefined();
+    const bogIronId = augerRec.outputs[0].itemId;
+    const bloomeryRec = Object.values(ff.recipes).find(
+      (r) => r.machineId === 'stone_bloomery' && r.inputs.some((i) => i.itemId === bogIronId)
+    )!;
+    const graph: FactoryGraph = {
+      nodes: [
+        {
+          id: 'auger',
+          kind: 'machine',
+          position: { x: 0, y: 0 },
+          recipeId: augerRec.id,
+          machineCount: 1,
+          overclock: 1,
+          somersloops: 0,
+          purity: 'impure',
+        },
+        {
+          id: 'bloom',
+          kind: 'machine',
+          position: { x: 300, y: 0 },
+          recipeId: bloomeryRec.id,
+          machineCount: 2,
+          overclock: 1,
+          somersloops: 0,
+        },
+        { id: 'sink', kind: 'sink', position: { x: 600, y: 0 }, itemId: bloomeryRec.outputs[0].itemId },
+      ],
+      edges: [
+        { id: 'e1', source: 'auger', target: 'bloom', itemId: bogIronId },
+        { id: 'e2', source: 'bloom', target: 'sink', itemId: bloomeryRec.outputs[0].itemId },
+      ],
+    };
+    const solved = await solveFactoryGraph(graph, ff);
+    expect(solved.edges['e1'].flowPerMin).toBeCloseTo(30, 4);
+    const layout = compileFactoryLayout(graph, ff, solved, 'belt_mk1', 'pipe_mk1');
+    expect(layout.machines.length).toBe(3); // 1 auger + 2 bloomeries
+    expect(layout.conduits.length).toBeGreaterThan(0);
+    expect(layout.warnings.some((w) => w.code === 'BELT_TIER_TOO_LOW')).toBe(false);
+  });
 });

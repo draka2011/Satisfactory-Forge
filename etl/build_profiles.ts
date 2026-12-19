@@ -48,6 +48,7 @@ interface MachineOverride {
 interface ExtraRecipeOverride {
   id: string;
   name: string;
+  aliases?: string[];
   machineName: string;
   durationSec: number;
   tier: number;
@@ -1023,6 +1024,7 @@ function buildProfile(
     recipes[extra.id] = {
       id: extra.id,
       name: extra.name,
+      ...(extra.aliases && extra.aliases.length > 0 ? { aliases: extra.aliases } : {}),
       machineId,
       durationSec: extra.durationSec,
       isAlternate: extra.isAlternate,
@@ -1037,7 +1039,28 @@ function buildProfile(
   }
 
   // Ensure complete Miner Mk.1/2/3 extraction coverage for all standard mineable solid ores present in the profile
-  // so players can tap any ore on Impure (0.5x), Normal (1x), or Pure (2x) nodes at any unlocked Miner tier.
+  // (resolved by primary name OR alias so overhaul mods like FantisFactory get Timber-Frame Auger / Deep-Core Drill / Runed Deep-Bore too!)
+  const findMachineByNameOrAlias = (canonicalName: string): string | undefined => {
+    const target = canonicalName.toLowerCase();
+    const direct = machineIdByLowerName.get(target);
+    if (direct) return direct;
+    for (const m of Object.values(machines)) {
+      if (m.name.toLowerCase() === target) return m.id;
+      if (m.aliases?.some((a) => a.toLowerCase() === target)) return m.id;
+    }
+    return undefined;
+  };
+  const findItemByNameOrAlias = (canonicalName: string): string | undefined => {
+    const target = canonicalName.toLowerCase();
+    const direct = itemIdByLowerName.get(target);
+    if (direct) return direct;
+    for (const it of Object.values(items)) {
+      if (it.name.toLowerCase() === target) return it.id;
+      if (it.aliases?.some((a) => a.toLowerCase() === target)) return it.id;
+    }
+    return undefined;
+  };
+
   const MINEABLE_SOLID_ORES: Array<{ name: string; minTier: number }> = [
     { name: 'Iron Ore', minTier: 0 },
     { name: 'Copper Ore', minTier: 0 },
@@ -1056,10 +1079,11 @@ function buildProfile(
     { machineName: 'Miner Mk.3', amountPerSec: 4, tier: 8, suffix: 'mk3' },
   ];
   for (const spec of MINER_SPECS) {
-    const mId = machineIdByLowerName.get(spec.machineName.toLowerCase());
+    const mId = findMachineByNameOrAlias(spec.machineName);
     if (!mId) continue;
+    const machDisplay = machines[mId].name;
     for (const ore of MINEABLE_SOLID_ORES) {
-      const oreId = itemIdByLowerName.get(ore.name.toLowerCase());
+      const oreId = findItemByNameOrAlias(ore.name);
       if (!oreId) continue;
       const alreadyHas = Object.values(recipes).some(
         (r) =>
@@ -1071,9 +1095,13 @@ function buildProfile(
       if (alreadyHas) continue;
       const recId = `ext_miner_${spec.suffix}_${slugify(ore.name)}`;
       if (recipes[recId]) continue;
+      const oreDisplay = items[oreId].name;
+      const recName = `Extract ${oreDisplay} (${machDisplay})`;
+      const vanillaAlias = `Extract ${ore.name} (${spec.machineName})`;
       recipes[recId] = {
         id: recId,
-        name: `Extract ${items[oreId].name} (${spec.machineName})`,
+        name: recName,
+        ...(vanillaAlias.toLowerCase() !== recName.toLowerCase() ? { aliases: [vanillaAlias] } : {}),
         machineId: mId,
         durationSec: 1,
         isAlternate: false,

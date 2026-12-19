@@ -7,6 +7,7 @@ import type { LayoutWorkerRequest, LayoutWorkerResponse } from './worker';
 
 class LayoutWorkerClient {
   private worker: Worker | null = null;
+  private workerBroken = false;
   private nextRequestId = 1;
   private lastSentProfileById = new Map<string, ModProfile>();
   private pending = new Map<
@@ -17,13 +18,56 @@ class LayoutWorkerClient {
     }
   >();
 
+  private compileSync(
+    graph: FactoryGraph,
+    profile: ModProfile,
+    solverResult: SolverResult | null,
+    selectedBeltTierId: string | undefined,
+    selectedPipeTierId: string | undefined,
+    options: LayoutOptions
+  ): { layout: PhysicalFactoryLayout; compileTimeMs: number } {
+    const t0 = performance.now();
+    const layout = compileFactoryLayout(
+      graph,
+      profile,
+      solverResult,
+      selectedBeltTierId,
+      selectedPipeTierId,
+      options
+    );
+    return { layout, compileTimeMs: performance.now() - t0 };
+  }
+
+  private resetWorkerOnError(message: string) {
+    if (this.worker) {
+      try {
+        this.worker.terminate();
+      } catch {
+        // Ignore termination errors
+      }
+      this.worker = null;
+    }
+    this.workerBroken = true;
+    this.lastSentProfileById.clear();
+    const err = new Error(message);
+    for (const entry of this.pending.values()) {
+      entry.reject(err);
+    }
+    this.pending.clear();
+  }
+
   private ensureWorker(): Worker | null {
-    if (typeof Worker === 'undefined') return null;
+    if (typeof Worker === 'undefined' || this.workerBroken) return null;
     if (!this.worker) {
       this.lastSentProfileById.clear();
-      this.worker = new Worker(new URL('./worker.ts', import.meta.url), {
-        type: 'module',
-      });
+      try {
+        this.worker = new Worker(new URL('./worker.ts', import.meta.url), {
+          type: 'module',
+        });
+      } catch {
+        this.workerBroken = true;
+        return null;
+      }
       this.worker.onmessage = (event: MessageEvent<LayoutWorkerResponse>) => {
         const resp = event.data;
         const entry = this.pending.get(resp.requestId);
@@ -41,11 +85,10 @@ class LayoutWorkerClient {
         }
       };
       this.worker.onerror = (event) => {
-        const err = new Error(event.message || 'Layout Web Worker error');
-        for (const entry of this.pending.values()) {
-          entry.reject(err);
-        }
-        this.pending.clear();
+        this.resetWorkerOnError(event.message || 'Layout Web Worker error');
+      };
+      this.worker.onmessageerror = () => {
+        this.resetWorkerOnError('Layout Web Worker message deserialization error');
       };
     }
     return this.worker;
@@ -61,8 +104,7 @@ class LayoutWorkerClient {
   ): Promise<{ layout: PhysicalFactoryLayout; compileTimeMs: number }> {
     const worker = this.ensureWorker();
     if (!worker) {
-      const t0 = performance.now();
-      const layout = compileFactoryLayout(
+      return this.compileSync(
         graph,
         profile,
         solverResult,
@@ -70,27 +112,39 @@ class LayoutWorkerClient {
         selectedPipeTierId,
         options
       );
-      return { layout, compileTimeMs: performance.now() - t0 };
     }
 
     const requestId = this.nextRequestId++;
     const sendProfile = this.lastSentProfileById.get(profile.id) !== profile;
     this.lastSentProfileById.set(profile.id, profile);
 
-    return new Promise((resolve, reject) => {
-      this.pending.set(requestId, { resolve, reject });
-      const msg: LayoutWorkerRequest = {
-        requestId,
-        profileId: profile.id,
-        ...(sendProfile ? { profile } : {}),
+    try {
+      return await new Promise((resolve, reject) => {
+        this.pending.set(requestId, { resolve, reject });
+        const msg: LayoutWorkerRequest = {
+          requestId,
+          profileId: profile.id,
+          ...(sendProfile ? { profile } : {}),
+          graph,
+          solverResult,
+          selectedBeltTierId,
+          selectedPipeTierId,
+          options,
+        };
+        worker.postMessage(msg);
+      });
+    } catch {
+      // If the background worker failed (e.g. stale SW cache after deploy rollover),
+      // seamlessly fall back to synchronous main-thread compilation so Layout Mode never hangs.
+      return this.compileSync(
         graph,
+        profile,
         solverResult,
         selectedBeltTierId,
         selectedPipeTierId,
-        options,
-      };
-      worker.postMessage(msg);
-    });
+        options
+      );
+    }
   }
 
   dispose() {
@@ -98,6 +152,7 @@ class LayoutWorkerClient {
       this.worker.terminate();
       this.worker = null;
     }
+    this.workerBroken = false;
     this.lastSentProfileById.clear();
     this.pending.clear();
   }
