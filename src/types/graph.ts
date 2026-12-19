@@ -1,5 +1,21 @@
 import type { GameRulesSettings } from './gameRules';
-import type { ModProfileId } from './profile';
+import type { ModProfileId, ProfileMachine } from './profile';
+
+export type ResourceNodePurity = 'impure' | 'normal' | 'pure';
+
+export const PURITY_MULTIPLIER: Record<ResourceNodePurity, number> = {
+  impure: 0.5,
+  normal: 1.0,
+  pure: 2.0,
+};
+
+export function getNodePurityMultiplier(
+  node: Pick<MachineNode, 'purity'>,
+  machine?: Pick<ProfileMachine, 'supportsPurity'>
+): number {
+  if (!machine?.supportsPurity) return 1;
+  return PURITY_MULTIPLIER[node.purity ?? 'normal'] ?? 1;
+}
 
 export type FactoryNodeKind =
   | 'machine'
@@ -34,6 +50,8 @@ export interface MachineNode extends BaseFactoryNode {
   overclock: number;
   /** Somersloops inserted per machine (0 to machine.somersloopSlots). */
   somersloops: number;
+  /** Resource node purity for extractors supporting purity (default 'normal' = 1x; 'impure' = 0.5x; 'pure' = 2x). */
+  purity?: ResourceNodePurity;
   /** When true, solver automatically scales effective machine count to match connected supply/demand. */
   autoScale?: boolean;
 }

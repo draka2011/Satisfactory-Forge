@@ -1,4 +1,8 @@
-import type { MachineNode } from '../types/graph';
+import {
+  getNodePurityMultiplier,
+  type MachineNode,
+  type ResourceNodePurity,
+} from '../types/graph';
 import type { ProfileMachine, ProfileRecipe } from '../types/profile';
 
 export const MIN_OVERCLOCK = 0.01;
@@ -8,14 +12,16 @@ export function getRecipeOutputRatePerMachineAt100(
   recipe: ProfileRecipe,
   machine: ProfileMachine | undefined,
   itemId: string,
-  somersloops: number
+  somersloops: number,
+  purity?: ResourceNodePurity
 ): number {
   const out = recipe.outputs.find((o) => o.itemId === itemId);
   if (!out || recipe.durationSec <= 0) return 0;
   const slots = Math.max(0, machine?.somersloopSlots ?? 0);
   const inserted = Math.max(0, Math.min(slots, Math.floor(somersloops || 0)));
   const sloopOutMult = slots > 0 ? 1 + inserted / slots : 1;
-  return (out.amount / recipe.durationSec) * 60 * sloopOutMult;
+  const purityMult = getNodePurityMultiplier({ purity }, machine);
+  return (out.amount / recipe.durationSec) * 60 * sloopOutMult * purityMult;
 }
 
 /**
@@ -36,7 +42,8 @@ export function computeOverclockForTargetOutput(
     recipe,
     machine,
     outputItemId,
-    node.somersloops
+    node.somersloops,
+    node.purity
   );
   if (base100 <= 0 || !Number.isFinite(targetRatePerMin) || targetRatePerMin <= 0) {
     return { machineCount: node.machineCount, overclock: node.overclock };
@@ -70,7 +77,8 @@ export function computeMachinesAt100ForTargetOutput(
     recipe,
     machine,
     outputItemId,
-    node.somersloops
+    node.somersloops,
+    node.purity
   );
   if (base100 <= 0 || !Number.isFinite(targetRatePerMin) || targetRatePerMin <= 0) {
     return { machineCount: node.machineCount, overclock: node.overclock };

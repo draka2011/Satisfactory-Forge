@@ -1,11 +1,12 @@
-import type {
-  FactoryEdge,
-  FactoryGraph,
-  FactoryNode,
-  MachineNode,
-  RateSplitterNode,
-  SinkNode,
-  SourceNode,
+import {
+  getNodePurityMultiplier,
+  type FactoryEdge,
+  type FactoryGraph,
+  type FactoryNode,
+  type MachineNode,
+  type RateSplitterNode,
+  type SinkNode,
+  type SourceNode,
 } from '../types/graph';
 import type { ItemForm, LogisticsTier, ModProfile } from '../types/profile';
 import type { SolverResult } from '../types/solver';
@@ -550,7 +551,8 @@ export function compileFactoryLayout(
 
     const slots = Math.max(0, mach.somersloopSlots || 0);
     const inserted = Math.max(0, Math.min(slots, Math.floor(n.somersloops || 0)));
-    const sloopOutMult = slots > 0 ? 1 + inserted / slots : 1;
+    const sloopOutMult =
+      (slots > 0 ? 1 + inserted / slots : 1) * getNodePurityMultiplier(n, mach);
 
     // Determine max machines per manifold lane based on highest selected Belt & Pipe tiers!
     let maxMachinesPerLane = buildCount;

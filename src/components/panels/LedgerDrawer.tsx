@@ -26,13 +26,16 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import type {
-  MachineNode,
-  NoteNode,
-  RateSplitterNode,
-  SinkNode,
-  SourceNode,
-  SubGraphNode,
+import {
+  getNodePurityMultiplier,
+  PURITY_MULTIPLIER,
+  type MachineNode,
+  type NoteNode,
+  type RateSplitterNode,
+  type ResourceNodePurity,
+  type SinkNode,
+  type SourceNode,
+  type SubGraphNode,
 } from '../../types/graph';
 import { getProfileAwesomeSinkName, profileSupportsRateSplitter } from '../../types/profile';
 import {
@@ -157,7 +160,13 @@ export function LedgerDrawer() {
       ? targetOutputItemId
       : rec.outputs[0].itemId;
     setTargetOutputItemId(chosenItemId);
-    const base100 = getRecipeOutputRatePerMachineAt100(rec, mach, chosenItemId, mNode.somersloops);
+    const base100 = getRecipeOutputRatePerMachineAt100(
+      rec,
+      mach,
+      chosenItemId,
+      mNode.somersloops,
+      mNode.purity
+    );
     const solvedCount = solverResult?.nodes[mNode.id]?.computedMachineCount;
     const effectiveCount =
       mNode.autoScale && solvedCount !== undefined ? solvedCount : mNode.machineCount || 1;
@@ -170,6 +179,7 @@ export function LedgerDrawer() {
     selectedNode?.kind === 'machine' ? (selectedNode as MachineNode).machineCount : 0,
     selectedNode?.kind === 'machine' ? (selectedNode as MachineNode).overclock : 0,
     selectedNode?.kind === 'machine' ? (selectedNode as MachineNode).somersloops : 0,
+    selectedNode?.kind === 'machine' ? (selectedNode as MachineNode).purity : 'normal',
     selectedNode?.kind === 'machine' ? (selectedNode as MachineNode).autoScale : false,
     targetOutputItemId,
   ]);
@@ -481,7 +491,76 @@ export function LedgerDrawer() {
                   </select>
                 </label>
 
-                {recipe && (
+                {machine?.supportsPurity && (() => {
+                  const activePurity: ResourceNodePurity = mNode.purity ?? 'normal';
+                  const purityOptions: Array<{
+                    id: ResourceNodePurity;
+                    label: string;
+                    mult: string;
+                    activeClass: string;
+                  }> = [
+                    {
+                      id: 'impure',
+                      label: 'Impure',
+                      mult: '0.5×',
+                      activeClass: 'bg-amber-600 text-white border-amber-500',
+                    },
+                    {
+                      id: 'normal',
+                      label: 'Normal',
+                      mult: '1×',
+                      activeClass: 'bg-sky-600 text-white border-sky-500',
+                    },
+                    {
+                      id: 'pure',
+                      label: 'Pure',
+                      mult: '2×',
+                      activeClass: 'bg-emerald-600 text-white border-emerald-500',
+                    },
+                  ];
+                  return (
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-muted)]">
+                        <span>Resource Node Purity</span>
+                        <span className="font-mono font-bold text-[var(--theme-text)]">
+                          {PURITY_MULTIPLIER[activePurity]}×
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1">
+                        {purityOptions.map((opt) => {
+                          const isAct = activePurity === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => updateNode(mNode.id, { purity: opt.id })}
+                              className={`rounded-md border px-1.5 py-1 text-[10px] font-bold transition cursor-pointer ${
+                                isAct
+                                  ? opt.activeClass
+                                  : 'hover:border-[var(--theme-primary)] text-[var(--theme-text)]'
+                              }`}
+                              style={
+                                !isAct
+                                  ? {
+                                      backgroundColor: 'var(--theme-surface-alt)',
+                                      borderColor: 'var(--theme-border)',
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {opt.label} ({opt.mult})
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {recipe && (() => {
+                  const purityMult = getNodePurityMultiplier(mNode, machine);
+                  const activePurity: ResourceNodePurity = mNode.purity ?? 'normal';
+                  return (
                   <div
                     className="rounded-lg border px-2 py-1.5 space-y-1 text-[10px]"
                     style={{
@@ -492,6 +571,9 @@ export function LedgerDrawer() {
                     <div className="flex items-center justify-between text-[var(--theme-text-muted)]">
                       <span className="font-bold uppercase tracking-wider">
                         1× Machine @ 100%
+                        {machine?.supportsPurity && activePurity !== 'normal'
+                          ? ` (${activePurity})`
+                          : ''}
                       </span>
                       <span className="font-mono">
                         {recipe.durationSec}s
@@ -503,7 +585,7 @@ export function LedgerDrawer() {
                       <div className="space-y-0.5 font-mono">
                         {recipe.outputs.map((out) => {
                           const it = profile.items[out.itemId];
-                          const base100 = (out.amount / recipe.durationSec) * 60;
+                          const base100 = (out.amount / recipe.durationSec) * 60 * purityMult;
                           const sloopMult =
                             maxSloops > 0 && mNode.somersloops > 0
                               ? 1 + Math.min(mNode.somersloops, maxSloops) / maxSloops
@@ -571,7 +653,8 @@ export function LedgerDrawer() {
                       </div>
                     )}
                   </div>
-                )}
+                  );
+                })()}
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-muted)]">
@@ -1161,6 +1244,98 @@ export function LedgerDrawer() {
                     </span>
                   </label>
                 </div>
+
+                {(() => {
+                  const extRecipes = Object.values(profile.recipes)
+                    .filter((r) => {
+                      const m = profile.machines[r.machineId];
+                      return (
+                        m?.supportsPurity &&
+                        r.inputs.length === 0 &&
+                        r.outputs.some((o) => o.itemId === sNode.itemId)
+                      );
+                    })
+                    .sort((a, b) => {
+                      const ra = (a.outputs[0]?.amount ?? 0) / a.durationSec;
+                      const rb = (b.outputs[0]?.amount ?? 0) / b.durationSec;
+                      return ra - rb;
+                    });
+                  if (extRecipes.length === 0) return null;
+                  return (
+                    <div
+                      className="rounded-lg border p-2 space-y-1.5"
+                      style={{
+                        backgroundColor: 'var(--theme-surface-alt)',
+                        borderColor: 'var(--theme-border)',
+                      }}
+                    >
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+                        Node Purity Presets (100% Clock)
+                      </div>
+                      <div className="space-y-1">
+                        {extRecipes.map((r) => {
+                          const mach = profile.machines[r.machineId];
+                          const out = r.outputs.find((o) => o.itemId === sNode.itemId)!;
+                          const normalRate = (out.amount / r.durationSec) * 60;
+                          const shortMach = (mach?.name ?? r.name)
+                            .replace(/^Miner\s+/i, '')
+                            .replace(/\s+Extractor$/i, '')
+                            .replace(/\s+Pressurizer$/i, '');
+                          return (
+                            <div key={r.id} className="grid grid-cols-4 gap-1 items-center text-[10px]">
+                              <span
+                                className="font-semibold text-[var(--theme-text-muted)] truncate"
+                                title={mach?.name}
+                              >
+                                {shortMach}
+                              </span>
+                              {(
+                                [
+                                  { id: 'impure', label: 'Imp', mult: 0.5, cls: 'hover:border-amber-500 text-amber-600 dark:text-amber-400' },
+                                  { id: 'normal', label: 'Nrm', mult: 1.0, cls: 'hover:border-sky-500 text-sky-600 dark:text-sky-400' },
+                                  { id: 'pure', label: 'Pure', mult: 2.0, cls: 'hover:border-emerald-500 text-emerald-600 dark:text-emerald-400' },
+                                ] as const
+                              ).map((p) => {
+                                const rate = Math.round(normalRate * p.mult * 100) / 100;
+                                const isMatch =
+                                  !sNode.autoSupply && Math.abs(sNode.ratePerMin - rate) < 1e-3;
+                                return (
+                                  <button
+                                    key={p.id}
+                                    type="button"
+                                    onClick={() =>
+                                      updateNode(sNode.id, {
+                                        ratePerMin: rate,
+                                        autoSupply: false,
+                                        locked: true,
+                                      })
+                                    }
+                                    className={`rounded border px-1 py-0.5 font-mono font-bold cursor-pointer transition ${
+                                      isMatch
+                                        ? 'text-white border-[var(--theme-primary)]'
+                                        : p.cls
+                                    }`}
+                                    style={{
+                                      backgroundColor: isMatch
+                                        ? 'var(--theme-primary)'
+                                        : 'var(--theme-bg)',
+                                      borderColor: isMatch
+                                        ? 'var(--theme-primary)'
+                                        : 'var(--theme-border)',
+                                    }}
+                                    title={`${mach?.name} on ${p.id} node @ 100% = ${rate}/min`}
+                                  >
+                                    {p.label} {rate}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             );
           })()}

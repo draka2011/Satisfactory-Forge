@@ -61,6 +61,8 @@ export interface ProfileMachine {
   category: MachineCategory;
   /** Optional placement role for category='logistics' buildings in the searchable palette. */
   logisticsRole?: LogisticsRole;
+  /** True for resource-node extractors (Miners, Oil Extractor, Resource Well) supporting Impure (0.5x) / Normal (1x) / Pure (2x) purity. */
+  supportsPurity?: boolean;
   powerMW: number;
   powerMinMW?: number;
   powerMaxMW?: number;

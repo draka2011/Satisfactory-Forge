@@ -17,18 +17,19 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import type {
-  FactoryNode,
-  MachineNode,
-  MergerNode,
-  NoteNode,
-  PriorityMergerNode,
-  PrioritySplitterNode,
-  RateSplitterNode,
-  SinkNode,
-  SourceNode,
-  SplitterNode,
-  SubGraphNode,
+import {
+  getNodePurityMultiplier,
+  type FactoryNode,
+  type MachineNode,
+  type MergerNode,
+  type NoteNode,
+  type PriorityMergerNode,
+  type PrioritySplitterNode,
+  type RateSplitterNode,
+  type SinkNode,
+  type SourceNode,
+  type SplitterNode,
+  type SubGraphNode,
 } from '../../types/graph';
 import {
   getProfileAwesomeSinkName,
@@ -116,6 +117,8 @@ export const MachineNodeView = React.memo(function MachineNodeView({
   const utilPct = Math.round((solved?.utilization ?? 0) * 100);
   const alias = recipe ? getDisplayAlias(recipe.aliases) : null;
   const sloopOut = solved?.somersloopOutputMultiplier ?? 1;
+  const purityMult = getNodePurityMultiplier(node, machine);
+  const activePurity = node.purity ?? 'normal';
 
   const isPowerOrBoiler = machine?.category === 'power' || machine?.category === 'boiler';
   const displayMachineCount =
@@ -175,6 +178,20 @@ export const MachineNodeView = React.memo(function MachineNodeView({
           )}
         </span>
         <div className="flex items-center gap-1.5">
+          {machine?.supportsPurity && (
+            <span
+              className={`rounded px-1 py-0.5 text-[9px] font-bold uppercase ${
+                activePurity === 'impure'
+                  ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                  : activePurity === 'pure'
+                    ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+              }`}
+              title={`Resource Node Purity: ${activePurity} (${purityMult}×)`}
+            >
+              {activePurity}
+            </span>
+          )}
           {node.somersloops > 0 && (
             <span className="inline-flex items-center gap-0.5 text-fuchsia-600 dark:text-fuchsia-400 font-semibold">
               <Sparkles className="w-3 h-3" /> {node.somersloops} ({sloopOut.toFixed(1)}×)
@@ -239,7 +256,12 @@ export const MachineNodeView = React.memo(function MachineNodeView({
             {recipe.outputs.map((out) => {
               const item = profile.items[out.itemId];
               const maxRate =
-                (out.amount / recipe.durationSec) * 60 * displayMachineCount * node.overclock * sloopOut;
+                (out.amount / recipe.durationSec) *
+                60 *
+                displayMachineCount *
+                node.overclock *
+                sloopOut *
+                purityMult;
               const actual = solved?.outputRates[out.itemId] ?? 0;
               return (
                 <div key={`out-${out.itemId}`} className="relative flex items-center gap-1.5 pr-1.5">

@@ -1,14 +1,15 @@
 import type { Highs } from 'highs';
-import type {
-  FactoryGraph,
-  MachineNode,
-  MergerNode,
-  PriorityMergerNode,
-  PrioritySplitterNode,
-  RateSplitterNode,
-  SinkNode,
-  SourceNode,
-  SplitterNode,
+import {
+  getNodePurityMultiplier,
+  type FactoryGraph,
+  type MachineNode,
+  type MergerNode,
+  type PriorityMergerNode,
+  type PrioritySplitterNode,
+  type RateSplitterNode,
+  type SinkNode,
+  type SourceNode,
+  type SplitterNode,
 } from '../types/graph';
 import {
   profileSupportsRateSplitter,
@@ -53,6 +54,10 @@ function getSloopMultipliers(node: MachineNode, machine: ProfileMachine) {
     outputMult: 1 + ratio, // 1x to 2x
     powerMult: (1 + ratio) * (1 + ratio), // (1 + ratio)^2 -> 1x to 4x
   };
+}
+
+function getEffectiveOutputMult(node: MachineNode, machine: ProfileMachine): number {
+  return getSloopMultipliers(node, machine).outputMult * getNodePurityMultiplier(node, machine);
 }
 
 function getMachineRate(
@@ -180,7 +185,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
           Boolean(recipe && recipe.inputs.length === 0) && machine?.category === 'extraction';
         let uWeight = allowUnconstrained ? 100 : 1000;
         if (isZeroInputExtractor && recipe && machine) {
-          const { outputMult } = getSloopMultipliers(node, machine);
+          const outputMult = getEffectiveOutputMult(node, machine);
           const totalOutRate = recipe.outputs.reduce(
             (acc, o) => acc + getMachineRate(o.amount, recipe.durationSec, node, outputMult),
             0
@@ -370,7 +375,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
         continue;
       }
 
-      const { outputMult } = getSloopMultipliers(mNode, machine);
+      const outputMult = getEffectiveOutputMult(mNode, machine);
       const inputItemIds = new Set(recipe.inputs.map((i) => i.itemId));
       const outputItemIds = new Set(recipe.outputs.map((o) => o.itemId));
 
@@ -533,7 +538,7 @@ function estimateUpstreamPushRate(
     if (!recipe || !machine) return 0;
     const out = recipe.outputs.find((o) => o.itemId === edge.itemId);
     if (!out) return 0;
-    const { outputMult } = getSloopMultipliers(src, machine);
+    const outputMult = getEffectiveOutputMult(src, machine);
     return getMachineRate(out.amount, recipe.durationSec, src, outputMult);
   }
   if (
@@ -998,7 +1003,7 @@ export async function solveFactoryGraph(
     const backedUpItems = new Set<string>();
     const inEdges = inEdgesByNode.get(id) ?? [];
     const outEdges = outEdgesByNode.get(id) ?? [];
-    const { outputMult } = getSloopMultipliers(node, machine);
+    const outputMult = getEffectiveOutputMult(node, machine);
 
     // Check inputs: can upstream push enough for 100%?
     for (const inp of recipe.inputs) {
@@ -1074,7 +1079,7 @@ export async function solveFactoryGraph(
       const m = r ? profile.machines[r.machineId] : undefined;
       const o = r?.outputs.find((x) => x.itemId === edge.itemId);
       if (r && m && o) {
-        const { outputMult } = getSloopMultipliers(srcNode, m);
+        const outputMult = getEffectiveOutputMult(srcNode, m);
         nominal = getMachineRate(o.amount, r.durationSec, srcNode, outputMult);
       }
     } else if (tgtNode?.kind === 'machine') {
@@ -1259,8 +1264,9 @@ export async function solveFactoryGraph(
 
       // Compute terminal outputs if machine has no connected outputs, and track Factory I/O
       if (recipe && machine && outEdges.length === 0) {
+        const outMult = getEffectiveOutputMult(effectiveNode, machine);
         for (const o of recipe.outputs) {
-          const r = getMachineRate(o.amount, recipe.durationSec, effectiveNode, pwr.sloopOut) * util;
+          const r = getMachineRate(o.amount, recipe.durationSec, effectiveNode, outMult) * util;
           outputRates[o.itemId] = (outputRates[o.itemId] ?? 0) + r;
           if (r > EPS) {
             netOutputTotals.set(o.itemId, (netOutputTotals.get(o.itemId) ?? 0) + r);

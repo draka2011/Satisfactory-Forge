@@ -15,7 +15,13 @@ import {
   type OnConnectStartParams,
 } from '@xyflow/react';
 import { BoxSelect, Hand, Plus } from 'lucide-react';
-import type { FactoryEdge, FactoryGraph, FactoryNode, MachineNode } from '../../types/graph';
+import {
+  getNodePurityMultiplier,
+  type FactoryEdge,
+  type FactoryGraph,
+  type FactoryNode,
+  type MachineNode,
+} from '../../types/graph';
 import {
   getProfileAwesomeSinkName,
   profileSupportsRateSplitter,
@@ -144,7 +150,7 @@ function inferHandleItemAndRate(
       machine && machine.somersloopSlots > 0
         ? Math.min(1, Math.max(0, (node.somersloops || 0) / machine.somersloopSlots))
         : 0;
-    const outMult = 1 + sloopRatio;
+    const outMult = (1 + sloopRatio) * getNodePurityMultiplier(node, machine);
 
     if (handleType === 'source') {
       const explicitItem = handleId?.startsWith('out-') ? handleId.slice(4) : undefined;

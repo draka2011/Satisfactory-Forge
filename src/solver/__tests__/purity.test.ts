@@ -1,0 +1,168 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { compileFactoryLayout } from '../../layout/compiler';
+import type { FactoryGraph, MachineNode } from '../../types/graph';
+import type { ModProfile } from '../../types/profile';
+import { computeOverclockForTargetOutput } from '../../utils/overclock';
+import { solveFactoryGraph } from '../engine';
+
+const PUBLIC_DIR = path.resolve(import.meta.dirname, '../../../public');
+
+function loadVanilla(): ModProfile {
+  return JSON.parse(
+    fs.readFileSync(path.join(PUBLIC_DIR, 'profiles', 'vanilla', 'profile.json'), 'utf-8')
+  ) as ModProfile;
+}
+
+describe('Resource Extractor Node Purity (Impure 0.5x / Normal 1x / Pure 2x)', () => {
+  const vanilla = loadVanilla();
+
+  it('1. Vanilla exposes supportsPurity on Miners, Oil Extractor, and Resource Well (not Water Extractor) with all 10 ores covered', () => {
+    expect(vanilla.machines['miner_mk_1']?.supportsPurity).toBe(true);
+    expect(vanilla.machines['miner_mk_2']?.supportsPurity).toBe(true);
+    expect(vanilla.machines['miner_mk_3']?.supportsPurity).toBe(true);
+    expect(vanilla.machines['oil_extractor']?.supportsPurity).toBe(true);
+    expect(vanilla.machines['resource_well_pressurizer']?.supportsPurity).toBe(true);
+    expect(vanilla.machines['water_extractor']?.supportsPurity).toBeUndefined();
+
+    const requiredOres = [
+      'Iron Ore',
+      'Copper Ore',
+      'Limestone',
+      'Coal',
+      'Caterium Ore',
+      'Raw Quartz',
+      'Sulfur',
+      'Bauxite',
+      'Uranium',
+      'SAM',
+    ];
+    for (const oreName of requiredOres) {
+      const ore = Object.values(vanilla.items).find((i) => i.name === oreName);
+      expect(ore, `Missing item ${oreName}`).toBeDefined();
+      for (const mId of ['miner_mk_1', 'miner_mk_2', 'miner_mk_3']) {
+        const rec = Object.values(vanilla.recipes).find(
+          (r) => r.machineId === mId && r.outputs.some((o) => o.itemId === ore!.id)
+        );
+        expect(rec, `Missing ${mId} extraction recipe for ${oreName}`).toBeDefined();
+      }
+    }
+  });
+
+  it('2. Impure, Normal, and Pure Miner Mk.1 solve to exact 30, 60, and 120/min at constant 5 MW', async () => {
+    const minerRec = vanilla.recipes['ext_miner_mk1_iron'];
+    const smelterRec = Object.values(vanilla.recipes).find((r) => r.name === 'Iron Ingot')!;
+    const ironOre = minerRec.outputs[0].itemId;
+    const ironIngot = smelterRec.outputs[0].itemId;
+
+    const runWithPurity = async (purity: 'impure' | 'normal' | 'pure') => {
+      const graph: FactoryGraph = {
+        nodes: [
+          {
+            id: 'miner',
+            kind: 'machine',
+            position: { x: 0, y: 0 },
+            recipeId: minerRec.id,
+            machineCount: 1,
+            overclock: 1,
+            somersloops: 0,
+            purity,
+          },
+          {
+            id: 'smelters',
+            kind: 'machine',
+            position: { x: 300, y: 0 },
+            recipeId: smelterRec.id,
+            machineCount: 4, // 120/min max demand
+            overclock: 1,
+            somersloops: 0,
+          },
+          { id: 'sink', kind: 'sink', position: { x: 600, y: 0 }, itemId: ironIngot },
+        ],
+        edges: [
+          { id: 'e1', source: 'miner', target: 'smelters', itemId: ironOre },
+          { id: 'e2', source: 'smelters', target: 'sink', itemId: ironIngot },
+        ],
+      };
+      return solveFactoryGraph(graph, vanilla);
+    };
+
+    const resImpure = await runWithPurity('impure');
+    expect(resImpure.edges['e1'].flowPerMin).toBeCloseTo(30, 4);
+    expect(resImpure.edges['e2'].flowPerMin).toBeCloseTo(30, 4);
+    expect(resImpure.nodes['smelters'].utilization).toBeCloseTo(0.25, 4);
+    expect(resImpure.nodes['miner'].powerConsumedMW.avg).toBeCloseTo(5, 4);
+
+    const resNormal = await runWithPurity('normal');
+    expect(resNormal.edges['e1'].flowPerMin).toBeCloseTo(60, 4);
+    expect(resNormal.nodes['smelters'].utilization).toBeCloseTo(0.5, 4);
+    expect(resNormal.nodes['miner'].powerConsumedMW.avg).toBeCloseTo(5, 4);
+
+    const resPure = await runWithPurity('pure');
+    expect(resPure.edges['e1'].flowPerMin).toBeCloseTo(120, 4);
+    expect(resPure.nodes['smelters'].utilization).toBeCloseTo(1.0, 4);
+    expect(resPure.nodes['miner'].powerConsumedMW.avg).toBeCloseTo(5, 4);
+  });
+
+  it('3. Overclock target calculator & Physical Layout Compiler respect Impure/Pure extraction rates', async () => {
+    const oilRec = vanilla.recipes['ext_oil_extractor'];
+    const oilMach = vanilla.machines[oilRec.machineId];
+    const crudeOil = oilRec.outputs[0].itemId;
+
+    // Impure Oil Extractor @ 100% = 60 m³/min -> requesting 90 m³/min computes exact 150% overclock
+    const impureOilNode: MachineNode = {
+      id: 'oil1',
+      kind: 'machine',
+      position: { x: 0, y: 0 },
+      recipeId: oilRec.id,
+      machineCount: 1,
+      overclock: 1,
+      somersloops: 0,
+      purity: 'impure',
+    };
+    const ocRes = computeOverclockForTargetOutput(impureOilNode, oilRec, oilMach, crudeOil, 90);
+    expect(ocRes.machineCount).toBe(1);
+    expect(ocRes.overclock).toBeCloseTo(1.5, 4);
+
+    // Impure Miner Mk.1 (30/min) fits Belt Mk.1 (60/min) with 0 tier warnings, while Pure Miner Mk.1 (120/min) triggers BELT_TIER_TOO_LOW
+    const minerRec = vanilla.recipes['ext_miner_mk1_iron'];
+    const ironOre = minerRec.outputs[0].itemId;
+    const makeGraph = (purity: 'impure' | 'pure'): FactoryGraph => ({
+      nodes: [
+        {
+          id: 'm',
+          kind: 'machine',
+          position: { x: 0, y: 0 },
+          recipeId: minerRec.id,
+          machineCount: 1,
+          overclock: 1,
+          somersloops: 0,
+          purity,
+        },
+        { id: 'sk', kind: 'sink', position: { x: 300, y: 0 }, itemId: ironOre },
+      ],
+      edges: [{ id: 'e1', source: 'm', target: 'sk', itemId: ironOre }],
+    });
+
+    const gImpure = makeGraph('impure');
+    const layImpure = compileFactoryLayout(
+      gImpure,
+      vanilla,
+      await solveFactoryGraph(gImpure, vanilla),
+      'belt_mk1',
+      'pipe_mk1'
+    );
+    expect(layImpure.warnings.some((w) => w.code === 'BELT_TIER_TOO_LOW')).toBe(false);
+
+    const gPure = makeGraph('pure');
+    const layPure = compileFactoryLayout(
+      gPure,
+      vanilla,
+      await solveFactoryGraph(gPure, vanilla),
+      'belt_mk1',
+      'pipe_mk1'
+    );
+    expect(layPure.warnings.some((w) => w.code === 'BELT_TIER_TOO_LOW')).toBe(true);
+  });
+});

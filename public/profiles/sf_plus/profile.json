@@ -3623,6 +3623,7 @@
       "id": "oil_extractor",
       "name": "Oil Extractor",
       "category": "extraction",
+      "supportsPurity": true,
       "powerMW": 40,
       "somersloopSlots": 0,
       "buildCost": [
@@ -3724,6 +3725,7 @@
       "id": "modular_miner",
       "name": "Modular Miner",
       "category": "extraction",
+      "supportsPurity": true,
       "powerMW": 10,
       "somersloopSlots": 0,
       "buildCost": [

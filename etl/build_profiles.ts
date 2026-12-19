@@ -34,6 +34,7 @@ const SOURCES = {
 interface MachineOverride {
   category: MachineCategory;
   logisticsRole?: LogisticsRole;
+  supportsPurity?: boolean;
   powerMW: number;
   powerMinMW?: number;
   powerMaxMW?: number;
@@ -886,6 +887,10 @@ function buildProfile(
     }
 
     const category = ov?.category ?? 'production';
+    const supportsPurity =
+      ov?.supportsPurity ??
+      (category === 'extraction' &&
+        /\b(miner|oil extractor|resource well)\b/i.test([cleanName, ...aliasList].join(' ')));
     const icon = resolveIconAsset(`machine_${id}`, cleanName, aliasList, category);
     const footprint = resolveMachineFootprint(cleanName, aliasList, category, ov?.footprint);
 
@@ -895,6 +900,7 @@ function buildProfile(
       ...(aliasList.length > 0 ? { aliases: aliasList } : {}),
       category,
       ...(ov?.logisticsRole ? { logisticsRole: ov.logisticsRole } : {}),
+      ...(supportsPurity ? { supportsPurity: true } : {}),
       powerMW: ov?.powerMW ?? 15,
       ...(ov?.powerMinMW !== undefined ? { powerMinMW: ov.powerMinMW } : {}),
       ...(ov?.powerMaxMW !== undefined ? { powerMaxMW: ov.powerMaxMW } : {}),
@@ -1028,6 +1034,54 @@ function buildProfile(
       ...(extra.powerGeneratedMW !== undefined ? { powerGeneratedMW: extra.powerGeneratedMW } : {}),
       ...(extra.powerBoostPercent !== undefined ? { powerBoostPercent: extra.powerBoostPercent } : {}),
     };
+  }
+
+  // Ensure complete Miner Mk.1/2/3 extraction coverage for all standard mineable solid ores present in the profile
+  // so players can tap any ore on Impure (0.5x), Normal (1x), or Pure (2x) nodes at any unlocked Miner tier.
+  const MINEABLE_SOLID_ORES: Array<{ name: string; minTier: number }> = [
+    { name: 'Iron Ore', minTier: 0 },
+    { name: 'Copper Ore', minTier: 0 },
+    { name: 'Limestone', minTier: 0 },
+    { name: 'Coal', minTier: 3 },
+    { name: 'Caterium Ore', minTier: 2 },
+    { name: 'Raw Quartz', minTier: 2 },
+    { name: 'Sulfur', minTier: 2 },
+    { name: 'Bauxite', minTier: 7 },
+    { name: 'Uranium', minTier: 8 },
+    { name: 'SAM', minTier: 3 },
+  ];
+  const MINER_SPECS: Array<{ machineName: string; amountPerSec: number; tier: number; suffix: string }> = [
+    { machineName: 'Miner Mk.1', amountPerSec: 1, tier: 0, suffix: 'mk1' },
+    { machineName: 'Miner Mk.2', amountPerSec: 2, tier: 4, suffix: 'mk2' },
+    { machineName: 'Miner Mk.3', amountPerSec: 4, tier: 8, suffix: 'mk3' },
+  ];
+  for (const spec of MINER_SPECS) {
+    const mId = machineIdByLowerName.get(spec.machineName.toLowerCase());
+    if (!mId) continue;
+    for (const ore of MINEABLE_SOLID_ORES) {
+      const oreId = itemIdByLowerName.get(ore.name.toLowerCase());
+      if (!oreId) continue;
+      const alreadyHas = Object.values(recipes).some(
+        (r) =>
+          r.machineId === mId &&
+          r.inputs.length === 0 &&
+          r.outputs.length === 1 &&
+          r.outputs[0].itemId === oreId
+      );
+      if (alreadyHas) continue;
+      const recId = `ext_miner_${spec.suffix}_${slugify(ore.name)}`;
+      if (recipes[recId]) continue;
+      recipes[recId] = {
+        id: recId,
+        name: `Extract ${items[oreId].name} (${spec.machineName})`,
+        machineId: mId,
+        durationSec: 1,
+        isAlternate: false,
+        tier: Math.max(spec.tier, ore.minTier),
+        inputs: [],
+        outputs: [{ itemId: oreId, amount: spec.amountPerSec }],
+      };
+    }
   }
 
   // Prune any orphan items not referenced by any recipe or machine buildCost (keeps profile lean & fast!)

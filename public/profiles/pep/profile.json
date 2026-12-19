@@ -1768,6 +1768,7 @@
       "id": "miner_mk_1",
       "name": "Miner Mk.1",
       "category": "extraction",
+      "supportsPurity": true,
       "powerMW": 5,
       "somersloopSlots": 0,
       "buildCost": [
@@ -1795,6 +1796,7 @@
       "id": "miner_mk_2",
       "name": "Miner Mk.2",
       "category": "extraction",
+      "supportsPurity": true,
       "powerMW": 15,
       "somersloopSlots": 0,
       "buildCost": [
@@ -1826,6 +1828,7 @@
       "id": "miner_mk_3",
       "name": "Miner Mk.3",
       "category": "extraction",
+      "supportsPurity": true,
       "powerMW": 45,
       "somersloopSlots": 0,
       "buildCost": [
@@ -6671,7 +6674,7 @@
       "machineId": "constructor",
       "durationSec": 8,
       "isAlternate": true,
-      "tier": 4,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "biomass",
@@ -6838,7 +6841,7 @@
       "machineId": "constructor",
       "durationSec": 4,
       "isAlternate": true,
-      "tier": 4,
+      "tier": 3,
       "inputs": [
         {
           "itemId": "wood",
@@ -9901,6 +9904,411 @@
       "outputs": [],
       "powerGeneratedMW": 500,
       "powerBoostPercent": 30
+    },
+    "ext_miner_mk1_copper_ore": {
+      "id": "ext_miner_mk1_copper_ore",
+      "name": "Extract Copper Ore (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "copper_ore",
+          "amount": 1
+        }
+      ]
+    },
+    "ext_miner_mk1_limestone": {
+      "id": "ext_miner_mk1_limestone",
+      "name": "Extract Limestone (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "limestone",
+          "amount": 1
+        }
+      ]
+    },
+    "ext_miner_mk1_coal": {
+      "id": "ext_miner_mk1_coal",
+      "name": "Extract Coal (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "coal",
+          "amount": 1
+        }
+      ]
+    },
+    "ext_miner_mk1_caterium_ore": {
+      "id": "ext_miner_mk1_caterium_ore",
+      "name": "Extract Caterium Ore (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "caterium_ore",
+          "amount": 1
+        }
+      ]
+    },
+    "ext_miner_mk1_raw_quartz": {
+      "id": "ext_miner_mk1_raw_quartz",
+      "name": "Extract Raw Quartz (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "raw_quartz",
+          "amount": 1
+        }
+      ]
+    },
+    "ext_miner_mk1_sulfur": {
+      "id": "ext_miner_mk1_sulfur",
+      "name": "Extract Sulfur (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "sulfur",
+          "amount": 1
+        }
+      ]
+    },
+    "ext_miner_mk1_bauxite": {
+      "id": "ext_miner_mk1_bauxite",
+      "name": "Extract Bauxite (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "bauxite",
+          "amount": 1
+        }
+      ]
+    },
+    "ext_miner_mk1_uranium": {
+      "id": "ext_miner_mk1_uranium",
+      "name": "Extract Uranium (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "uranium",
+          "amount": 1
+        }
+      ]
+    },
+    "ext_miner_mk1_sam": {
+      "id": "ext_miner_mk1_sam",
+      "name": "Extract SAM (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "sam",
+          "amount": 1
+        }
+      ]
+    },
+    "ext_miner_mk2_iron_ore": {
+      "id": "ext_miner_mk2_iron_ore",
+      "name": "Extract Iron Ore (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "iron_ore",
+          "amount": 2
+        }
+      ]
+    },
+    "ext_miner_mk2_copper_ore": {
+      "id": "ext_miner_mk2_copper_ore",
+      "name": "Extract Copper Ore (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "copper_ore",
+          "amount": 2
+        }
+      ]
+    },
+    "ext_miner_mk2_limestone": {
+      "id": "ext_miner_mk2_limestone",
+      "name": "Extract Limestone (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "limestone",
+          "amount": 2
+        }
+      ]
+    },
+    "ext_miner_mk2_caterium_ore": {
+      "id": "ext_miner_mk2_caterium_ore",
+      "name": "Extract Caterium Ore (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "caterium_ore",
+          "amount": 2
+        }
+      ]
+    },
+    "ext_miner_mk2_raw_quartz": {
+      "id": "ext_miner_mk2_raw_quartz",
+      "name": "Extract Raw Quartz (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "raw_quartz",
+          "amount": 2
+        }
+      ]
+    },
+    "ext_miner_mk2_sulfur": {
+      "id": "ext_miner_mk2_sulfur",
+      "name": "Extract Sulfur (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "sulfur",
+          "amount": 2
+        }
+      ]
+    },
+    "ext_miner_mk2_bauxite": {
+      "id": "ext_miner_mk2_bauxite",
+      "name": "Extract Bauxite (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "bauxite",
+          "amount": 2
+        }
+      ]
+    },
+    "ext_miner_mk2_uranium": {
+      "id": "ext_miner_mk2_uranium",
+      "name": "Extract Uranium (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "uranium",
+          "amount": 2
+        }
+      ]
+    },
+    "ext_miner_mk2_sam": {
+      "id": "ext_miner_mk2_sam",
+      "name": "Extract SAM (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "sam",
+          "amount": 2
+        }
+      ]
+    },
+    "ext_miner_mk3_iron_ore": {
+      "id": "ext_miner_mk3_iron_ore",
+      "name": "Extract Iron Ore (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "iron_ore",
+          "amount": 4
+        }
+      ]
+    },
+    "ext_miner_mk3_copper_ore": {
+      "id": "ext_miner_mk3_copper_ore",
+      "name": "Extract Copper Ore (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "copper_ore",
+          "amount": 4
+        }
+      ]
+    },
+    "ext_miner_mk3_limestone": {
+      "id": "ext_miner_mk3_limestone",
+      "name": "Extract Limestone (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "limestone",
+          "amount": 4
+        }
+      ]
+    },
+    "ext_miner_mk3_coal": {
+      "id": "ext_miner_mk3_coal",
+      "name": "Extract Coal (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "coal",
+          "amount": 4
+        }
+      ]
+    },
+    "ext_miner_mk3_caterium_ore": {
+      "id": "ext_miner_mk3_caterium_ore",
+      "name": "Extract Caterium Ore (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "caterium_ore",
+          "amount": 4
+        }
+      ]
+    },
+    "ext_miner_mk3_raw_quartz": {
+      "id": "ext_miner_mk3_raw_quartz",
+      "name": "Extract Raw Quartz (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "raw_quartz",
+          "amount": 4
+        }
+      ]
+    },
+    "ext_miner_mk3_sulfur": {
+      "id": "ext_miner_mk3_sulfur",
+      "name": "Extract Sulfur (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "sulfur",
+          "amount": 4
+        }
+      ]
+    },
+    "ext_miner_mk3_uranium": {
+      "id": "ext_miner_mk3_uranium",
+      "name": "Extract Uranium (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "uranium",
+          "amount": 4
+        }
+      ]
+    },
+    "ext_miner_mk3_sam": {
+      "id": "ext_miner_mk3_sam",
+      "name": "Extract SAM (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "sam",
+          "amount": 4
+        }
+      ]
     }
   },
   "logistics": {

@@ -85,7 +85,7 @@
   "extraRecipes": [
     {
       "id": "ext_miner_mk1_iron",
-      "name": "Extract Iron Ore (Miner Mk.1, Normal)",
+      "name": "Extract Iron Ore (Miner Mk.1)",
       "machineName": "Miner Mk.1",
       "durationSec": 1,
       "tier": 0,
@@ -95,7 +95,7 @@
     },
     {
       "id": "ext_miner_mk1_copper",
-      "name": "Extract Copper Ore (Miner Mk.1, Normal)",
+      "name": "Extract Copper Ore (Miner Mk.1)",
       "machineName": "Miner Mk.1",
       "durationSec": 1,
       "tier": 0,
@@ -105,7 +105,7 @@
     },
     {
       "id": "ext_miner_mk1_limestone",
-      "name": "Extract Limestone (Miner Mk.1, Normal)",
+      "name": "Extract Limestone (Miner Mk.1)",
       "machineName": "Miner Mk.1",
       "durationSec": 1,
       "tier": 0,
@@ -115,7 +115,7 @@
     },
     {
       "id": "ext_miner_mk2_coal",
-      "name": "Extract Coal (Miner Mk.2, Normal)",
+      "name": "Extract Coal (Miner Mk.2)",
       "machineName": "Miner Mk.2",
       "durationSec": 1,
       "tier": 4,
@@ -125,7 +125,7 @@
     },
     {
       "id": "ext_miner_mk2_iron",
-      "name": "Extract Iron Ore (Miner Mk.2, Normal)",
+      "name": "Extract Iron Ore (Miner Mk.2)",
       "machineName": "Miner Mk.2",
       "durationSec": 1,
       "tier": 4,
@@ -135,7 +135,7 @@
     },
     {
       "id": "ext_miner_mk3_bauxite",
-      "name": "Extract Bauxite (Miner Mk.3, Normal)",
+      "name": "Extract Bauxite (Miner Mk.3)",
       "machineName": "Miner Mk.3",
       "durationSec": 1,
       "tier": 8,
@@ -145,7 +145,7 @@
     },
     {
       "id": "ext_miner_mk3_uranium",
-      "name": "Extract Uranium (Miner Mk.3, Normal)",
+      "name": "Extract Uranium (Miner Mk.3)",
       "machineName": "Miner Mk.3",
       "durationSec": 1,
       "tier": 8,
@@ -165,7 +165,7 @@
     },
     {
       "id": "ext_oil_extractor",
-      "name": "Extract Crude Oil (Oil Extractor, Normal)",
+      "name": "Extract Crude Oil (Oil Extractor)",
       "machineName": "Oil Extractor",
       "durationSec": 1,
       "tier": 5,
