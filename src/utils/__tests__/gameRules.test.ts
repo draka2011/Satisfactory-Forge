@@ -6,6 +6,12 @@ import type { ModProfile } from '../../types/profile';
 import { DEFAULT_GAME_RULES } from '../../types/gameRules';
 import { solveFactoryGraph } from '../../solver/engine';
 import { compileFactoryLayout } from '../../layout/compiler';
+import { planProductionChain } from '../../wizard/planner';
+import {
+  computeMachinesAt100ForTargetOutput,
+  computeOverclockForTargetOutput,
+  roundUpAndUnderclock,
+} from '../overclock';
 import {
   applyGameRulesToProfile,
   formatActiveGameRulesBadge,
@@ -227,5 +233,173 @@ describe('Satisfactory 1.2 Game Modes & Creative Rules', () => {
     expect(solved.nodes['gen'].utilization).toBeCloseTo(1, 5);
     expect(solved.power.generatedMW).toBeGreaterThan(0);
     expect(solved.bom).toHaveLength(0);
+  });
+
+  it('5. No Underclocking & No Overclocking constrain Wizard, Target Output, Round, Solver, and Layout', async () => {
+    const strictProfile = applyGameRulesToProfile(vanilla, {
+      ...DEFAULT_GAME_RULES,
+      noUnderclocking: true,
+      noOverclocking: true,
+    });
+    expect(formatActiveGameRulesBadge(strictProfile.appliedGameRules!)).toBe('Strict 100%');
+
+    // roundUpAndUnderclock rounds up to whole machines at strict 100% instead of underclocking to 80%
+    expect(roundUpAndUnderclock(2.4, 1.0, strictProfile.appliedGameRules)).toEqual({
+      machineCount: 3,
+      overclock: 1.0,
+    });
+
+    const ironPlate = findItem(strictProfile, 'Iron Plate');
+    const ironIngot = findItem(strictProfile, 'Iron Ingot');
+    const plateRec = findRecipe(strictProfile, 'Iron Plate'); // 20/min @ 100%
+    const ctorMach = strictProfile.machines[plateRec.machineId];
+
+    // Target Output with noOverclocking adds whole machines instead of overclocking above 100%
+    const baseNode = {
+      id: 'c1',
+      kind: 'machine' as const,
+      position: { x: 0, y: 0 },
+      recipeId: plateRec.id,
+      machineCount: 1,
+      overclock: 1,
+      somersloops: 0,
+    };
+    expect(
+      computeOverclockForTargetOutput(
+        baseNode,
+        plateRec,
+        ctorMach,
+        ironPlate.id,
+        50,
+        true,
+        strictProfile.appliedGameRules
+      )
+    ).toEqual({ machineCount: 3, overclock: 1.0 });
+
+    // Target Output below 1 machine with noUnderclocking never underclocks below 100%
+    expect(
+      computeOverclockForTargetOutput(
+        baseNode,
+        plateRec,
+        ctorMach,
+        ironPlate.id,
+        10,
+        true,
+        strictProfile.appliedGameRules
+      )
+    ).toEqual({ machineCount: 1, overclock: 1.0 });
+
+    expect(
+      computeMachinesAt100ForTargetOutput(
+        baseNode,
+        plateRec,
+        ctorMach,
+        ironPlate.id,
+        50,
+        strictProfile.appliedGameRules
+      )
+    ).toEqual({ machineCount: 3, overclock: 1.0 });
+
+    // Auto-Expand Wizard rounds fractional machine counts up to whole machines when noUnderclocking is active
+    const plan = await planProductionChain(strictProfile, {
+      targetItemId: ironPlate.id,
+      targetRatePerMin: 50, // 2.5 Constructors -> rounds up to 3 whole Constructors!
+      maxTier: 3,
+      allowAlternates: false,
+    });
+    const planMachines = plan.graph.nodes.filter((n) => n.kind === 'machine');
+    expect(planMachines.length).toBeGreaterThan(0);
+    for (const m of planMachines) {
+      expect(Number.isInteger(m.machineCount)).toBe(true);
+    }
+
+    // Solver clamps existing underclocked (0.5) & overclocked (2.5) machines to strict 100% with 0 shards
+    const g: FactoryGraph = {
+      nodes: [
+        { id: 'src', kind: 'source', position: { x: 0, y: 0 }, itemId: ironIngot.id, ratePerMin: 300 },
+        {
+          id: 'm_under',
+          kind: 'machine',
+          position: { x: 200, y: 0 },
+          recipeId: plateRec.id,
+          machineCount: 2.4,
+          overclock: 0.5,
+          somersloops: 0,
+        },
+        {
+          id: 'm_over',
+          kind: 'machine',
+          position: { x: 200, y: 200 },
+          recipeId: plateRec.id,
+          machineCount: 1,
+          overclock: 2.5,
+          somersloops: 0,
+        },
+        { id: 'sk', kind: 'sink', position: { x: 500, y: 0 }, itemId: ironPlate.id },
+      ],
+      edges: [
+        { id: 'e1', source: 'src', target: 'm_under', itemId: ironIngot.id },
+        { id: 'e2', source: 'm_under', target: 'sk', itemId: ironPlate.id },
+        { id: 'e3', source: 'src', target: 'm_over', itemId: ironIngot.id },
+        { id: 'e4', source: 'm_over', target: 'sk', itemId: ironPlate.id },
+      ],
+    };
+    const solved = await solveFactoryGraph(g, strictProfile);
+    expect(solved.power.totalPowerShards).toBe(0);
+    // m_over clamped to 100% -> 20/min (not 50/min)
+    expect(solved.edges['e4'].flowPerMin).toBeCloseTo(20, 4);
+
+    // Physical Layout Compiler keeps every machine at 100% in both underclock_last & balanced_even modes!
+    const layTail = compileFactoryLayout(g, strictProfile, solved, 'belt_mk4', 'pipe_mk1', {
+      clockMode: 'underclock_last',
+    });
+    expect(layTail.machines.every((pm) => Math.abs(pm.clockSpeed - 1.0) < 1e-4)).toBe(true);
+
+    const layEven = compileFactoryLayout(g, strictProfile, solved, 'belt_mk4', 'pipe_mk1', {
+      clockMode: 'balanced_even',
+    });
+    expect(layEven.machines.every((pm) => Math.abs(pm.clockSpeed - 1.0) < 1e-4)).toBe(true);
+  });
+
+  it('6. No Somersloops zeroes machine sloop slots and disables sloop output/power multipliers in Solver & Layout', async () => {
+    const noSloopProfile = applyGameRulesToProfile(vanilla, {
+      ...DEFAULT_GAME_RULES,
+      noSomersloops: true,
+    });
+    expect(formatActiveGameRulesBadge(noSloopProfile.appliedGameRules!)).toBe('No Sloops');
+    expect(
+      Object.values(noSloopProfile.machines).every((m) => m.somersloopSlots === 0)
+    ).toBe(true);
+
+    const ironIngot = findItem(noSloopProfile, 'Iron Ingot');
+    const ironPlate = findItem(noSloopProfile, 'Iron Plate');
+    const plateRec = findRecipe(noSloopProfile, 'Iron Plate'); // Constructor (normally 1 sloop slot)
+
+    const g: FactoryGraph = {
+      nodes: [
+        { id: 'src', kind: 'source', position: { x: 0, y: 0 }, itemId: ironIngot.id, ratePerMin: 60 },
+        {
+          id: 'ctor',
+          kind: 'machine',
+          position: { x: 200, y: 0 },
+          recipeId: plateRec.id,
+          machineCount: 1,
+          overclock: 1,
+          somersloops: 1, // ignored because noSomersloops is active!
+        },
+        { id: 'sk', kind: 'sink', position: { x: 450, y: 0 }, itemId: ironPlate.id },
+      ],
+      edges: [
+        { id: 'e1', source: 'src', target: 'ctor', itemId: ironIngot.id },
+        { id: 'e2', source: 'ctor', target: 'sk', itemId: ironPlate.id },
+      ],
+    };
+    const solved = await solveFactoryGraph(g, noSloopProfile);
+    expect(solved.edges['e2'].flowPerMin).toBeCloseTo(20, 4); // 1x output, NOT 40/m
+    expect(solved.power.totalSomersloops).toBe(0);
+    expect(solved.nodes['ctor'].powerConsumedMW.avg).toBeCloseTo(4, 4); // 1x power, NOT 16 MW
+
+    const layout = compileFactoryLayout(g, noSloopProfile, solved, 'belt_mk2', 'pipe_mk1');
+    expect(layout.machines[0].somersloops).toBe(0);
   });
 });

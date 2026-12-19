@@ -249,12 +249,14 @@ export async function planProductionChain(
   const solution = highs.solve(lp);
 
   // Extract active recipes, raw inputs, and excess byproducts
+  const noUnderclock = Boolean(profile.appliedGameRules?.noUnderclocking);
   const activeRecipes: Array<{ recipe: ProfileRecipe; machineCount: number }> = [];
   for (const r of recipeList) {
     const col = solution.Columns?.[recipeVar.get(r.id)!];
     const val = col && 'Primal' in col ? col.Primal : 0;
     if (val > 1e-4) {
-      activeRecipes.push({ recipe: r, machineCount: roundRate(val) });
+      const machineCount = noUnderclock ? Math.max(1, Math.ceil(val - 1e-5)) : roundRate(val);
+      activeRecipes.push({ recipe: r, machineCount });
     }
   }
 

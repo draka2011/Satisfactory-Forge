@@ -39,6 +39,7 @@ import {
 } from '../../types/profile';
 import type { SolvedNodeState } from '../../types/solver';
 import { formatItemRateUnit, getDisplayAlias } from '../../utils/search';
+import { clampOverclock } from '../../utils/overclock';
 import { snapRational } from '../../solver/rational';
 
 export interface FactoryFlowNodeData extends Record<string, unknown> {
@@ -118,6 +119,8 @@ export const MachineNodeView = React.memo(function MachineNodeView({
   const utilPct = Math.round((solved?.utilization ?? 0) * 100);
   const alias = recipe ? getDisplayAlias(recipe.aliases) : null;
   const sloopOut = solved?.somersloopOutputMultiplier ?? 1;
+  const effOc = clampOverclock(node.overclock || 1, profile.appliedGameRules);
+  const effSloops = profile.appliedGameRules?.noSomersloops ? 0 : node.somersloops;
   const purityMult = getNodePurityMultiplier(node, machine);
   const activePurity = node.purity ?? 'normal';
 
@@ -170,11 +173,11 @@ export const MachineNodeView = React.memo(function MachineNodeView({
               <span className="text-[var(--theme-accent)] font-bold">
                 {snapRational(solved.computedMachineCount).formatted}× AUTO
               </span>{' '}
-              @ {Math.round(node.overclock * 100)}%
+              @ {Math.round(effOc * 100)}%
             </>
           ) : (
             <>
-              {snapRational(node.machineCount).formatted}× @ {Math.round(node.overclock * 100)}%
+              {snapRational(node.machineCount).formatted}× @ {Math.round(effOc * 100)}%
             </>
           )}
         </span>
@@ -193,9 +196,9 @@ export const MachineNodeView = React.memo(function MachineNodeView({
               {activePurity}
             </span>
           )}
-          {node.somersloops > 0 && (
+          {effSloops > 0 && (
             <span className="inline-flex items-center gap-0.5 text-fuchsia-600 dark:text-fuchsia-400 font-semibold">
-              <Sparkles className="w-3 h-3" /> {node.somersloops} ({sloopOut.toFixed(1)}×)
+              <Sparkles className="w-3 h-3" /> {effSloops} ({sloopOut.toFixed(1)}×)
             </span>
           )}
           {solved && solved.powerGeneratedMW > 0 ? (
@@ -222,7 +225,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
           <div className="space-y-1.5">
             {recipe.inputs.map((inp) => {
               const item = profile.items[inp.itemId];
-              const reqRate = (inp.amount / recipe.durationSec) * 60 * displayMachineCount * node.overclock;
+              const reqRate = (inp.amount / recipe.durationSec) * 60 * displayMachineCount * effOc;
               const actual = solved?.inputRates[inp.itemId] ?? 0;
               return (
                 <div key={`in-${inp.itemId}`} className="relative flex items-center gap-1.5 pl-1.5">
@@ -260,7 +263,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
                 (out.amount / recipe.durationSec) *
                 60 *
                 displayMachineCount *
-                node.overclock *
+                effOc *
                 sloopOut *
                 purityMult;
               const actual = solved?.outputRates[out.itemId] ?? 0;

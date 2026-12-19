@@ -36,8 +36,10 @@ import {
 } from '../../store/factoryStore';
 import { formatItemRateUnit, searchItems } from '../../utils/search';
 import {
+  clampOverclock,
   computeMachinesAt100ForTargetOutput,
   computeOverclockForTargetOutput,
+  getClockBounds,
   getRecipeOutputRatePerMachineAt100,
   roundUpAndUnderclock,
 } from '../../utils/overclock';
@@ -138,12 +140,14 @@ export function BuildingSettingsContent({
       mach,
       chosenItemId,
       mNode.somersloops,
-      mNode.purity
+      mNode.purity,
+      profile.appliedGameRules
     );
     const solvedCount = solverResult?.nodes[mNode.id]?.computedMachineCount;
     const effectiveCount =
       mNode.autoScale && solvedCount !== undefined ? solvedCount : mNode.machineCount || 1;
-    const currentTotal = base100 * effectiveCount * (mNode.overclock || 1);
+    const effOc = clampOverclock(mNode.overclock || 1, profile.appliedGameRules);
+    const currentTotal = base100 * effectiveCount * effOc;
     setTargetRateDraft(String(Math.round(currentTotal * 1000) / 1000));
   }, [
     profile,
@@ -242,9 +246,15 @@ export function BuildingSettingsContent({
 
       {node.kind === 'machine' && (() => {
         const mNode = node as MachineNode;
+        const rules = profile.appliedGameRules;
+        const { min: minOc, max: maxOc } = getClockBounds(rules);
+        const minPct = Math.round(minOc * 100);
+        const maxPct = Math.round(maxOc * 100);
+        const clockLocked = minPct === maxPct;
+        const effOc = clampOverclock(mNode.overclock || 1, rules);
         const recipe = profile.recipes[mNode.recipeId];
         const machine = recipe ? profile.machines[recipe.machineId] : undefined;
-        const maxSloops = machine?.somersloopSlots ?? 0;
+        const maxSloops = rules?.noSomersloops ? 0 : (machine?.somersloopSlots ?? 0);
         const solvedNode = solverResult?.nodes[mNode.id];
         const sameMachineRecipes = Object.values(profile.recipes)
           .filter((r) => !recipe || r.machineId === recipe.machineId)
@@ -564,7 +574,7 @@ export function BuildingSettingsContent({
                     type="button"
                     onClick={() => {
                       const c = solvedNode?.computedMachineCount ?? 1;
-                      const rounded = roundUpAndUnderclock(c, mNode.overclock);
+                      const rounded = roundUpAndUnderclock(c, mNode.overclock, rules);
                       updateNode(mNode.id, {
                         autoScale: false,
                         machineCount: rounded.machineCount,
@@ -573,20 +583,23 @@ export function BuildingSettingsContent({
                     }}
                     className="text-[10px] underline cursor-pointer"
                   >
-                    Lock Rounded
+                    {rules?.noUnderclocking ? 'Lock Whole' : 'Lock Rounded'}
                   </button>
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
                   <input
                     type="number"
-                    min={0.1}
+                    min={rules?.noUnderclocking ? 1 : 0.1}
                     max={1000000}
-                    step={0.5}
+                    step={rules?.noUnderclocking ? 1 : 0.5}
                     value={mNode.machineCount}
                     onChange={(e) =>
                       updateNode(mNode.id, {
-                        machineCount: Math.max(0.1, Number(e.target.value) || 1),
+                        machineCount: Math.max(
+                          rules?.noUnderclocking ? 1 : 0.1,
+                          Number(e.target.value) || 1
+                        ),
                       })
                     }
                     className="flex-1 min-w-0 rounded border px-2 py-1 text-xs font-mono"
@@ -595,16 +608,20 @@ export function BuildingSettingsContent({
                       borderColor: 'var(--theme-border)',
                     }}
                   />
-                  {(isFractional || mNode.overclock > 1.001) && (
+                  {(isFractional || effOc > 1.001) && (
                     <button
                       type="button"
                       onClick={() => {
-                        const rounded = roundUpAndUnderclock(mNode.machineCount, mNode.overclock);
+                        const rounded = roundUpAndUnderclock(mNode.machineCount, mNode.overclock, rules);
                         updateNode(mNode.id, rounded);
                       }}
                       className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[10px] font-semibold hover:border-[var(--theme-primary)] shrink-0 cursor-pointer"
                       style={{ borderColor: 'var(--theme-border)' }}
-                      title="Round up to whole physical machines & underclock evenly to save MW"
+                      title={
+                        rules?.noUnderclocking
+                          ? 'Round up to whole physical machines at 100% (No Underclocking rule active)'
+                          : 'Round up to whole physical machines & underclock evenly to save MW'
+                      }
                     >
                       <Scale className="w-3 h-3" />
                       Round
@@ -616,19 +633,27 @@ export function BuildingSettingsContent({
 
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-muted)]">
-                <span>Overclock</span>
+                <span>
+                  Overclock
+                  {clockLocked && (
+                    <span className="ml-1 text-[9px] font-bold uppercase text-amber-500">
+                      (Locked 100%)
+                    </span>
+                  )}
+                </span>
                 <div className="flex items-center gap-1">
                   <input
                     type="number"
-                    min={1}
-                    max={250}
+                    min={minPct}
+                    max={maxPct}
                     step="any"
-                    value={Math.round(mNode.overclock * 10000) / 100}
+                    disabled={clockLocked}
+                    value={Math.round(effOc * 10000) / 100}
                     onChange={(e) => {
-                      const pct = Math.max(1, Math.min(250, Number(e.target.value) || 100));
+                      const pct = Math.max(minPct, Math.min(maxPct, Number(e.target.value) || 100));
                       updateNode(mNode.id, { overclock: pct / 100 });
                     }}
-                    className="w-18 rounded border px-1.5 py-0.5 text-right font-mono text-[11px]"
+                    className="w-18 rounded border px-1.5 py-0.5 text-right font-mono text-[11px] disabled:opacity-50"
                     style={{
                       backgroundColor: 'var(--theme-bg)',
                       borderColor: 'var(--theme-border)',
@@ -639,14 +664,15 @@ export function BuildingSettingsContent({
               </div>
               <input
                 type="range"
-                min={1}
-                max={250}
+                min={minPct}
+                max={maxPct}
                 step={1}
-                value={Math.round(mNode.overclock * 100)}
+                disabled={clockLocked}
+                value={Math.round(effOc * 100)}
                 onChange={(e) =>
                   updateNode(mNode.id, { overclock: Number(e.target.value) / 100 })
                 }
-                className="w-full accent-[var(--theme-primary)]"
+                className="w-full accent-[var(--theme-primary)] disabled:opacity-40"
               />
             </div>
 
@@ -661,9 +687,10 @@ export function BuildingSettingsContent({
                 machine,
                 activeOutId,
                 mNode.somersloops,
-                mNode.purity
+                mNode.purity,
+                rules
               );
-              const maxAt250 = base100 * (mNode.machineCount || 1) * 2.5;
+              const maxAtCap = base100 * (mNode.machineCount || 1) * maxOc;
 
               const applyTargetOverclock = () => {
                 const desired = Number(targetRateDraft);
@@ -674,7 +701,8 @@ export function BuildingSettingsContent({
                   machine,
                   activeOutId,
                   desired,
-                  true
+                  true,
+                  rules
                 );
                 updateNode(mNode.id, { autoScale: false, machineCount, overclock });
               };
@@ -687,7 +715,8 @@ export function BuildingSettingsContent({
                   recipe,
                   machine,
                   activeOutId,
-                  desired
+                  desired,
+                  rules
                 );
                 updateNode(mNode.id, { autoScale: false, machineCount, overclock });
               };
@@ -706,7 +735,7 @@ export function BuildingSettingsContent({
                       Target Output
                     </span>
                     <span className="text-[10px] font-mono text-[var(--theme-text-muted)]">
-                      250%: {snapRational(maxAt250).formatted}
+                      {maxPct}%: {snapRational(maxAtCap).formatted}
                       {formatItemRateUnit(outItem)}
                     </span>
                   </div>

@@ -29,7 +29,7 @@ import type {
   SolverOptions,
   SolverResult,
 } from '../types/solver';
-import { powerShardsPerMachine } from '../utils/overclock';
+import { clampOverclock, powerShardsPerMachine } from '../utils/overclock';
 import { flattenFactoryGraph, type FlatEdge, type FlatLeafNode } from './flatten';
 import { getHighsInstance } from './highsLoader';
 import { snapRational } from './rational';
@@ -828,6 +828,17 @@ export async function solveFactoryGraph(
 
   // 1. Flatten nested Sub-Graphs
   const flat = flattenFactoryGraph(graph);
+  const rules = profile.appliedGameRules;
+  if (rules && (rules.noUnderclocking || rules.noOverclocking || rules.noSomersloops)) {
+    for (const [id, leaf] of flat.leafNodes.entries()) {
+      if (leaf.kind !== 'machine') continue;
+      const nextOc = clampOverclock(leaf.overclock || 1, rules);
+      const nextSloops = rules.noSomersloops ? 0 : leaf.somersloops;
+      if (nextOc !== leaf.overclock || nextSloops !== leaf.somersloops) {
+        flat.leafNodes.set(id, { ...leaf, overclock: nextOc, somersloops: nextSloops });
+      }
+    }
+  }
   const allLeafIds = Array.from(flat.leafNodes.keys());
 
   const inEdgesByNode = new Map<string, FlatEdge[]>();

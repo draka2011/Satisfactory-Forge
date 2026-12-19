@@ -27,6 +27,7 @@ import { parseSfmdToFactoryGraph, type SfmdDocument, type SfmdImportResult } fro
 import { DEFAULT_LAYOUT_OPTIONS, type LayoutOptions } from '../layout/types';
 import { DEFAULT_GAME_RULES, type GameRulesSettings } from '../types/gameRules';
 import { applyGameRulesToProfile, sanitizeGameRules } from '../utils/gameRules';
+import { clampOverclock } from '../utils/overclock';
 
 const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
@@ -1651,9 +1652,21 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           }
         }
 
+        // 4. Enforce active Clock & Somersloop constraints on MachineNode updates
+        const sanitizedPatch: Partial<FactoryNode> = { ...patch };
+        if (target.kind === 'machine') {
+          const mPatch = sanitizedPatch as Partial<MachineNode>;
+          if (mPatch.overclock !== undefined) {
+            mPatch.overclock = clampOverclock(mPatch.overclock, s.gameRules);
+          }
+          if (mPatch.somersloops !== undefined && s.gameRules.noSomersloops) {
+            mPatch.somersloops = 0;
+          }
+        }
+
         return {
           nodes: scope.nodes.map((n) =>
-            n.id === nodeId ? ({ ...n, ...extraNodePatch, ...patch } as FactoryNode) : n
+            n.id === nodeId ? ({ ...n, ...extraNodePatch, ...sanitizedPatch } as FactoryNode) : n
           ),
           edges: nextEdges,
         };
@@ -1679,11 +1692,16 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
           nodes: scope.nodes.map((n) => {
             if (n.id === nodeId && n.kind === 'machine' && n.autoScale) {
               const solvedCount = solvedNodes?.[n.id]?.computedMachineCount;
+              const bakedCount =
+                solvedCount && solvedCount > 0
+                  ? s.gameRules.noUnderclocking
+                    ? Math.max(1, Math.ceil(solvedCount - 1e-5))
+                    : Math.round(solvedCount * 1000) / 1000
+                  : n.machineCount || 1;
               return {
                 ...n,
                 autoScale: false,
-                machineCount:
-                  solvedCount && solvedCount > 0 ? Math.round(solvedCount * 1000) / 1000 : n.machineCount || 1,
+                machineCount: bakedCount,
               };
             }
             if (!upstreamIds.has(n.id)) return n;
@@ -1725,13 +1743,16 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
             if (!upstreamIds.has(n.id)) return n;
             if (n.kind === 'machine' && n.autoScale) {
               const solvedCount = solvedNodes?.[n.id]?.computedMachineCount;
+              const bakedCount =
+                solvedCount && solvedCount > 0
+                  ? s.gameRules.noUnderclocking
+                    ? Math.max(1, Math.ceil(solvedCount - 1e-5))
+                    : Math.round(solvedCount * 1000) / 1000
+                  : n.machineCount || 1;
               return {
                 ...n,
                 autoScale: false,
-                machineCount:
-                  solvedCount && solvedCount > 0
-                    ? Math.round(solvedCount * 1000) / 1000
-                    : n.machineCount || 1,
+                machineCount: bakedCount,
               };
             }
             if (n.kind === 'source' && n.autoSupply && !n.locked) {

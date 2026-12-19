@@ -387,6 +387,51 @@ export function TopBar() {
         </div>
       </div>
 
+      {/* Auto-Setup & Clock Constraints */}
+      <div className="space-y-1.5 pt-2 border-t border-[var(--theme-border)]">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+          Auto-Setup &amp; Clock Constraints
+        </div>
+        <div className="grid grid-cols-1 gap-1.5 text-[11px]">
+          <label
+            className="flex items-center justify-between cursor-pointer select-none"
+            title="Keep all auto-setup, Wizard, Quick-Connect, Round, and Layout machines at >= 100% clock (whole machines instead of underclocking)"
+          >
+            <span>No Underclocking (min 100%, whole machines)</span>
+            <input
+              type="checkbox"
+              checked={gameRules.noUnderclocking}
+              onChange={(e) => updateGameRules({ noUnderclocking: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+          <label
+            className="flex items-center justify-between cursor-pointer select-none"
+            title="Prevent overclocking above 100%; Target Output and auto-setup add machines instead of Power Shards"
+          >
+            <span>No Overclocking (max 100%, 0 shards)</span>
+            <input
+              type="checkbox"
+              checked={gameRules.noOverclocking}
+              onChange={(e) => updateGameRules({ noOverclocking: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+          <label
+            className="flex items-center justify-between cursor-pointer select-none"
+            title="Disable Somersloop slots across solver, layout, and building settings"
+          >
+            <span>No Somersloops (disable sloop slots)</span>
+            <input
+              type="checkbox"
+              checked={gameRules.noSomersloops}
+              onChange={(e) => updateGameRules({ noSomersloops: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+        </div>
+      </div>
+
       {hasCustomRules && (
         <button
           type="button"

@@ -16,6 +16,12 @@ export interface GameRulesSettings {
   noFuelCost: boolean;
   /** FG.GameRules.NoCost — Creative rule: buildings have 0 construction cost in BOM. */
   noBuildCost: boolean;
+  /** Disallow underclocking below 100%; auto-setup, Wizard, Quick-Connect, Round, and Layout round up to whole machines at >=100%. */
+  noUnderclocking: boolean;
+  /** Disallow overclocking above 100%; auto-setup and Target Output add machines instead of power shards. */
+  noOverclocking: boolean;
+  /** Disallow Somersloops across solver, layout, and building settings (0 sloop slots). */
+  noSomersloops: boolean;
 }
 
 export const DEFAULT_GAME_RULES: GameRulesSettings = {
@@ -25,6 +31,9 @@ export const DEFAULT_GAME_RULES: GameRulesSettings = {
   noPower: false,
   noFuelCost: false,
   noBuildCost: false,
+  noUnderclocking: false,
+  noOverclocking: false,
+  noSomersloops: false,
 };
 
 export const PARTS_COST_PRESETS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;

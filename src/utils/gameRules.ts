@@ -17,6 +17,9 @@ export function sanitizeGameRules(raw?: Partial<GameRulesSettings> | null): Game
     noPower: Boolean(raw.noPower),
     noFuelCost: Boolean(raw.noFuelCost),
     noBuildCost: Boolean(raw.noBuildCost),
+    noUnderclocking: Boolean(raw.noUnderclocking),
+    noOverclocking: Boolean(raw.noOverclocking),
+    noSomersloops: Boolean(raw.noSomersloops),
   };
 }
 
@@ -27,7 +30,10 @@ export function isDefaultGameRules(rules: GameRulesSettings): boolean {
     Math.abs(rules.spacePartsCostMultiplier - 1) < 1e-4 &&
     !rules.noPower &&
     !rules.noFuelCost &&
-    !rules.noBuildCost
+    !rules.noBuildCost &&
+    !rules.noUnderclocking &&
+    !rules.noOverclocking &&
+    !rules.noSomersloops
   );
 }
 
@@ -69,7 +75,7 @@ export function applyGameRulesToProfile(
     return Math.round(v * powerMult * 10000) / 10000;
   };
 
-  // Transform machines: scale power consumption (never powerGeneratedMW) and apply No Build Cost
+  // Transform machines: scale power consumption (never powerGeneratedMW), apply No Build Cost & No Somersloops
   const machines: Record<string, ProfileMachine> = {};
   for (const [id, mach] of Object.entries(baseProfile.machines)) {
     machines[id] = {
@@ -78,6 +84,7 @@ export function applyGameRulesToProfile(
       ...(mach.powerMinMW !== undefined ? { powerMinMW: scalePower(mach.powerMinMW) } : {}),
       ...(mach.powerMaxMW !== undefined ? { powerMaxMW: scalePower(mach.powerMaxMW) } : {}),
       ...(rules.noBuildCost ? { buildCost: [] } : {}),
+      ...(rules.noSomersloops ? { somersloopSlots: 0 } : {}),
     };
   }
 
@@ -139,6 +146,13 @@ export function formatActiveGameRulesBadge(rules: GameRulesSettings): string | n
   }
   if (rules.noFuelCost) parts.push('No Fuel');
   if (rules.noBuildCost) parts.push('Free Build');
+  if (rules.noUnderclocking && rules.noOverclocking) {
+    parts.push('Strict 100%');
+  } else {
+    if (rules.noUnderclocking) parts.push('No Underclock');
+    if (rules.noOverclocking) parts.push('No Overclock');
+  }
+  if (rules.noSomersloops) parts.push('No Sloops');
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 

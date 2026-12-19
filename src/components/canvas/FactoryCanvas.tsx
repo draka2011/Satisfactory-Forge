@@ -38,6 +38,7 @@ import {
   type NodeRect,
 } from '../../utils/alignment';
 import type { ObstacleRect } from '../../utils/edgeRouting';
+import { clampOverclock } from '../../utils/overclock';
 import { AlignmentGuidesOverlay } from './AlignmentGuidesOverlay';
 import { factoryNodeTypes, type FactoryFlowNode } from './nodes';
 import { factoryEdgeTypes, type FlowEdgeType } from './FlowEdge';
@@ -150,8 +151,10 @@ function inferHandleItemAndRate(
     const machine = recipe ? profile.machines[recipe.machineId] : undefined;
     if (!recipe) return { itemId: null, ratePerMin: 60 };
 
+    const rules = profile.appliedGameRules;
+    const effOc = clampOverclock(node.overclock || 1, rules);
     const sloopRatio =
-      machine && machine.somersloopSlots > 0
+      !rules?.noSomersloops && machine && machine.somersloopSlots > 0
         ? Math.min(1, Math.max(0, (node.somersloops || 0) / machine.somersloopSlots))
         : 0;
     const outMult = (1 + sloopRatio) * getNodePurityMultiplier(node, machine);
@@ -162,7 +165,7 @@ function inferHandleItemAndRate(
         recipe.outputs.find((o) => o.itemId === explicitItem) ?? recipe.outputs[0];
       if (out) {
         const rate =
-          (out.amount / recipe.durationSec) * 60 * (node.machineCount || 1) * (node.overclock || 1) * outMult;
+          (out.amount / recipe.durationSec) * 60 * (node.machineCount || 1) * effOc * outMult;
         return { itemId: out.itemId, ratePerMin: rate };
       }
     } else {
@@ -171,7 +174,7 @@ function inferHandleItemAndRate(
         recipe.inputs.find((i) => i.itemId === explicitItem) ?? recipe.inputs[0];
       if (inp) {
         const rate =
-          (inp.amount / recipe.durationSec) * 60 * (node.machineCount || 1) * (node.overclock || 1);
+          (inp.amount / recipe.durationSec) * 60 * (node.machineCount || 1) * effOc;
         return { itemId: inp.itemId, ratePerMin: rate };
       }
     }

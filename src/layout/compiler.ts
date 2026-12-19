@@ -11,7 +11,7 @@ import {
 import type { ItemForm, LogisticsTier, ModProfile } from '../types/profile';
 import type { SolverResult } from '../types/solver';
 import { flattenFactoryGraph } from '../solver/flatten';
-import { roundUpAndUnderclock } from '../utils/overclock';
+import { clampOverclock, roundUpAndUnderclock } from '../utils/overclock';
 import { snapRational } from '../solver/rational';
 import {
   DEFAULT_LAYOUT_OPTIONS,
@@ -529,27 +529,28 @@ export function compileFactoryLayout(
 
     const buildCount = Math.max(1, Math.ceil(Math.max(EPS, effectiveCount) - 1e-6));
     totalPhysicalMachines += buildCount;
-    const baseOc = Math.max(0.01, Math.min(2.5, n.overclock || 1));
+    const gameRules = profile.appliedGameRules;
+    const baseOc = clampOverclock(n.overclock || 1, gameRules);
 
     // Determine O(1) clock profile (avoids allocating 30,000+ clock entries for megabases!)
     let uniformClock = baseOc;
     let hasUnderclockedTail = false;
     let tailClock = baseOc;
     if (options.clockMode === 'balanced_even') {
-      const balanced = roundUpAndUnderclock(Math.max(EPS, effectiveCount), baseOc);
+      const balanced = roundUpAndUnderclock(Math.max(EPS, effectiveCount), baseOc, gameRules);
       uniformClock = balanced.overclock;
       tailClock = balanced.overclock;
-    } else {
+    } else if (!gameRules?.noUnderclocking) {
       const fullUnits = Math.floor(Math.max(EPS, effectiveCount) + 1e-6);
       const frac = Math.max(0, effectiveCount - fullUnits);
       if (buildCount > fullUnits && frac > 1e-4) {
         hasUnderclockedTail = true;
-        tailClock = Math.max(0.01, Math.round(baseOc * frac * 10000) / 10000);
+        tailClock = clampOverclock(Math.round(baseOc * frac * 10000) / 10000, gameRules);
       }
     }
     const peakClock = uniformClock;
 
-    const slots = Math.max(0, mach.somersloopSlots || 0);
+    const slots = gameRules?.noSomersloops ? 0 : Math.max(0, mach.somersloopSlots || 0);
     const inserted = Math.max(0, Math.min(slots, Math.floor(n.somersloops || 0)));
     const sloopOutMult =
       (slots > 0 ? 1 + inserted / slots : 1) * getNodePurityMultiplier(n, mach);
