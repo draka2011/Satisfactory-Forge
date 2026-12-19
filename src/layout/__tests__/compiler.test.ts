@@ -491,4 +491,146 @@ describe('Physical Factory Layout Compiler', () => {
     expect(svg.endsWith('</svg>')).toBe(true);
     expect(svg).toContain('Parallel Lanes');
   });
+
+  it('8. Full Load-Balanced Mode: 12-machine bank uses recursive 2/3 Splitter & Merger trees with zero manifolds and zero overlaps', async () => {
+    const ironIngot = findItemByName(vanilla, 'Iron Ingot');
+    const ironPlate = findItemByName(vanilla, 'Iron Plate');
+    const plateRecipe = findRecipeByName(vanilla, 'Iron Plate'); // 30/m -> 20/m
+
+    const graph: FactoryGraph = {
+      nodes: [
+        { id: 'src', kind: 'source', position: { x: 0, y: 0 }, itemId: ironIngot.id, ratePerMin: 360 },
+        {
+          id: 'ctors',
+          kind: 'machine',
+          position: { x: 300, y: 0 },
+          recipeId: plateRecipe.id,
+          machineCount: 12,
+          overclock: 1,
+          somersloops: 0,
+        },
+        { id: 'sk', kind: 'sink', position: { x: 600, y: 0 }, itemId: ironPlate.id },
+      ],
+      edges: [
+        { id: 'e1', source: 'src', target: 'ctors', itemId: ironIngot.id },
+        { id: 'e2', source: 'ctors', target: 'sk', itemId: ironPlate.id },
+      ],
+    };
+
+    const solved = await solveFactoryGraph(graph, vanilla, { selectedBeltTierId: 'belt_mk4' });
+    const layout = compileFactoryLayout(graph, vanilla, solved, 'belt_mk4', 'pipe_mk1', {
+      distributionMode: 'load_balanced',
+    });
+
+    expect(layout.machines).toHaveLength(12);
+    // Zero manifold splitters or linear output mergers!
+    expect(layout.logistics.some((l) => l.label === 'Manifold Splitter')).toBe(false);
+    expect(layout.logistics.some((l) => l.label === 'Output Merger')).toBe(false);
+    // Exact 12-way splitter tree ([2, 2, 3] = 7 splitters) + 12-way merger tree ([3,3,3,3]->[2,2]->[2] = 7 mergers)
+    expect(layout.bom.splitters).toBe(7);
+    expect(layout.bom.mergers).toBe(7);
+    expect(layout.logistics.some((l) => l.label.includes('Balanced Merge'))).toBe(true);
+    expectNoBoxOverlaps(layout);
+  });
+
+  it('9. Full Load-Balanced Mode: prime/non-smooth counts (5, 7, 10) synthesize exact loopback mergers with zero overlaps', async () => {
+    const ironPlate = findItemByName(vanilla, 'Iron Plate');
+    const screw = findItemByName(vanilla, 'Screws');
+    const rip = findItemByName(vanilla, 'Reinforced Iron Plate');
+    const ripRecipe = findRecipeByName(vanilla, 'Reinforced Iron Plate'); // 30 Plate + 60 Screw -> 5 RIP
+
+    for (const n of [5, 7, 10]) {
+      const graph: FactoryGraph = {
+        nodes: [
+          { id: 's1', kind: 'source', position: { x: 0, y: 0 }, itemId: ironPlate.id, ratePerMin: 30 * n },
+          { id: 's2', kind: 'source', position: { x: 0, y: 200 }, itemId: screw.id, ratePerMin: 60 * n },
+          {
+            id: 'asm',
+            kind: 'machine',
+            position: { x: 300, y: 100 },
+            recipeId: ripRecipe.id,
+            machineCount: n,
+            overclock: 1,
+            somersloops: 0,
+          },
+          { id: 'sk', kind: 'sink', position: { x: 600, y: 100 }, itemId: rip.id },
+        ],
+        edges: [
+          { id: 'e1', source: 's1', target: 'asm', itemId: ironPlate.id },
+          { id: 'e2', source: 's2', target: 'asm', itemId: screw.id },
+          { id: 'e3', source: 'asm', target: 'sk', itemId: rip.id },
+        ],
+      };
+
+      const solved = await solveFactoryGraph(graph, vanilla, { selectedBeltTierId: 'belt_mk6' });
+      const layout = compileFactoryLayout(graph, vanilla, solved, 'belt_mk6', 'pipe_mk2', {
+        distributionMode: 'load_balanced',
+      });
+
+      expect(layout.machines).toHaveLength(n);
+      expect(layout.logistics.some((l) => l.label === 'Manifold Splitter')).toBe(false);
+      expect(layout.logistics.some((l) => l.label === 'Output Merger')).toBe(false);
+      // 2 solid inputs -> 2 loopback mergers tagged `1:${n} Loop`!
+      const loopMergers = layout.logistics.filter((l) => l.badge === `1:${n} Loop`);
+      expect(loopMergers).toHaveLength(2);
+      expect(layout.conduits.some((c) => c.isLoopback)).toBe(true);
+      expectNoBoxOverlaps(layout);
+    }
+  });
+
+  it('10. Full Load-Balanced Mode: inter-stage M:N corridor places exact 2->3 Cross-Balancer and 1->3 Balanced Bus with zero overlaps', async () => {
+    const ironOre = findItemByName(vanilla, 'Iron Ore');
+    const ironIngot = findItemByName(vanilla, 'Iron Ingot');
+    const ironPlate = findItemByName(vanilla, 'Iron Plate');
+    const ingotRec = findRecipeByName(vanilla, 'Iron Ingot'); // 30 Ore -> 30 Ingot
+    const plateRec = findRecipeByName(vanilla, 'Iron Plate'); // 30 Ingot -> 20 Plate
+
+    // On Belt Mk.2 (120/m):
+    // 8 Smelters -> 2 output lanes of 4 (120/m each = 240/m total)
+    // 10 Plate Constructors (30/m each, 4/lane on Mk.2) -> 3 input lanes (4 + 4 + 2)!
+    // Stage 0 Source (1) -> Stage 1 Smelters (2 lanes) = 1->2 balanced bus
+    // Stage 1 Smelters (2 lanes) -> Stage 2 Constructors (3 lanes) = 2->3 Cross-Balancer!
+    const graph: FactoryGraph = {
+      nodes: [
+        { id: 'src', kind: 'source', position: { x: 0, y: 0 }, itemId: ironOre.id, ratePerMin: 240 },
+        {
+          id: 'smelters',
+          kind: 'machine',
+          position: { x: 250, y: 0 },
+          recipeId: ingotRec.id,
+          machineCount: 8,
+          overclock: 1,
+          somersloops: 0,
+        },
+        {
+          id: 'plates',
+          kind: 'machine',
+          position: { x: 550, y: 0 },
+          recipeId: plateRec.id,
+          machineCount: 10,
+          overclock: 1,
+          somersloops: 0,
+        },
+        { id: 'sk', kind: 'sink', position: { x: 850, y: 0 }, itemId: ironPlate.id },
+      ],
+      edges: [
+        { id: 'e1', source: 'src', target: 'smelters', itemId: ironOre.id },
+        { id: 'e2', source: 'smelters', target: 'plates', itemId: ironIngot.id },
+        { id: 'e3', source: 'plates', target: 'sk', itemId: ironPlate.id },
+      ],
+    };
+
+    const solved = await solveFactoryGraph(graph, vanilla, { selectedBeltTierId: 'belt_mk2' });
+    const layout = compileFactoryLayout(graph, vanilla, solved, 'belt_mk2', 'pipe_mk1', {
+      distributionMode: 'load_balanced',
+    });
+
+    expect(layout.logistics.some((l) => l.label === 'Manifold Splitter')).toBe(false);
+    expect(layout.logistics.some((l) => l.label === 'Output Merger')).toBe(false);
+    expect(layout.logistics.some((l) => l.label === 'Bus Splitter')).toBe(false);
+    // Exact 2->3 Cross-Balancer placed between Smelters (2 lanes) and Plate Constructors (3 lanes)!
+    expect(layout.logistics.filter((l) => l.label === 'Balancer 2→3')).toHaveLength(2);
+    expect(layout.logistics.filter((l) => l.label === 'Balancer 2→3 Merge')).toHaveLength(3);
+    expectNoBoxOverlaps(layout);
+  });
 });

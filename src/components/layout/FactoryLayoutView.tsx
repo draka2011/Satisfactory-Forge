@@ -683,7 +683,7 @@ export function FactoryLayoutView() {
           <div
             className="hidden lg:flex items-center rounded-md border p-0.5 text-[11px]"
             style={{ backgroundColor: 'var(--theme-bg)', borderColor: 'var(--theme-border)' }}
-            title="Switch between Manifold lines and 1→2 / 1→3 Load-Balanced splitter trees (≤6 machines)"
+            title="Switch between Manifold lines and full Load-Balanced 2/3 splitter/merger trees, prime loopbacks, and M:N corridor balancers"
           >
             <button
               type="button"

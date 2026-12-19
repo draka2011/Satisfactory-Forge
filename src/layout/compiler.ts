@@ -14,6 +14,16 @@ import { flattenFactoryGraph } from '../solver/flatten';
 import { clampOverclock, roundUpAndUnderclock } from '../utils/overclock';
 import { snapRational } from '../solver/rational';
 import {
+  buildBalancedCorridorTransfer,
+  buildBalancedMergerTree,
+  buildBalancedSplitterTree,
+  measureBalancedCorridorWidthM,
+  measureBalancedInputBandWidthM,
+  measureBalancedOutputBandWidthM,
+  planBalancedMergerTree,
+  planBalancedSplitterTree,
+} from './balancer';
+import {
   DEFAULT_LAYOUT_OPTIONS,
   type BankSummaryBanner,
   type ConduitLengthEntry,
@@ -494,6 +504,9 @@ export function compileFactoryLayout(
     totalLogicalLanes: number;
     renderedLanes: RenderedLaneSpec[];
     isSummarized: boolean;
+    inputBandOffsetsX: number[];
+    outputBandOffsetsX: number[];
+    laneGapY: number;
     inputBusDepthX: number;
     outputBusDepthX: number;
     totalWidthX: number;
@@ -739,17 +752,52 @@ export function compileFactoryLayout(
     }
 
     const fp = mach.footprint ?? { widthM: 10, lengthM: 14 };
-    const useLoadBalanced =
-      options.distributionMode === 'load_balanced' &&
-      renderedLanes.some((l) => l.drawnUnits.length >= 2 && l.drawnUnits.length <= 6);
-    const has4to6Lane =
-      useLoadBalanced &&
-      renderedLanes.some((l) => l.drawnUnits.length >= 4 && l.drawnUnits.length <= 6);
-    const inputPitchX = has4to6Lane ? 14 : useLoadBalanced ? 8 : BUS_LANE_PITCH_X_M;
-    const inputBusDepthX =
-      recipe.inputs.length > 0 ? recipe.inputs.length * inputPitchX + 6 : 2;
-    const outputBusDepthX =
-      recipe.outputs.length > 0 ? recipe.outputs.length * BUS_LANE_PITCH_X_M + 4 : 2;
+    const maxDrawnPerLane = renderedLanes.reduce(
+      (mx, l) => Math.max(mx, l.drawnUnits.length),
+      1
+    );
+    const isBalancedMode = options.distributionMode === 'load_balanced';
+
+    // Compute exact non-overlapping X band offsets for every input & output item
+    const inputBandOffsetsX: number[] = [];
+    let inputOffsetCursor = 0;
+    let maxLoopbackCount = 0;
+    let solidInputCount = 0;
+    for (const inp of recipe.inputs) {
+      inputBandOffsetsX.push(inputOffsetCursor);
+      const isSolid = (profile.items[inp.itemId]?.form ?? 'solid') === 'solid';
+      if (isBalancedMode && isSolid && maxDrawnPerLane >= 2) {
+        solidInputCount++;
+        const sp = planBalancedSplitterTree(maxDrawnPerLane);
+        if (sp.loopbackCount > maxLoopbackCount) maxLoopbackCount = sp.loopbackCount;
+        inputOffsetCursor += measureBalancedInputBandWidthM(maxDrawnPerLane);
+      } else {
+        inputOffsetCursor += BUS_LANE_PITCH_X_M;
+      }
+    }
+    const inputBusDepthX = recipe.inputs.length > 0 ? inputOffsetCursor + 4 : 2;
+
+    const outputBandOffsetsX: number[] = [];
+    let outputOffsetCursor = 0;
+    for (const out of recipe.outputs) {
+      outputBandOffsetsX.push(outputOffsetCursor);
+      const isSolid = (profile.items[out.itemId]?.form ?? 'solid') === 'solid';
+      if (isBalancedMode && isSolid && maxDrawnPerLane >= 2) {
+        outputOffsetCursor += measureBalancedOutputBandWidthM(maxDrawnPerLane);
+      } else {
+        outputOffsetCursor += BUS_LANE_PITCH_X_M;
+      }
+    }
+    const outputBusDepthX = recipe.outputs.length > 0 ? outputOffsetCursor + 4 : 2;
+
+    // Extra aisle clearance when prime-balancer feedback loopback belts/mergers run under lanes
+    const extraLoopbackAisleY =
+      maxLoopbackCount >= 3
+        ? maxLoopbackCount * 5.5 + 4
+        : maxLoopbackCount > 0
+          ? Math.max(0, solidInputCount * 2 + 2)
+          : 0;
+    const laneGapY = LANE_GAP_Y_M + extraLoopbackAisleY;
 
     const totalWidthX = inputBusDepthX + fp.lengthM + outputBusDepthX;
     const bannerOverheadY = shouldSummarize ? BANNER_HEIGHT_M + 1.5 : 0;
@@ -761,7 +809,8 @@ export function compileFactoryLayout(
     const totalHeightY =
       bannerOverheadY +
       laneHeights.reduce((a, b) => a + b, 0) +
-      Math.max(0, renderedLanes.length - 1) * LANE_GAP_Y_M;
+      Math.max(0, renderedLanes.length - 1) * laneGapY +
+      extraLoopbackAisleY;
 
     // Accumulate true 1:1 full-scale foundation area for omitted parallel lanes & omitted units in capped lanes
     if (shouldSummarize) {
@@ -792,6 +841,9 @@ export function compileFactoryLayout(
       totalLogicalLanes,
       renderedLanes,
       isSummarized: shouldSummarize,
+      inputBandOffsetsX,
+      outputBandOffsetsX,
+      laneGapY,
       inputBusDepthX,
       outputBusDepthX,
       totalWidthX,
@@ -882,14 +934,6 @@ export function compileFactoryLayout(
           laneY += BANNER_HEIGHT_M + 1.5;
         }
 
-        const laneHas4to6 =
-          options.distributionMode === 'load_balanced' &&
-          plan.renderedLanes.some((l) => l.drawnUnits.length >= 4 && l.drawnUnits.length <= 6);
-        const laneUseLB =
-          options.distributionMode === 'load_balanced' &&
-          plan.renderedLanes.some((l) => l.drawnUnits.length >= 2 && l.drawnUnits.length <= 6);
-        const inpPitchX = laneHas4to6 ? 14 : laneUseLB ? 8 : BUS_LANE_PITCH_X_M;
-
         plan.renderedLanes.forEach((laneSpec) => {
           const lanePlaced: PlacedMachine[] = [];
           const drawnCount = laneSpec.drawnUnits.length;
@@ -977,20 +1021,23 @@ export function compileFactoryLayout(
             my += plan.widthM + MACHINE_GAP_Y_M;
           }
 
-          // Synthesize Input Manifolds (or Load-Balanced Splitter Trees) per input item for this lane
+          const laneBottomY = my - MACHINE_GAP_Y_M;
+
+          // Synthesize Input Manifolds (or Load-Balanced Splitter Trees for ANY lane count N) per input item for this lane
           recipe.inputs.forEach((inp, inpIdx) => {
             const item = profile.items[inp.itemId];
             const form: ItemForm = item?.form ?? 'solid';
             const isSolid = form === 'solid';
             const logSize = isSolid ? LOGISTICS_SIZE_M : PIPE_JUNCTION_SIZE_M;
             const logKind: PlacedLogisticsKind = isSolid ? 'splitter' : 'pipe_junction';
-            const busCenterX = machX - 4 - inpIdx * inpPitchX;
+            const busCenterX = machX - 4 - (plan.inputBandOffsetsX[inpIdx] ?? inpIdx * BUS_LANE_PITCH_X_M);
 
             const lanePorts = lanePlaced.map((pm) =>
               pm.ports.find((p) => p.direction === 'in' && p.itemId === inp.itemId)!
             );
             const totalLaneRate = lanePorts.reduce((acc, p) => acc + p.ratePerMin, 0);
             const logBefore = placedLogistics.length;
+            const useBalancedInput = options.distributionMode === 'load_balanced' && isSolid;
 
             if (lanePorts.length === 1) {
               // Single machine in lane -> direct feed stub (no splitter needed!)
@@ -1014,115 +1061,31 @@ export function compileFactoryLayout(
                 form,
                 ratePerMin: totalLaneRate,
               });
-            } else if (
-              options.distributionMode === 'load_balanced' &&
-              isSolid &&
-              lanePorts.length <= 6
-            ) {
-              // Load-Balanced 1->2 / 1->3 splitter tree!
-              const midY = (lanePorts[0].y + lanePorts[lanePorts.length - 1].y) / 2;
-              if (lanePorts.length <= 3) {
-                const rootX = busCenterX - 2;
-                placedLogistics.push({
-                  id: `log_${logSeq++}`,
-                  kind: 'splitter',
-                  label: `Balanced 1→${lanePorts.length}`,
-                  itemId: inp.itemId,
-                  x: rootX - logSize / 2,
-                  y: midY - logSize / 2,
-                  widthM: logSize,
-                  heightM: logSize,
-                  throughputPerMin: totalLaneRate,
-                });
-                for (const p of lanePorts) {
-                  pushConduit(
-                    inp.itemId,
-                    p.ratePerMin,
-                    [
-                      { x: rootX + logSize / 2, y: midY },
-                      { x: busCenterX + 1.5, y: midY },
-                      { x: busCenterX + 1.5, y: p.y },
-                      { x: p.x, y: p.y },
-                    ],
-                    false,
-                    laneBomScale
-                  );
-                }
-                if (!inputsByItem.has(inp.itemId)) inputsByItem.set(inp.itemId, []);
-                inputsByItem.get(inp.itemId)!.push({
-                  x: rootX - logSize / 2,
-                  y: midY,
-                  itemId: inp.itemId,
-                  form,
-                  ratePerMin: totalLaneRate,
-                });
-              } else {
-                // 4–6 machines: 1 root splitter -> 2 balanced sub-splitters (each feeding 2 or 3 machines)
-                const half = Math.ceil(lanePorts.length / 2);
-                const groupA = lanePorts.slice(0, half);
-                const groupB = lanePorts.slice(half);
-                const rootX = busCenterX - 8;
-                placedLogistics.push({
-                  id: `log_${logSeq++}`,
-                  kind: 'splitter',
-                  label: `Balanced Root (1→${lanePorts.length})`,
-                  itemId: inp.itemId,
-                  x: rootX - logSize / 2,
-                  y: midY - logSize / 2,
-                  widthM: logSize,
-                  heightM: logSize,
-                  throughputPerMin: totalLaneRate,
-                });
-                for (const grp of [groupA, groupB]) {
-                  const gY = (grp[0].y + grp[grp.length - 1].y) / 2;
-                  const gRate = grp.reduce((a, p) => a + p.ratePerMin, 0);
-                  placedLogistics.push({
-                    id: `log_${logSeq++}`,
-                    kind: 'splitter',
-                    label: `Balanced Sub (1→${grp.length})`,
-                    itemId: inp.itemId,
-                    x: busCenterX - logSize / 2,
-                    y: gY - logSize / 2,
-                    widthM: logSize,
-                    heightM: logSize,
-                    throughputPerMin: gRate,
-                  });
-                  pushConduit(
-                    inp.itemId,
-                    gRate,
-                    [
-                      { x: rootX + logSize / 2, y: midY },
-                      { x: (rootX + busCenterX) / 2, y: midY },
-                      { x: (rootX + busCenterX) / 2, y: gY },
-                      { x: busCenterX - logSize / 2, y: gY },
-                    ],
-                    false,
-                    laneBomScale
-                  );
-                  for (const p of grp) {
-                    pushConduit(
-                      inp.itemId,
-                      p.ratePerMin,
-                      [
-                        { x: busCenterX + logSize / 2, y: gY },
-                        { x: machX - 1.5, y: gY },
-                        { x: machX - 1.5, y: p.y },
-                        { x: p.x, y: p.y },
-                      ],
-                      false,
-                      laneBomScale
-                    );
-                  }
-                }
-                if (!inputsByItem.has(inp.itemId)) inputsByItem.set(inp.itemId, []);
-                inputsByItem.get(inp.itemId)!.push({
-                  x: rootX - logSize / 2,
-                  y: midY,
-                  itemId: inp.itemId,
-                  form,
-                  ratePerMin: totalLaneRate,
-                });
-              }
+            } else if (useBalancedInput) {
+              // True Load-Balanced 2/3 Splitter Tree for ANY N (with prime-count loopback merger when C > N!)
+              const built = buildBalancedSplitterTree({
+                targets: lanePorts.map((p) => ({ x: p.x, y: p.y, ratePerMin: p.ratePerMin })),
+                itemId: inp.itemId,
+                totalRatePerMin: totalLaneRate,
+                rightmostColCenterX: busCenterX,
+                loopbackY: laneBottomY + 2.2 + inpIdx * 1.6,
+                cb: {
+                  addLogistics: (l) => {
+                    placedLogistics.push({ id: `log_${logSeq++}`, ...l });
+                  },
+                  addBelt: (pts, rate, isLoop = false) => {
+                    pushConduit(inp.itemId, rate, pts, isLoop, laneBomScale);
+                  },
+                },
+              });
+              if (!inputsByItem.has(inp.itemId)) inputsByItem.set(inp.itemId, []);
+              inputsByItem.get(inp.itemId)!.push({
+                x: built.entryPoint.x,
+                y: built.entryPoint.y,
+                itemId: inp.itemId,
+                form,
+                ratePerMin: totalLaneRate,
+              });
             } else {
               // Standard Satisfactory Manifold: place Splitter / Pipe Junction in front of every machine (except last gets elbow or junction)
               let remainingRate = totalLaneRate;
@@ -1197,37 +1160,48 @@ export function compileFactoryLayout(
               });
             }
 
-            // Account for exact 1:1 splitters/junctions in summarized lanes
-            const placedHere = placedLogistics.length - logBefore;
+            // Account for exact 1:1 splitters/mergers/junctions in summarized lanes
+            const placedHereSlice = placedLogistics.slice(logBefore);
+            const placedSplittersHere = placedHereSlice.filter((l) => l.kind === 'splitter').length;
+            const placedMergersHere = placedHereSlice.filter((l) => l.kind === 'merger').length;
+            const placedHere = placedHereSlice.length;
             if (repeat > 1 || actualCount > drawnCount) {
-              const truePerLane =
-                actualCount === drawnCount
-                  ? placedHere
-                  : actualCount <= 1
-                    ? 0
-                    : isSolid
-                      ? actualCount - 1
-                      : actualCount;
-              const extraLog = Math.max(0, truePerLane * repeat - placedHere);
-              if (isSolid) extraSplitters += extraLog;
-              else extraPipeJunctions += extraLog;
+              if (useBalancedInput) {
+                const truePlan = planBalancedSplitterTree(actualCount);
+                extraSplitters += Math.max(0, truePlan.splitterCount * repeat - placedSplittersHere);
+                extraMergers += Math.max(0, truePlan.mergerCount * repeat - placedMergersHere);
+              } else {
+                const truePerLane =
+                  actualCount === drawnCount
+                    ? placedHere
+                    : actualCount <= 1
+                      ? 0
+                      : isSolid
+                        ? actualCount - 1
+                        : actualCount;
+                const extraLog = Math.max(0, truePerLane * repeat - placedHere);
+                if (isSolid) extraSplitters += extraLog;
+                else extraPipeJunctions += extraLog;
+              }
             }
           });
 
-          // Synthesize Output Merger Manifolds per output item for this lane
+          // Synthesize Output Merger Manifolds (or Load-Balanced Merger Trees) per output item for this lane
           recipe.outputs.forEach((out, outIdx) => {
             const item = profile.items[out.itemId];
             const form: ItemForm = item?.form ?? 'solid';
             const isSolid = form === 'solid';
             const logSize = isSolid ? LOGISTICS_SIZE_M : PIPE_JUNCTION_SIZE_M;
             const logKind: PlacedLogisticsKind = isSolid ? 'merger' : 'pipe_junction';
-            const busCenterX = machX + plan.lengthM + 4 + outIdx * BUS_LANE_PITCH_X_M;
+            const busCenterX =
+              machX + plan.lengthM + 4 + (plan.outputBandOffsetsX[outIdx] ?? outIdx * BUS_LANE_PITCH_X_M);
 
             const lanePorts = lanePlaced.map((pm) =>
               pm.ports.find((p) => p.direction === 'out' && p.itemId === out.itemId)!
             );
             const totalLaneRate = lanePorts.reduce((acc, p) => acc + p.ratePerMin, 0);
             const logBefore = placedLogistics.length;
+            const useBalancedOutput = options.distributionMode === 'load_balanced' && isSolid;
 
             if (lanePorts.length === 1) {
               const p0 = lanePorts[0];
@@ -1245,6 +1219,29 @@ export function compileFactoryLayout(
               outputsByItem.get(out.itemId)!.push({
                 x: busCenterX,
                 y: p0.y,
+                itemId: out.itemId,
+                form,
+                ratePerMin: totalLaneRate,
+              });
+            } else if (useBalancedOutput) {
+              // Mirrored Load-Balanced 2/3 Merger Tree for ANY N!
+              const built = buildBalancedMergerTree({
+                sources: lanePorts.map((p) => ({ x: p.x, y: p.y, ratePerMin: p.ratePerMin })),
+                itemId: out.itemId,
+                leftmostColCenterX: busCenterX,
+                cb: {
+                  addLogistics: (l) => {
+                    placedLogistics.push({ id: `log_${logSeq++}`, ...l });
+                  },
+                  addBelt: (pts, rate, isLoop = false) => {
+                    pushConduit(out.itemId, rate, pts, isLoop, laneBomScale);
+                  },
+                },
+              });
+              if (!outputsByItem.has(out.itemId)) outputsByItem.set(out.itemId, []);
+              outputsByItem.get(out.itemId)!.push({
+                x: built.exitPoint.x,
+                y: built.exitPoint.y,
                 itemId: out.itemId,
                 form,
                 ratePerMin: totalLaneRate,
@@ -1321,24 +1318,29 @@ export function compileFactoryLayout(
             // Account for exact 1:1 mergers/junctions in summarized lanes
             const placedHere = placedLogistics.length - logBefore;
             if (repeat > 1 || actualCount > drawnCount) {
-              const truePerLane =
-                actualCount === drawnCount
-                  ? placedHere
-                  : actualCount <= 1
-                    ? 0
-                    : isSolid
-                      ? actualCount - 1
-                      : actualCount;
-              const extraLog = Math.max(0, truePerLane * repeat - placedHere);
-              if (isSolid) extraMergers += extraLog;
-              else extraPipeJunctions += extraLog;
+              if (useBalancedOutput) {
+                const truePlan = planBalancedMergerTree(actualCount);
+                extraMergers += Math.max(0, truePlan.mergerCount * repeat - placedHere);
+              } else {
+                const truePerLane =
+                  actualCount === drawnCount
+                    ? placedHere
+                    : actualCount <= 1
+                      ? 0
+                      : isSolid
+                        ? actualCount - 1
+                        : actualCount;
+                const extraLog = Math.max(0, truePerLane * repeat - placedHere);
+                if (isSolid) extraMergers += extraLog;
+                else extraPipeJunctions += extraLog;
+              }
             }
           });
 
-          laneY = my - MACHINE_GAP_Y_M + LANE_GAP_Y_M;
+          laneY = my - MACHINE_GAP_Y_M + plan.laneGapY;
         });
 
-        const blockEndY = laneY - LANE_GAP_Y_M;
+        const blockEndY = laneY - plan.laneGapY + Math.max(0, plan.laneGapY - LANE_GAP_Y_M);
         anchors.set(n.id, {
           nodeId: n.id,
           stage: st,
@@ -1520,15 +1522,33 @@ export function compileFactoryLayout(
     // Reserve dedicated inter-stage bus corridor width proportional to outgoing forward edges from this stage
     stageRightX.set(st, cursorX + stageWidthX);
     const stageNodeIds = new Set(stageNodes.map((n) => n.id));
-    const outgoingEdgeCount = working.edges.filter(
+    const outgoingEdges = working.edges.filter(
       (e) => !loopbackEdgeIds.has(e.id) && stageNodeIds.has(e.source)
-    ).length;
-    const corridorW = Math.max(16, outgoingEdgeCount * 7 + 10);
+    );
+    let corridorW = Math.max(16, outgoingEdges.length * 7 + 10);
+    if (options.distributionMode === 'load_balanced') {
+      let balancedCorridorNeed = 8;
+      for (const e of outgoingEdges) {
+        const isSolidEdge = (profile.items[e.itemId]?.form ?? 'solid') === 'solid';
+        if (!isSolidEdge) {
+          balancedCorridorNeed += 7;
+          continue;
+        }
+        const srcPlan = machinePlans.get(e.source);
+        const tgtPlan = machinePlans.get(e.target);
+        const srcLanes = srcPlan ? Math.max(1, srcPlan.renderedLanes.length) : 1;
+        const tgtLanes = tgtPlan ? Math.max(1, tgtPlan.renderedLanes.length) : 1;
+        balancedCorridorNeed +=
+          srcLanes !== tgtLanes ? measureBalancedCorridorWidthM(srcLanes, tgtLanes) + 4 : 7;
+      }
+      corridorW = Math.max(corridorW, balancedCorridorNeed);
+    }
     cursorX += stageWidthX + corridorW;
   }
 
   // Route Inter-Stage Trunks & Cyclic Loopbacks!
   const corridorTrackCounter = new Map<number, number>();
+  const corridorNextX = new Map<number, number>();
   let loopbackTrackIdx = 0;
 
   for (const edge of working.edges) {
@@ -1578,7 +1598,7 @@ export function compileFactoryLayout(
     }
 
     // Forward inter-stage connection: match parallel lanes 1:1 when counts match,
-    // or insert a Branch Splitter / Combiner Merger when lane counts differ!
+    // or insert balanced 1->N / M->1 / M->N balancers (or Manifold bus splitters/mergers)!
     const pairCount = Math.max(srcEndpoints.length, tgtEndpoints.length);
     const totalLinesNeeded =
       displayRate > EPS ? Math.max(pairCount, Math.ceil((displayRate - 1e-5) / maxCap)) : pairCount;
@@ -1586,12 +1606,47 @@ export function compileFactoryLayout(
     const trackKey = srcAnchor.stage;
     const baseTrack = corridorTrackCounter.get(trackKey) ?? 0;
     const corridorStartX = stageRightX.get(srcAnchor.stage) ?? srcAnchor.x2;
+    const curCorridorX = corridorNextX.get(trackKey) ?? corridorStartX + 3;
 
-    if (srcEndpoints.length === 1 && tgtEndpoints.length > 1) {
+    const canUseBalancedCorridor =
+      options.distributionMode === 'load_balanced' &&
+      isSolid &&
+      srcEndpoints.length !== tgtEndpoints.length &&
+      !(srcEndpoints.length > 1 && tgtEndpoints.length === 1 && displayRate > maxCap + 1e-3);
+
+    if (canUseBalancedCorridor) {
+      // Full Load-Balanced Inter-Stage Transfer: 1->N Splitter Tree, M->1 Merger Tree, or M->N Cross-Balancer!
+      const built = buildBalancedCorridorTransfer({
+        sources: srcEndpoints.map((ep) => ({
+          x: ep.x,
+          y: ep.y,
+          ratePerMin: ep.ratePerMin > EPS ? ep.ratePerMin : displayRate / srcEndpoints.length,
+        })),
+        targets: tgtEndpoints.map((ep) => ({
+          x: ep.x,
+          y: ep.y,
+          ratePerMin: ep.ratePerMin > EPS ? ep.ratePerMin : displayRate / tgtEndpoints.length,
+        })),
+        itemId: edge.itemId,
+        totalRatePerMin: displayRate,
+        startX: curCorridorX,
+        cb: {
+          addLogistics: (l) => {
+            placedLogistics.push({ id: `log_${logSeq++}`, ...l });
+          },
+          addBelt: (pts, rate, isLoop = false) => {
+            pushConduit(edge.itemId, rate, pts, isLoop);
+          },
+        },
+      });
+      corridorNextX.set(trackKey, built.endX + 4);
+      corridorTrackCounter.set(trackKey, baseTrack + 2);
+    } else if (srcEndpoints.length === 1 && tgtEndpoints.length > 1) {
       // 1 upstream trunk fanning into multiple downstream manifold lanes -> insert Branch Splitter(s) in corridor!
       const sEp = srcEndpoints[0];
-      const splitX = corridorStartX + 4 + baseTrack * 6;
+      const splitX = Math.max(curCorridorX + 2, corridorStartX + 4 + baseTrack * 6);
       corridorTrackCounter.set(trackKey, baseTrack + 1);
+      corridorNextX.set(trackKey, Math.max(curCorridorX, splitX + 5));
 
       const logKind: PlacedLogisticsKind = isSolid ? 'splitter' : 'pipe_junction';
       const sz = isSolid ? LOGISTICS_SIZE_M : PIPE_JUNCTION_SIZE_M;
@@ -1648,8 +1703,9 @@ export function compileFactoryLayout(
     } else if (srcEndpoints.length > 1 && tgtEndpoints.length === 1 && displayRate <= maxCap + 1e-3) {
       // Multiple upstream lanes merging cleanly into 1 downstream lane (fits within maxCap!) -> insert Bus Merger
       const tEp = tgtEndpoints[0];
-      const mergeX = corridorStartX + 4 + baseTrack * 6;
+      const mergeX = Math.max(curCorridorX + 2, corridorStartX + 4 + baseTrack * 6);
       corridorTrackCounter.set(trackKey, baseTrack + 1);
+      corridorNextX.set(trackKey, Math.max(curCorridorX, mergeX + 5));
       const logKind: PlacedLogisticsKind = isSolid ? 'merger' : 'pipe_junction';
       const sz = isSolid ? LOGISTICS_SIZE_M : PIPE_JUNCTION_SIZE_M;
 
@@ -1686,10 +1742,12 @@ export function compileFactoryLayout(
           : totalLinesNeeded;
       const lineBomScale = totalLinesNeeded / Math.max(1, drawnLines);
 
+      let maxTrackX = curCorridorX;
       for (let i = 0; i < drawnLines; i++) {
         const sEp = srcEndpoints[i % srcEndpoints.length];
         const tEp = tgtEndpoints[i % tgtEndpoints.length];
-        const trackX = corridorStartX + 3 + (baseTrack + i) * 3;
+        const trackX = Math.max(curCorridorX + i * 3, corridorStartX + 3 + (baseTrack + i) * 3);
+        maxTrackX = Math.max(maxTrackX, trackX);
         const perLineRate = displayRate / totalLinesNeeded;
         const yOff = drawnLines > srcEndpoints.length ? (i - (drawnLines - 1) / 2) * 1.6 : 0;
         pushConduit(
@@ -1705,6 +1763,7 @@ export function compileFactoryLayout(
           lineBomScale
         );
       }
+      corridorNextX.set(trackKey, Math.max(curCorridorX, maxTrackX + 4));
       corridorTrackCounter.set(trackKey, baseTrack + drawnLines);
     }
   }
