@@ -1,5 +1,9 @@
 import type { GameRulesSettings } from './gameRules';
-import type { ModProfileId, ProfileMachine } from './profile';
+import {
+  machineSupportsPurity,
+  type ModProfileId,
+  type ProfileMachine,
+} from './profile';
 
 export type ResourceNodePurity = 'impure' | 'normal' | 'pure';
 
@@ -11,9 +15,9 @@ export const PURITY_MULTIPLIER: Record<ResourceNodePurity, number> = {
 
 export function getNodePurityMultiplier(
   node: Pick<MachineNode, 'purity'>,
-  machine?: Pick<ProfileMachine, 'supportsPurity'>
+  machine?: ProfileMachine | null
 ): number {
-  if (!machine?.supportsPurity) return 1;
+  if (!machineSupportsPurity(machine)) return 1;
   return PURITY_MULTIPLIER[node.purity ?? 'normal'] ?? 1;
 }
 

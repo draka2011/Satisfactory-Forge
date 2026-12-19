@@ -37,7 +37,11 @@ import {
   type SourceNode,
   type SubGraphNode,
 } from '../../types/graph';
-import { getProfileAwesomeSinkName, profileSupportsRateSplitter } from '../../types/profile';
+import {
+  getProfileAwesomeSinkName,
+  machineSupportsPurity,
+  profileSupportsRateSplitter,
+} from '../../types/profile';
 import {
   collectUpstreamNodeIds,
   findNodeScopePath,
@@ -491,7 +495,7 @@ export function LedgerDrawer() {
                   </select>
                 </label>
 
-                {machine?.supportsPurity && (() => {
+                {machineSupportsPurity(machine) && (() => {
                   const activePurity: ResourceNodePurity = mNode.purity ?? 'normal';
                   const purityOptions: Array<{
                     id: ResourceNodePurity;
@@ -571,7 +575,7 @@ export function LedgerDrawer() {
                     <div className="flex items-center justify-between text-[var(--theme-text-muted)]">
                       <span className="font-bold uppercase tracking-wider">
                         1× Machine @ 100%
-                        {machine?.supportsPurity && activePurity !== 'normal'
+                        {machineSupportsPurity(machine) && activePurity !== 'normal'
                           ? ` (${activePurity})`
                           : ''}
                       </span>
@@ -1250,7 +1254,7 @@ export function LedgerDrawer() {
                     .filter((r) => {
                       const m = profile.machines[r.machineId];
                       return (
-                        m?.supportsPurity &&
+                        machineSupportsPurity(m) &&
                         r.inputs.length === 0 &&
                         r.outputs.some((o) => o.itemId === sNode.itemId)
                       );

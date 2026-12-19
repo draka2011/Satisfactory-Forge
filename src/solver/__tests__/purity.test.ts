@@ -3,8 +3,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compileFactoryLayout } from '../../layout/compiler';
 import type { FactoryGraph, MachineNode } from '../../types/graph';
-import type { ModProfile } from '../../types/profile';
+import { machineSupportsPurity, type ModProfile } from '../../types/profile';
 import { computeOverclockForTargetOutput } from '../../utils/overclock';
+import { filterRecipes } from '../../utils/search';
 import { solveFactoryGraph } from '../engine';
 
 const PUBLIC_DIR = path.resolve(import.meta.dirname, '../../../public');
@@ -164,5 +165,22 @@ describe('Resource Extractor Node Purity (Impure 0.5x / Normal 1x / Pure 2x)', (
       'pipe_mk1'
     );
     expect(layPure.warnings.some((w) => w.code === 'BELT_TIER_TOO_LOW')).toBe(true);
+  });
+
+  it('4. Searching "impure"/"pure" surfaces purity-capable extractors and machineSupportsPurity handles cached profiles without the flag', () => {
+    const impureMatches = filterRecipes(vanilla, 'impure', 9, true);
+    expect(impureMatches.length).toBeGreaterThanOrEqual(32);
+    expect(impureMatches.some((r) => r.id === 'ext_miner_mk1_iron')).toBe(true);
+    expect(impureMatches.some((r) => r.id === 'ext_oil_extractor')).toBe(true);
+    expect(impureMatches.some((r) => r.machineId === 'water_extractor')).toBe(false);
+
+    // Fallback check when supportsPurity is omitted (e.g. older cached profile.json)
+    const legacyMiner = { ...vanilla.machines['miner_mk_1'] };
+    delete legacyMiner.supportsPurity;
+    expect(machineSupportsPurity(legacyMiner)).toBe(true);
+
+    const legacyWater = { ...vanilla.machines['water_extractor'] };
+    delete legacyWater.supportsPurity;
+    expect(machineSupportsPurity(legacyWater)).toBe(false);
   });
 });

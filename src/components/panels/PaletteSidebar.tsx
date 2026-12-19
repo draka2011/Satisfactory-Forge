@@ -19,7 +19,8 @@ import {
   getMaxProfileTier,
   matchesBilingualQuery,
 } from '../../utils/search';
-import type { ProfileMachine } from '../../types/profile';
+import { machineSupportsPurity, type ProfileMachine } from '../../types/profile';
+import type { ResourceNodePurity } from '../../types/graph';
 import { snapRational } from '../../solver/rational';
 
 export function PaletteSidebar() {
@@ -397,62 +398,93 @@ export function PaletteSidebar() {
           const outRate = primaryOut
             ? (primaryOut.amount / recipe.durationSec) * 60
             : 0;
+          const hasPurity = machineSupportsPurity(machine);
 
           return (
-            <button
+            <div
               key={recipe.id}
-              type="button"
-              onClick={() => addMachineByRecipe(recipe.id)}
-              className="w-full text-left rounded-lg border p-2 transition-colors hover:border-[var(--theme-primary)] group cursor-pointer"
+              className="w-full rounded-lg border p-2 transition-colors hover:border-[var(--theme-primary)] group"
               style={{
                 backgroundColor: 'var(--theme-surface-alt)',
                 borderColor: 'var(--theme-border)',
               }}
             >
-              <div className="flex items-center gap-2">
-                {primaryItem?.icon || machine?.icon ? (
-                  <img
-                    src={primaryItem?.icon ?? machine?.icon}
-                    alt=""
-                    className="w-6 h-6 rounded object-contain shrink-0"
-                  />
-                ) : null}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs font-semibold truncate">{recipe.name}</span>
-                    {recipe.isAlternate && (
-                      <span className="rounded px-1 text-[9px] font-bold bg-amber-500/20 text-amber-400 shrink-0">
-                        ALT
-                      </span>
-                    )}
+              <button
+                type="button"
+                onClick={() => addMachineByRecipe(recipe.id)}
+                className="w-full text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  {primaryItem?.icon || machine?.icon ? (
+                    <img
+                      src={primaryItem?.icon ?? machine?.icon}
+                      alt=""
+                      className="w-6 h-6 rounded object-contain shrink-0"
+                    />
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs font-semibold truncate">{recipe.name}</span>
+                      {recipe.isAlternate && (
+                        <span className="rounded px-1 text-[9px] font-bold bg-amber-500/20 text-amber-400 shrink-0">
+                          ALT
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-[var(--theme-text-muted)] truncate">
+                      {machine?.name} • T{recipe.tier}
+                      {alias ? ` • [${alias}]` : ''}
+                    </div>
                   </div>
-                  <div className="text-[10px] text-[var(--theme-text-muted)] truncate">
-                    {machine?.name} • T{recipe.tier}
-                    {alias ? ` • [${alias}]` : ''}
-                  </div>
+                  <Plus className="w-4 h-4 text-[var(--theme-text-muted)] group-hover:text-[var(--theme-primary)] shrink-0" />
                 </div>
-                <Plus className="w-4 h-4 text-[var(--theme-text-muted)] group-hover:text-[var(--theme-primary)] shrink-0" />
-              </div>
 
-              <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--theme-text-muted)] font-mono">
-                <span className="truncate">
-                  {recipe.inputs
-                    .map(
-                      (i) =>
-                        `${snapRational((i.amount / recipe.durationSec) * 60).formatted} ${
-                          profile.items[i.itemId]?.name ?? i.itemId
-                        }`
-                    )
-                    .join(' + ') || 'No inputs'}
-                </span>
-                {primaryOut && (
-                  <span className="text-[var(--theme-primary)] font-semibold shrink-0 ml-1">
-                    → {snapRational(outRate).formatted}
-                    {formatItemRateUnit(primaryItem)}
+                <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--theme-text-muted)] font-mono">
+                  <span className="truncate">
+                    {recipe.inputs
+                      .map(
+                        (i) =>
+                          `${snapRational((i.amount / recipe.durationSec) * 60).formatted} ${
+                            profile.items[i.itemId]?.name ?? i.itemId
+                          }`
+                      )
+                      .join(' + ') || 'No inputs'}
                   </span>
-                )}
-              </div>
-            </button>
+                  {primaryOut && (
+                    <span className="text-[var(--theme-primary)] font-semibold shrink-0 ml-1">
+                      → {snapRational(outRate).formatted}
+                      {formatItemRateUnit(primaryItem)}
+                    </span>
+                  )}
+                </div>
+              </button>
+
+              {hasPurity && primaryOut && (
+                <div className="mt-1.5 pt-1.5 border-t border-[var(--theme-border)]/70 grid grid-cols-3 gap-1">
+                  {(
+                    [
+                      { id: 'impure' as ResourceNodePurity, label: 'Imp', mult: 0.5, cls: 'text-amber-600 dark:text-amber-400 hover:border-amber-500' },
+                      { id: 'normal' as ResourceNodePurity, label: 'Nrm', mult: 1.0, cls: 'text-sky-600 dark:text-sky-400 hover:border-sky-500' },
+                      { id: 'pure' as ResourceNodePurity, label: 'Pure', mult: 2.0, cls: 'text-emerald-600 dark:text-emerald-400 hover:border-emerald-500' },
+                    ] as const
+                  ).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => addMachineByRecipe(recipe.id, undefined, p.id)}
+                      className={`rounded border px-1 py-0.5 text-[10px] font-mono font-bold cursor-pointer transition ${p.cls}`}
+                      style={{
+                        backgroundColor: 'var(--theme-bg)',
+                        borderColor: 'var(--theme-border)',
+                      }}
+                      title={`Add ${recipe.name} on an ${p.id} node (${snapRational(outRate * p.mult).formatted}${formatItemRateUnit(primaryItem)} @ 100%)`}
+                    >
+                      {p.label} {snapRational(outRate * p.mult).formatted}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           );
         })}
 

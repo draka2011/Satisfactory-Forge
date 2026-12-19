@@ -33,6 +33,7 @@ import {
 } from '../../types/graph';
 import {
   getProfileAwesomeSinkName,
+  machineSupportsPurity,
   profileSupportsRateSplitter,
   type ModProfile,
 } from '../../types/profile';
@@ -178,7 +179,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
           )}
         </span>
         <div className="flex items-center gap-1.5">
-          {machine?.supportsPurity && (
+          {machineSupportsPurity(machine) && (
             <span
               className={`rounded px-1 py-0.5 text-[9px] font-bold uppercase ${
                 activePurity === 'impure'

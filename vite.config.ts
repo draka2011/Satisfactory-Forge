@@ -46,6 +46,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
         // Allow caching highs.wasm (~4.15 MB) so offline solving works out of the box
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         globPatterns: [
@@ -57,9 +58,10 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern: /\/profiles\/[^/]+\/profile\.json$/i,
-            handler: 'StaleWhileRevalidate',
+            handler: 'NetworkFirst',
             options: {
-              cacheName: 'sf-forge-profiles-v1',
+              cacheName: 'sf-forge-profiles-v2',
+              networkTimeoutSeconds: 4,
               expiration: {
                 maxEntries: 16,
                 maxAgeSeconds: 60 * 60 * 24 * 30,

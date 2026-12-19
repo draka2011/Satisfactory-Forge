@@ -5,6 +5,7 @@ import {
   type FactoryGraph,
   type FactoryNode,
   type MachineNode,
+  type ResourceNodePurity,
   type SavedFactoryDocument,
   type SubGraphNode,
   type SubGraphPort,
@@ -868,7 +869,11 @@ interface FactoryStoreState {
     commitHistoryFrom?: FactoryGraph | null
   ) => void;
   addNode: (node: FactoryNode) => void;
-  addMachineByRecipe: (recipeId: string, position?: { x: number; y: number }) => void;
+  addMachineByRecipe: (
+    recipeId: string,
+    position?: { x: number; y: number },
+    purity?: ResourceNodePurity
+  ) => void;
   updateNode: (nodeId: string, patch: Partial<FactoryNode>) => void;
   autoScaleUpstreamOfNode: (nodeId: string) => void;
   lockUpstreamAutoScaleOfNode: (nodeId: string) => void;
@@ -1521,7 +1526,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       set({ selectedNodeIds: [node.id], selectedNodeId: node.id, selectedEdgeId: null });
     },
 
-    addMachineByRecipe: (recipeId, position) => {
+    addMachineByRecipe: (recipeId, position, purity) => {
       const scope = getScopeAtPath(get().graph, get().activeSubGraphPath);
       const offset = (scope.nodes.length % 6) * 40;
       const node: MachineNode = {
@@ -1531,6 +1536,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         machineCount: 1,
         overclock: 1.0,
         somersloops: 0,
+        ...(purity ? { purity } : {}),
         position: position ?? { x: 260 + offset, y: 120 + offset },
       };
       get().addNode(node);

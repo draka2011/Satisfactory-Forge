@@ -1,4 +1,9 @@
-import type { ModProfile, ProfileItem, ProfileRecipe } from '../types/profile';
+import {
+  machineSupportsPurity,
+  type ModProfile,
+  type ProfileItem,
+  type ProfileRecipe,
+} from '../types/profile';
 
 /**
  * Matches a search query against primary name and any bilingual aliases.
@@ -48,6 +53,13 @@ export function filterRecipes(
 
       const machine = profile.machines[recipe.machineId];
       if (machine && matchesBilingualQuery(q, machine.name, machine.aliases)) {
+        return true;
+      }
+      if (
+        machine &&
+        machineSupportsPurity(machine) &&
+        ('impure'.includes(q) || 'normal'.includes(q) || 'pure'.includes(q) || 'purity'.includes(q))
+      ) {
         return true;
       }
 
