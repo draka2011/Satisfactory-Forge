@@ -14,22 +14,44 @@ import type {
   ProfileRecipe,
   ProfileTheme,
 } from '../src/types/profile';
+import {
+  WORKSPACE_ROOT,
+  parseEnUsFile,
+  resolveSource,
+  upstreamFantisRoot,
+  upstreamPepSmod,
+  type EnUsItemMeta,
+} from './source_paths';
 
-const WORKSPACE_ROOT = path.resolve(import.meta.dirname, '..');
 const PUBLIC_PROFILES_DIR = path.join(WORKSPACE_ROOT, 'public', 'profiles');
 const OVERRIDES_DIR = path.join(WORKSPACE_ROOT, 'etl', 'overrides');
 
+/**
+ * All text inputs resolve env override -> vendored etl/sources/ snapshot (see etl/source_paths.ts).
+ * Icon-only sources (FantisFactory repo PNGs, PEP .smod) are optional: when unavailable (e.g. CI),
+ * icons already committed under public/profiles/<id>/icons/ are reused.
+ */
 const SOURCES = {
-  vanillaCsv: '/mnt/Workspace/Antigravity/SkyblockPlusRedux/vanilla_satisfactory_recipes.csv',
-  sfPlusCsv: '/mnt/Workspace/Antigravity/SkyblockPlusRedux/sf_plus_recipes.csv',
-  pepSmod: '/mnt/Workspace/Antigravity/SkyblockPlusRedux/Platform_Expansion_Program-Windows-1.1.5.smod',
-  fantisCsv: '/mnt/Workspace/Antigravity/fantisfactory/docs/FANTISFACTORY_RECIPES.csv',
-  fantisGlossary: '/mnt/Workspace/Antigravity/fantisfactory/docs/NAME_CHANGES_GLOSSARY.json',
-  fantisTierBuildables: '/mnt/Workspace/Antigravity/fantisfactory/docs/tier_buildables_registry.json',
-  fantisIconCatalog: '/mnt/Workspace/Antigravity/fantisfactory/build/item_icons/item_icon_catalog.json',
-  fantisRepoRoot: '/mnt/Workspace/Antigravity/fantisfactory',
-  enUsJson: '/mnt/Games/SteamLibrary/steamapps/common/Satisfactory/CommunityResources/Docs/en-US.json',
+  vanillaCsv: resolveSource('vanillaCsv'),
+  sfPlusCsv: resolveSource('sfPlusCsv'),
+  fantisCsv: resolveSource('fantisCsv'),
+  fantisGlossary: resolveSource('fantisGlossary'),
+  fantisIconCatalog: resolveSource('fantisIconCatalog'),
+  enUsItems: resolveSource('enUsItems'),
+  // optional icon sources
+  pepSmod: upstreamPepSmod(),
+  fantisRepoRoot: upstreamFantisRoot(),
 };
+
+function requireSource(label: string, filePath: string): string {
+  if (!fs.existsSync(filePath)) {
+    throw new Error(
+      `[etl] Missing required source "${label}" at ${filePath}. ` +
+        'Vendored snapshots live in etl/sources/ (refresh with `npm run etl:sync-sources`).'
+    );
+  }
+  return filePath;
+}
 
 interface MachineOverride {
   category: MachineCategory;
@@ -72,14 +94,18 @@ interface ProfileOverrideFile {
   };
   machines: Record<string, MachineOverride>;
   extraRecipes?: ExtraRecipeOverride[];
-}
-
-interface EnUsItemMeta {
-  displayName: string;
-  className: string;
-  form: ItemForm;
-  sinkPoints: number;
-  stackSize: number;
+  /**
+   * Items that are raw resources even though they have input-consuming producers
+   * (structural rules: no producers / all producers input-less / an input-less extraction recipe).
+   */
+  rawResources?: string[];
+  /** Items that would structurally classify as raw but must NOT be treated as raw. */
+  notRawResources?: string[];
+  /**
+   * Fluid vs gas for m³ tokens whose form is not known from en-US.json metadata
+   * or an explicit recipe `form`. The ETL fails loudly if a fluid token cannot be resolved.
+   */
+  itemForms?: Record<string, 'fluid' | 'gas'>;
 }
 
 interface IconCatalogEntry {
@@ -98,200 +124,49 @@ interface GlossaryEntry {
   abbrev?: string;
 }
 
-const ETL_RAW_KEYWORDS = [
-  'ore',
-  'water',
-  'crude oil',
-  'limestone',
-  'fieldstone',
-  'coal',
-  'bauxite',
-  'sulfur',
-  'brimstone',
-  'raw quartz',
-  'quartz',
-  'nitrogen',
-  'uranium',
-  'void-shard',
-  'sam',
-  'wood',
-  'timber logs',
-  'leaves',
-  'mycelia',
-  'air',
-  'salt',
-  'dirt',
-  'loam',
-  'peat',
-  'kerr crystal',
-  'bio water',
-  'oil',
-  'bog iron',
-  'malachite',
-  'sun-gold',
-  'sky-silver',
-  'aether vapor',
-];
-
-const ETL_PROCESSED_WORDS = [
-  'ingot',
-  'plate',
-  'rod',
-  'wire',
-  'sheet',
-  'beam',
-  'pipe',
-  'bar',
-  'dust',
-  'crystal oscillator',
-  'packaged',
-  'bottled',
-  'flask',
-  'fuel',
-  'solution',
-  'slurry',
-  'scrap',
-  'casing',
-  'powder',
-  'coke',
-  'compacted',
-  'reanimated',
-  'fluctuator',
-  'residue',
-  'resin',
-  'plastic',
-  'rubber',
-  'acid',
-  'soda',
-  'steam',
-  'toxic',
-  'chlorine',
-  'fragment',
-  'cell',
-  'waste',
-];
-
+/**
+ * Raw-resource classification is purely structural plus explicit per-profile lists:
+ *   - no non-power producers, or
+ *   - every producer is input-less, or
+ *   - produced by an input-less recipe on an extraction machine,
+ *   - OR listed in the override's `rawResources` (and never if listed in `notRawResources`).
+ * No name-keyword guessing.
+ */
 function classifyEtlRawResource(
   item: ProfileItem,
   producingRecipes: ProfileRecipe[],
-  machines: Record<string, ProfileMachine>
+  machines: Record<string, ProfileMachine>,
+  explicitRaw: Set<string>,
+  explicitNotRaw: Set<string>
 ): boolean {
+  const lower = item.name.toLowerCase();
+  if (explicitNotRaw.has(lower)) return false;
+  if (explicitRaw.has(lower)) return true;
   if (producingRecipes.length === 0) return true;
   if (producingRecipes.every((r) => r.inputs.length === 0)) return true;
-  if (
-    producingRecipes.some(
-      (r) => r.inputs.length === 0 && machines[r.machineId]?.category === 'extraction'
-    )
-  ) {
-    return true;
-  }
-
-  const names = [item.name.toLowerCase(), ...(item.aliases ?? []).map((a) => a.toLowerCase())];
-  for (const n of names) {
-    if (ETL_PROCESSED_WORDS.some((pw) => n.includes(pw))) continue;
-    if (
-      ETL_RAW_KEYWORDS.some(
-        (kw) => n === kw || n.endsWith(` ${kw}`) || n.startsWith(`${kw} `)
-      )
-    ) {
-      return true;
-    }
-  }
-  return false;
+  return producingRecipes.some(
+    (r) => r.inputs.length === 0 && machines[r.machineId]?.category === 'extraction'
+  );
 }
 
-const CANONICAL_FOOTPRINTS_M: Record<string, MachineFootprint> = {
-  smelter: { widthM: 6, lengthM: 9, heightM: 9 },
-  constructor: { widthM: 8, lengthM: 10, heightM: 8 },
-  foundry: { widthM: 10, lengthM: 9, heightM: 9 },
-  assembler: { widthM: 10, lengthM: 15, heightM: 11 },
-  refinery: { widthM: 10, lengthM: 20, heightM: 31 },
-  packager: { widthM: 8, lengthM: 8, heightM: 12 },
-  'a.i. fluid packer': { widthM: 8, lengthM: 10, heightM: 12 },
-  manufacturer: { widthM: 18, lengthM: 20, heightM: 12 },
-  blender: { widthM: 18, lengthM: 16, heightM: 15 },
-  'particle accelerator': { widthM: 24, lengthM: 38, heightM: 32 },
-  converter: { widthM: 16, lengthM: 16, heightM: 16 },
-  'quantum encoder': { widthM: 22, lengthM: 50, heightM: 18 },
-  'miner mk.1': { widthM: 6, lengthM: 14, heightM: 18 },
-  'miner mk.2': { widthM: 6, lengthM: 14, heightM: 18 },
-  'miner mk.3': { widthM: 6, lengthM: 14, heightM: 18 },
-  'modular miner': { widthM: 8, lengthM: 14, heightM: 18 },
-  'water extractor': { widthM: 20, lengthM: 20, heightM: 26 },
-  'mini water extractor': { widthM: 8, lengthM: 8, heightM: 10 },
-  'oil extractor': { widthM: 10, lengthM: 16, heightM: 20 },
-  'resource well pressurizer': { widthM: 20, lengthM: 20, heightM: 28 },
-  'biomass burner': { widthM: 8, lengthM: 8, heightM: 7 },
-  'coal-powered generator': { widthM: 10, lengthM: 26, heightM: 36 },
-  'fuel-powered generator': { widthM: 20, lengthM: 20, heightM: 27 },
-  'geothermal generator': { widthM: 20, lengthM: 20, heightM: 32 },
-  'nuclear power plant': { widthM: 36, lengthM: 43, heightM: 49 },
-  'alien power augmenter': { widthM: 28, lengthM: 28, heightM: 38 },
-  'awesome sink': { widthM: 16, lengthM: 13, heightM: 24 },
-  'storage container': { widthM: 5, lengthM: 10, heightM: 4 },
-  'industrial storage container': { widthM: 5, lengthM: 10, heightM: 8 },
-  'dimensional depot uploader': { widthM: 6, lengthM: 6, heightM: 8 },
-  'faxit storage nexus': { widthM: 12, lengthM: 12, heightM: 12 },
-  'conveyor rate splitter': { widthM: 4, lengthM: 4, heightM: 2 },
-  crusher: { widthM: 10, lengthM: 12, heightM: 12 },
-  sorter: { widthM: 12, lengthM: 16, heightM: 12 },
-  'wet washer': { widthM: 10, lengthM: 18, heightM: 16 },
-  'chemical reactor': { widthM: 12, lengthM: 18, heightM: 18 },
-  'flexible blast furnace': { widthM: 14, lengthM: 18, heightM: 22 },
-  reformer: { widthM: 12, lengthM: 18, heightM: 16 },
-  composter: { widthM: 8, lengthM: 10, heightM: 8 },
-  'cooking hub': { widthM: 10, lengthM: 12, heightM: 8 },
-  'crop plot': { widthM: 8, lengthM: 8, heightM: 4 },
-  'tree plot': { widthM: 8, lengthM: 8, heightM: 10 },
-  'mycelia plot': { widthM: 8, lengthM: 8, heightM: 6 },
-  'air collector': { widthM: 12, lengthM: 12, heightM: 16 },
-  'atmosphere collector': { widthM: 12, lengthM: 12, heightM: 16 },
-  'algal mass extractor': { widthM: 12, lengthM: 14, heightM: 10 },
-  'science processor': { widthM: 12, lengthM: 16, heightM: 14 },
-  'boiler mk1': { widthM: 10, lengthM: 16, heightM: 14 },
-  'boiler mk2': { widthM: 12, lengthM: 18, heightM: 18 },
-  'firetube steam boiler': { widthM: 10, lengthM: 16, heightM: 14 },
-  'mithril watertube boiler mk.2': { widthM: 12, lengthM: 18, heightM: 18 },
-  'runic aether-core boiler mk.3': { widthM: 16, lengthM: 20, heightM: 24 },
-  'steam turbine mk.1': { widthM: 10, lengthM: 18, heightM: 16 },
-  'steam turbine mk.2': { widthM: 14, lengthM: 22, heightM: 20 },
-  'brass steam turbine': { widthM: 10, lengthM: 18, heightM: 16 },
-  'mithril compound turbine': { widthM: 14, lengthM: 22, heightM: 20 },
-  'astral steam dynamo': { widthM: 16, lengthM: 24, heightM: 24 },
-  'water turbine mk1': { widthM: 12, lengthM: 16, heightM: 12 },
-  'solar panel mk1': { widthM: 12, lengthM: 12, heightM: 6 },
-  'solar panel mk2': { widthM: 12, lengthM: 12, heightM: 6 },
-  'wind turbine mk.1': { widthM: 12, lengthM: 12, heightM: 24 },
-  'wind turbine mk.2': { widthM: 12, lengthM: 12, heightM: 32 },
-  'wind turbine mk.3': { widthM: 12, lengthM: 12, heightM: 40 },
-  'timber windmill': { widthM: 10, lengthM: 10, heightM: 18 },
-  'masonry windmill': { widthM: 12, lengthM: 12, heightM: 26 },
-  'aether wind spire': { widthM: 12, lengthM: 12, heightM: 36 },
+/** Generic fallback footprint per category, used only when an override has no explicit `footprint`. */
+const CATEGORY_DEFAULT_FOOTPRINTS_M: Record<MachineCategory, MachineFootprint> = {
+  logistics: { widthM: 6, lengthM: 8, heightM: 6 },
+  extraction: { widthM: 10, lengthM: 14, heightM: 16 },
+  boiler: { widthM: 12, lengthM: 16, heightM: 16 },
+  power: { widthM: 16, lengthM: 20, heightM: 24 },
+  production: { widthM: 10, lengthM: 14, heightM: 12 },
 };
 
 function resolveMachineFootprint(
-  name: string,
-  aliases: string[],
   category: MachineCategory,
   explicit?: MachineFootprint
-): MachineFootprint {
-  if (explicit) return explicit;
-  for (const candidate of [name, ...aliases]) {
-    const hit = CANONICAL_FOOTPRINTS_M[candidate.trim().toLowerCase()];
-    if (hit) return hit;
-  }
-  switch (category) {
-    case 'logistics':
-      return { widthM: 6, lengthM: 8, heightM: 6 };
-    case 'extraction':
-      return { widthM: 10, lengthM: 14, heightM: 16 };
-    case 'boiler':
-      return { widthM: 12, lengthM: 16, heightM: 16 };
-    case 'power':
-      return { widthM: 16, lengthM: 20, heightM: 24 };
-    default:
-      return { widthM: 10, lengthM: 14, heightM: 12 };
-  }
+): { footprint: MachineFootprint; usedDefault: boolean } {
+  if (explicit) return { footprint: explicit, usedDefault: false };
+  return {
+    footprint: CATEGORY_DEFAULT_FOOTPRINTS_M[category] ?? CATEGORY_DEFAULT_FOOTPRINTS_M.production,
+    usedDefault: true,
+  };
 }
 
 const NON_FACTORY_PRODUCERS = new Set([
@@ -407,106 +282,27 @@ function parseIngredientTokens(raw: string): ParsedToken[] {
   return tokens;
 }
 
-function mapStackSize(raw?: string): number {
-  switch (raw) {
-    case 'SS_ONE':
-      return 1;
-    case 'SS_SMALL':
-      return 50;
-    case 'SS_MEDIUM':
-      return 100;
-    case 'SS_BIG':
-      return 200;
-    case 'SS_HUGE':
-      return 500;
-    case 'SS_FLUID':
-      return 50000;
-    default:
-      return 100;
-  }
-}
-
-function mapForm(raw?: string): ItemForm {
-  if (raw === 'RF_LIQUID') return 'fluid';
-  if (raw === 'RF_GAS') return 'gas';
-  return 'solid';
-}
-
-function inferFormFromName(name: string, isFluidOrGasToken: boolean): ItemForm {
-  const lower = name.toLowerCase();
-  if (
-    lower.includes('gas') ||
-    lower.includes('steam') ||
-    lower.includes('vapor') ||
-    lower.includes('air') ||
-    lower.includes('nitrogen') ||
-    lower.includes('oxygen') ||
-    lower.includes('hydrogen') ||
-    lower.includes('chlorine') ||
-    lower.includes('helium') ||
-    lower.includes('ammonia') ||
-    lower.includes('smoke') ||
-    lower.includes('fume') ||
-    lower.includes('photonic matter') ||
-    lower.includes('starlight condensate') ||
-    lower.includes('dark matter') ||
-    lower.includes('void essence')
-  ) {
-    return isFluidOrGasToken ? 'gas' : 'solid';
-  }
-  if (isFluidOrGasToken) return 'fluid';
-  return 'solid';
-}
-
 function loadEnUsItemMetadata(): Map<string, EnUsItemMeta> {
   const byName = new Map<string, EnUsItemMeta>();
-  if (!fs.existsSync(SOURCES.enUsJson)) return byName;
-
-  // en-US.json is UTF-16LE with BOM
-  const buf = fs.readFileSync(SOURCES.enUsJson);
-  const text =
-    buf[0] === 0xff && buf[1] === 0xfe
-      ? buf.toString('utf16le').replace(/^\uFEFF/, '')
-      : buf.toString('utf8').replace(/^\uFEFF/, '');
-  const sections = JSON.parse(text) as Array<{ NativeClass: string; Classes: Array<Record<string, string>> }>;
-
-  for (const sec of sections) {
-    const nc = sec.NativeClass ?? '';
-    if (
-      !nc.includes('Descriptor') &&
-      !nc.includes('ResourceDescriptor') &&
-      !nc.includes('AmmoType') &&
-      !nc.includes('Equipment')
-    ) {
-      continue;
-    }
-    for (const cls of sec.Classes ?? []) {
-      const displayName = (cls.mDisplayName ?? '').trim();
-      if (!displayName) continue;
-      const meta: EnUsItemMeta = {
-        displayName,
-        className: cls.ClassName ?? '',
-        form: mapForm(cls.mForm),
-        sinkPoints: Number(cls.mResourceSinkPoints ?? 0) || 0,
-        stackSize: mapStackSize(cls.mStackSize),
-      };
-      byName.set(displayName.toLowerCase(), meta);
-    }
+  for (const meta of parseEnUsFile(requireSource('en-US items', SOURCES.enUsItems))) {
+    byName.set(meta.displayName.toLowerCase(), meta);
   }
   return byName;
 }
 
 function loadIconCatalog(): IconCatalogEntry[] {
-  if (!fs.existsSync(SOURCES.fantisIconCatalog)) return [];
-  const raw = JSON.parse(fs.readFileSync(SOURCES.fantisIconCatalog, 'utf-8')) as {
+  // Catalog entries reference PNG paths relative to the FantisFactory repo root; those PNGs are only
+  // used when that repo is available locally (otherwise committed icons are reused).
+  const catalogPath = requireSource('FantisFactory icon catalog', SOURCES.fantisIconCatalog);
+  const raw = JSON.parse(fs.readFileSync(catalogPath, 'utf-8')) as {
     items?: IconCatalogEntry[];
   };
   return raw.items ?? [];
 }
 
 function loadGlossary(): GlossaryEntry[] {
-  if (!fs.existsSync(SOURCES.fantisGlossary)) return [];
-  const raw = JSON.parse(fs.readFileSync(SOURCES.fantisGlossary, 'utf-8')) as {
+  const glossaryPath = requireSource('FantisFactory glossary', SOURCES.fantisGlossary);
+  const raw = JSON.parse(fs.readFileSync(glossaryPath, 'utf-8')) as {
     entries?: GlossaryEntry[];
   };
   return raw.entries ?? [];
@@ -648,12 +444,42 @@ function buildProfile(
     }
   }
 
-  const rows = parseCsvFile(csvPath);
+  const rows = parseCsvFile(requireSource(`${override.id} recipes CSV`, csvPath));
   const items: Record<string, ProfileItem> = {};
   const itemIdByLowerName = new Map<string, string>();
   const machines: Record<string, ProfileMachine> = {};
   const machineIdByLowerName = new Map<string, string>();
   const recipes: Record<string, ProfileRecipe> = {};
+  const overrideFile = path.relative(WORKSPACE_ROOT, overridePath);
+
+  // Explicit per-profile metadata (replaces former name-keyword heuristics)
+  const itemFormByLowerName = new Map<string, ItemForm>();
+  for (const [name, form] of Object.entries(override.itemForms ?? {})) {
+    if (form !== 'fluid' && form !== 'gas') {
+      throw new Error(`[${override.id}] ${overrideFile} itemForms["${name}"] must be "fluid" or "gas" (got "${form}")`);
+    }
+    itemFormByLowerName.set(name.toLowerCase(), form);
+  }
+  const usedItemForms = new Set<string>();
+  const explicitRaw = new Set((override.rawResources ?? []).map((n) => n.toLowerCase()));
+  const explicitNotRaw = new Set((override.notRawResources ?? []).map((n) => n.toLowerCase()));
+  const footprintFallbacks: string[] = [];
+
+  /** Resolve fluid vs gas for an m³ token: itemForms override -> en-US meta -> loud failure. */
+  function resolveFluidForm(cleanName: string, aliases: string[], meta?: EnUsItemMeta): ItemForm {
+    for (const n of [cleanName, ...aliases]) {
+      const f = itemFormByLowerName.get(n.toLowerCase());
+      if (f) {
+        usedItemForms.add(n.toLowerCase());
+        return f;
+      }
+    }
+    if (meta && meta.form !== 'solid') return meta.form;
+    throw new Error(
+      `[${override.id}] Cannot resolve fluid/gas form for m³ item "${cleanName}": it has no en-US.json ` +
+        `fluid/gas metadata and no explicit recipe "form". Add it to "itemForms" in ${overrideFile}.`
+    );
+  }
 
   // Extract official PEP icons from Platform_Expansion_Program .smod if building the standalone PEP profile
   const pepIconByLowerName = new Map<string, Buffer>();
@@ -741,6 +567,15 @@ function buildProfile(
       return `/profiles/${override.id}/icons/${destName}`;
     }
 
+    // External icon sources unavailable (e.g. CI) or no match: reuse a previously committed PNG
+    // so icon paths never change just because the upstream repos are absent.
+    {
+      const destName = `${id}.png`;
+      if (fs.existsSync(path.join(iconsDir, destName))) {
+        return `/profiles/${override.id}/icons/${destName}`;
+      }
+    }
+
     // Generate deterministic lightweight SVG badge fallback so there are ZERO broken icons
     const destName = `${id}.svg`;
     const destPath = path.join(iconsDir, destName);
@@ -774,7 +609,10 @@ function buildProfile(
       if (explicitForm) {
         item.form = explicitForm;
       } else if (allowPromoteToFluid && isFluidOrGasToken && item.form === 'solid') {
-        item.form = inferFormFromName(cleanName, true);
+        const meta =
+          enUsMeta.get(lower) ??
+          (item.aliases ?? []).map((a) => enUsMeta.get(a.toLowerCase())).find(Boolean);
+        item.form = resolveFluidForm(cleanName, item.aliases ?? [], meta);
       }
       return existingId;
     }
@@ -802,11 +640,7 @@ function buildProfile(
 
     const form: ItemForm =
       explicitForm ??
-      (isFluidOrGasToken
-        ? meta && meta.form !== 'solid'
-          ? meta.form
-          : inferFormFromName(cleanName, true)
-        : meta?.form ?? 'solid');
+      (isFluidOrGasToken ? resolveFluidForm(cleanName, aliasList, meta) : meta?.form ?? 'solid');
 
     const sinkPoints = meta?.sinkPoints ?? (form === 'solid' ? 10 : 0);
     const stackSize = meta?.stackSize ?? (form === 'solid' ? 100 : 50000);
@@ -888,12 +722,11 @@ function buildProfile(
     }
 
     const category = ov?.category ?? 'production';
-    const supportsPurity =
-      ov?.supportsPurity ??
-      (category === 'extraction' &&
-        /\b(miner|oil extractor|resource well)\b/i.test([cleanName, ...aliasList].join(' ')));
+    // Purity support is explicit metadata only (no name-regex fallback).
+    const supportsPurity = ov?.supportsPurity ?? false;
     const icon = resolveIconAsset(`machine_${id}`, cleanName, aliasList, category);
-    const footprint = resolveMachineFootprint(cleanName, aliasList, category, ov?.footprint);
+    const { footprint, usedDefault } = resolveMachineFootprint(category, ov?.footprint);
+    if (usedDefault) footprintFallbacks.push(`${cleanName} (${category})`);
 
     machines[id] = {
       id,
@@ -995,11 +828,7 @@ function buildProfile(
       const isFluidOrGas =
         inp.form === 'fluid' ||
         inp.form === 'gas' ||
-        (existing
-          ? items[existing].form !== 'solid'
-          : /\b(water|steam|crude oil|liquid biofuel|turbofuel|rocket fuel|ionized fuel|acid|gas|air)\b/i.test(
-              inp.itemName
-            ));
+        (existing ? items[existing].form !== 'solid' : false);
       return {
         itemId: ensureItem(inp.itemName, isFluidOrGas, undefined, inp.form, false),
         amount: inp.amount,
@@ -1010,11 +839,7 @@ function buildProfile(
       const isFluidOrGas =
         out.form === 'fluid' ||
         out.form === 'gas' ||
-        (existing
-          ? items[existing].form !== 'solid'
-          : /\b(water|steam|crude oil|liquid biofuel|turbofuel|rocket fuel|ionized fuel|acid|gas|air)\b/i.test(
-              out.itemName
-            ));
+        (existing ? items[existing].form !== 'solid' : false);
       return {
         itemId: ensureItem(out.itemName, isFluidOrGas, undefined, out.form, false),
         amount: out.amount,
@@ -1112,6 +937,19 @@ function buildProfile(
     }
   }
 
+  // Every purity-capable extractor must end up with at least one extraction recipe
+  // (guards against overhaul extractors silently missing their ore recipes).
+  for (const m of Object.values(machines)) {
+    if (m.category !== 'extraction' || !m.supportsPurity) continue;
+    const count = Object.values(recipes).filter((r) => r.machineId === m.id).length;
+    if (count === 0) {
+      throw new Error(
+        `[${override.id}] Extraction machine "${m.name}" has supportsPurity=true but ZERO extraction recipes. ` +
+          `Add extraRecipes for it in ${overrideFile} or give it a vanilla miner alias covered by MINER_SPECS.`
+      );
+    }
+  }
+
   // Prune any orphan items not referenced by any recipe or machine buildCost (keeps profile lean & fast!)
   const referencedItems = new Set<string>();
   for (const r of Object.values(recipes)) {
@@ -1138,9 +976,43 @@ function buildProfile(
     }
   }
   for (const item of Object.values(items)) {
-    if (classifyEtlRawResource(item, nonPowerProducersByItem.get(item.id) ?? [], machines)) {
+    if (
+      classifyEtlRawResource(
+        item,
+        nonPowerProducersByItem.get(item.id) ?? [],
+        machines,
+        explicitRaw,
+        explicitNotRaw
+      )
+    ) {
       item.isRawResource = true;
     }
+  }
+
+  // Explicit metadata lists must reference real items (catch typos / stale entries loudly)
+  const finalItemNames = new Set(Object.values(items).map((i) => i.name.toLowerCase()));
+  for (const [label, names] of [
+    ['rawResources', override.rawResources ?? []],
+    ['notRawResources', override.notRawResources ?? []],
+  ] as const) {
+    for (const n of names) {
+      if (!finalItemNames.has(n.toLowerCase())) {
+        throw new Error(`[${override.id}] ${overrideFile} ${label} lists unknown item "${n}"`);
+      }
+    }
+  }
+  for (const n of Object.keys(override.itemForms ?? {})) {
+    if (!usedItemForms.has(n.toLowerCase())) {
+      throw new Error(
+        `[${override.id}] ${overrideFile} itemForms["${n}"] was never needed (unknown item, or already resolved by en-US metadata / recipe form) — remove it`
+      );
+    }
+  }
+  if (footprintFallbacks.length > 0) {
+    console.warn(
+      `⚠ WARNING [${override.id}] ${footprintFallbacks.length} machine(s) use the generic category-default footprint ` +
+        `(add "footprint" to their entry in ${overrideFile}): ${footprintFallbacks.join(', ')}`
+    );
   }
 
   // Normalize Hard-Drive Alternate recipe tiers so alternates never falsely unlock at Tier 0
@@ -1220,7 +1092,11 @@ function buildProfile(
 }
 
 function main() {
-  console.log('Loading shared metadata (en-US.json, icon catalog, FantisFactory glossary)...');
+  console.log('Loading shared metadata (en-US items, icon catalog, FantisFactory glossary)...');
+  for (const [k, v] of Object.entries(SOURCES)) {
+    const rel = path.relative(WORKSPACE_ROOT, v);
+    console.log(`  ${k}: ${rel.startsWith('..') ? v : rel}${fs.existsSync(v) ? '' : '  (unavailable)'}`);
+  }
   const enUsMeta = loadEnUsItemMetadata();
   const iconCatalog = loadIconCatalog();
   const glossary = loadGlossary();
@@ -1228,6 +1104,9 @@ function main() {
   console.log(
     `Loaded ${enUsMeta.size} en-US items, ${iconCatalog.length} icon catalog entries, ${glossary.length} glossary entries, ${fantisExportIcons.size} export PNGs.`
   );
+  if (!fs.existsSync(SOURCES.fantisRepoRoot) || !fs.existsSync(SOURCES.pepSmod)) {
+    console.log('  (optional icon sources unavailable: reusing committed icons in public/profiles/*/icons/)');
+  }
 
   const specs: Array<{ id: ModProfileId; override: string; csv: string }> = [
     { id: 'vanilla', override: path.join(OVERRIDES_DIR, 'vanilla.json'), csv: SOURCES.vanillaCsv },

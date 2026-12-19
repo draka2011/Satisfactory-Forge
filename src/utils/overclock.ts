@@ -1,31 +1,18 @@
-import {
-  getNodePurityMultiplier,
-  type MachineNode,
-  type ResourceNodePurity,
-} from '../types/graph';
+import type { MachineNode, ResourceNodePurity } from '../types/graph';
 import type { ProfileMachine, ProfileRecipe } from '../types/profile';
+import { getNodePurityMultiplier } from '../types/graph';
+import {
+  clampOverclock,
+  getClockBounds,
+  getSloopMultipliers,
+  MAX_OVERCLOCK,
+  MIN_OVERCLOCK,
+  type ConstraintsLike,
+} from './effectiveMachine';
 
-export const MIN_OVERCLOCK = 0.01;
-export const MAX_OVERCLOCK = 2.5;
-
-export interface ClockConstraints {
-  noUnderclocking?: boolean;
-  noOverclocking?: boolean;
-  noSomersloops?: boolean;
-}
-
-export function getClockBounds(rules?: ClockConstraints | null): { min: number; max: number } {
-  return {
-    min: rules?.noUnderclocking ? 1.0 : MIN_OVERCLOCK,
-    max: rules?.noOverclocking ? 1.0 : MAX_OVERCLOCK,
-  };
-}
-
-export function clampOverclock(overclock: number, rules?: ClockConstraints | null): number {
-  const { min, max } = getClockBounds(rules);
-  const raw = Number.isFinite(overclock) ? overclock : 1.0;
-  return Math.max(min, Math.min(max, raw));
-}
+export { clampOverclock, getClockBounds, MAX_OVERCLOCK, MIN_OVERCLOCK };
+/** @deprecated use PlannerConstraints / ConstraintsLike from effectiveMachine */
+export type ClockConstraints = NonNullable<ConstraintsLike>;
 
 export function getRecipeOutputRatePerMachineAt100(
   recipe: ProfileRecipe,
@@ -33,13 +20,11 @@ export function getRecipeOutputRatePerMachineAt100(
   itemId: string,
   somersloops: number,
   purity?: ResourceNodePurity,
-  rules?: ClockConstraints | null
+  rules?: ConstraintsLike
 ): number {
   const out = recipe.outputs.find((o) => o.itemId === itemId);
   if (!out || recipe.durationSec <= 0) return 0;
-  const slots = rules?.noSomersloops ? 0 : Math.max(0, machine?.somersloopSlots ?? 0);
-  const inserted = Math.max(0, Math.min(slots, Math.floor(somersloops || 0)));
-  const sloopOutMult = slots > 0 ? 1 + inserted / slots : 1;
+  const sloopOutMult = getSloopMultipliers(somersloops, machine, rules).outputMult;
   const purityMult = getNodePurityMultiplier({ purity }, machine);
   return (out.amount / recipe.durationSec) * 60 * sloopOutMult * purityMult;
 }
@@ -57,7 +42,7 @@ export function computeOverclockForTargetOutput(
   outputItemId: string,
   targetRatePerMin: number,
   autoScaleMachines = true,
-  rules?: ClockConstraints | null
+  rules?: ConstraintsLike
 ): { machineCount: number; overclock: number } {
   const base100 = getRecipeOutputRatePerMachineAt100(
     recipe,
@@ -106,7 +91,7 @@ export function computeMachinesAt100ForTargetOutput(
   machine: ProfileMachine | undefined,
   outputItemId: string,
   targetRatePerMin: number,
-  rules?: ClockConstraints | null
+  rules?: ConstraintsLike
 ): { machineCount: number; overclock: number } {
   const base100 = getRecipeOutputRatePerMachineAt100(
     recipe,
@@ -134,7 +119,7 @@ export function computeMachinesAt100ForTargetOutput(
 export function roundUpAndUnderclock(
   machineCount: number,
   overclock: number,
-  rules?: ClockConstraints | null
+  rules?: ConstraintsLike
 ): { machineCount: number; overclock: number } {
   const effOc = clampOverclock(overclock || 1, rules);
   const totalSpeed = Math.max(0.01, (machineCount || 1) * effOc);

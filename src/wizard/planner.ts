@@ -11,6 +11,7 @@ import type {
 } from '../types/graph';
 import type { ModProfile, ProfileItem, ProfileRecipe } from '../types/profile';
 import { getHighsInstance } from '../solver/highsLoader';
+import type { PlannerConstraints } from '../types/plannerConstraints';
 
 export interface WizardPlanRequest {
   targetItemId: string;
@@ -21,6 +22,8 @@ export interface WizardPlanRequest {
   preferredRecipeByItem?: Record<string, string>;
   /** Optional explicit list of itemIds treated as raw inputs. */
   rawResourceOverrides?: string[];
+  /** Planner preferences; `noUnderclocking` rounds every machine group up to whole machines. */
+  constraints?: PlannerConstraints;
 }
 
 export interface WizardPlanResult {
@@ -249,7 +252,7 @@ export async function planProductionChain(
   const solution = highs.solve(lp);
 
   // Extract active recipes, raw inputs, and excess byproducts
-  const noUnderclock = Boolean(profile.appliedGameRules?.noUnderclocking);
+  const noUnderclock = Boolean(req.constraints?.noUnderclocking);
   const activeRecipes: Array<{ recipe: ProfileRecipe; machineCount: number }> = [];
   for (const r of recipeList) {
     const col = solution.Columns?.[recipeVar.get(r.id)!];

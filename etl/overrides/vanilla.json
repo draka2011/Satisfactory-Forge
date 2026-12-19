@@ -28,28 +28,30 @@
       { "id": "pipe_mk2", "name": "Pipeline Mk.2", "ratePerMin": 600 }
     ]
   },
+  "rawResources": ["Non-Fissile Uranium", "Quartz Crystal"],
   "machines": {
-    "Smelter": { "category": "production", "powerMW": 4, "somersloopSlots": 0 },
-    "Constructor": { "category": "production", "powerMW": 4, "somersloopSlots": 1 },
-    "Assembler": { "category": "production", "powerMW": 15, "somersloopSlots": 2 },
-    "Foundry": { "category": "production", "powerMW": 16, "somersloopSlots": 2 },
-    "Refinery": { "category": "production", "powerMW": 30, "somersloopSlots": 2 },
-    "Packager": { "category": "production", "powerMW": 10, "somersloopSlots": 0 },
-    "Manufacturer": { "category": "production", "powerMW": 55, "somersloopSlots": 4 },
-    "Blender": { "category": "production", "powerMW": 75, "somersloopSlots": 4 },
-    "Particle Accelerator": { "category": "production", "powerMW": 0, "powerMinMW": 250, "powerMaxMW": 1500, "somersloopSlots": 4 },
-    "Converter": { "category": "production", "powerMW": 0, "powerMinMW": 100, "powerMaxMW": 400, "somersloopSlots": 2 },
-    "Quantum Encoder": { "category": "production", "powerMW": 0, "powerMinMW": 0, "powerMaxMW": 2000, "somersloopSlots": 4 },
-    "Miner Mk.1": { "category": "extraction", "powerMW": 5, "somersloopSlots": 0 },
-    "Miner Mk.2": { "category": "extraction", "powerMW": 15, "somersloopSlots": 0 },
-    "Miner Mk.3": { "category": "extraction", "powerMW": 45, "somersloopSlots": 0 },
-    "Water Extractor": { "category": "extraction", "powerMW": 20, "somersloopSlots": 0 },
-    "Oil Extractor": { "category": "extraction", "powerMW": 40, "somersloopSlots": 0 },
-    "Resource Well Pressurizer": { "category": "extraction", "powerMW": 150, "somersloopSlots": 0 },
-    "Biomass Burner": { "category": "power", "powerMW": 0, "powerGeneratedMW": 30, "somersloopSlots": 0 },
-    "Coal-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 75, "somersloopSlots": 0 },
-    "Fuel-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0 },
+    "Smelter": { "category": "production", "powerMW": 4, "somersloopSlots": 0, "footprint": { "widthM": 6, "lengthM": 9, "heightM": 9 } },
+    "Constructor": { "category": "production", "powerMW": 4, "somersloopSlots": 1, "footprint": { "widthM": 8, "lengthM": 10, "heightM": 8 } },
+    "Assembler": { "category": "production", "powerMW": 15, "somersloopSlots": 2, "footprint": { "widthM": 10, "lengthM": 15, "heightM": 11 } },
+    "Foundry": { "category": "production", "powerMW": 16, "somersloopSlots": 2, "footprint": { "widthM": 10, "lengthM": 9, "heightM": 9 } },
+    "Refinery": { "category": "production", "powerMW": 30, "somersloopSlots": 2, "footprint": { "widthM": 10, "lengthM": 20, "heightM": 31 } },
+    "Packager": { "category": "production", "powerMW": 10, "somersloopSlots": 0, "footprint": { "widthM": 8, "lengthM": 8, "heightM": 12 } },
+    "Manufacturer": { "category": "production", "powerMW": 55, "somersloopSlots": 4, "footprint": { "widthM": 18, "lengthM": 20, "heightM": 12 } },
+    "Blender": { "category": "production", "powerMW": 75, "somersloopSlots": 4, "footprint": { "widthM": 18, "lengthM": 16, "heightM": 15 } },
+    "Particle Accelerator": { "category": "production", "powerMW": 0, "powerMinMW": 250, "powerMaxMW": 1500, "somersloopSlots": 4, "footprint": { "widthM": 24, "lengthM": 38, "heightM": 32 } },
+    "Converter": { "category": "production", "powerMW": 0, "powerMinMW": 100, "powerMaxMW": 400, "somersloopSlots": 2, "footprint": { "widthM": 16, "lengthM": 16, "heightM": 16 } },
+    "Quantum Encoder": { "category": "production", "powerMW": 0, "powerMinMW": 0, "powerMaxMW": 2000, "somersloopSlots": 4, "footprint": { "widthM": 22, "lengthM": 50, "heightM": 18 } },
+    "Miner Mk.1": { "category": "extraction", "supportsPurity": true, "powerMW": 5, "somersloopSlots": 0, "footprint": { "widthM": 6, "lengthM": 14, "heightM": 18 } },
+    "Miner Mk.2": { "category": "extraction", "supportsPurity": true, "powerMW": 15, "somersloopSlots": 0, "footprint": { "widthM": 6, "lengthM": 14, "heightM": 18 } },
+    "Miner Mk.3": { "category": "extraction", "supportsPurity": true, "powerMW": 45, "somersloopSlots": 0, "footprint": { "widthM": 6, "lengthM": 14, "heightM": 18 } },
+    "Water Extractor": { "category": "extraction", "powerMW": 20, "somersloopSlots": 0, "footprint": { "widthM": 20, "lengthM": 20, "heightM": 26 } },
+    "Oil Extractor": { "category": "extraction", "supportsPurity": true, "powerMW": 40, "somersloopSlots": 0, "footprint": { "widthM": 10, "lengthM": 16, "heightM": 20 } },
+    "Resource Well Pressurizer": { "category": "extraction", "supportsPurity": true, "powerMW": 150, "somersloopSlots": 0, "footprint": { "widthM": 20, "lengthM": 20, "heightM": 28 } },
+    "Biomass Burner": { "category": "power", "powerMW": 0, "powerGeneratedMW": 30, "somersloopSlots": 0, "footprint": { "widthM": 8, "lengthM": 8, "heightM": 7 } },
+    "Coal-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 75, "somersloopSlots": 0, "footprint": { "widthM": 10, "lengthM": 26, "heightM": 36 } },
+    "Fuel-Powered Generator": { "category": "power", "powerMW": 0, "powerGeneratedMW": 250, "somersloopSlots": 0, "footprint": { "widthM": 20, "lengthM": 20, "heightM": 27 } },
     "Geothermal Generator": {
+      "footprint": { "widthM": 20, "lengthM": 20, "heightM": 32 },
       "category": "power",
       "powerMW": 0,
       "powerGeneratedMW": 200,
@@ -62,8 +64,9 @@
         { "itemName": "Rubber", "amount": 50 }
       ]
     },
-    "Nuclear Power Plant": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0 },
+    "Nuclear Power Plant": { "category": "power", "powerMW": 0, "powerGeneratedMW": 2500, "somersloopSlots": 0, "footprint": { "widthM": 36, "lengthM": 43, "heightM": 49 } },
     "Alien Power Augmenter": {
+      "footprint": { "widthM": 28, "lengthM": 28, "heightM": 38 },
       "category": "power",
       "powerMW": 0,
       "powerGeneratedMW": 500,
@@ -77,10 +80,10 @@
         { "itemName": "Computer", "amount": 10 }
       ]
     },
-    "AWESOME Sink": { "category": "logistics", "logisticsRole": "sink_awesome", "powerMW": 30, "somersloopSlots": 0 },
-    "Dimensional Depot Uploader": { "category": "logistics", "logisticsRole": "sink_storage", "powerMW": 0, "somersloopSlots": 0 },
-    "Storage Container": { "category": "logistics", "logisticsRole": "sink_storage", "powerMW": 0, "somersloopSlots": 0 },
-    "Industrial Storage Container": { "category": "logistics", "logisticsRole": "sink_storage", "powerMW": 0, "somersloopSlots": 0 }
+    "AWESOME Sink": { "category": "logistics", "logisticsRole": "sink_awesome", "powerMW": 30, "somersloopSlots": 0, "footprint": { "widthM": 16, "lengthM": 13, "heightM": 24 } },
+    "Dimensional Depot Uploader": { "category": "logistics", "logisticsRole": "sink_storage", "powerMW": 0, "somersloopSlots": 0, "footprint": { "widthM": 6, "lengthM": 6, "heightM": 8 } },
+    "Storage Container": { "category": "logistics", "logisticsRole": "sink_storage", "powerMW": 0, "somersloopSlots": 0, "footprint": { "widthM": 5, "lengthM": 10, "heightM": 4 } },
+    "Industrial Storage Container": { "category": "logistics", "logisticsRole": "sink_storage", "powerMW": 0, "somersloopSlots": 0, "footprint": { "widthM": 5, "lengthM": 10, "heightM": 8 } }
   },
   "extraRecipes": [
     {

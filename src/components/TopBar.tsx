@@ -40,6 +40,10 @@ import {
 } from '../utils/gameRules';
 import { isSfmdDocument } from '../utils/sfmdImporter';
 import { usePwaInstall } from '../utils/pwa';
+import {
+  formatPlannerConstraintsBadge,
+  isDefaultPlannerConstraints,
+} from '../types/plannerConstraints';
 
 const GRID_PRESETS = [40, 80, 100, 160, 200] as const;
 
@@ -97,6 +101,9 @@ export function TopBar() {
   const gameRules = useFactoryStore((s) => s.gameRules);
   const updateGameRules = useFactoryStore((s) => s.updateGameRules);
   const resetGameRules = useFactoryStore((s) => s.resetGameRules);
+  const plannerConstraints = useFactoryStore((s) => s.plannerConstraints);
+  const updatePlannerConstraints = useFactoryStore((s) => s.updatePlannerConstraints);
+  const resetPlannerConstraints = useFactoryStore((s) => s.resetPlannerConstraints);
   const activeView = useFactoryStore((s) => s.activeView);
   const setActiveView = useFactoryStore((s) => s.setActiveView);
 
@@ -104,13 +111,17 @@ export function TopBar() {
   const settingsRef = useRef<HTMLDivElement | null>(null);
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<'rules' | 'canvas'>('rules');
+  const [settingsTab, setSettingsTab] = useState<'rules' | 'planner' | 'canvas'>('rules');
   const [showElevatorPhases, setShowElevatorPhases] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { canInstall, promptInstall } = usePwaInstall();
 
-  const rulesBadge = formatActiveGameRulesBadge(gameRules);
-  const hasCustomRules = !isDefaultGameRules(gameRules);
+  const gameRulesBadge = formatActiveGameRulesBadge(gameRules);
+  const constraintsBadge = formatPlannerConstraintsBadge(plannerConstraints);
+  const rulesBadge =
+    [gameRulesBadge, constraintsBadge].filter((b): b is string => Boolean(b)).join(' · ') || null;
+  const hasCustomConstraints = !isDefaultPlannerConstraints(plannerConstraints);
+  const hasCustomRules = !isDefaultGameRules(gameRules) || hasCustomConstraints;
 
   useEffect(() => {
     if (!settingsOpen && !mobileMenuOpen) return;
@@ -387,52 +398,7 @@ export function TopBar() {
         </div>
       </div>
 
-      {/* Auto-Setup & Clock Constraints */}
-      <div className="space-y-1.5 pt-2 border-t border-[var(--theme-border)]">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
-          Auto-Setup &amp; Clock Constraints
-        </div>
-        <div className="grid grid-cols-1 gap-1.5 text-[11px]">
-          <label
-            className="flex items-center justify-between cursor-pointer select-none"
-            title="Keep all auto-setup, Wizard, Quick-Connect, Round, and Layout machines at >= 100% clock (whole machines instead of underclocking)"
-          >
-            <span>No Underclocking (min 100%, whole machines)</span>
-            <input
-              type="checkbox"
-              checked={gameRules.noUnderclocking}
-              onChange={(e) => updateGameRules({ noUnderclocking: e.target.checked })}
-              className="accent-[var(--theme-primary)]"
-            />
-          </label>
-          <label
-            className="flex items-center justify-between cursor-pointer select-none"
-            title="Prevent overclocking above 100%; Target Output and auto-setup add machines instead of Power Shards"
-          >
-            <span>No Overclocking (max 100%, 0 shards)</span>
-            <input
-              type="checkbox"
-              checked={gameRules.noOverclocking}
-              onChange={(e) => updateGameRules({ noOverclocking: e.target.checked })}
-              className="accent-[var(--theme-primary)]"
-            />
-          </label>
-          <label
-            className="flex items-center justify-between cursor-pointer select-none"
-            title="Disable Somersloop slots across solver, layout, and building settings"
-          >
-            <span>No Somersloops (disable sloop slots)</span>
-            <input
-              type="checkbox"
-              checked={gameRules.noSomersloops}
-              onChange={(e) => updateGameRules({ noSomersloops: e.target.checked })}
-              className="accent-[var(--theme-primary)]"
-            />
-          </label>
-        </div>
-      </div>
-
-      {hasCustomRules && (
+      {!isDefaultGameRules(gameRules) && (
         <button
           type="button"
           onClick={resetGameRules}
@@ -444,6 +410,75 @@ export function TopBar() {
         >
           <RotateCcw className="w-3 h-3" />
           <span>Reset All to Standard (1×)</span>
+        </button>
+      )}
+    </div>
+  );
+
+  const renderPlannerControls = () => (
+    <div className="space-y-3">
+      <div className="text-[10px] text-[var(--theme-text-muted)] leading-snug">
+        Planning preferences applied by the solver, Layout, Wizard, Quick-Connect, Target Output,
+        Round and Bake. They never change recipes or game data, and stored node values come back
+        when a constraint is turned off.
+      </div>
+      {/* Planner Constraints (planning preferences, not game rules) */}
+      <div className="space-y-1.5">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+          Auto-Setup Constraints
+        </div>
+        <div className="grid grid-cols-1 gap-1.5 text-[11px]">
+          <label
+            className="flex items-center justify-between cursor-pointer select-none"
+            title="Keep all auto-setup, Wizard, Quick-Connect, Round, and Layout machines at >= 100% clock (whole machines instead of underclocking)"
+          >
+            <span>No Underclocking (min 100%, whole machines)</span>
+            <input
+              type="checkbox"
+              checked={plannerConstraints.noUnderclocking}
+              onChange={(e) => updatePlannerConstraints({ noUnderclocking: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+          <label
+            className="flex items-center justify-between cursor-pointer select-none"
+            title="Prevent overclocking above 100%; Target Output and auto-setup add machines instead of Power Shards"
+          >
+            <span>No Overclocking (max 100%, 0 shards)</span>
+            <input
+              type="checkbox"
+              checked={plannerConstraints.noOverclocking}
+              onChange={(e) => updatePlannerConstraints({ noOverclocking: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+          <label
+            className="flex items-center justify-between cursor-pointer select-none"
+            title="Disable Somersloop slots across solver, layout, and building settings"
+          >
+            <span>No Somersloops (disable sloop slots)</span>
+            <input
+              type="checkbox"
+              checked={plannerConstraints.noSomersloops}
+              onChange={(e) => updatePlannerConstraints({ noSomersloops: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+        </div>
+      </div>
+
+      {hasCustomConstraints && (
+        <button
+          type="button"
+          onClick={resetPlannerConstraints}
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+          style={{
+            backgroundColor: 'var(--theme-surface-alt)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          <RotateCcw className="w-3 h-3" />
+          <span>Clear Planner Constraints</span>
         </button>
       )}
     </div>
@@ -903,8 +938,8 @@ export function TopBar() {
               }}
               title={
                 rulesBadge
-                  ? `Active 1.2 Game Rules: ${rulesBadge} (click to edit)`
-                  : 'Settings (1.2 Game Rules & Canvas Settings)'
+                  ? `Active Rules & Constraints: ${rulesBadge} (click to edit)`
+                  : 'Settings (1.2 Game Rules, Planner Constraints & Canvas)'
               }
               aria-label="Settings"
             >
@@ -947,7 +982,23 @@ export function TopBar() {
                         : undefined
                     }
                   >
-                    Game Rules (1.2)
+                    Game Rules
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSettingsTab('planner')}
+                    className={`flex-1 rounded-md py-1 text-[11px] font-bold transition cursor-pointer ${
+                      settingsTab === 'planner'
+                        ? 'text-white shadow-sm'
+                        : 'text-[var(--theme-text-muted)] hover:opacity-80'
+                    }`}
+                    style={
+                      settingsTab === 'planner'
+                        ? { backgroundColor: 'var(--theme-primary)' }
+                        : undefined
+                    }
+                  >
+                    Planner
                   </button>
                   <button
                     type="button"
@@ -963,12 +1014,14 @@ export function TopBar() {
                         : undefined
                     }
                   >
-                    Canvas &amp; Grid
+                    Canvas
                   </button>
                 </div>
 
                 {settingsTab === 'rules' ? (
                   renderGameRulesControls()
+                ) : settingsTab === 'planner' ? (
+                  renderPlannerControls()
                 ) : (
                   <>
                     {profile && (
@@ -1098,7 +1151,7 @@ export function TopBar() {
             }}
             title={
               rulesBadge
-                ? `Active 1.2 Game Rules: ${rulesBadge}`
+                ? `Active Rules & Constraints: ${rulesBadge}`
                 : 'More Tools, 1.2 Game Rules, Belt Tiers & Settings'
             }
             aria-label="More Tools and Settings"
@@ -1303,6 +1356,14 @@ export function TopBar() {
                   Game Rules (1.2)
                 </div>
                 {renderGameRulesControls()}
+              </div>
+
+              {/* Planner Constraints */}
+              <div className="pb-2.5 border-b border-[var(--theme-border)]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-primary)] mb-2">
+                  Planner Constraints
+                </div>
+                {renderPlannerControls()}
               </div>
 
               {/* Canvas Settings */}

@@ -132,6 +132,7 @@ export function AutoExpandModal() {
         preferredRecipeByItem: preferredRecipeId
           ? { [targetItemId]: preferredRecipeId }
           : undefined,
+        constraints: useFactoryStore.getState().plannerConstraints,
       });
       setPreview(result);
     } catch (err) {

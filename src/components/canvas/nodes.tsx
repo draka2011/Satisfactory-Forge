@@ -39,13 +39,15 @@ import {
 } from '../../types/profile';
 import type { SolvedNodeState } from '../../types/solver';
 import { formatItemRateUnit, getDisplayAlias } from '../../utils/search';
-import { clampOverclock } from '../../utils/overclock';
+import { resolveEffectiveMachine } from '../../utils/effectiveMachine';
+import type { PlannerConstraints } from '../../types/plannerConstraints';
 import { snapRational } from '../../solver/rational';
 
 export interface FactoryFlowNodeData extends Record<string, unknown> {
   factoryNode: FactoryNode;
   profile: ModProfile;
   solved?: SolvedNodeState;
+  constraints?: PlannerConstraints;
   onEnterSubGraph?: (id: string) => void;
 }
 
@@ -118,10 +120,11 @@ export const MachineNodeView = React.memo(function MachineNodeView({
   const machine = recipe ? profile.machines[recipe.machineId] : undefined;
   const utilPct = Math.round((solved?.utilization ?? 0) * 100);
   const alias = recipe ? getDisplayAlias(recipe.aliases) : null;
-  const sloopOut = solved?.somersloopOutputMultiplier ?? 1;
-  const effOc = clampOverclock(node.overclock || 1, profile.appliedGameRules);
-  const effSloops = profile.appliedGameRules?.noSomersloops ? 0 : node.somersloops;
-  const purityMult = getNodePurityMultiplier(node, machine);
+  const eff = resolveEffectiveMachine(node, profile, data.constraints);
+  const sloopOut = eff?.sloopOutputMult ?? solved?.somersloopOutputMultiplier ?? 1;
+  const effOc = eff?.clock ?? 1;
+  const effSloops = eff?.somersloops ?? 0;
+  const purityMult = eff?.purityMult ?? getNodePurityMultiplier(node, machine);
   const activePurity = node.purity ?? 'normal';
 
   const isPowerOrBoiler = machine?.category === 'power' || machine?.category === 'boiler';

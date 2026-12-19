@@ -1,0 +1,1426 @@
+{
+  "source": "Satisfactory CommunityResources/Docs/en-US.json (slim extract: displayName, className, form, sinkPoints, stackSize). Regenerate with `npm run etl:extract-enus`.",
+  "items": [
+    {
+      "displayName": "Crude Oil",
+      "className": "Desc_LiquidOil_C",
+      "form": "fluid",
+      "sinkPoints": 30,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Water",
+      "className": "Desc_Water_C",
+      "form": "fluid",
+      "sinkPoints": 5,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Nitrogen Gas",
+      "className": "Desc_NitrogenGas_C",
+      "form": "gas",
+      "sinkPoints": 10,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Iron Ore",
+      "className": "Desc_OreIron_C",
+      "form": "solid",
+      "sinkPoints": 1,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Coal",
+      "className": "Desc_Coal_C",
+      "form": "solid",
+      "sinkPoints": 3,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Copper Ore",
+      "className": "Desc_OreCopper_C",
+      "form": "solid",
+      "sinkPoints": 3,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Limestone",
+      "className": "Desc_Stone_C",
+      "form": "solid",
+      "sinkPoints": 2,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Raw Quartz",
+      "className": "Desc_RawQuartz_C",
+      "form": "solid",
+      "sinkPoints": 15,
+      "stackSize": 100
+    },
+    {
+      "displayName": "SAM",
+      "className": "Desc_SAM_C",
+      "form": "solid",
+      "sinkPoints": 20,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Bauxite",
+      "className": "Desc_OreBauxite_C",
+      "form": "solid",
+      "sinkPoints": 8,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Caterium Ore",
+      "className": "Desc_OreGold_C",
+      "form": "solid",
+      "sinkPoints": 7,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Sulfur",
+      "className": "Desc_Sulfur_C",
+      "form": "solid",
+      "sinkPoints": 11,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Uranium",
+      "className": "Desc_OreUranium_C",
+      "form": "solid",
+      "sinkPoints": 35,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Packaged Fuel",
+      "className": "Desc_Fuel_C",
+      "form": "solid",
+      "sinkPoints": 270,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Heavy Oil Residue",
+      "className": "Desc_HeavyOilResidue_C",
+      "form": "fluid",
+      "sinkPoints": 30,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Dark Matter Residue",
+      "className": "Desc_DarkEnergy_C",
+      "form": "gas",
+      "sinkPoints": 130,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Excited Photonic Matter",
+      "className": "Desc_QuantumEnergy_C",
+      "form": "gas",
+      "sinkPoints": 100,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Ionized Fuel",
+      "className": "Desc_IonizedFuel_C",
+      "form": "gas",
+      "sinkPoints": 2398,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Rocket Fuel",
+      "className": "Desc_RocketFuel_C",
+      "form": "gas",
+      "sinkPoints": 289,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Iron Plate",
+      "className": "Desc_IronPlate_C",
+      "form": "solid",
+      "sinkPoints": 6,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Iron Rod",
+      "className": "Desc_IronRod_C",
+      "form": "solid",
+      "sinkPoints": 4,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Cable",
+      "className": "Desc_Cable_C",
+      "form": "solid",
+      "sinkPoints": 24,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Reinforced Iron Plate",
+      "className": "Desc_IronPlateReinforced_C",
+      "form": "solid",
+      "sinkPoints": 120,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Wire",
+      "className": "Desc_Wire_C",
+      "form": "solid",
+      "sinkPoints": 6,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Iron Ingot",
+      "className": "Desc_IronIngot_C",
+      "form": "solid",
+      "sinkPoints": 2,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Steel Ingot",
+      "className": "Desc_SteelIngot_C",
+      "form": "solid",
+      "sinkPoints": 8,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Iodine-Infused Filter",
+      "className": "Desc_HazmatFilter_C",
+      "form": "solid",
+      "sinkPoints": 2274,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Gas Filter",
+      "className": "Desc_Filter_C",
+      "form": "solid",
+      "sinkPoints": 608,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Aluminum Casing",
+      "className": "Desc_AluminumCasing_C",
+      "form": "solid",
+      "sinkPoints": 393,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Aluminum Ingot",
+      "className": "Desc_AluminumIngot_C",
+      "form": "solid",
+      "sinkPoints": 131,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Alclad Aluminum Sheet",
+      "className": "Desc_AluminumPlate_C",
+      "form": "solid",
+      "sinkPoints": 266,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Heat Sink",
+      "className": "Desc_AluminumPlateReinforced_C",
+      "form": "solid",
+      "sinkPoints": 2804,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Aluminum Scrap",
+      "className": "Desc_AluminumScrap_C",
+      "form": "solid",
+      "sinkPoints": 27,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Computer",
+      "className": "Desc_Computer_C",
+      "form": "solid",
+      "sinkPoints": 8352,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Copper Ingot",
+      "className": "Desc_CopperIngot_C",
+      "form": "solid",
+      "sinkPoints": 6,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Copper Sheet",
+      "className": "Desc_CopperSheet_C",
+      "form": "solid",
+      "sinkPoints": 24,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Modular Frame",
+      "className": "Desc_ModularFrame_C",
+      "form": "solid",
+      "sinkPoints": 408,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Heavy Modular Frame",
+      "className": "Desc_ModularFrameHeavy_C",
+      "form": "solid",
+      "sinkPoints": 10800,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Motor",
+      "className": "Desc_Motor_C",
+      "form": "solid",
+      "sinkPoints": 1520,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Rotor",
+      "className": "Desc_Rotor_C",
+      "form": "solid",
+      "sinkPoints": 140,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Steel Pipe",
+      "className": "Desc_SteelPipe_C",
+      "form": "solid",
+      "sinkPoints": 24,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Steel Beam",
+      "className": "Desc_SteelPlate_C",
+      "form": "solid",
+      "sinkPoints": 64,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Encased Industrial Beam",
+      "className": "Desc_SteelPlateReinforced_C",
+      "form": "solid",
+      "sinkPoints": 528,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Packaged Ionized Fuel",
+      "className": "Desc_PackagedIonizedFuel_C",
+      "form": "solid",
+      "sinkPoints": 5246,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Packaged Rocket Fuel",
+      "className": "Desc_PackagedRocketFuel_C",
+      "form": "solid",
+      "sinkPoints": 1028,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Packaged Turbofuel",
+      "className": "Desc_TurboFuel_C",
+      "form": "solid",
+      "sinkPoints": 570,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Concrete",
+      "className": "Desc_Cement_C",
+      "form": "solid",
+      "sinkPoints": 12,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Screws",
+      "className": "Desc_IronScrew_C",
+      "form": "solid",
+      "sinkPoints": 2,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Smart Plating",
+      "className": "Desc_SpaceElevatorPart_1_C",
+      "form": "solid",
+      "sinkPoints": 520,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Versatile Framework",
+      "className": "Desc_SpaceElevatorPart_2_C",
+      "form": "solid",
+      "sinkPoints": 1176,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Automated Wiring",
+      "className": "Desc_SpaceElevatorPart_3_C",
+      "form": "solid",
+      "sinkPoints": 1440,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Modular Engine",
+      "className": "Desc_SpaceElevatorPart_4_C",
+      "form": "solid",
+      "sinkPoints": 9960,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Adaptive Control Unit",
+      "className": "Desc_SpaceElevatorPart_5_C",
+      "form": "solid",
+      "sinkPoints": 76368,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Magnetic Field Generator",
+      "className": "Desc_SpaceElevatorPart_6_C",
+      "form": "solid",
+      "sinkPoints": 11000,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Assembly Director System",
+      "className": "Desc_SpaceElevatorPart_7_C",
+      "form": "solid",
+      "sinkPoints": 500176,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Thermal Propulsion Rocket",
+      "className": "Desc_SpaceElevatorPart_8_C",
+      "form": "solid",
+      "sinkPoints": 728508,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Nuclear Pasta",
+      "className": "Desc_SpaceElevatorPart_9_C",
+      "form": "solid",
+      "sinkPoints": 538976,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Ballistic Warp Drive",
+      "className": "Desc_SpaceElevatorPart_11_C",
+      "form": "solid",
+      "sinkPoints": 2895334,
+      "stackSize": 50
+    },
+    {
+      "displayName": "AI Expansion Server",
+      "className": "Desc_SpaceElevatorPart_12_C",
+      "form": "solid",
+      "sinkPoints": 597652,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Biochemical Sculptor",
+      "className": "Desc_SpaceElevatorPart_10_C",
+      "form": "solid",
+      "sinkPoints": 301778,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Silica",
+      "className": "Desc_Silica_C",
+      "form": "solid",
+      "sinkPoints": 20,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Fuel",
+      "className": "Desc_LiquidFuel_C",
+      "form": "fluid",
+      "sinkPoints": 75,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Plastic",
+      "className": "Desc_Plastic_C",
+      "form": "solid",
+      "sinkPoints": 75,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Circuit Board",
+      "className": "Desc_CircuitBoard_C",
+      "form": "solid",
+      "sinkPoints": 696,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Rubber",
+      "className": "Desc_Rubber_C",
+      "form": "solid",
+      "sinkPoints": 60,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Polymer Resin",
+      "className": "Desc_PolymerResin_C",
+      "form": "solid",
+      "sinkPoints": 12,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Petroleum Coke",
+      "className": "Desc_PetroleumCoke_C",
+      "form": "solid",
+      "sinkPoints": 20,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Quickwire",
+      "className": "Desc_HighSpeedWire_C",
+      "form": "solid",
+      "sinkPoints": 17,
+      "stackSize": 500
+    },
+    {
+      "displayName": "High-Speed Connector",
+      "className": "Desc_HighSpeedConnector_C",
+      "form": "solid",
+      "sinkPoints": 3776,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Uranium Waste",
+      "className": "Desc_NuclearWaste_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Plutonium Waste",
+      "className": "Desc_PlutoniumWaste_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Cooling System",
+      "className": "Desc_CoolingSystem_C",
+      "form": "solid",
+      "sinkPoints": 12006,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Crystal Oscillator",
+      "className": "Desc_CrystalOscillator_C",
+      "form": "solid",
+      "sinkPoints": 3072,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Electromagnetic Control Rod",
+      "className": "Desc_ElectromagneticControlRod_C",
+      "form": "solid",
+      "sinkPoints": 2560,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Fused Modular Frame",
+      "className": "Desc_ModularFrameFused_C",
+      "form": "solid",
+      "sinkPoints": 62840,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Turbo Motor",
+      "className": "Desc_MotorLightweight_C",
+      "form": "solid",
+      "sinkPoints": 240496,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Quartz Crystal",
+      "className": "Desc_QuartzCrystal_C",
+      "form": "solid",
+      "sinkPoints": 50,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Stator",
+      "className": "Desc_Stator_C",
+      "form": "solid",
+      "sinkPoints": 240,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Blue Power Slug",
+      "className": "Desc_Crystal_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Yellow Power Slug",
+      "className": "Desc_Crystal_mk2_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Purple Power Slug",
+      "className": "Desc_Crystal_mk3_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Battery",
+      "className": "Desc_Battery_C",
+      "form": "solid",
+      "sinkPoints": 465,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Caterium Ingot",
+      "className": "Desc_GoldIngot_C",
+      "form": "solid",
+      "sinkPoints": 42,
+      "stackSize": 100
+    },
+    {
+      "displayName": "AI Limiter",
+      "className": "Desc_CircuitBoardHighSpeed_C",
+      "form": "solid",
+      "sinkPoints": 920,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Nitric Acid",
+      "className": "Desc_NitricAcid_C",
+      "form": "fluid",
+      "sinkPoints": 94,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Sulfuric Acid",
+      "className": "Desc_SulfuricAcid_C",
+      "form": "fluid",
+      "sinkPoints": 16,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Empty Fluid Tank",
+      "className": "Desc_GasTank_C",
+      "form": "solid",
+      "sinkPoints": 170,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Black Powder",
+      "className": "Desc_Gunpowder_C",
+      "form": "solid",
+      "sinkPoints": 14,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Encased Plutonium Cell",
+      "className": "Desc_PlutoniumCell_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Plutonium Pellet",
+      "className": "Desc_PlutoniumPellet_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Radio Control Unit",
+      "className": "Desc_ModularFrameLightweight_C",
+      "form": "solid",
+      "sinkPoints": 32352,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Pressure Conversion Cube",
+      "className": "Desc_PressureConversionCube_C",
+      "form": "solid",
+      "sinkPoints": 255088,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Non-Fissile Uranium",
+      "className": "Desc_NonFissibleUranium_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Supercomputer",
+      "className": "Desc_ComputerSuper_C",
+      "form": "solid",
+      "sinkPoints": 97352,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Copper Powder",
+      "className": "Desc_CopperDust_C",
+      "form": "solid",
+      "sinkPoints": 72,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Time Crystal",
+      "className": "Desc_TimeCrystal_C",
+      "form": "solid",
+      "sinkPoints": 960,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Diamonds",
+      "className": "Desc_Diamond_C",
+      "form": "solid",
+      "sinkPoints": 240,
+      "stackSize": 200
+    },
+    {
+      "displayName": "SAM Fluctuator",
+      "className": "Desc_SAMFluctuator_C",
+      "form": "solid",
+      "sinkPoints": 1968,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Reanimated SAM",
+      "className": "Desc_SAMIngot_C",
+      "form": "solid",
+      "sinkPoints": 160,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Ficsite Ingot",
+      "className": "Desc_FicsiteIngot_C",
+      "form": "solid",
+      "sinkPoints": 1936,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Ficsite Trigon",
+      "className": "Desc_FicsiteMesh_C",
+      "form": "solid",
+      "sinkPoints": 1291,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Dark Matter Crystal",
+      "className": "Desc_DarkMatter_C",
+      "form": "solid",
+      "sinkPoints": 1780,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Superposition Oscillator",
+      "className": "Desc_QuantumOscillator_C",
+      "form": "solid",
+      "sinkPoints": 37292,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Neural-Quantum Processor",
+      "className": "Desc_TemporalProcessor_C",
+      "form": "solid",
+      "sinkPoints": 248034,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Turbofuel",
+      "className": "Desc_LiquidTurboFuel_C",
+      "form": "fluid",
+      "sinkPoints": 225,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Compacted Coal",
+      "className": "Desc_CompactedCoal_C",
+      "form": "solid",
+      "sinkPoints": 28,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Encased Uranium Cell",
+      "className": "Desc_UraniumCell_C",
+      "form": "solid",
+      "sinkPoints": 147,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Alumina Solution",
+      "className": "Desc_AluminaSolution_C",
+      "form": "fluid",
+      "sinkPoints": 20,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Empty Canister",
+      "className": "Desc_FluidCanister_C",
+      "form": "solid",
+      "sinkPoints": 60,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Packaged Oil",
+      "className": "Desc_PackagedOil_C",
+      "form": "solid",
+      "sinkPoints": 180,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Packaged Heavy Oil Residue",
+      "className": "Desc_PackagedOilResidue_C",
+      "form": "solid",
+      "sinkPoints": 180,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Packaged Water",
+      "className": "Desc_PackagedWater_C",
+      "form": "solid",
+      "sinkPoints": 130,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Smokeless Powder",
+      "className": "Desc_GunpowderMK2_C",
+      "form": "solid",
+      "sinkPoints": 58,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Alien Protein",
+      "className": "Desc_AlienProtein_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 100
+    },
+    {
+      "displayName": "FICSMAS Wonder Star",
+      "className": "Desc_XmasStar_C",
+      "form": "solid",
+      "sinkPoints": 6540,
+      "stackSize": 50
+    },
+    {
+      "displayName": "FICSMAS Ornament Bundle",
+      "className": "Desc_XmasBallCluster_C",
+      "form": "solid",
+      "sinkPoints": 100,
+      "stackSize": 100
+    },
+    {
+      "displayName": "FICSMAS Tree Branch",
+      "className": "Desc_XmasBranch_C",
+      "form": "solid",
+      "sinkPoints": 2,
+      "stackSize": 500
+    },
+    {
+      "displayName": "FICSMAS Wreath",
+      "className": "Desc_XmasWreath_C",
+      "form": "solid",
+      "sinkPoints": 630,
+      "stackSize": 50
+    },
+    {
+      "displayName": "FICSMAS Data Cartridge Day 14",
+      "className": "Desc_XmasDataCartridge4_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "FICSMAS Gift",
+      "className": "Desc_Gift_C",
+      "form": "solid",
+      "sinkPoints": 1,
+      "stackSize": 200
+    },
+    {
+      "displayName": "FICSMAS Actual Snow",
+      "className": "Desc_Snow_C",
+      "form": "solid",
+      "sinkPoints": 5,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Candy Cane",
+      "className": "Desc_CandyCane_C",
+      "form": "solid",
+      "sinkPoints": 6,
+      "stackSize": 100
+    },
+    {
+      "displayName": "FICSMAS Bow",
+      "className": "Desc_XmasBow_C",
+      "form": "solid",
+      "sinkPoints": 4,
+      "stackSize": 100
+    },
+    {
+      "displayName": "FICSMAS Data Cartridge Day 8",
+      "className": "Desc_XmasDataCartridge3_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Red FICSMAS Ornament",
+      "className": "Desc_XmasBall1_C",
+      "form": "solid",
+      "sinkPoints": 2,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Blue FICSMAS Ornament",
+      "className": "Desc_XmasBall2_C",
+      "form": "solid",
+      "sinkPoints": 1,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Copper FICSMAS Ornament",
+      "className": "Desc_XmasBall3_C",
+      "form": "solid",
+      "sinkPoints": 32,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Iron FICSMAS Ornament",
+      "className": "Desc_XmasBall4_C",
+      "form": "solid",
+      "sinkPoints": 18,
+      "stackSize": 100
+    },
+    {
+      "displayName": "FICSMAS Data Cartridge Day 4",
+      "className": "Desc_XmasDataCartridge2_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "FICSMAS Data Cartridge Day 1",
+      "className": "Desc_XmasDataCartridge1_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Mercer Sphere",
+      "className": "Desc_WAT2_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Singularity Cell",
+      "className": "Desc_SingularityCell_C",
+      "form": "solid",
+      "sinkPoints": 114675,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Alien DNA Capsule",
+      "className": "Desc_AlienDNACapsule_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Ficsonium",
+      "className": "Desc_Ficsonium_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Dissolved Silica",
+      "className": "Desc_DissolvedSilica_C",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Xeno-Zapper",
+      "className": "BP_EquipmentDescriptorShockShank_C",
+      "form": "solid",
+      "sinkPoints": 1880,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Object Scanner",
+      "className": "BP_EquipmentDescriptorObjectScanner_C",
+      "form": "solid",
+      "sinkPoints": 1400,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Rebar Gun",
+      "className": "Desc_RebarGunProjectile_C",
+      "form": "solid",
+      "sinkPoints": 1968,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Rifle",
+      "className": "BP_EquipmentDescriptorRifle_C",
+      "form": "solid",
+      "sinkPoints": 9480,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Gas Mask",
+      "className": "BP_EquipmentDescriptorGasmask_C",
+      "form": "solid",
+      "sinkPoints": 14960,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Jetpack",
+      "className": "BP_EquipmentDescriptorJetPack_C",
+      "form": "solid",
+      "sinkPoints": 16580,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Nobelisk Detonator",
+      "className": "BP_EquipmentDescriptorNobeliskDetonator_C",
+      "form": "solid",
+      "sinkPoints": 6480,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Hazmat Suit",
+      "className": "BP_EquipmentDescriptorHazmatSuit_C",
+      "form": "solid",
+      "sinkPoints": 54100,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Portable Miner",
+      "className": "BP_ItemDescriptorPortableMiner_C",
+      "form": "solid",
+      "sinkPoints": 56,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Factory Cart™",
+      "className": "Desc_GolfCart_C",
+      "form": "solid",
+      "sinkPoints": 1552,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Golden Factory Cart™",
+      "className": "Desc_GolfCartGold_C",
+      "form": "solid",
+      "sinkPoints": 1852,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Chainsaw",
+      "className": "Desc_Chainsaw_C",
+      "form": "solid",
+      "sinkPoints": 2760,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Candy Cane Basher",
+      "className": "BP_EquipmentDescriptorCandyCane_C",
+      "form": "solid",
+      "sinkPoints": 7850,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Blade Runners",
+      "className": "BP_EquipmentDescriptorJumpingStilts_C",
+      "form": "solid",
+      "sinkPoints": 4088,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Zipline",
+      "className": "BP_EqDescZipLine_C",
+      "form": "solid",
+      "sinkPoints": 5284,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Hoverpack",
+      "className": "BP_EquipmentDescriptorHoverPack_C",
+      "form": "solid",
+      "sinkPoints": 265632,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Xeno-Basher",
+      "className": "BP_EquipmentDescriptorStunSpear_C",
+      "form": "solid",
+      "sinkPoints": 17800,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Solid Biofuel",
+      "className": "Desc_Biofuel_C",
+      "form": "solid",
+      "sinkPoints": 48,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Wood",
+      "className": "Desc_Wood_C",
+      "form": "solid",
+      "sinkPoints": 30,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Leaves",
+      "className": "Desc_Leaves_C",
+      "form": "solid",
+      "sinkPoints": 3,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Packaged Liquid Biofuel",
+      "className": "Desc_PackagedBiofuel_C",
+      "form": "solid",
+      "sinkPoints": 370,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Biomass",
+      "className": "Desc_GenericBiomass_C",
+      "form": "solid",
+      "sinkPoints": 12,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Hog Remains",
+      "className": "Desc_HogParts_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Spitter Remains",
+      "className": "Desc_SpitterParts_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Packaged Nitric Acid",
+      "className": "Desc_PackagedNitricAcid_C",
+      "form": "solid",
+      "sinkPoints": 412,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Packaged Nitrogen Gas",
+      "className": "Desc_PackagedNitrogenGas_C",
+      "form": "solid",
+      "sinkPoints": 312,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Packaged Alumina Solution",
+      "className": "Desc_PackagedAlumina_C",
+      "form": "solid",
+      "sinkPoints": 160,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Liquid Biofuel",
+      "className": "Desc_LiquidBiofuel_C",
+      "form": "fluid",
+      "sinkPoints": 261,
+      "stackSize": 50000
+    },
+    {
+      "displayName": "Fabric",
+      "className": "Desc_Fabric_C",
+      "form": "solid",
+      "sinkPoints": 140,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Mycelia",
+      "className": "Desc_Mycelia_C",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 200
+    },
+    {
+      "displayName": "Stinger Remains",
+      "className": "Desc_StingerParts_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Hatcher Remains",
+      "className": "Desc_HatcherParts_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Packaged Sulfuric Acid",
+      "className": "Desc_PackagedSulfuricAcid_C",
+      "form": "solid",
+      "sinkPoints": 152,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Paleberry",
+      "className": "Desc_Berry_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Beryl Nut",
+      "className": "Desc_Nut_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Medicinal Inhaler",
+      "className": "Desc_Medkit_C",
+      "form": "solid",
+      "sinkPoints": 125,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Bacon Agaric",
+      "className": "Desc_Shroom_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Parachute",
+      "className": "Desc_Parachute_C",
+      "form": "solid",
+      "sinkPoints": 6080,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Sweet Fireworks",
+      "className": "Desc_Fireworks_Projectile_01_C",
+      "form": "solid",
+      "sinkPoints": 60,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Sparkly Fireworks",
+      "className": "Desc_Fireworks_Projectile_03_C",
+      "form": "solid",
+      "sinkPoints": 32,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Fancy Fireworks",
+      "className": "Desc_Fireworks_Projectile_02_C",
+      "form": "solid",
+      "sinkPoints": 40,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Snowball",
+      "className": "Desc_SnowballProjectile_C",
+      "form": "solid",
+      "sinkPoints": 30,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Explosive Rebar",
+      "className": "Desc_Rebar_Explosive_C",
+      "form": "solid",
+      "sinkPoints": 360,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Stun Rebar",
+      "className": "Desc_Rebar_Stunshot_C",
+      "form": "solid",
+      "sinkPoints": 186,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Iron Rebar",
+      "className": "Desc_SpikedRebar_C",
+      "form": "solid",
+      "sinkPoints": 8,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Homing Rifle Ammo",
+      "className": "Desc_CartridgeSmartProjectile_C",
+      "form": "solid",
+      "sinkPoints": 855,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Nobelisk",
+      "className": "Desc_NobeliskExplosive_C",
+      "form": "solid",
+      "sinkPoints": 152,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Cluster Nobelisk",
+      "className": "Desc_NobeliskCluster_C",
+      "form": "solid",
+      "sinkPoints": 1376,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Gas Nobelisk",
+      "className": "Desc_NobeliskGas_C",
+      "form": "solid",
+      "sinkPoints": 544,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Nuke Nobelisk",
+      "className": "Desc_NobeliskNuke_C",
+      "form": "solid",
+      "sinkPoints": 19600,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Pulse Nobelisk",
+      "className": "Desc_NobeliskShockwave_C",
+      "form": "solid",
+      "sinkPoints": 1533,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Shatter Rebar",
+      "className": "Desc_Rebar_Spreadshot_C",
+      "form": "solid",
+      "sinkPoints": 332,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Turbo Rifle Ammo",
+      "className": "Desc_CartridgeChaos_C",
+      "form": "solid",
+      "sinkPoints": 120,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Rifle Ammo",
+      "className": "Desc_CartridgeStandard_C",
+      "form": "solid",
+      "sinkPoints": 25,
+      "stackSize": 500
+    },
+    {
+      "displayName": "Uranium Fuel Rod",
+      "className": "Desc_NuclearFuelRod_C",
+      "form": "solid",
+      "sinkPoints": 43468,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Plutonium Fuel Rod",
+      "className": "Desc_PlutoniumFuelRod_C",
+      "form": "solid",
+      "sinkPoints": 153184,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Ficsonium Fuel Rod",
+      "className": "Desc_FicsoniumFuelRod_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Cyber Wagon",
+      "className": "Desc_CyberWagon_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Drone",
+      "className": "Desc_DroneTransport_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Explorer",
+      "className": "Desc_Explorer_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Freight Car",
+      "className": "Desc_FreightWagon_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Electric Locomotive",
+      "className": "Desc_Locomotive_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Fluid Truck",
+      "className": "Desc_FluidTruck_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Truck",
+      "className": "Desc_Truck_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Tractor",
+      "className": "Desc_Tractor_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 1
+    },
+    {
+      "displayName": "Power Shard",
+      "className": "Desc_CrystalShard_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 100
+    },
+    {
+      "displayName": "Somersloop",
+      "className": "Desc_WAT1_C",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50
+    },
+    {
+      "displayName": "Alien Power Matrix",
+      "className": "Desc_AlienPowerFuel_C",
+      "form": "solid",
+      "sinkPoints": 210,
+      "stackSize": 50
+    }
+  ]
+}

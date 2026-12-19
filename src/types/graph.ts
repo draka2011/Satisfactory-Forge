@@ -1,4 +1,5 @@
 import type { GameRulesSettings } from './gameRules';
+import type { PlannerConstraints } from './plannerConstraints';
 import {
   machineSupportsPurity,
   type ModProfileId,
@@ -190,5 +191,6 @@ export interface SavedFactoryDocument {
   maxUnlockedTier?: number;
   allowAlternates?: boolean;
   gameRules?: GameRulesSettings;
+  plannerConstraints?: PlannerConstraints;
   graph: FactoryGraph;
 }

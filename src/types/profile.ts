@@ -136,12 +136,6 @@ export function getProfileAwesomeSinkName(profile: ModProfile | null | undefined
 
 /** True for resource-node extractors supporting Impure (0.5x) / Normal (1x) / Pure (2x) purity. */
 export function machineSupportsPurity(machine?: ProfileMachine | null): boolean {
-  if (!machine) return false;
-  if (machine.supportsPurity !== undefined) return machine.supportsPurity;
-  return (
-    machine.category === 'extraction' &&
-    /\b(miner|oil extractor|resource well)\b/i.test(
-      [machine.name, ...(machine.aliases ?? [])].join(' ')
-    )
-  );
+  // Explicit ETL metadata only (D6): every purity-capable extractor sets supportsPurity in its override JSON.
+  return Boolean(machine?.supportsPurity);
 }

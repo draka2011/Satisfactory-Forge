@@ -18,6 +18,7 @@ import {
   type ProfileRecipe,
 } from '../types/profile';
 import type { ConnectionStyle } from '../store/factoryStore';
+import { clampOverclock } from './effectiveMachine';
 
 export interface SfmdNodeEntry {
   Name?: string;
@@ -607,7 +608,7 @@ function parseSfmdScope(
         parseNumeric(entry.ClockSpeed);
       const overclock =
         rawClock !== null
-          ? Math.max(0.01, Math.min(2.5, rawClock > 2.5 ? rawClock / 100 : rawClock))
+          ? clampOverclock(rawClock > 2.5 ? rawClock / 100 : rawClock)
           : 1.0;
 
       const rawCount =

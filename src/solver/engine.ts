@@ -29,13 +29,18 @@ import type {
   SolverOptions,
   SolverResult,
 } from '../types/solver';
-import { clampOverclock, powerShardsPerMachine } from '../utils/overclock';
+import { powerShardsPerMachine } from '../utils/overclock';
+import {
+  clampOverclock,
+  getSloopMultipliers as resolveSloopMultipliers,
+  normalizeMachineNode,
+  OVERCLOCK_POWER_EXPONENT,
+} from '../utils/effectiveMachine';
 import { flattenFactoryGraph, type FlatEdge, type FlatLeafNode } from './flatten';
 import { getHighsInstance } from './highsLoader';
 import { snapRational } from './rational';
 import { computeTarjanSccs, computeWeakComponents } from './tarjan';
 
-const OVERCLOCK_POWER_EXPONENT = Math.log2(2.5); // ~1.3219280948873624 (Satisfactory 1.0/1.2)
 const EPS = 1e-6;
 
 function fmtCoeff(n: number): string {
@@ -44,16 +49,10 @@ function fmtCoeff(n: number): string {
   return s === '-0' ? '0' : s;
 }
 
+// Planner constraints are baked into every MachineNode by normalizeMachineNode() right after flattening,
+// so the solver internals always read the effective clock / Somersloop values.
 function getSloopMultipliers(node: MachineNode, machine: ProfileMachine) {
-  const slots = Math.max(0, machine.somersloopSlots || 0);
-  const inserted = Math.max(0, Math.min(slots, Math.floor(node.somersloops || 0)));
-  const ratio = slots > 0 ? inserted / slots : 0;
-  return {
-    inserted,
-    ratio,
-    outputMult: 1 + ratio, // 1x to 2x
-    powerMult: (1 + ratio) * (1 + ratio), // (1 + ratio)^2 -> 1x to 4x
-  };
+  return resolveSloopMultipliers(node.somersloops, machine);
 }
 
 function getEffectiveOutputMult(node: MachineNode, machine: ProfileMachine): number {
@@ -67,7 +66,7 @@ function getMachineRate(
   outputMult = 1
 ): number {
   const count = Math.max(0, node.machineCount || 1);
-  const oc = Math.max(0.01, Math.min(2.5, node.overclock || 1));
+  const oc = clampOverclock(node.overclock || 1);
   return (amount / durationSec) * 60 * count * oc * outputMult;
 }
 
@@ -762,7 +761,7 @@ function computeNodePower(
   }
 
   const count = Math.max(0, node.machineCount || 1);
-  const oc = Math.max(0.01, Math.min(2.5, node.overclock || 1));
+  const oc = clampOverclock(node.overclock || 1);
   const { inserted, outputMult, powerMult } = getSloopMultipliers(node, machine);
 
   // Power generators scale linearly with overclock in Satisfactory 1.0+
@@ -828,15 +827,12 @@ export async function solveFactoryGraph(
 
   // 1. Flatten nested Sub-Graphs
   const flat = flattenFactoryGraph(graph);
-  const rules = profile.appliedGameRules;
-  if (rules && (rules.noUnderclocking || rules.noOverclocking || rules.noSomersloops)) {
+  const constraints = options.constraints;
+  if (constraints) {
     for (const [id, leaf] of flat.leafNodes.entries()) {
       if (leaf.kind !== 'machine') continue;
-      const nextOc = clampOverclock(leaf.overclock || 1, rules);
-      const nextSloops = rules.noSomersloops ? 0 : leaf.somersloops;
-      if (nextOc !== leaf.overclock || nextSloops !== leaf.somersloops) {
-        flat.leafNodes.set(id, { ...leaf, overclock: nextOc, somersloops: nextSloops });
-      }
+      const next = normalizeMachineNode(leaf, constraints);
+      if (next !== leaf) flat.leafNodes.set(id, next);
     }
   }
   const allLeafIds = Array.from(flat.leafNodes.keys());

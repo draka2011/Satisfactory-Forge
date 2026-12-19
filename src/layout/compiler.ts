@@ -1,5 +1,4 @@
 import {
-  getNodePurityMultiplier,
   type FactoryEdge,
   type FactoryGraph,
   type FactoryNode,
@@ -8,12 +7,21 @@ import {
   type SinkNode,
   type SourceNode,
 } from '../types/graph';
-import type { ItemForm, LogisticsTier, ModProfile } from '../types/profile';
+import {
+  getProfileAwesomeSinkName,
+  type ItemForm,
+  type LogisticsTier,
+  type ModProfile,
+} from '../types/profile';
 import type { SolverResult } from '../types/solver';
 import { flattenFactoryGraph } from '../solver/flatten';
-import { clampOverclock, roundUpAndUnderclock } from '../utils/overclock';
+import { roundUpAndUnderclock } from '../utils/overclock';
+import { clampOverclock, resolveEffectiveMachine } from '../utils/effectiveMachine';
+import type { PlannerConstraints } from '../types/plannerConstraints';
 import { snapRational } from '../solver/rational';
 import {
+  balancedSplitterRootRate,
+  balancedTransferPeakBeltRate,
   buildBalancedCorridorTransfer,
   buildBalancedMergerTree,
   buildBalancedSplitterTree,
@@ -290,7 +298,8 @@ export function compileFactoryLayout(
   solverResult: SolverResult | null,
   selectedBeltTierId?: string,
   selectedPipeTierId?: string,
-  partialOptions: Partial<LayoutOptions> = {}
+  partialOptions: Partial<LayoutOptions> = {},
+  constraints?: PlannerConstraints
 ): PhysicalFactoryLayout {
   const options: LayoutOptions = { ...DEFAULT_LAYOUT_OPTIONS, ...partialOptions };
   const { tier: maxBeltTier, index: maxBeltIdx } = resolveTierCap(
@@ -521,9 +530,9 @@ export function compileFactoryLayout(
 
   for (const n of working.nodes) {
     if (n.kind !== 'machine') continue;
-    const recipe = profile.recipes[n.recipeId];
-    const mach = recipe ? profile.machines[recipe.machineId] : undefined;
-    if (!recipe || !mach) continue;
+    const eff = resolveEffectiveMachine(n, profile, constraints);
+    if (!eff) continue;
+    const { recipe, machine: mach } = eff;
 
     const solved = solverResult?.nodes[n.id];
     const status = solved?.status ?? 'ok';
@@ -542,31 +551,29 @@ export function compileFactoryLayout(
 
     const buildCount = Math.max(1, Math.ceil(Math.max(EPS, effectiveCount) - 1e-6));
     totalPhysicalMachines += buildCount;
-    const gameRules = profile.appliedGameRules;
-    const baseOc = clampOverclock(n.overclock || 1, gameRules);
+    const baseOc = eff.clock;
 
     // Determine O(1) clock profile (avoids allocating 30,000+ clock entries for megabases!)
     let uniformClock = baseOc;
     let hasUnderclockedTail = false;
     let tailClock = baseOc;
     if (options.clockMode === 'balanced_even') {
-      const balanced = roundUpAndUnderclock(Math.max(EPS, effectiveCount), baseOc, gameRules);
+      const balanced = roundUpAndUnderclock(Math.max(EPS, effectiveCount), baseOc, constraints);
       uniformClock = balanced.overclock;
       tailClock = balanced.overclock;
-    } else if (!gameRules?.noUnderclocking) {
+    } else if (!constraints?.noUnderclocking) {
       const fullUnits = Math.floor(Math.max(EPS, effectiveCount) + 1e-6);
       const frac = Math.max(0, effectiveCount - fullUnits);
       if (buildCount > fullUnits && frac > 1e-4) {
         hasUnderclockedTail = true;
-        tailClock = clampOverclock(Math.round(baseOc * frac * 10000) / 10000, gameRules);
+        tailClock = clampOverclock(Math.round(baseOc * frac * 10000) / 10000, constraints);
       }
     }
     const peakClock = uniformClock;
 
-    const slots = gameRules?.noSomersloops ? 0 : Math.max(0, mach.somersloopSlots || 0);
-    const inserted = Math.max(0, Math.min(slots, Math.floor(n.somersloops || 0)));
-    const sloopOutMult =
-      (slots > 0 ? 1 + inserted / slots : 1) * getNodePurityMultiplier(n, mach);
+    const inserted = eff.somersloops;
+    // Combined Somersloop x node-purity output multiplier (resolved once in effectiveMachine.ts)
+    const sloopOutMult = eff.outputMult;
 
     // Determine max machines per manifold lane based on highest selected Belt & Pipe tiers!
     let maxMachinesPerLane = buildCount;
@@ -617,7 +624,7 @@ export function compileFactoryLayout(
       if (rateAt1 > EPS) maxClockSumPerLane = Math.min(maxClockSumPerLane, cap / rateAt1);
     }
 
-    const unitsPerFullLane = Math.max(
+    let unitsPerFullLane = Math.max(
       1,
       Math.min(
         buildCount,
@@ -627,6 +634,33 @@ export function compileFactoryLayout(
           : buildCount
       )
     );
+
+    // Balanced mode: prime / non-3-smooth lane sizes (5, 7, 10, ...) loop spare splitter outputs back,
+    // so the root belt carries C/N x the lane rate. Shrink lanes until every balanced root fits the belt cap.
+    if (options.distributionMode === 'load_balanced' && unitsPerFullLane > 1) {
+      const solidInputRatesAt1 = recipe.inputs
+        .filter((inp) => (profile.items[inp.itemId]?.form ?? 'solid') === 'solid')
+        .map((inp) => (inp.amount / recipe.durationSec) * 60);
+      const rootFits = (units: number) =>
+        solidInputRatesAt1.every(
+          (r) =>
+            balancedSplitterRootRate(units, units * peakClock * r) <= maxBeltTier.ratePerMin + 1e-3
+        );
+      const before = unitsPerFullLane;
+      while (unitsPerFullLane > 1 && !rootFits(unitsPerFullLane)) {
+        unitsPerFullLane--;
+      }
+      if (unitsPerFullLane < before) {
+        maxMachinesPerLane = Math.min(maxMachinesPerLane, unitsPerFullLane);
+        warnings.push({
+          id: `warn_balancer_overhead_${n.id}`,
+          code: 'BALANCER_LOOPBACK_OVERHEAD',
+          severity: 'info',
+          nodeId: n.id,
+          message: `${mach.name} (${recipe.name}): Balanced lanes reduced from ${before} to ${unitsPerFullLane} machines so the 1:${before} loopback root belt stays within ${maxBeltTier.name} (${maxBeltTier.ratePerMin}/min).`,
+        });
+      }
+    }
 
     const fullCountOnly = hasUnderclockedTail ? buildCount - 1 : buildCount;
     const fullLanesCount = Math.floor(fullCountOnly / unitsPerFullLane);
@@ -1418,7 +1452,7 @@ export function compileFactoryLayout(
             sk.label ||
             mach?.name ||
             (sk.sinkMode === 'awesome'
-              ? 'AWESOME Sink'
+              ? getProfileAwesomeSinkName(profile)
               : sk.isOverflowSink
                 ? 'Overflow Drain'
                 : 'Target / Storage'),
@@ -1608,11 +1642,25 @@ export function compileFactoryLayout(
     const corridorStartX = stageRightX.get(srcAnchor.stage) ?? srcAnchor.x2;
     const curCorridorX = corridorNextX.get(trackKey) ?? corridorStartX + 3;
 
-    const canUseBalancedCorridor =
+    const canUseBalancedCorridorShape =
       options.distributionMode === 'load_balanced' &&
       isSolid &&
       srcEndpoints.length !== tgtEndpoints.length &&
       !(srcEndpoints.length > 1 && tgtEndpoints.length === 1 && displayRate > maxCap + 1e-3);
+    const balancedPeak = canUseBalancedCorridorShape
+      ? balancedTransferPeakBeltRate(srcEndpoints.length, tgtEndpoints.length, displayRate)
+      : 0;
+    const canUseBalancedCorridor =
+      canUseBalancedCorridorShape &&
+      balancedPeak <= Math.max(maxCap, displayRate / Math.max(1, srcEndpoints.length)) + 1e-3;
+    if (canUseBalancedCorridorShape && !canUseBalancedCorridor) {
+      warnings.push({
+        id: `warn_balancer_fallback_${edge.id}`,
+        code: 'BALANCER_FALLBACK_MANIFOLD',
+        severity: 'warning',
+        message: `${item?.name ?? edge.itemId}: a balanced ${srcEndpoints.length}→${tgtEndpoints.length} corridor would load one belt to ${snapRational(balancedPeak).formatted}/min (> ${maxBeltTier.name} ${maxCap}/min); using a bus manifold instead.`,
+      });
+    }
 
     if (canUseBalancedCorridor) {
       // Full Load-Balanced Inter-Stage Transfer: 1->N Splitter Tree, M->1 Merger Tree, or M->N Cross-Balancer!

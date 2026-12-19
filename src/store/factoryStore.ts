@@ -27,7 +27,12 @@ import { parseSfmdToFactoryGraph, type SfmdDocument, type SfmdImportResult } fro
 import { DEFAULT_LAYOUT_OPTIONS, type LayoutOptions } from '../layout/types';
 import { DEFAULT_GAME_RULES, type GameRulesSettings } from '../types/gameRules';
 import { applyGameRulesToProfile, sanitizeGameRules } from '../utils/gameRules';
-import { clampOverclock } from '../utils/overclock';
+import { clampOverclock } from '../utils/effectiveMachine';
+import {
+  DEFAULT_PLANNER_CONSTRAINTS,
+  sanitizePlannerConstraints,
+  type PlannerConstraints,
+} from '../types/plannerConstraints';
 
 const MAX_HISTORY = 50;
 const AUTOSAVE_PREFIX = 'sf_forge_autosave_v1_';
@@ -37,6 +42,7 @@ const CANVAS_SETTINGS_KEY = 'sf_forge_canvas_settings_v2';
 const LEGACY_CANVAS_SETTINGS_KEY = 'sf_forge_canvas_settings_v1';
 const LAYOUT_OPTIONS_KEY = 'sf_forge_layout_options_v1';
 const GAME_RULES_KEY = 'sf_forge_game_rules_v1';
+const PLANNER_CONSTRAINTS_KEY = 'sf_forge_planner_constraints_v1';
 const ACTIVE_PROFILE_COOKIE = 'sf_forge_active_profile';
 const ACTIVE_VIEW_COOKIE = 'sf_forge_active_view';
 const VALID_PROFILE_IDS: readonly ModProfileId[] = [
@@ -198,6 +204,34 @@ function loadGameRules(): GameRulesSettings {
     return sanitizeGameRules(JSON.parse(raw) as Partial<GameRulesSettings>);
   } catch {
     return { ...DEFAULT_GAME_RULES };
+  }
+}
+
+/**
+ * Loads Planner Constraints, migrating the short-lived v1 location where
+ * noUnderclocking / noOverclocking / noSomersloops were stored inside Game Rules.
+ */
+function loadPlannerConstraints(): PlannerConstraints {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return { ...DEFAULT_PLANNER_CONSTRAINTS };
+    const raw = storage.getItem(PLANNER_CONSTRAINTS_KEY);
+    if (raw) return sanitizePlannerConstraints(JSON.parse(raw) as Partial<PlannerConstraints>);
+    const legacy = storage.getItem(GAME_RULES_KEY);
+    if (legacy) return sanitizePlannerConstraints(JSON.parse(legacy) as Partial<PlannerConstraints>);
+    return { ...DEFAULT_PLANNER_CONSTRAINTS };
+  } catch {
+    return { ...DEFAULT_PLANNER_CONSTRAINTS };
+  }
+}
+
+function savePlannerConstraints(c: PlannerConstraints) {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return;
+    storage.setItem(PLANNER_CONSTRAINTS_KEY, JSON.stringify(c));
+  } catch {
+    // Ignore storage errors
   }
 }
 
@@ -801,6 +835,7 @@ interface FactoryStoreState {
   activeView: ActiveView;
   layoutOptions: LayoutOptions;
   gameRules: GameRulesSettings;
+  plannerConstraints: PlannerConstraints;
 
   factoryName: string;
   graph: FactoryGraph;
@@ -835,6 +870,8 @@ interface FactoryStoreState {
   updateLayoutOptions: (patch: Partial<LayoutOptions>) => void;
   updateGameRules: (patch: Partial<GameRulesSettings>) => void;
   resetGameRules: () => void;
+  updatePlannerConstraints: (patch: Partial<PlannerConstraints>) => void;
+  resetPlannerConstraints: () => void;
   setFactoryName: (name: string) => void;
   setSelectedBeltTierId: (tierId: string) => void;
   setSelectedPipeTierId: (tierId: string) => void;
@@ -1047,6 +1084,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         const res = await solverClient.solve(state.graph, state.profile, {
           selectedBeltTierId: state.selectedBeltTierId,
           selectedPipeTierId: state.selectedPipeTierId,
+          constraints: state.plannerConstraints,
         });
         if (mySeq === solveSeq) {
           set({ solverResult: res, solving: false });
@@ -1101,6 +1139,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
     activeView: loadActiveView(),
     layoutOptions: loadLayoutOptions(),
     gameRules: loadGameRules(),
+    plannerConstraints: loadPlannerConstraints(),
 
     factoryName: 'Untitled Factory',
     graph: { nodes: [], edges: [] },
@@ -1247,6 +1286,17 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
 
     resetGameRules: () => {
       get().updateGameRules({ ...DEFAULT_GAME_RULES });
+    },
+
+    updatePlannerConstraints: (patch) => {
+      const next = sanitizePlannerConstraints({ ...get().plannerConstraints, ...patch });
+      savePlannerConstraints(next);
+      set({ plannerConstraints: next });
+      scheduleSolve();
+    },
+
+    resetPlannerConstraints: () => {
+      get().updatePlannerConstraints({ ...DEFAULT_PLANNER_CONSTRAINTS });
     },
 
     setFactoryName: (name) => set({ factoryName: name }),
@@ -1657,9 +1707,9 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         if (target.kind === 'machine') {
           const mPatch = sanitizedPatch as Partial<MachineNode>;
           if (mPatch.overclock !== undefined) {
-            mPatch.overclock = clampOverclock(mPatch.overclock, s.gameRules);
+            mPatch.overclock = clampOverclock(mPatch.overclock, s.plannerConstraints);
           }
-          if (mPatch.somersloops !== undefined && s.gameRules.noSomersloops) {
+          if (mPatch.somersloops !== undefined && s.plannerConstraints.noSomersloops) {
             mPatch.somersloops = 0;
           }
         }
@@ -1694,7 +1744,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
               const solvedCount = solvedNodes?.[n.id]?.computedMachineCount;
               const bakedCount =
                 solvedCount && solvedCount > 0
-                  ? s.gameRules.noUnderclocking
+                  ? s.plannerConstraints.noUnderclocking
                     ? Math.max(1, Math.ceil(solvedCount - 1e-5))
                     : Math.round(solvedCount * 1000) / 1000
                   : n.machineCount || 1;
@@ -1745,7 +1795,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
               const solvedCount = solvedNodes?.[n.id]?.computedMachineCount;
               const bakedCount =
                 solvedCount && solvedCount > 0
-                  ? s.gameRules.noUnderclocking
+                  ? s.plannerConstraints.noUnderclocking
                     ? Math.max(1, Math.ceil(solvedCount - 1e-5))
                     : Math.round(solvedCount * 1000) / 1000
                   : n.machineCount || 1;
@@ -2114,6 +2164,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         maxUnlockedTier: s.maxUnlockedTier,
         allowAlternates: s.allowAlternates,
         gameRules: s.gameRules,
+        plannerConstraints: s.plannerConstraints,
         graph: s.graph,
       };
     },
@@ -2143,6 +2194,12 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
       const loadedBase = get().baseProfile;
       const importedRules = doc.gameRules ? sanitizeGameRules(doc.gameRules) : get().gameRules;
       if (doc.gameRules) saveGameRules(importedRules);
+      // Planner Constraints: explicit field, or legacy fields saved inside gameRules by v1.2 builds
+      const constraintSource = doc.plannerConstraints ?? (doc.gameRules as Partial<PlannerConstraints> | undefined);
+      const importedConstraints = constraintSource
+        ? sanitizePlannerConstraints(constraintSource)
+        : get().plannerConstraints;
+      if (constraintSource) savePlannerConstraints(importedConstraints);
       const loadedProfile = loadedBase
         ? applyGameRulesToProfile(loadedBase, importedRules)
         : get().profile;
@@ -2152,6 +2209,7 @@ export const useFactoryStore = create<FactoryStoreState>((set, get) => {
         graph: doc.graph,
         ...(loadedProfile ? { profile: loadedProfile } : {}),
         gameRules: importedRules,
+        plannerConstraints: importedConstraints,
         past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
         future: [],
         activeSubGraphPath: [],

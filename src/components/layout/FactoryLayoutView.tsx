@@ -55,6 +55,7 @@ export function FactoryLayoutView() {
   const setActiveView = useFactoryStore((s) => s.setActiveView);
   const setWizardOpen = useFactoryStore((s) => s.setWizardOpen);
   const colorMode = useFactoryStore((s) => s.colorMode);
+  const plannerConstraints = useFactoryStore((s) => s.plannerConstraints);
 
   const isDark = colorMode === 'dark';
   const primaryColor = profile?.theme.primary ?? '#f97316';
@@ -89,7 +90,8 @@ export function FactoryLayoutView() {
         solverResult,
         selectedBeltTierId,
         selectedPipeTierId,
-        layoutOptions
+        layoutOptions,
+        plannerConstraints
       )
       .then((res) => {
         if (cancelled || seq !== compileSeqRef.current) return;
@@ -115,6 +117,7 @@ export function FactoryLayoutView() {
     selectedBeltTierId,
     selectedPipeTierId,
     layoutOptions,
+    plannerConstraints,
     retryToken,
   ]);
 

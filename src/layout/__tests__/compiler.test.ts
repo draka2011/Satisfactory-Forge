@@ -5,6 +5,12 @@ import type { FactoryGraph } from '../../types/graph';
 import type { ModProfile, ModProfileId } from '../../types/profile';
 import { solveFactoryGraph } from '../../solver/engine';
 import { compileFactoryLayout } from '../compiler';
+import {
+  balancedSplitterRootRate,
+  buildBalancedCorridorTransfer,
+  planBalancedMergerTree,
+  planBalancedSplitterTree,
+} from '../balancer';
 import { LayoutSpatialIndex } from '../spatialIndex';
 import { serializeLayoutToSvg } from '../svgExporter';
 import { DEFAULT_LAYOUT_OPTIONS, type PhysicalFactoryLayout } from '../types';
@@ -632,5 +638,116 @@ describe('Physical Factory Layout Compiler', () => {
     expect(layout.logistics.filter((l) => l.label === 'Balancer 2→3')).toHaveLength(2);
     expect(layout.logistics.filter((l) => l.label === 'Balancer 2→3 Merge')).toHaveLength(3);
     expectNoBoxOverlaps(layout);
+  });
+
+  it('11. Coprime M:N cross-balancers (4→5, 3→4, 2→5, 5→2) only use buildable ≤3-way splitters & mergers with zero overlaps', () => {
+    const near = (a: number, b: number) => Math.abs(a - b) < 0.06;
+    for (const [m, n] of [
+      [4, 5],
+      [3, 4],
+      [2, 5],
+      [5, 3],
+      [4, 7],
+    ] as const) {
+      const logistics: Array<{ kind: string; label: string; x: number; y: number; widthM: number; heightM: number }> = [];
+      const belts: Array<Array<{ x: number; y: number }>> = [];
+      const sources = Array.from({ length: m }, (_, i) => ({ x: 0, y: 40 + i * 30, ratePerMin: 60 }));
+      const targets = Array.from({ length: n }, (_, j) => ({ x: 400, y: 40 + j * 30, ratePerMin: (60 * m) / n }));
+      buildBalancedCorridorTransfer({
+        sources,
+        targets,
+        itemId: 'x',
+        totalRatePerMin: 60 * m,
+        startX: 10,
+        cb: {
+          addLogistics: (l) => logistics.push(l),
+          addBelt: (pts) => belts.push(pts),
+        },
+      });
+
+      expect(logistics.length).toBeGreaterThan(0);
+      for (const l of logistics) {
+        const cx = l.x + l.widthM / 2;
+        const cy = l.y + l.heightM / 2;
+        const right = { x: l.x + l.widthM, y: cy };
+        const left = { x: l.x, y: cy };
+        const top = { x: cx, y: l.y };
+        const bottom = { x: cx, y: l.y + l.heightM };
+        const isAt = (p: { x: number; y: number }, q: { x: number; y: number }) => near(p.x, q.x) && near(p.y, q.y);
+        if (l.kind === 'splitter') {
+          const outs = belts.filter((b) => [right, top, bottom].some((q) => isAt(b[0], q))).length;
+          expect(outs, `${m}→${n} ${l.label} has ${outs} outputs`).toBeLessThanOrEqual(3);
+        } else if (l.kind === 'merger') {
+          const ins = belts.filter((b) => [left, top, bottom].some((q) => isAt(b[b.length - 1], q))).length;
+          expect(ins, `${m}→${n} ${l.label} has ${ins} inputs`).toBeLessThanOrEqual(3);
+        }
+      }
+
+      // Box overlap check
+      for (let i = 0; i < logistics.length; i++) {
+        for (let j = i + 1; j < logistics.length; j++) {
+          const a = logistics[i];
+          const b = logistics[j];
+          const ox = a.x < b.x + b.widthM - 0.05 && a.x + a.widthM > b.x + 0.05;
+          const oy = a.y < b.y + b.heightM - 0.05 && a.y + a.heightM > b.y + 0.05;
+          expect(ox && oy, `${m}→${n} overlap ${a.label} / ${b.label}`).toBe(false);
+        }
+      }
+
+      // Exact part counts: m splitter trees (1→n) + n merger trees (m→1)
+      if (m > 3 || n > 3) {
+        const sp = planBalancedSplitterTree(n);
+        const mp = planBalancedMergerTree(m);
+        expect(logistics.filter((l) => l.kind === 'splitter')).toHaveLength(m * sp.splitterCount);
+        expect(logistics.filter((l) => l.kind === 'merger')).toHaveLength(m * sp.mergerCount + n * mp.mergerCount);
+      }
+    }
+  });
+
+  it('12. Balanced lanes shrink when a prime loopback root would overload the belt (and stay put in Manifold mode)', async () => {
+    const ironIngot = findItemByName(vanilla, 'Iron Ingot');
+    const ironPlate = findItemByName(vanilla, 'Iron Plate');
+    const plateRecipe = findRecipeByName(vanilla, 'Iron Plate'); // 30/min ingot @100%
+
+    // 75% clock -> 22.5/min each. Belt Mk.2 (120): manifold fits 5/lane, but a 1:5 balancer loops to 1:6 -> 135/min root.
+    expect(balancedSplitterRootRate(5, 5 * 22.5)).toBeCloseTo(135, 4);
+    const graph: FactoryGraph = {
+      nodes: [
+        { id: 'src', kind: 'source', position: { x: 0, y: 0 }, itemId: ironIngot.id, ratePerMin: 225 },
+        {
+          id: 'ctors',
+          kind: 'machine',
+          position: { x: 300, y: 0 },
+          recipeId: plateRecipe.id,
+          machineCount: 10,
+          overclock: 0.75,
+          somersloops: 0,
+        },
+        { id: 'sk', kind: 'sink', position: { x: 600, y: 0 }, itemId: ironPlate.id },
+      ],
+      edges: [
+        { id: 'e1', source: 'src', target: 'ctors', itemId: ironIngot.id },
+        { id: 'e2', source: 'ctors', target: 'sk', itemId: ironPlate.id },
+      ],
+    };
+    const solved = await solveFactoryGraph(graph, vanilla, { selectedBeltTierId: 'belt_mk2' });
+
+    const manifold = compileFactoryLayout(graph, vanilla, solved, 'belt_mk2', 'pipe_mk1', {
+      distributionMode: 'manifold',
+      megaFactoryCompact: false,
+    });
+    expect(manifold.machines[0].laneCount).toBe(2); // 5 + 5
+
+    const balanced = compileFactoryLayout(graph, vanilla, solved, 'belt_mk2', 'pipe_mk1', {
+      distributionMode: 'load_balanced',
+      megaFactoryCompact: false,
+    });
+    expect(balanced.machines[0].laneCount).toBe(3); // 4 + 4 + 2, no root above 120/min
+    expect(balanced.warnings.some((w) => w.code === 'BALANCER_LOOPBACK_OVERHEAD')).toBe(true);
+    // Every in-lane balancer splitter (not the source's own over-cap feed bus) stays within Belt Mk.2
+    for (const l of balanced.logistics.filter((x) => x.kind === 'splitter' && !x.label.startsWith('Bus'))) {
+      expect(l.throughputPerMin).toBeLessThanOrEqual(120 + 1e-3);
+    }
+    expectNoBoxOverlaps(balanced);
   });
 });

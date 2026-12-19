@@ -30,6 +30,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Rebuild every ModProfile from the vendored etl/sources/ snapshots and fail if the
+      # committed public/profiles/ output is stale (or the ETL is no longer reproducible).
+      - name: Regenerate profiles from vendored sources (must match committed output)
+        run: |
+          npm run etl
+          git diff --exit-code public/profiles
+          untracked="$(git status --porcelain --untracked-files=all public/profiles)"
+          if [ -n "$untracked" ]; then
+            echo "::error::npm run etl produced uncommitted files under public/profiles:"
+            echo "$untracked"
+            exit 1
+          fi
+
       - name: Run unit & integration tests
         run: npm test
 

@@ -16,7 +16,6 @@ import {
 } from '@xyflow/react';
 import { BoxSelect, Hand, Plus } from 'lucide-react';
 import {
-  getNodePurityMultiplier,
   type FactoryEdge,
   type FactoryGraph,
   type FactoryNode,
@@ -38,7 +37,8 @@ import {
   type NodeRect,
 } from '../../utils/alignment';
 import type { ObstacleRect } from '../../utils/edgeRouting';
-import { clampOverclock } from '../../utils/overclock';
+import { resolveEffectiveMachine } from '../../utils/effectiveMachine';
+import type { PlannerConstraints } from '../../types/plannerConstraints';
 import { AlignmentGuidesOverlay } from './AlignmentGuidesOverlay';
 import { factoryNodeTypes, type FactoryFlowNode } from './nodes';
 import { factoryEdgeTypes, type FlowEdgeType } from './FlowEdge';
@@ -132,7 +132,8 @@ function inferHandleItemAndRate(
   handleType: 'source' | 'target',
   nodes: FactoryNode[],
   edges: FactoryEdge[],
-  profile: ModProfile
+  profile: ModProfile,
+  constraints?: PlannerConstraints
 ): { itemId: string | null; ratePerMin: number } {
   const node = nodes.find((n) => n.id === nodeId);
   if (!node) return { itemId: null, ratePerMin: 60 };
@@ -147,17 +148,11 @@ function inferHandleItemAndRate(
   }
 
   if (node.kind === 'machine') {
-    const recipe = profile.recipes[node.recipeId];
-    const machine = recipe ? profile.machines[recipe.machineId] : undefined;
-    if (!recipe) return { itemId: null, ratePerMin: 60 };
-
-    const rules = profile.appliedGameRules;
-    const effOc = clampOverclock(node.overclock || 1, rules);
-    const sloopRatio =
-      !rules?.noSomersloops && machine && machine.somersloopSlots > 0
-        ? Math.min(1, Math.max(0, (node.somersloops || 0) / machine.somersloopSlots))
-        : 0;
-    const outMult = (1 + sloopRatio) * getNodePurityMultiplier(node, machine);
+    const eff = resolveEffectiveMachine(node, profile, constraints);
+    if (!eff) return { itemId: null, ratePerMin: 60 };
+    const { recipe } = eff;
+    const effOc = eff.clock;
+    const outMult = eff.outputMult;
 
     if (handleType === 'source') {
       const explicitItem = handleId?.startsWith('out-') ? handleId.slice(4) : undefined;
@@ -208,6 +203,7 @@ function FactoryCanvasInner() {
   const selectedEdgeId = useFactoryStore((s) => s.selectedEdgeId);
   const maxUnlockedTier = useFactoryStore((s) => s.maxUnlockedTier);
   const allowAlternates = useFactoryStore((s) => s.allowAlternates);
+  const plannerConstraints = useFactoryStore((s) => s.plannerConstraints);
 
   const selectNode = useFactoryStore((s) => s.selectNode);
   const setSelectedNodeIds = useFactoryStore((s) => s.setSelectedNodeIds);
@@ -293,11 +289,12 @@ function FactoryCanvasInner() {
           factoryNode: node,
           profile,
           solved: solverResult?.nodes[node.id],
+          constraints: plannerConstraints,
           onEnterSubGraph: enterSubGraph,
         },
       };
     });
-  }, [scope.nodes, profile, solverResult, selectedIdSet, measuredDims, enterSubGraph]);
+  }, [scope.nodes, profile, solverResult, selectedIdSet, measuredDims, enterSubGraph, plannerConstraints]);
 
   const snapPos = useCallback(
     (x: number, y: number) => {
@@ -579,7 +576,8 @@ function FactoryCanvasInner() {
         start.handleType,
         scope.nodes,
         scope.edges,
-        profile
+        profile,
+        plannerConstraints
       );
 
       setQuickConnect({
@@ -595,7 +593,7 @@ function FactoryCanvasInner() {
         },
       });
     },
-    [profile, screenToFlowPosition, scope.nodes, scope.edges]
+    [profile, screenToFlowPosition, scope.nodes, scope.edges, plannerConstraints]
   );
 
   const handleQuickSelectRecipe = useCallback(

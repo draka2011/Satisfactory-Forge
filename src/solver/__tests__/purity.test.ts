@@ -167,7 +167,7 @@ describe('Resource Extractor Node Purity (Impure 0.5x / Normal 1x / Pure 2x)', (
     expect(layPure.warnings.some((w) => w.code === 'BELT_TIER_TOO_LOW')).toBe(true);
   });
 
-  it('4. Searching "impure"/"pure" surfaces purity-capable extractors and machineSupportsPurity handles cached profiles without the flag', () => {
+  it('4. Searching "impure"/"pure" surfaces purity-capable extractors and machineSupportsPurity relies only on explicit supportsPurity metadata', () => {
     const impureMatches = filterRecipes(vanilla, 'impure', 9, true);
     expect(impureMatches.length).toBeGreaterThanOrEqual(32);
     expect(impureMatches.some((r) => r.id === 'ext_miner_mk1_iron')).toBe(true);
@@ -175,9 +175,11 @@ describe('Resource Extractor Node Purity (Impure 0.5x / Normal 1x / Pure 2x)', (
     expect(impureMatches.some((r) => r.machineId === 'water_extractor')).toBe(false);
 
     // Fallback check when supportsPurity is omitted (e.g. older cached profile.json)
+    // D6: purity support is explicit ETL metadata only (no name-based regex fallback)
+    expect(machineSupportsPurity(vanilla.machines['miner_mk_1'])).toBe(true);
     const legacyMiner = { ...vanilla.machines['miner_mk_1'] };
     delete legacyMiner.supportsPurity;
-    expect(machineSupportsPurity(legacyMiner)).toBe(true);
+    expect(machineSupportsPurity(legacyMiner)).toBe(false);
 
     const legacyWater = { ...vanilla.machines['water_extractor'] };
     delete legacyWater.supportsPurity;

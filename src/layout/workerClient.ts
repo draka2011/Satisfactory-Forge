@@ -1,6 +1,7 @@
 import type { FactoryGraph } from '../types/graph';
 import type { ModProfile } from '../types/profile';
 import type { SolverResult } from '../types/solver';
+import type { PlannerConstraints } from '../types/plannerConstraints';
 import { compileFactoryLayout } from './compiler';
 import type { LayoutOptions, PhysicalFactoryLayout } from './types';
 import type { LayoutWorkerRequest, LayoutWorkerResponse } from './worker';
@@ -24,7 +25,8 @@ class LayoutWorkerClient {
     solverResult: SolverResult | null,
     selectedBeltTierId: string | undefined,
     selectedPipeTierId: string | undefined,
-    options: LayoutOptions
+    options: LayoutOptions,
+    constraints?: PlannerConstraints
   ): { layout: PhysicalFactoryLayout; compileTimeMs: number } {
     const t0 = performance.now();
     const layout = compileFactoryLayout(
@@ -33,7 +35,8 @@ class LayoutWorkerClient {
       solverResult,
       selectedBeltTierId,
       selectedPipeTierId,
-      options
+      options,
+      constraints
     );
     return { layout, compileTimeMs: performance.now() - t0 };
   }
@@ -100,7 +103,8 @@ class LayoutWorkerClient {
     solverResult: SolverResult | null,
     selectedBeltTierId: string | undefined,
     selectedPipeTierId: string | undefined,
-    options: LayoutOptions
+    options: LayoutOptions,
+    constraints?: PlannerConstraints
   ): Promise<{ layout: PhysicalFactoryLayout; compileTimeMs: number }> {
     const worker = this.ensureWorker();
     if (!worker) {
@@ -110,7 +114,8 @@ class LayoutWorkerClient {
         solverResult,
         selectedBeltTierId,
         selectedPipeTierId,
-        options
+        options,
+        constraints
       );
     }
 
@@ -130,6 +135,7 @@ class LayoutWorkerClient {
           selectedBeltTierId,
           selectedPipeTierId,
           options,
+          constraints,
         };
         worker.postMessage(msg);
       });
@@ -142,7 +148,8 @@ class LayoutWorkerClient {
         solverResult,
         selectedBeltTierId,
         selectedPipeTierId,
-        options
+        options,
+        constraints
       );
     }
   }

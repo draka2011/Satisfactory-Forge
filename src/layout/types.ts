@@ -138,7 +138,13 @@ export interface RoutedConduit {
 
 export interface LayoutWarning {
   id: string;
-  code: 'BELT_TIER_TOO_LOW' | 'IDLE_OR_DEADLOCKED' | 'EMPTY_GRAPH' | 'MEGA_FACTORY_COMPACT';
+  code:
+    | 'BELT_TIER_TOO_LOW'
+    | 'IDLE_OR_DEADLOCKED'
+    | 'EMPTY_GRAPH'
+    | 'MEGA_FACTORY_COMPACT'
+    | 'BALANCER_LOOPBACK_OVERHEAD'
+    | 'BALANCER_FALLBACK_MANIFOLD';
   severity: 'warning' | 'error' | 'info';
   message: string;
   nodeId?: string;

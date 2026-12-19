@@ -1,3 +1,5 @@
+import type { PlannerConstraints } from './plannerConstraints';
+
 export interface RationalValue {
   value: number;
   numerator: number;
@@ -137,6 +139,8 @@ export interface SolverOptions {
   selectedPipeTierId?: string;
   /** Maximum iterations for bounded splitter fairness clamping (default 16). */
   maxFairnessIterations?: number;
+  /** Planner preferences (No Underclock / No Overclock / No Somersloops) applied to every machine. */
+  constraints?: PlannerConstraints;
 }
 
 export interface SolverResult {

@@ -16,6 +16,7 @@ import {
 } from '../../types/profile';
 import { formatItemRateUnit, getDisplayAlias, matchesBilingualQuery } from '../../utils/search';
 import { snapRational } from '../../solver/rational';
+import { useFactoryStore } from '../../store/factoryStore';
 
 export interface QuickConnectContext {
   sourceNodeId: string;
@@ -121,7 +122,7 @@ export function QuickConnectMenu({
     const perMachineRate = (io.amount / recipe.durationSec) * 60;
     if (perMachineRate <= 0) return 1;
     const exact = context.referenceRatePerMin / perMachineRate;
-    if (profile.appliedGameRules?.noUnderclocking) {
+    if (useFactoryStore.getState().plannerConstraints.noUnderclocking) {
       return Math.max(1, Math.ceil(exact - 1e-5));
     }
     return Math.max(0.1, Math.round(exact * 100) / 100);

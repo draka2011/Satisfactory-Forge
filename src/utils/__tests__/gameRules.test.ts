@@ -1,7 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { FactoryGraph } from '../../types/graph';
+import type { FactoryGraph, MachineNode } from '../../types/graph';
+import {
+  DEFAULT_PLANNER_CONSTRAINTS,
+  formatPlannerConstraintsBadge,
+  type PlannerConstraints,
+} from '../../types/plannerConstraints';
+import { resolveEffectiveMachine } from '../effectiveMachine';
 import type { ModProfile } from '../../types/profile';
 import { DEFAULT_GAME_RULES } from '../../types/gameRules';
 import { solveFactoryGraph } from '../../solver/engine';
@@ -235,16 +241,18 @@ describe('Satisfactory 1.2 Game Modes & Creative Rules', () => {
     expect(solved.bom).toHaveLength(0);
   });
 
-  it('5. No Underclocking & No Overclocking constrain Wizard, Target Output, Round, Solver, and Layout', async () => {
-    const strictProfile = applyGameRulesToProfile(vanilla, {
-      ...DEFAULT_GAME_RULES,
+  it('5. Planner Constraints (No Underclocking & No Overclocking) constrain Wizard, Target Output, Round, Solver, and Layout without mutating the profile', async () => {
+    const strict: PlannerConstraints = {
+      ...DEFAULT_PLANNER_CONSTRAINTS,
       noUnderclocking: true,
       noOverclocking: true,
-    });
-    expect(formatActiveGameRulesBadge(strictProfile.appliedGameRules!)).toBe('Strict 100%');
+    };
+    // Planner constraints are NOT game rules: the profile is untouched
+    const strictProfile = vanilla;
+    expect(formatPlannerConstraintsBadge(strict)).toBe('Strict 100%');
 
     // roundUpAndUnderclock rounds up to whole machines at strict 100% instead of underclocking to 80%
-    expect(roundUpAndUnderclock(2.4, 1.0, strictProfile.appliedGameRules)).toEqual({
+    expect(roundUpAndUnderclock(2.4, 1.0, strict)).toEqual({
       machineCount: 3,
       overclock: 1.0,
     });
@@ -272,7 +280,7 @@ describe('Satisfactory 1.2 Game Modes & Creative Rules', () => {
         ironPlate.id,
         50,
         true,
-        strictProfile.appliedGameRules
+        strict
       )
     ).toEqual({ machineCount: 3, overclock: 1.0 });
 
@@ -285,7 +293,7 @@ describe('Satisfactory 1.2 Game Modes & Creative Rules', () => {
         ironPlate.id,
         10,
         true,
-        strictProfile.appliedGameRules
+        strict
       )
     ).toEqual({ machineCount: 1, overclock: 1.0 });
 
@@ -296,7 +304,7 @@ describe('Satisfactory 1.2 Game Modes & Creative Rules', () => {
         ctorMach,
         ironPlate.id,
         50,
-        strictProfile.appliedGameRules
+        strict
       )
     ).toEqual({ machineCount: 3, overclock: 1.0 });
 
@@ -306,6 +314,7 @@ describe('Satisfactory 1.2 Game Modes & Creative Rules', () => {
       targetRatePerMin: 50, // 2.5 Constructors -> rounds up to 3 whole Constructors!
       maxTier: 3,
       allowAlternates: false,
+      constraints: strict,
     });
     const planMachines = plan.graph.nodes.filter((n) => n.kind === 'machine');
     expect(planMachines.length).toBeGreaterThan(0);
@@ -344,32 +353,41 @@ describe('Satisfactory 1.2 Game Modes & Creative Rules', () => {
         { id: 'e4', source: 'm_over', target: 'sk', itemId: ironPlate.id },
       ],
     };
-    const solved = await solveFactoryGraph(g, strictProfile);
+    const solved = await solveFactoryGraph(g, strictProfile, { constraints: strict });
     expect(solved.power.totalPowerShards).toBe(0);
     // m_over clamped to 100% -> 20/min (not 50/min)
     expect(solved.edges['e4'].flowPerMin).toBeCloseTo(20, 4);
 
     // Physical Layout Compiler keeps every machine at 100% in both underclock_last & balanced_even modes!
-    const layTail = compileFactoryLayout(g, strictProfile, solved, 'belt_mk4', 'pipe_mk1', {
-      clockMode: 'underclock_last',
-    });
+    const layTail = compileFactoryLayout(
+      g,
+      strictProfile,
+      solved,
+      'belt_mk4',
+      'pipe_mk1',
+      { clockMode: 'underclock_last' },
+      strict
+    );
     expect(layTail.machines.every((pm) => Math.abs(pm.clockSpeed - 1.0) < 1e-4)).toBe(true);
 
-    const layEven = compileFactoryLayout(g, strictProfile, solved, 'belt_mk4', 'pipe_mk1', {
-      clockMode: 'balanced_even',
-    });
+    const layEven = compileFactoryLayout(
+      g,
+      strictProfile,
+      solved,
+      'belt_mk4',
+      'pipe_mk1',
+      { clockMode: 'balanced_even' },
+      strict
+    );
     expect(layEven.machines.every((pm) => Math.abs(pm.clockSpeed - 1.0) < 1e-4)).toBe(true);
   });
 
-  it('6. No Somersloops zeroes machine sloop slots and disables sloop output/power multipliers in Solver & Layout', async () => {
-    const noSloopProfile = applyGameRulesToProfile(vanilla, {
-      ...DEFAULT_GAME_RULES,
-      noSomersloops: true,
-    });
-    expect(formatActiveGameRulesBadge(noSloopProfile.appliedGameRules!)).toBe('No Sloops');
-    expect(
-      Object.values(noSloopProfile.machines).every((m) => m.somersloopSlots === 0)
-    ).toBe(true);
+  it('6. No Somersloops constraint disables sloop output/power multipliers in Solver, Layout & effective machine (profile untouched)', async () => {
+    const noSloops: PlannerConstraints = { ...DEFAULT_PLANNER_CONSTRAINTS, noSomersloops: true };
+    const noSloopProfile = vanilla;
+    expect(formatPlannerConstraintsBadge(noSloops)).toBe('No Sloops');
+    // Profile keeps its real Somersloop slots
+    expect(Object.values(noSloopProfile.machines).some((m) => m.somersloopSlots > 0)).toBe(true);
 
     const ironIngot = findItem(noSloopProfile, 'Iron Ingot');
     const ironPlate = findItem(noSloopProfile, 'Iron Plate');
@@ -394,12 +412,18 @@ describe('Satisfactory 1.2 Game Modes & Creative Rules', () => {
         { id: 'e2', source: 'ctor', target: 'sk', itemId: ironPlate.id },
       ],
     };
-    const solved = await solveFactoryGraph(g, noSloopProfile);
+    const solved = await solveFactoryGraph(g, noSloopProfile, { constraints: noSloops });
     expect(solved.edges['e2'].flowPerMin).toBeCloseTo(20, 4); // 1x output, NOT 40/m
     expect(solved.power.totalSomersloops).toBe(0);
     expect(solved.nodes['ctor'].powerConsumedMW.avg).toBeCloseTo(4, 4); // 1x power, NOT 16 MW
 
-    const layout = compileFactoryLayout(g, noSloopProfile, solved, 'belt_mk2', 'pipe_mk1');
+    const layout = compileFactoryLayout(g, noSloopProfile, solved, 'belt_mk2', 'pipe_mk1', {}, noSloops);
     expect(layout.machines[0].somersloops).toBe(0);
+
+    // Same node without the constraint keeps its stored Somersloop (2x output)
+    const eff = resolveEffectiveMachine(g.nodes[1] as MachineNode, vanilla);
+    const effOff = resolveEffectiveMachine(g.nodes[1] as MachineNode, vanilla, noSloops);
+    expect(eff?.sloopOutputMult).toBe(2);
+    expect(effOff?.sloopOutputMult).toBe(1);
   });
 });

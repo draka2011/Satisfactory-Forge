@@ -287,7 +287,7 @@ export function buildBalancedSplitterTree(params: {
     ...sortedTargets.map((target) => ({ kind: 'target' as const, target })),
     ...Array.from({ length: plan.loopbackCount }, (_, k) => ({
       kind: 'loopback' as const,
-      y: sortedTargets[sortedTargets.length - 1].y + (k + 1) * 2,
+      y: sortedTargets[sortedTargets.length - 1].y + (k + 1) * MIN_BOX_CENTER_GAP_Y_M,
     })),
   ];
 
@@ -312,11 +312,8 @@ export function buildBalancedSplitterTree(params: {
     for (let i = 0; i < numLeafSplitters; i++) {
       const slice = leafSlots.slice(i * leafFanout, (i + 1) * leafFanout);
       groups.push(slice);
-      const realTargets = slice.filter((s): s is { kind: 'target'; target: BalancerPoint } => s.kind === 'target');
-      const yMid =
-        realTargets.length > 0
-          ? (realTargets[0].target.y + realTargets[realTargets.length - 1].target.y) / 2
-          : sortedTargets[sortedTargets.length - 1].y;
+      const slotY = (s: (typeof leafSlots)[number]) => (s.kind === 'target' ? s.target.y : s.y);
+      const yMid = (slotY(slice[0]) + slotY(slice[slice.length - 1])) / 2;
       rawYs.push(yMid);
     }
     const spacedYs = enforceMinSpacingY(rawYs);
@@ -641,6 +638,50 @@ export function buildBalancedMergerTree(params: {
 }
 
 /**
+ * Peak belt load (items/min) on the root of a balanced 1 -> n splitter tree fed with `ratePerMin`.
+ * Non-3-smooth n (5, 7, 10, ...) loop (C - n) spare outputs back, so the root carries C / n x rate.
+ */
+export function balancedSplitterRootRate(n: number, ratePerMin: number): number {
+  const count = Math.max(1, Math.floor(n));
+  if (count <= 1) return ratePerMin;
+  const plan = planBalancedSplitterTree(count);
+  return ratePerMin * (plan.capacity / count);
+}
+
+/**
+ * Peak belt load created INSIDE a balanced M -> N corridor transfer (the loopback root of each 1->sn tree).
+ * Equals the per-source rate when no loopback is needed. The compiler falls back to a bus manifold
+ * only when this internal peak exceeds both the belt cap and the already-incoming per-source rate.
+ */
+export function balancedTransferPeakBeltRate(
+  srcCount: number,
+  tgtCount: number,
+  totalRatePerMin: number
+): number {
+  const m = Math.max(1, srcCount);
+  const n = Math.max(1, tgtCount);
+  const g = gcd(m, n);
+  const sm = m / g;
+  const sn = n / g;
+  const perSource = totalRatePerMin / m;
+  if (sm === 1 || (sm > 1 && sn > 1 && (sm > 3 || sn > 3))) {
+    return balancedSplitterRootRate(sn, perSource);
+  }
+  return perSource;
+}
+
+const CROSS_TRACK_PITCH_X_M = 1.4;
+
+/** Vertical band (meters) reserved by one balanced 1 -> n splitter tree laid out on fixed slots. */
+function splitterTreeBandHeightM(n: number): number {
+  const plan = planBalancedSplitterTree(n);
+  const slots = Math.max(n, plan.capacity);
+  const loopAisle =
+    plan.loopbackCount === 0 ? 0 : plan.loopbackCount <= 2 ? 5 : plan.loopbackCount * MIN_BOX_CENTER_GAP_Y_M + 5;
+  return slots * MIN_BOX_CENTER_GAP_Y_M + loopAisle;
+}
+
+/**
  * Computes exact X width (meters) needed in an inter-stage corridor to render a
  * balanced M -> N solid transfer without overlapping Stage st+1!
  */
@@ -657,11 +698,15 @@ export function measureBalancedCorridorWidthM(srcCount: number, tgtCount: number
   if (sn === 1) {
     return planBalancedMergerTree(sm).columnCount * BALANCER_COL_PITCH_X_M + 10;
   }
-  // M -> N Cross-Balancer: Splitter bank(s) (1 -> sn) + cross channel + Merger bank(s) (sm -> 1)
+  if (sm <= 3 && sn <= 3) {
+    const crossTracksW = Math.max(6, Math.min(18, sm * sn * 1.4 + 4));
+    return 2 * BALANCER_COL_PITCH_X_M + crossTracksW + 10;
+  }
+  // General composed cross-balancer: per-source 1->sn splitter trees + transpose tracks + per-target sm->1 merger trees
   const splitCols = planBalancedSplitterTree(sn).columnCount;
   const mergeCols = planBalancedMergerTree(sm).columnCount;
-  const crossTracksW = Math.max(6, Math.min(18, sm * sn * 1.4 + 4));
-  return (splitCols + mergeCols) * BALANCER_COL_PITCH_X_M + crossTracksW + 10;
+  const crossW = sm * sn * CROSS_TRACK_PITCH_X_M + 2;
+  return 4 + (splitCols - 1) * BALANCER_COL_PITCH_X_M + 5 + crossW + 4 + (mergeCols - 1) * BALANCER_COL_PITCH_X_M + 5 + 4;
 }
 
 /**
@@ -767,8 +812,111 @@ export function buildBalancedCorridorTransfer(params: {
         false
       );
       maxEndX = Math.max(maxEndX, built.rightEdgeX + 3);
+    } else if (sm > 1 && sn > 1 && (sm > 3 || sn > 3)) {
+      // General exact sm -> sn Cross-Balancer composed only from real 3-way-max parts:
+      // each source -> its own balanced 1->sn Splitter Tree, transpose tracks, each target <- its own sm->1 Merger Tree.
+      const splitPlan = planBalancedSplitterTree(sn);
+      const mergePlan = planBalancedMergerTree(sm);
+      const perSourceRate = grpRate / sm;
+      const shareRate = grpRate / (sm * sn);
+      const slot = MIN_BOX_CENTER_GAP_Y_M;
+
+      const leftBandH = splitterTreeBandHeightM(sn);
+      const rightBandH = sm * slot + 2;
+      const leftTotalH = sm * leftBandH;
+      const rightTotalH = sn * rightBandH;
+      const allYs = [...grpSrc.map((s) => s.y), ...grpTgt.map((t) => t.y)];
+      const centerY = allYs.reduce((a, b) => a + b, 0) / allYs.length;
+      const leftTop = Math.max(4, centerY - leftTotalH / 2);
+      const rightTop = Math.max(4, centerY - rightTotalH / 2);
+
+      const rightmostSplitColX = startX + 4 + (splitPlan.columnCount - 1) * BALANCER_COL_PITCH_X_M;
+      const crossLeftX = rightmostSplitColX + half + 3;
+      const crossW = sm * sn * CROSS_TRACK_PITCH_X_M + 2;
+      const crossRightX = crossLeftX + crossW;
+      const mergeLeftColX = crossRightX + 4;
+
+      // Left: one splitter tree per source, each in its own disjoint vertical band
+      const leftSlotY: number[][] = [];
+      for (let i = 0; i < sm; i++) {
+        const bandTop = leftTop + i * leftBandH;
+        const ys = Array.from({ length: sn }, (_, k) => bandTop + slot / 2 + k * slot);
+        leftSlotY.push(ys);
+        const built = buildBalancedSplitterTree({
+          targets: ys.map((y) => ({ x: crossLeftX, y, ratePerMin: shareRate })),
+          itemId,
+          totalRatePerMin: perSourceRate,
+          rightmostColCenterX: rightmostSplitColX,
+          loopbackY: bandTop + Math.max(sn, splitPlan.capacity) * slot + 1.5,
+          cb,
+          labelPrefix: `Balancer ${sm}→${sn}`,
+        });
+        const s = grpSrc[i];
+        const elbowX = Math.min(built.leftEdgeX - 1, startX + 0.6 + (i / Math.max(1, sm)) * 1.2);
+        cb.addBelt(
+          [
+            { x: s.x, y: s.y },
+            { x: elbowX, y: s.y },
+            { x: elbowX, y: built.entryPoint.y },
+            { x: built.entryPoint.x, y: built.entryPoint.y },
+          ],
+          perSourceRate,
+          false
+        );
+      }
+
+      // Right: one merger tree per target, each in its own disjoint vertical band
+      let mergeRightEdge = mergeLeftColX;
+      const rightSlotY: number[][] = [];
+      for (let j = 0; j < sn; j++) {
+        const bandTop = rightTop + j * rightBandH;
+        const ys = Array.from({ length: sm }, (_, k) => bandTop + slot / 2 + k * slot);
+        rightSlotY.push(ys);
+        const built = buildBalancedMergerTree({
+          sources: ys.map((y) => ({ x: crossRightX, y, ratePerMin: shareRate })),
+          itemId,
+          leftmostColCenterX: mergeLeftColX,
+          cb,
+          labelPrefix: `Balancer ${sm}→${sn}`,
+        });
+        mergeRightEdge = Math.max(mergeRightEdge, built.rightEdgeX);
+        const t = grpTgt[j];
+        const elbowX = Math.max(built.exitPoint.x + 1.5, Math.min(t.x - 1.5, built.exitPoint.x + 2 + j * 0.6));
+        cb.addBelt(
+          [
+            { x: built.exitPoint.x, y: built.exitPoint.y },
+            { x: elbowX, y: built.exitPoint.y },
+            { x: elbowX, y: t.y },
+            { x: t.x, y: t.y },
+          ],
+          grpRate / sn,
+          false
+        );
+      }
+
+      // Transpose: source i share j -> target j input i, each on its own vertical track
+      let trackIdx = 0;
+      for (let i = 0; i < sm; i++) {
+        for (let j = 0; j < sn; j++) {
+          const trackX = crossLeftX + 1 + trackIdx * CROSS_TRACK_PITCH_X_M;
+          trackIdx++;
+          cb.addBelt(
+            [
+              { x: crossLeftX, y: leftSlotY[i][j] },
+              { x: trackX, y: leftSlotY[i][j] },
+              { x: trackX, y: rightSlotY[j][i] },
+              { x: crossRightX, y: rightSlotY[j][i] },
+            ],
+            shareRate,
+            false
+          );
+        }
+      }
+
+      void mergePlan;
+      maxEndX = Math.max(maxEndX, mergeRightEdge + 4);
     } else if (sm > 1 && sn > 1) {
-      // Exact sm -> sn Cross-Balancer!
+      // Compact exact sm -> sn Cross-Balancer (both <= 3): 1 splitter per source, 1 merger per target
       const splitColX = startX + 4;
       const crossW = Math.max(6, Math.min(18, sm * sn * 1.4 + 4));
       const mergeColX = splitColX + BALANCER_COL_PITCH_X_M + crossW;
@@ -777,64 +925,35 @@ export function buildBalancedCorridorTransfer(params: {
       const mergeYs = grpMergeYs;
       const shareRate = grpRate / (sm * sn);
 
-      // Emit left Splitter column (with cascade sub-splitters if sn > 3)
       const splitExitLists: Array<Array<{ x: number; y: number }>> = [];
       for (let i = 0; i < sm; i++) {
         const s = grpSrc[i];
         const sy = splitYs[i];
         const inRate = grpRate / sm;
-        if (sn <= 3) {
-          cb.addLogistics({
-            kind: 'splitter',
-            label: `Balancer ${sm}→${sn}`,
-            itemId,
-            x: splitColX - half,
-            y: sy - half,
-            widthM: sz,
-            heightM: sz,
-            throughputPerMin: inRate,
-            badge: `${sm}:${sn}`,
-          });
-          cb.addBelt(
-            [
-              { x: s.x, y: s.y },
-              { x: splitColX - half - 1.5, y: s.y },
-              { x: splitColX - half - 1.5, y: sy },
-              { x: splitColX - half, y: sy },
-            ],
-            inRate,
-            false
-          );
-          splitExitLists.push(
-            Array.from({ length: sn }, () => ({ x: splitColX + half, y: sy }))
-          );
-        } else {
-          // For sn >= 4, place 1 primary splitter per input and tag exact 1:sn cross-distribution
-          cb.addLogistics({
-            kind: 'splitter',
-            label: `Balancer ${sm}→${sn} Split`,
-            itemId,
-            x: splitColX - half,
-            y: sy - half,
-            widthM: sz,
-            heightM: sz,
-            throughputPerMin: inRate,
-            badge: `${sm}:${sn}`,
-          });
-          cb.addBelt(
-            [
-              { x: s.x, y: s.y },
-              { x: splitColX - half - 1.5, y: s.y },
-              { x: splitColX - half - 1.5, y: sy },
-              { x: splitColX - half, y: sy },
-            ],
-            inRate,
-            false
-          );
-          splitExitLists.push(
-            Array.from({ length: sn }, () => ({ x: splitColX + half, y: sy }))
-          );
-        }
+        cb.addLogistics({
+          kind: 'splitter',
+          label: `Balancer ${sm}→${sn}`,
+          itemId,
+          x: splitColX - half,
+          y: sy - half,
+          widthM: sz,
+          heightM: sz,
+          throughputPerMin: inRate,
+          badge: `${sm}:${sn}`,
+        });
+        cb.addBelt(
+          [
+            { x: s.x, y: s.y },
+            { x: splitColX - half - 1.5, y: s.y },
+            { x: splitColX - half - 1.5, y: sy },
+            { x: splitColX - half, y: sy },
+          ],
+          inRate,
+          false
+        );
+        splitExitLists.push(
+          Array.from({ length: sn }, () => ({ x: splitColX + half, y: sy }))
+        );
       }
 
       // Emit right Merger column

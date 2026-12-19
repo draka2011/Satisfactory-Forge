@@ -43,6 +43,7 @@ import {
   getRecipeOutputRatePerMachineAt100,
   roundUpAndUnderclock,
 } from '../../utils/overclock';
+import { resolveEffectiveMachine } from '../../utils/effectiveMachine';
 import { snapRational } from '../../solver/rational';
 
 const COLOR_SWATCHES: Array<{ id: string; hex: string; label: string }> = [
@@ -71,6 +72,7 @@ export function BuildingSettingsContent({
   const graph = useFactoryStore((s) => s.graph);
   const activePath = useFactoryStore((s) => s.activeSubGraphPath);
   const solverResult = useFactoryStore((s) => s.solverResult);
+  const plannerConstraints = useFactoryStore((s) => s.plannerConstraints);
 
   const updateNode = useFactoryStore((s) => s.updateNode);
   const autoScaleUpstreamOfNode = useFactoryStore((s) => s.autoScaleUpstreamOfNode);
@@ -141,12 +143,12 @@ export function BuildingSettingsContent({
       chosenItemId,
       mNode.somersloops,
       mNode.purity,
-      profile.appliedGameRules
+      plannerConstraints
     );
     const solvedCount = solverResult?.nodes[mNode.id]?.computedMachineCount;
     const effectiveCount =
       mNode.autoScale && solvedCount !== undefined ? solvedCount : mNode.machineCount || 1;
-    const effOc = clampOverclock(mNode.overclock || 1, profile.appliedGameRules);
+    const effOc = clampOverclock(mNode.overclock || 1, plannerConstraints);
     const currentTotal = base100 * effectiveCount * effOc;
     setTargetRateDraft(String(Math.round(currentTotal * 1000) / 1000));
   }, [
@@ -158,6 +160,7 @@ export function BuildingSettingsContent({
     node?.kind === 'machine' ? (node as MachineNode).somersloops : 0,
     node?.kind === 'machine' ? (node as MachineNode).purity : 'normal',
     node?.kind === 'machine' ? (node as MachineNode).autoScale : false,
+    plannerConstraints,
     targetOutputItemId,
   ]);
 
@@ -246,15 +249,16 @@ export function BuildingSettingsContent({
 
       {node.kind === 'machine' && (() => {
         const mNode = node as MachineNode;
-        const rules = profile.appliedGameRules;
+        const rules = plannerConstraints;
         const { min: minOc, max: maxOc } = getClockBounds(rules);
         const minPct = Math.round(minOc * 100);
         const maxPct = Math.round(maxOc * 100);
         const clockLocked = minPct === maxPct;
-        const effOc = clampOverclock(mNode.overclock || 1, rules);
+        const eff = resolveEffectiveMachine(mNode, profile, rules);
+        const effOc = eff?.clock ?? clampOverclock(mNode.overclock || 1, rules);
         const recipe = profile.recipes[mNode.recipeId];
         const machine = recipe ? profile.machines[recipe.machineId] : undefined;
-        const maxSloops = rules?.noSomersloops ? 0 : (machine?.somersloopSlots ?? 0);
+        const maxSloops = eff?.sloopSlots ?? 0;
         const solvedNode = solverResult?.nodes[mNode.id];
         const sameMachineRecipes = Object.values(profile.recipes)
           .filter((r) => !recipe || r.machineId === recipe.machineId)
@@ -381,7 +385,7 @@ export function BuildingSettingsContent({
             })()}
 
             {recipe && (() => {
-              const purityMult = getNodePurityMultiplier(mNode, machine);
+              const purityMult = eff?.purityMult ?? getNodePurityMultiplier(mNode, machine);
               const activePurity: ResourceNodePurity = mNode.purity ?? 'normal';
               return (
                 <div
@@ -409,10 +413,7 @@ export function BuildingSettingsContent({
                       {recipe.outputs.map((out) => {
                         const it = profile.items[out.itemId];
                         const base100 = (out.amount / recipe.durationSec) * 60 * purityMult;
-                        const sloopMult =
-                          maxSloops > 0 && mNode.somersloops > 0
-                            ? 1 + Math.min(mNode.somersloops, maxSloops) / maxSloops
-                            : 1;
+                        const sloopMult = eff?.sloopOutputMult ?? 1;
                         return (
                           <div
                             key={`m100-out-${out.itemId}`}
