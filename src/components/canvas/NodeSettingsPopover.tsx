@@ -25,6 +25,7 @@ export function NodeSettingsPopover({ context, onClose }: NodeSettingsPopoverPro
 
   return (
     <div
+      data-testid="node-settings-popover"
       data-canvas-overlay="true"
       data-layout-ui="true"
       className="absolute z-40 w-84 max-w-[calc(100vw-24px)] max-h-[min(560px,calc(100dvh-110px))] overflow-y-auto rounded-xl border shadow-2xl"

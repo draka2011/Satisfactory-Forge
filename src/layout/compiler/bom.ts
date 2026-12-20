@@ -5,6 +5,7 @@ import type {
 } from '../types';
 import { FOUNDATION_M } from './constants';
 import type { CompileContext, ExtraMachineCount } from './context';
+import { countConduitCrossings } from './crossings';
 
 /** Minimal 4x4-foundation layout returned when the active scope has no buildings. */
 export function buildEmptyLayout(ctx: CompileContext): PhysicalFactoryLayout {
@@ -46,6 +47,8 @@ export function buildEmptyLayout(ctx: CompileContext): PhysicalFactoryLayout {
       pipeMetersByTier: [],
       totalBeltMeters: 0,
       totalPipeMeters: 0,
+      conduitCrossings: 0,
+      beltCrossings: 0,
     },
     stageCount: 0,
     isCompactSummary: false,
@@ -160,6 +163,7 @@ function buildBom(
   const drawnFoundations = foundationsX * foundationsY;
   const fullScaleFoundations =
     drawnFoundations + Math.ceil(extras.fullScaleAreaM2 / (FOUNDATION_M * FOUNDATION_M));
+  const { beltCrossings, conduitCrossings } = countConduitCrossings(conduits);
 
   return {
     foundationsX,
@@ -177,6 +181,8 @@ function buildBom(
     pipeMetersByTier: Array.from(pipeMap.values()).sort((a, b) => a.tierIndex - b.tierIndex),
     totalBeltMeters: Math.round(totalBeltMeters),
     totalPipeMeters: Math.round(totalPipeMeters),
+    conduitCrossings,
+    beltCrossings,
   };
 }
 

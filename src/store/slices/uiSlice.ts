@@ -30,6 +30,7 @@ export function createUiSlice(set: StoreSet, get: StoreGet): UiSlice {
     selectedEdgeId: null,
     searchQuery: '',
     wizardOpen: false,
+    settingsRequest: null,
 
     setColorMode: (mode) => {
       saveColorMode(mode);
@@ -96,6 +97,10 @@ export function createUiSlice(set: StoreSet, get: StoreGet): UiSlice {
 
     setSearchQuery: (query) => set({ searchQuery: query }),
     setWizardOpen: (open) => set({ wizardOpen: open }),
+    openSettingsTab: (tab) =>
+      set((s) => ({
+        settingsRequest: { tab, nonce: (s.settingsRequest?.nonce ?? 0) + 1 },
+      })),
 
     selectNode: (id) =>
       set((s) => ({

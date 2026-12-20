@@ -10,7 +10,7 @@ import {
   sanitizeSubGraphPath,
   updateScopeAtPath,
 } from '../graphOps';
-import { MAX_HISTORY } from '../persistence';
+import { pushRedoSnapshot, pushUndoSnapshot } from '../history';
 import type {
   GraphSlice,
   StoreGet,
@@ -29,8 +29,10 @@ export function createGraphSlice(
     future: [],
 
     commitGraph: (nextGraph) => {
+      const current = get().graph;
+      if (nextGraph === current) return;
       set((s) => ({
-        past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
+        past: pushUndoSnapshot(s.past, s.graph, nextGraph),
         graph: nextGraph,
         future: [],
       }));
@@ -40,9 +42,10 @@ export function createGraphSlice(
     updateActiveScope: (updater, recordHistory = true) => {
       const s = get();
       const nextGraph = updateScopeAtPath(s.graph, s.activeSubGraphPath, updater);
+      if (nextGraph === s.graph) return;
       if (recordHistory) {
         set({
-          past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
+          past: pushUndoSnapshot(s.past, s.graph, nextGraph),
           graph: nextGraph,
           future: [],
         });
@@ -66,10 +69,11 @@ export function createGraphSlice(
           : s.graph;
 
       if (commitHistoryFrom) {
+        const nextPast = pushUndoSnapshot(s.past, commitHistoryFrom, nextGraph);
         set({
-          past: [...s.past.slice(-(MAX_HISTORY - 1)), commitHistoryFrom],
+          past: nextPast,
           graph: nextGraph,
-          future: [],
+          future: nextPast !== s.past ? [] : s.future,
         });
         ctx.scheduleAutosave();
       } else {
@@ -383,7 +387,7 @@ export function createGraphSlice(
       set({
         past: past.slice(0, -1),
         graph: previous,
-        future: [graph, ...future.slice(0, MAX_HISTORY - 1)],
+        future: pushRedoSnapshot(future, graph),
         activeSubGraphPath: sanitizeSubGraphPath(previous, activeSubGraphPath),
         selectedNodeIds: [],
         selectedNodeId: null,
@@ -397,7 +401,7 @@ export function createGraphSlice(
       if (future.length === 0) return;
       const next = future[0];
       set({
-        past: [...past.slice(-(MAX_HISTORY - 1)), graph],
+        past: pushUndoSnapshot(past, graph, next),
         graph: next,
         future: future.slice(1),
         activeSubGraphPath: sanitizeSubGraphPath(next, activeSubGraphPath),

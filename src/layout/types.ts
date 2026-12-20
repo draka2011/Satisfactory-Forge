@@ -175,6 +175,10 @@ export interface PhysicalBomSummary {
   pipeMetersByTier: ConduitLengthEntry[];
   totalBeltMeters: number;
   totalPipeMeters: number;
+  /** Total proper interior crossings between distinct routed conduits (belts and pipes). */
+  conduitCrossings: number;
+  /** Proper interior crossings involving at least one solid conveyor belt. */
+  beltCrossings: number;
 }
 
 export interface PhysicalFactoryLayout {

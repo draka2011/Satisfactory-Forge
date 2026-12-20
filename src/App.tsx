@@ -85,7 +85,7 @@ export function App() {
           Profile Error: {profileError}
         </div>
       )}
-      <main className="relative flex-1 flex min-h-0 overflow-hidden">
+      <main className="relative z-0 flex-1 flex min-h-0 overflow-hidden">
         {/* Tap-outside backdrop for tablet/mobile slide-over drawers */}
         {(leftPaneOpen || rightPaneOpen) && (
           <div

@@ -7,8 +7,8 @@ import {
   sanitizePlannerConstraints,
   type PlannerConstraints,
 } from '../../types/plannerConstraints';
+import { pushUndoSnapshot } from '../history';
 import {
-  MAX_HISTORY,
   VALID_PROFILE_IDS,
   saveGameRules,
   savePlannerConstraints,
@@ -90,7 +90,7 @@ export function createDocumentSlice(
         ...(loadedProfile ? { profile: loadedProfile } : {}),
         gameRules: importedRules,
         plannerConstraints: importedConstraints,
-        past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
+        past: pushUndoSnapshot(s.past, s.graph, doc.graph),
         future: [],
         activeSubGraphPath: [],
         selectedNodeIds: [],
@@ -113,7 +113,7 @@ export function createDocumentSlice(
       set((s) => ({
         factoryName: name ? name.replace(/\.sfmd$/i, '') : 'Imported Modeler Factory',
         graph: res.graph,
-        past: [...s.past.slice(-(MAX_HISTORY - 1)), s.graph],
+        past: pushUndoSnapshot(s.past, s.graph, res.graph),
         future: [],
         activeSubGraphPath: [],
         selectedNodeIds: [],

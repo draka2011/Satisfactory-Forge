@@ -1,12 +1,20 @@
+import { useMemo } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useFactoryStore } from '../../store/factoryStore';
 import { isDefaultPlannerConstraints } from '../../types/plannerConstraints';
+import { getMaxProfileTier } from '../../utils/search';
 
 export function PlannerConstraintsTab() {
+  const profile = useFactoryStore((s) => s.profile);
   const plannerConstraints = useFactoryStore((s) => s.plannerConstraints);
   const updatePlannerConstraints = useFactoryStore((s) => s.updatePlannerConstraints);
   const resetPlannerConstraints = useFactoryStore((s) => s.resetPlannerConstraints);
+  const maxUnlockedTier = useFactoryStore((s) => s.maxUnlockedTier);
+  const setMaxUnlockedTier = useFactoryStore((s) => s.setMaxUnlockedTier);
+  const allowAlternates = useFactoryStore((s) => s.allowAlternates);
+  const setAllowAlternates = useFactoryStore((s) => s.setAllowAlternates);
 
+  const maxTier = useMemo(() => (profile ? getMaxProfileTier(profile) : 10), [profile]);
   const hasCustomConstraints = !isDefaultPlannerConstraints(plannerConstraints);
 
   return (
@@ -55,6 +63,46 @@ export function PlannerConstraintsTab() {
               type="checkbox"
               checked={plannerConstraints.noSomersloops}
               onChange={(e) => updatePlannerConstraints({ noSomersloops: e.target.checked })}
+              className="accent-[var(--theme-primary)]"
+            />
+          </label>
+        </div>
+      </div>
+
+      {/* Recipe Catalog Filter (synced with Left Catalog Pane) */}
+      <div
+        className="space-y-1.5 pt-2 border-t"
+        style={{ borderColor: 'var(--theme-border)' }}
+      >
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+          Recipe Catalog &amp; Tier Filter
+        </div>
+        <div className="grid grid-cols-1 gap-1.5 text-[11px]">
+          <label className="flex items-center justify-between gap-2">
+            <span>Max Unlocked Tier</span>
+            <select
+              value={maxUnlockedTier}
+              onChange={(e) => setMaxUnlockedTier(Number(e.target.value))}
+              className="rounded-md border px-2 py-1 text-[11px] font-semibold outline-none"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-text)',
+              }}
+            >
+              {Array.from({ length: maxTier + 1 }, (_, i) => i).map((t) => (
+                <option key={t} value={t}>
+                  Tier {t}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center justify-between cursor-pointer select-none">
+            <span>Allow Alternate Recipes</span>
+            <input
+              type="checkbox"
+              checked={allowAlternates}
+              onChange={(e) => setAllowAlternates(e.target.checked)}
               className="accent-[var(--theme-primary)]"
             />
           </label>

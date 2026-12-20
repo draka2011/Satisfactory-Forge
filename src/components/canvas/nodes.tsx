@@ -11,6 +11,7 @@ import {
   GitMerge,
   Layers,
   Lock,
+  MoreHorizontal,
   ShieldAlert,
   Sparkles,
   StickyNote,
@@ -49,9 +50,45 @@ export interface FactoryFlowNodeData extends Record<string, unknown> {
   solved?: SolvedNodeState;
   constraints?: PlannerConstraints;
   onEnterSubGraph?: (id: string) => void;
+  onOpenNodeSettings?: (nodeId: string, clientX: number, clientY: number) => void;
 }
 
 export type FactoryFlowNode = Node<FactoryFlowNodeData>;
+
+function SelectedNodeSettingsButton({
+  selected,
+  nodeId,
+  onOpen,
+}: {
+  selected?: boolean;
+  nodeId: string;
+  onOpen?: (nodeId: string, clientX: number, clientY: number) => void;
+}) {
+  if (!selected || !onOpen) return null;
+  return (
+    <button
+      type="button"
+      data-testid="node-settings-btn"
+      aria-label="Node Settings"
+      title="Node Settings (also Right-Click or Long-Press)"
+      onPointerDown={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        const rect = e.currentTarget.getBoundingClientRect();
+        onOpen(nodeId, rect.right, rect.top);
+      }}
+      className="nodrag nopan absolute -top-2.5 -right-2.5 z-20 inline-flex items-center justify-center w-6 h-6 rounded-full border shadow-md transition hover:scale-105 active:scale-95 cursor-pointer"
+      style={{
+        backgroundColor: 'var(--theme-surface)',
+        borderColor: 'var(--theme-primary)',
+        color: 'var(--theme-primary)',
+      }}
+    >
+      <MoreHorizontal className="w-3.5 h-3.5" />
+    </button>
+  );
+}
 
 function statusRingClass(status?: SolvedNodeState['status']): string {
   switch (status) {
@@ -135,7 +172,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
 
   return (
     <div
-      className={`min-w-[235px] max-w-[270px] rounded-lg border shadow-lg transition-shadow ${statusRingClass(
+      className={`relative min-w-[235px] max-w-[270px] rounded-lg border shadow-lg transition-shadow ${statusRingClass(
         solved?.status
       )} ${selected ? 'ring-2 ring-[var(--theme-primary)] shadow-xl' : ''}`}
       style={{
@@ -143,6 +180,11 @@ export const MachineNodeView = React.memo(function MachineNodeView({
         color: 'var(--theme-text)',
       }}
     >
+      <SelectedNodeSettingsButton
+        selected={selected}
+        nodeId={node.id}
+        onOpen={data.onOpenNodeSettings}
+      />
       {/* Header */}
       <div
         className="flex items-center gap-2 px-2.5 py-1.5 rounded-t-lg border-b"
@@ -335,11 +377,16 @@ export const SourceNodeView = React.memo(function SourceNodeView({
 
   return (
     <div
-      className={`min-w-[175px] rounded-lg border shadow-md px-3 py-2 ${
+      className={`relative min-w-[175px] rounded-lg border shadow-md px-3 py-2 ${
         selected ? 'ring-2 ring-[var(--theme-primary)]' : 'border-[var(--theme-border)]'
       }`}
       style={{ backgroundColor: 'var(--theme-surface)', color: 'var(--theme-text)' }}
     >
+      <SelectedNodeSettingsButton
+        selected={selected}
+        nodeId={node.id}
+        onOpen={data.onOpenNodeSettings}
+      />
       <div className="flex items-center gap-2">
         <ArrowUpFromLine className="w-4 h-4 text-emerald-500 shrink-0" />
         {item?.icon && <img src={item.icon} alt="" className="w-5 h-5 rounded object-contain shrink-0" />}
@@ -388,11 +435,16 @@ export const SinkNodeView = React.memo(function SinkNodeView({
 
   return (
     <div
-      className={`min-w-[175px] rounded-lg border shadow-md px-3 py-2 ${
+      className={`relative min-w-[175px] rounded-lg border shadow-md px-3 py-2 ${
         selected ? 'ring-2 ring-[var(--theme-primary)]' : 'border-[var(--theme-border)]'
       }`}
       style={{ backgroundColor: 'var(--theme-surface)', color: 'var(--theme-text)' }}
     >
+      <SelectedNodeSettingsButton
+        selected={selected}
+        nodeId={node.id}
+        onOpen={data.onOpenNodeSettings}
+      />
       <Handle
         type="target"
         position={Position.Left}
@@ -454,11 +506,16 @@ export const LogisticsNodeView = React.memo(function LogisticsNodeView({
 
   return (
     <div
-      className={`min-w-[168px] min-h-[78px] flex flex-col justify-center rounded-lg border shadow-md px-3 py-2 ${statusRingClass(
+      className={`relative min-w-[168px] min-h-[78px] flex flex-col justify-center rounded-lg border shadow-md px-3 py-2 ${statusRingClass(
         data.solved?.status
       )} ${selected ? 'ring-2 ring-[var(--theme-primary)]' : ''}`}
       style={{ backgroundColor: 'var(--theme-surface)', color: 'var(--theme-text)' }}
     >
+      <SelectedNodeSettingsButton
+        selected={selected}
+        nodeId={node.id}
+        onOpen={data.onOpenNodeSettings}
+      />
       {isSplitter || isRateSplitter ? (
         <>
           <Handle type="target" position={Position.Left} id="in-0" style={{ background: 'var(--theme-primary)' }} />
@@ -611,7 +668,7 @@ export const SubGraphNodeView = React.memo(function SubGraphNodeView({
   return (
     <div
       onDoubleClick={() => onEnterSubGraph?.(node.id)}
-      className={`min-w-[250px] rounded-xl border-2 border-dashed shadow-lg cursor-pointer ${statusRingClass(
+      className={`relative min-w-[250px] rounded-xl border-2 border-dashed shadow-lg cursor-pointer ${statusRingClass(
         solved?.status
       )} ${selected ? 'ring-2 ring-[var(--theme-primary)]' : ''}`}
       style={{
@@ -620,6 +677,11 @@ export const SubGraphNodeView = React.memo(function SubGraphNodeView({
         borderColor: node.color && OUTPOST_COLOR_MAP[node.color] ? accentColor : undefined,
       }}
     >
+      <SelectedNodeSettingsButton
+        selected={selected}
+        nodeId={node.id}
+        onOpen={data.onOpenNodeSettings}
+      />
       {/* Header */}
       <div
         className="flex items-center gap-2 px-3 py-2 rounded-t-xl border-b"
@@ -713,7 +775,7 @@ export const NoteNodeView = React.memo(function NoteNodeView({
 
   return (
     <div
-      className={`min-w-[180px] max-w-[280px] rounded-lg border shadow-md p-2.5 ${
+      className={`relative min-w-[180px] max-w-[280px] rounded-lg border shadow-md p-2.5 ${
         selected ? 'ring-2 ring-[var(--theme-primary)]' : ''
       }`}
       style={{
@@ -723,6 +785,11 @@ export const NoteNodeView = React.memo(function NoteNodeView({
         color: 'var(--theme-text)',
       }}
     >
+      <SelectedNodeSettingsButton
+        selected={selected}
+        nodeId={node.id}
+        onOpen={data.onOpenNodeSettings}
+      />
       <div className="flex items-center gap-1.5 mb-1">
         <StickyNote className="w-3.5 h-3.5 shrink-0" style={{ color: accentColor }} />
         <span className="text-xs font-bold truncate">{node.title || 'Factory Note'}</span>

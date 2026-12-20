@@ -24,6 +24,7 @@ export function TopBar() {
   const toggleRightPane = useFactoryStore((s) => s.toggleRightPane);
   const gameRules = useFactoryStore((s) => s.gameRules);
   const plannerConstraints = useFactoryStore((s) => s.plannerConstraints);
+  const settingsRequest = useFactoryStore((s) => s.settingsRequest);
 
   const { fileInputRef, handleSave, handleLoadFile, openFilePicker } = useFactoryFileActions();
   const settingsRef = useRef<HTMLDivElement | null>(null);
@@ -32,6 +33,18 @@ export function TopBar() {
   const [showElevatorPhases, setShowElevatorPhases] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { canInstall, promptInstall } = usePwaInstall();
+
+  useEffect(() => {
+    if (!settingsRequest) return;
+    const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
+    if (isDesktop) {
+      setSettingsOpen(true);
+      setMobileMenuOpen(false);
+    } else {
+      setMobileMenuOpen(true);
+      setSettingsOpen(false);
+    }
+  }, [settingsRequest]);
 
   const gameRulesBadge = formatActiveGameRulesBadge(gameRules);
   const constraintsBadge = formatPlannerConstraintsBadge(plannerConstraints);
@@ -72,7 +85,7 @@ export function TopBar() {
 
   return (
     <header
-      className="min-h-13 shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-2 sm:px-3 lg:px-4 py-1.5 border-b select-none relative z-30"
+      className="min-h-13 shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-2 sm:px-3 lg:px-4 py-1.5 border-b select-none relative z-40"
       style={{
         backgroundColor: 'var(--theme-surface)',
         borderColor: 'var(--theme-border)',

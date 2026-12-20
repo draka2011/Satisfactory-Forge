@@ -2,8 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { ModProfile, ModProfileId } from '../../types/profile';
-import { SAVE_SCHEMA_VERSION, type SavedFactoryDocument } from '../../types/graph';
+import { SAVE_SCHEMA_VERSION, type FactoryGraph, type FactoryNode, type SavedFactoryDocument } from '../../types/graph';
 import { buildDeadlockDemoGraph, buildStarterGraph, useFactoryStore } from '../factoryStore';
+import {
+  countGraphNodes,
+  getAdaptiveHistoryLimit,
+  pushRedoSnapshot,
+  pushUndoSnapshot,
+} from '../history';
 import { filterRecipes, searchItems } from '../../utils/search';
 import { solveFactoryGraph } from '../../solver/engine';
 import { planProductionChain } from '../../wizard/planner';
@@ -189,5 +195,118 @@ describe('Phase 3 Hard Gate: Profile Switching, Bilingual Search, and Save/Load 
     store.applyNodeSelectionChanges([{ id: 'node_b', selected: false }]);
     expect(useFactoryStore.getState().selectedNodeIds).toEqual(['node_c']);
     expect(useFactoryStore.getState().selectedNodeId).toBe('node_c');
+  });
+
+  it('Audit D13: adaptive undo history guard retains 50 steps on normal graphs, skips no-op commits, and caps >150 / >500 node graphs at 25 / 12', () => {
+    const makeGraph = (nodeCount: number, tag = 0): FactoryGraph => ({
+      nodes: Array.from({ length: nodeCount }, (_, i): FactoryNode => ({
+        id: `n_${i}`,
+        kind: 'note',
+        position: { x: i * 10 + tag, y: 0 },
+        text: `note ${i}`,
+      })),
+      edges: [],
+    });
+
+    // Recursive node counting includes nodes nested inside subgraphs
+    const nestedGraph: FactoryGraph = {
+      nodes: [
+        { id: 'top_1', kind: 'note', position: { x: 0, y: 0 }, text: 'top' },
+        {
+          id: 'sg_1',
+          kind: 'subgraph',
+          label: 'Outpost',
+          position: { x: 100, y: 0 },
+          nodes: [
+            { id: 'inner_1', kind: 'note', position: { x: 0, y: 0 }, text: 'a' },
+            {
+              id: 'sg_2',
+              kind: 'subgraph',
+              label: 'Nested',
+              position: { x: 50, y: 0 },
+              nodes: [{ id: 'deep_1', kind: 'note', position: { x: 0, y: 0 }, text: 'b' }],
+              edges: [],
+              inputPorts: [],
+              outputPorts: [],
+            },
+          ],
+          edges: [],
+          inputPorts: [],
+          outputPorts: [],
+        },
+      ],
+      edges: [],
+    };
+    expect(countGraphNodes(nestedGraph)).toBe(5);
+
+    // Threshold boundaries
+    expect(getAdaptiveHistoryLimit(makeGraph(150))).toBe(50);
+    expect(getAdaptiveHistoryLimit(makeGraph(151))).toBe(25);
+    expect(getAdaptiveHistoryLimit(makeGraph(500))).toBe(25);
+    expect(getAdaptiveHistoryLimit(makeGraph(501))).toBe(12);
+
+    // Normal graphs retain up to 50 undo steps via store.commitGraph
+    const initialSmall = makeGraph(10, 0);
+    useFactoryStore.setState({
+      graph: initialSmall,
+      past: [],
+      future: [],
+      activeSubGraphPath: [],
+    });
+
+    // No-op commit (same reference) does not inflate past
+    useFactoryStore.getState().commitGraph(initialSmall);
+    expect(useFactoryStore.getState().past).toHaveLength(0);
+    expect(pushUndoSnapshot([], initialSmall, initialSmall)).toEqual([]);
+
+    for (let step = 1; step <= 60; step++) {
+      useFactoryStore.getState().commitGraph(makeGraph(10, step));
+    }
+    expect(useFactoryStore.getState().past).toHaveLength(50);
+
+    // No-op commit after history is populated still leaves past untouched
+    const currentSmall = useFactoryStore.getState().graph;
+    const pastBeforeNoOp = useFactoryStore.getState().past;
+    useFactoryStore.getState().commitGraph(currentSmall);
+    expect(useFactoryStore.getState().past).toBe(pastBeforeNoOp);
+
+    // Medium graphs (> 150 nodes) adaptively cap undo & redo history at 25
+    useFactoryStore.setState({
+      graph: makeGraph(200, 0),
+      past: [],
+      future: [],
+      activeSubGraphPath: [],
+    });
+    for (let step = 1; step <= 35; step++) {
+      useFactoryStore.getState().commitGraph(makeGraph(200, step));
+    }
+    expect(useFactoryStore.getState().past).toHaveLength(25);
+
+    // Large megabase graphs (> 500 nodes) adaptively cap undo & redo history at 12
+    useFactoryStore.setState({
+      graph: makeGraph(520, 0),
+      past: [],
+      future: [],
+      activeSubGraphPath: [],
+    });
+    for (let step = 1; step <= 20; step++) {
+      useFactoryStore.getState().commitGraph(makeGraph(520, step));
+    }
+    expect(useFactoryStore.getState().past).toHaveLength(12);
+
+    // Redo stack is also bounded by adaptive limit on large graphs
+    let future: FactoryGraph[] = [];
+    for (let step = 0; step < 20; step++) {
+      future = pushRedoSnapshot(future, makeGraph(520, step));
+    }
+    expect(future).toHaveLength(12);
+
+    // Store undo/redo round-trip preserves adaptive cap
+    useFactoryStore.getState().undo();
+    expect(useFactoryStore.getState().past).toHaveLength(11);
+    expect(useFactoryStore.getState().future).toHaveLength(1);
+    useFactoryStore.getState().redo();
+    expect(useFactoryStore.getState().past).toHaveLength(12);
+    expect(useFactoryStore.getState().future).toHaveLength(0);
   });
 });

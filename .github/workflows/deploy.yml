@@ -46,6 +46,11 @@ jobs:
       - name: Run unit & integration tests
         run: npm test
 
+      - name: Install Playwright Chromium & run UI smoke suite
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
       - name: Build static site for GitHub Pages
         env:
           GITHUB_PAGES: "true"

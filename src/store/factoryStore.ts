@@ -17,6 +17,7 @@ export type {
   FactoryState,
   FactoryStoreState,
   GridStyle,
+  SettingsTabId,
 } from './types';
 
 export { applyProfileTheme, fetchModProfile } from './slices/profileSlice';

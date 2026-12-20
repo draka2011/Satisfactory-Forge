@@ -15,6 +15,7 @@ import {
 import { useFactoryStore } from '../../store/factoryStore';
 import { CanvasSettingsTab } from './CanvasSettingsTab';
 import { GameRulesTab } from './GameRulesTab';
+import { LayoutSettingsTab } from './LayoutSettingsTab';
 import { PlannerConstraintsTab } from './PlannerConstraintsTab';
 
 export interface MobileMenuProps {
@@ -290,7 +291,17 @@ export function MobileMenu({
           </div>
 
           {/* Canvas Settings */}
-          <CanvasSettingsTab onCloseSettings={onCloseSettings} />
+          <div className="pb-2.5 border-b border-[var(--theme-border)]">
+            <CanvasSettingsTab onCloseSettings={onCloseSettings} />
+          </div>
+
+          {/* Schematic Layout Settings */}
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-primary)] mb-2">
+              Schematic Layout
+            </div>
+            <LayoutSettingsTab />
+          </div>
         </div>
       )}
     </div>

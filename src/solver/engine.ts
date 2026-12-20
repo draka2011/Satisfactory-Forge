@@ -59,6 +59,17 @@ function getEffectiveOutputMult(node: MachineNode, machine: ProfileMachine): num
   return getSloopMultipliers(node, machine).outputMult * getNodePurityMultiplier(node, machine);
 }
 
+function aggregateIngredients(
+  list: ReadonlyArray<{ itemId: string; amount: number }>
+): Array<{ itemId: string; amount: number }> {
+  if (list.length <= 1) return list as Array<{ itemId: string; amount: number }>;
+  const map = new Map<string, number>();
+  for (const ing of list) {
+    map.set(ing.itemId, (map.get(ing.itemId) ?? 0) + ing.amount);
+  }
+  return Array.from(map.entries(), ([itemId, amount]) => ({ itemId, amount }));
+}
+
 function getMachineRate(
   amount: number,
   durationSec: number,
@@ -392,8 +403,8 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
         }
       }
 
-      // Input stoichiometric equality
-      for (const inp of recipe.inputs) {
+      // Input stoichiometric equality (aggregated per itemId for multi-slot duplicate items)
+      for (const inp of aggregateIngredients(recipe.inputs)) {
         const rate = getMachineRate(inp.amount, recipe.durationSec, mNode, 1);
         const matchingIn = inEdges
           .filter((e) => e.itemId === inp.itemId)
@@ -414,7 +425,7 @@ function solveComponentLp(highs: Highs, ctx: ComponentLpContext): ComponentSolve
       //   so unconsumed byproducts realistically block the machine!
       const hasAnyConnectedOutput = outEdges.some((e) => outputItemIds.has(e.itemId));
       if (hasAnyConnectedOutput) {
-        for (const out of recipe.outputs) {
+        for (const out of aggregateIngredients(recipe.outputs)) {
           const rate = getMachineRate(out.amount, recipe.durationSec, mNode, outputMult);
           const matchingOut = outEdges
             .filter((e) => e.itemId === out.itemId)
@@ -535,10 +546,12 @@ function estimateUpstreamPushRate(
     const recipe = profile.recipes[src.recipeId];
     const machine = recipe ? profile.machines[recipe.machineId] : undefined;
     if (!recipe || !machine) return 0;
-    const out = recipe.outputs.find((o) => o.itemId === edge.itemId);
-    if (!out) return 0;
+    const outAmount = recipe.outputs
+      .filter((o) => o.itemId === edge.itemId)
+      .reduce((acc, o) => acc + o.amount, 0);
+    if (outAmount <= 0) return 0;
     const outputMult = getEffectiveOutputMult(src, machine);
-    return getMachineRate(out.amount, recipe.durationSec, src, outputMult);
+    return getMachineRate(outAmount, recipe.durationSec, src, outputMult);
   }
   if (
     src.kind === 'splitter' ||
@@ -641,22 +654,73 @@ function runSplitterFairnessPass(
 
   if (activeSplitters.length === 0) return initial;
 
-  const totalMachineUtil = (sol: ComponentSolveOutput): number => {
+  // Identify downstream reachability among active splitters so:
+  // 1) Throughput preservation checks only root active splitters (avoiding double-counting cascaded splitters)
+  // 2) Whenever an upstream splitter updates its caps, downstream splitters reset their supply budget & caps
+  const activeSplitterIds = new Set(activeSplitters.map((s) => s.id));
+  const downstreamSplitters = new Map<string, Set<string>>();
+  const hasUpstreamSplitter = new Set<string>();
+
+  for (const sp of activeSplitters) {
+    const reached = new Set<string>();
+    const visited = new Set<string>([sp.id]);
+    const queue: string[] = [];
+    for (const out of ctx.outEdgesByNode.get(sp.id) ?? []) {
+      if (!ctx.forcedZeroEdges.has(out.id)) queue.push(out.target);
+    }
+    while (queue.length > 0) {
+      const nid = queue.shift()!;
+      if (visited.has(nid)) continue;
+      visited.add(nid);
+      if (activeSplitterIds.has(nid)) {
+        reached.add(nid);
+        hasUpstreamSplitter.add(nid);
+      }
+      for (const out of ctx.outEdgesByNode.get(nid) ?? []) {
+        if (!ctx.forcedZeroEdges.has(out.id)) queue.push(out.target);
+      }
+    }
+    downstreamSplitters.set(sp.id, reached);
+  }
+
+  const rootActiveSplitters = activeSplitters.filter((s) => !hasUpstreamSplitter.has(s.id));
+  const throughputCheckSplitters =
+    rootActiveSplitters.length > 0 ? rootActiveSplitters : activeSplitters;
+
+  const totalRootSplitterFlow = (sol: ComponentSolveOutput): number => {
     let sum = 0;
-    for (const u of sol.machineUtil.values()) sum += u;
+    for (const sp of throughputCheckSplitters) {
+      for (const e of ctx.inEdgesByNode.get(sp.id) ?? []) {
+        sum += sol.edgeFlow.get(e.id) ?? 0;
+      }
+    }
     return sum;
   };
-  const initialTotalUtil = totalMachineUtil(initial);
+  const initialRootSplitterFlow = totalRootSplitterFlow(initial);
 
   let current = initial;
   const edgeCaps = new Map<string, number>(ctx.edgeUpperCaps);
   // Track branches observed to saturate below their allotted fair share
   const saturatedFlow = new Map<string, number>();
+  // Track each splitter's available supply budget (reset for downstream splitters whenever an upstream splitter changes)
+  const supplyBudget = new Map<string, number>();
+  for (const sp of activeSplitters) {
+    const ins = ctx.inEdgesByNode.get(sp.id) ?? [];
+    supplyBudget.set(
+      sp.id,
+      ins.reduce((acc, e) => acc + (initial.edgeFlow.get(e.id) ?? 0), 0)
+    );
+  }
+  const invalidatedSplitters = new Set<string>();
 
   for (let iter = 0; iter < maxIterations; iter++) {
     let anyChanged = false;
+    const newlyInvalidated = new Set<string>();
 
     for (const splitter of activeSplitters) {
+      // If an upstream splitter already updated in this iteration, defer this downstream splitter to next iteration
+      if (newlyInvalidated.has(splitter.id)) continue;
+
       // Do not force equal-share splitting into an Overflow Sink — overflow sinks only take excess!
       const outs = (ctx.outEdgesByNode.get(splitter.id) ?? []).filter((e) => {
         if (ctx.forcedZeroEdges.has(e.id)) return false;
@@ -666,19 +730,54 @@ function runSplitterFairnessPass(
       });
       if (outs.length < 2) continue;
 
+      const ins = ctx.inEdgesByNode.get(splitter.id) ?? [];
+      const currentInflow = ins.reduce((acc, e) => acc + (current.edgeFlow.get(e.id) ?? 0), 0);
+
+      // Reset downstream splitter's budget & prior caps after an upstream splitter settled
+      if (invalidatedSplitters.has(splitter.id)) {
+        invalidatedSplitters.delete(splitter.id);
+        supplyBudget.set(splitter.id, currentInflow);
+        for (const e of outs) {
+          saturatedFlow.delete(e.id);
+          if (ctx.edgeUpperCaps.has(e.id)) {
+            edgeCaps.set(e.id, ctx.edgeUpperCaps.get(e.id)!);
+          } else {
+            edgeCaps.delete(e.id);
+          }
+        }
+      }
+
       const totalFlow = outs.reduce((acc, e) => acc + (current.edgeFlow.get(e.id) ?? 0), 0);
       if (totalFlow <= EPS) continue;
 
-      // Also check total available inflow from upstream if previous clamp temporarily reduced total
-      const ins = ctx.inEdgesByNode.get(splitter.id) ?? [];
-      const incomingMax = ins.reduce((acc, e) => acc + (initial.edgeFlow.get(e.id) ?? 0), 0);
-      const supplyTarget = Math.max(totalFlow, incomingMax);
+      // Use the splitter's tracked supply budget so a temporary clamp dip doesn't shrink its water-filling target
+      const budget = supplyBudget.get(splitter.id) ?? currentInflow;
+      const supplyTarget = Math.max(totalFlow, budget);
+      supplyBudget.set(splitter.id, supplyTarget);
+
+      // Compute tentative fair share before detecting newly saturated branches, so stale caps > fairShare
+      // never falsely classify an underfed branch as saturated
+      let preRemaining = supplyTarget;
+      let preUnsatCount = 0;
+      for (const e of outs) {
+        if (saturatedFlow.has(e.id)) {
+          preRemaining -= saturatedFlow.get(e.id)!;
+        } else {
+          preUnsatCount++;
+        }
+      }
+      const preFairShare = preUnsatCount > 0 ? Math.max(0, preRemaining) / preUnsatCount : 0;
 
       // Detect branches that saturated strictly below their previous cap
       for (const e of outs) {
+        if (saturatedFlow.has(e.id)) continue;
         const flow = current.edgeFlow.get(e.id) ?? 0;
         const prevCap = edgeCaps.get(e.id);
-        if (prevCap !== undefined && flow < prevCap - 1e-4) {
+        if (
+          prevCap !== undefined &&
+          prevCap <= preFairShare + 1e-4 &&
+          flow < prevCap - 1e-4
+        ) {
           saturatedFlow.set(e.id, flow);
         }
       }
@@ -711,11 +810,15 @@ function runSplitterFairnessPass(
         for (const e of unsaturated) {
           edgeCaps.set(e.id, fairShare);
         }
+        for (const dId of downstreamSplitters.get(splitter.id) ?? []) {
+          newlyInvalidated.add(dId);
+          invalidatedSplitters.add(dId);
+        }
         anyChanged = true;
       }
     }
 
-    if (!anyChanged) break;
+    if (!anyChanged && invalidatedSplitters.size === 0) break;
 
     const next = solveComponentLp(highs, {
       ...ctx,
@@ -724,8 +827,10 @@ function runSplitterFairnessPass(
     current = next;
   }
 
-  // Never accept a fairness clamp that reduces total feasible factory utilization (e.g. reconvergent diamond)
-  if (totalMachineUtil(current) < initialTotalUtil - 1e-3) {
+  // Never accept a fairness clamp that reduces total feasible root-splitter throughput (e.g. reconvergent diamond).
+  // Compare total flow entering root active splitters rather than sum(u_i) or all splitters, since fair splitting
+  // across asymmetric machines / mixed branches / cascaded splitters preserves 100% of root supply throughput.
+  if (totalRootSplitterFlow(current) < initialRootSplitterFlow - 1e-3) {
     return initial;
   }
 
@@ -1013,7 +1118,7 @@ export async function solveFactoryGraph(
     const outputMult = getEffectiveOutputMult(node, machine);
 
     // Check inputs: can upstream push enough for 100%?
-    for (const inp of recipe.inputs) {
+    for (const inp of aggregateIngredients(recipe.inputs)) {
       const needed = getMachineRate(inp.amount, recipe.durationSec, node, 1);
       const matchingIn = inEdges.filter((e) => e.itemId === inp.itemId);
       const availablePush = matchingIn.reduce(
@@ -1029,7 +1134,7 @@ export async function solveFactoryGraph(
     const outputItemIds = new Set(recipe.outputs.map((o) => o.itemId));
     const hasConnectedOut = outEdges.some((e) => outputItemIds.has(e.itemId));
     if (hasConnectedOut) {
-      for (const out of recipe.outputs) {
+      for (const out of aggregateIngredients(recipe.outputs)) {
         const produced = getMachineRate(out.amount, recipe.durationSec, node, outputMult);
         const matchingOut = outEdges.filter((e) => e.itemId === out.itemId);
         if (matchingOut.length === 0) {
@@ -1047,9 +1152,13 @@ export async function solveFactoryGraph(
               else hasUnboundedSink = true;
             } else if (tgt.kind === 'machine') {
               const tr = profile.recipes[tgt.recipeId];
-              const tin = tr?.inputs.find((i) => i.itemId === out.itemId);
-              if (tr && tin) {
-                downstreamCap += getMachineRate(tin.amount, tr.durationSec, tgt, 1);
+              const tinAmount = tr
+                ? tr.inputs
+                    .filter((i) => i.itemId === out.itemId)
+                    .reduce((acc, i) => acc + i.amount, 0)
+                : 0;
+              if (tr && tinAmount > 0) {
+                downstreamCap += getMachineRate(tinAmount, tr.durationSec, tgt, 1);
               }
             } else {
               // Splitter/merger: check if it reaches an unbounded sink
@@ -1084,16 +1193,24 @@ export async function solveFactoryGraph(
     if (srcNode?.kind === 'machine') {
       const r = profile.recipes[srcNode.recipeId];
       const m = r ? profile.machines[r.machineId] : undefined;
-      const o = r?.outputs.find((x) => x.itemId === edge.itemId);
-      if (r && m && o) {
+      const oAmt = r
+        ? r.outputs
+            .filter((x) => x.itemId === edge.itemId)
+            .reduce((acc, x) => acc + x.amount, 0)
+        : 0;
+      if (r && m && oAmt > 0) {
         const outputMult = getEffectiveOutputMult(srcNode, m);
-        nominal = getMachineRate(o.amount, r.durationSec, srcNode, outputMult);
+        nominal = getMachineRate(oAmt, r.durationSec, srcNode, outputMult);
       }
     } else if (tgtNode?.kind === 'machine') {
       const r = profile.recipes[tgtNode.recipeId];
-      const i = r?.inputs.find((x) => x.itemId === edge.itemId);
-      if (r && i) {
-        nominal = getMachineRate(i.amount, r.durationSec, tgtNode, 1);
+      const iAmt = r
+        ? r.inputs
+            .filter((x) => x.itemId === edge.itemId)
+            .reduce((acc, x) => acc + x.amount, 0)
+        : 0;
+      if (r && iAmt > 0) {
+        nominal = getMachineRate(iAmt, r.durationSec, tgtNode, 1);
       }
     } else if (srcNode?.kind === 'source') {
       nominal = srcNode.ratePerMin;
@@ -1291,7 +1408,7 @@ export async function solveFactoryGraph(
 
       // Track Missing / Unconnected Inputs on fixed machines
       if (recipe && !isAutoScaled) {
-        for (const inp of recipe.inputs) {
+        for (const inp of aggregateIngredients(recipe.inputs)) {
           const req = getMachineRate(inp.amount, recipe.durationSec, node, 1);
           const got = inputRates[inp.itemId] ?? 0;
           if (req - got > 1e-3) {

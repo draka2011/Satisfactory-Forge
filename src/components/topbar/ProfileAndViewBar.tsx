@@ -145,10 +145,11 @@ export function ProfileAndViewBar() {
               : 'text-[var(--theme-text-muted)] hover:opacity-80'
           }`}
           style={activeView === 'layout' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
-          title="Physical Factory Layout View (8m Foundations, Manifolds, Splitters & Mergers)"
+          title="Schematic Layout View (abstract stage-column floorplan on 8m foundations with manifolds, balancers & BOM)"
         >
           <Grid3x3 className="w-3.5 h-3.5" />
-          <span>Layout</span>
+          <span className="sm:hidden">Schematic</span>
+          <span className="hidden sm:inline">Schematic Layout</span>
         </button>
       </div>
     </div>

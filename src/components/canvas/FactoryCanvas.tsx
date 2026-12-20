@@ -240,7 +240,9 @@ function FactoryCanvasInner() {
     isDragging: boolean;
     cleanup: () => void;
   } | null>(null);
+  const longPressRef = useRef<{ cleanup: () => void } | null>(null);
   const suppressNextContextMenuRef = useRef(false);
+  const suppressNextClickUntilRef = useRef(0);
   const measuredDimsRef = useRef(measuredDims);
   measuredDimsRef.current = measuredDims;
 
@@ -248,6 +250,8 @@ function FactoryCanvasInner() {
     return () => {
       rightDragRef.current?.cleanup();
       rightDragRef.current = null;
+      longPressRef.current?.cleanup();
+      longPressRef.current = null;
     };
   }, []);
   const connectStartRef = useRef<{
@@ -259,6 +263,32 @@ function FactoryCanvasInner() {
   const scope = useMemo(() => getScopeAtPath(graph, activePath), [graph, activePath]);
 
   const selectedIdSet = useMemo(() => new Set(selectedNodeIds), [selectedNodeIds]);
+
+  const openNodeSettingsAt = useCallback(
+    (nodeId: string, clientX: number, clientY: number) => {
+      if (!profile) return;
+      setQuickConnect(null);
+      setAddNodeMenu(null);
+      selectNode(nodeId);
+
+      const rect = containerRef.current?.getBoundingClientRect();
+      const relX = rect ? clientX - rect.left : clientX;
+      const relY = rect ? clientY - rect.top : clientY;
+      const popW = 352;
+      const popH = Math.min(560, rect ? rect.height - 24 : 560);
+      const maxX = rect ? Math.max(12, rect.width - popW) : relX;
+      const maxY = rect ? Math.max(12, rect.height - popH) : relY;
+
+      setNodeSettingsMenu({
+        nodeId,
+        screenPosition: {
+          x: Math.max(12, Math.min(relX + 8, maxX)),
+          y: Math.max(12, Math.min(relY, maxY)),
+        },
+      });
+    },
+    [profile, selectNode]
+  );
 
   const rfNodes: FactoryFlowNode[] = useMemo(() => {
     if (!profile) return [];
@@ -291,10 +321,20 @@ function FactoryCanvasInner() {
           solved: solverResult?.nodes[node.id],
           constraints: plannerConstraints,
           onEnterSubGraph: enterSubGraph,
+          onOpenNodeSettings: openNodeSettingsAt,
         },
       };
     });
-  }, [scope.nodes, profile, solverResult, selectedIdSet, measuredDims, enterSubGraph, plannerConstraints]);
+  }, [
+    scope.nodes,
+    profile,
+    solverResult,
+    selectedIdSet,
+    measuredDims,
+    enterSubGraph,
+    openNodeSettingsAt,
+    plannerConstraints,
+  ]);
 
   const snapPos = useCallback(
     (x: number, y: number) => {
@@ -826,28 +866,9 @@ function FactoryCanvasInner() {
         suppressNextContextMenuRef.current = false;
         return;
       }
-      if (!profile) return;
-      setQuickConnect(null);
-      setAddNodeMenu(null);
-      selectNode(node.id);
-
-      const rect = containerRef.current?.getBoundingClientRect();
-      const relX = rect ? event.clientX - rect.left : event.clientX;
-      const relY = rect ? event.clientY - rect.top : event.clientY;
-      const popW = 352;
-      const popH = Math.min(560, rect ? rect.height - 24 : 560);
-      const maxX = rect ? Math.max(12, rect.width - popW) : relX;
-      const maxY = rect ? Math.max(12, rect.height - popH) : relY;
-
-      setNodeSettingsMenu({
-        nodeId: node.id,
-        screenPosition: {
-          x: Math.max(12, Math.min(relX + 8, maxX)),
-          y: Math.max(12, Math.min(relY, maxY)),
-        },
-      });
+      openNodeSettingsAt(node.id, event.clientX, event.clientY);
     },
-    [profile, selectNode]
+    [openNodeSettingsAt]
   );
 
   const handleAddNodeRecipe = useCallback(
@@ -1053,8 +1074,74 @@ function FactoryCanvasInner() {
 
   const handleContainerPointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      if (event.button !== 2) return;
       const target = event.target as HTMLElement | null;
+
+      // Touch long-press on a Flow node opens Node Settings (D9 tablet/touch accessibility)
+      if (event.pointerType === 'touch') {
+        longPressRef.current?.cleanup();
+        longPressRef.current = null;
+        if (
+          target?.closest(
+            '.react-flow__controls, .react-flow__minimap, .react-flow__handle, [data-canvas-overlay="true"], button, input, select'
+          )
+        ) {
+          return;
+        }
+        const nodeEl = target?.closest<HTMLElement>('.react-flow__node[data-id]');
+        const nodeId = nodeEl?.dataset.id;
+        if (!nodeId) return;
+
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const pointerId = event.pointerId;
+        const MOVE_LIMIT_PX = 10;
+        const LONG_PRESS_MS = 480;
+
+        const cancel = () => {
+          window.clearTimeout(timer);
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+          window.removeEventListener('pointerdown', onSecondPointer);
+          window.removeEventListener('blur', cancel);
+          longPressRef.current = null;
+        };
+
+        const onMove = (ev: PointerEvent) => {
+          if (ev.pointerId !== pointerId) return;
+          if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > MOVE_LIMIT_PX) {
+            cancel();
+          }
+        };
+
+        const onEnd = (ev: PointerEvent) => {
+          if (ev.pointerId === pointerId) cancel();
+        };
+
+        const onSecondPointer = (ev: PointerEvent) => {
+          if (ev.pointerId !== pointerId) cancel();
+        };
+
+        const timer = window.setTimeout(() => {
+          cancel();
+          suppressNextClickUntilRef.current = performance.now() + 400;
+          suppressNextContextMenuRef.current = true;
+          openNodeSettingsAt(nodeId, startX, startY);
+          window.setTimeout(() => {
+            suppressNextContextMenuRef.current = false;
+          }, 350);
+        }, LONG_PRESS_MS);
+
+        longPressRef.current = { cleanup: cancel };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+        window.addEventListener('pointerdown', onSecondPointer);
+        window.addEventListener('blur', cancel);
+        return;
+      }
+
+      if (event.button !== 2) return;
       if (
         target?.closest(
           '.react-flow__controls, .react-flow__minimap, [data-canvas-overlay="true"]'
@@ -1151,7 +1238,7 @@ function FactoryCanvasInner() {
       window.addEventListener('pointercancel', finish);
       window.addEventListener('blur', finish);
     },
-    [screenToFlowPosition, setSelectedNodeIds]
+    [screenToFlowPosition, setSelectedNodeIds, openNodeSettingsAt]
   );
 
   const handleContainerContextMenu = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
@@ -1303,6 +1390,9 @@ function FactoryCanvasInner() {
         panOnDrag={interactionMode === 'pan' ? [0, 1] : [1]}
         selectionMode={SelectionMode.Partial}
         onNodeClick={(e, node) => {
+          if (performance.now() < suppressNextClickUntilRef.current) {
+            return;
+          }
           setQuickConnect(null);
           setAddNodeMenu(null);
           setNodeSettingsMenu(null);

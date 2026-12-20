@@ -1,12 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type React from 'react';
 import { Settings } from 'lucide-react';
-import { useFactoryStore } from '../../store/factoryStore';
+import { useFactoryStore, type SettingsTabId } from '../../store/factoryStore';
 import { CanvasSettingsTab } from './CanvasSettingsTab';
 import { GameRulesTab } from './GameRulesTab';
+import { LayoutSettingsTab } from './LayoutSettingsTab';
 import { PlannerConstraintsTab } from './PlannerConstraintsTab';
-
-type SettingsTab = 'rules' | 'planner' | 'canvas';
 
 export interface SettingsPopoverProps {
   containerRef: React.RefObject<HTMLDivElement>;
@@ -18,7 +17,7 @@ export interface SettingsPopoverProps {
   onToggleElevatorPhases: () => void;
 }
 
-/** Desktop Settings Popover (1.2 Game Rules + Planner Constraints + Canvas Settings). */
+/** Desktop Settings Popover (Game Rules + Planner + Canvas + Layout). */
 export function SettingsPopover({
   containerRef,
   open,
@@ -33,14 +32,22 @@ export function SettingsPopover({
   const selectedPipeTierId = useFactoryStore((s) => s.selectedPipeTierId);
   const setSelectedBeltTierId = useFactoryStore((s) => s.setSelectedBeltTierId);
   const setSelectedPipeTierId = useFactoryStore((s) => s.setSelectedPipeTierId);
+  const settingsRequest = useFactoryStore((s) => s.settingsRequest);
 
-  const [settingsTab, setSettingsTab] = useState<SettingsTab>('rules');
+  const [settingsTab, setSettingsTab] = useState<SettingsTabId>('rules');
 
-  const tabButton = (id: SettingsTab, label: string) => (
+  useEffect(() => {
+    if (!settingsRequest) return;
+    setSettingsTab(settingsRequest.tab);
+  }, [settingsRequest]);
+
+  const tabButton = (id: SettingsTabId, label: string) => (
     <button
       type="button"
+      role="tab"
+      aria-selected={settingsTab === id}
       onClick={() => setSettingsTab(id)}
-      className={`flex-1 rounded-md py-1 text-[11px] font-bold transition cursor-pointer ${
+      className={`flex-1 rounded-md py-1 px-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
         settingsTab === id
           ? 'text-white shadow-sm'
           : 'text-[var(--theme-text-muted)] hover:opacity-80'
@@ -73,7 +80,7 @@ export function SettingsPopover({
         title={
           rulesBadge
             ? `Active Rules & Constraints: ${rulesBadge} (click to edit)`
-            : 'Settings (1.2 Game Rules, Planner Constraints & Canvas)'
+            : 'Settings (Game Rules, Planner, Canvas & Layout)'
         }
         aria-label="Settings"
       >
@@ -86,7 +93,8 @@ export function SettingsPopover({
 
       {open && (
         <div
-          className="absolute right-0 top-full mt-2 z-50 w-80 max-h-[82dvh] overflow-y-auto rounded-xl border shadow-2xl p-3 space-y-3 text-xs"
+          data-testid="settings-popover"
+          className="absolute right-0 top-full mt-2 z-50 w-[22rem] max-w-[92vw] max-h-[82dvh] overflow-y-auto rounded-xl border shadow-2xl p-3 space-y-3 text-xs"
           style={{
             backgroundColor: 'var(--theme-surface)',
             borderColor: 'var(--theme-border)',
@@ -94,15 +102,18 @@ export function SettingsPopover({
           }}
         >
           <div
-            className="flex items-center rounded-lg p-0.5 border"
+            role="tablist"
+            aria-label="Settings Sections"
+            className="flex items-center rounded-lg p-0.5 border gap-0.5"
             style={{
               backgroundColor: 'var(--theme-bg)',
               borderColor: 'var(--theme-border)',
             }}
           >
-            {tabButton('rules', 'Game Rules')}
+            {tabButton('rules', 'Rules')}
             {tabButton('planner', 'Planner')}
             {tabButton('canvas', 'Canvas')}
+            {tabButton('layout', 'Layout')}
           </div>
 
           {settingsTab === 'rules' ? (
@@ -112,6 +123,8 @@ export function SettingsPopover({
             />
           ) : settingsTab === 'planner' ? (
             <PlannerConstraintsTab />
+          ) : settingsTab === 'layout' ? (
+            <LayoutSettingsTab />
           ) : (
             <>
               {profile && (

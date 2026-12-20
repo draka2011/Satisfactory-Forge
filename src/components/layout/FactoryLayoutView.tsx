@@ -5,14 +5,15 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
-  Eye,
   Grid3x3,
   Image as ImageIcon,
   Info,
   Loader2,
   Maximize2,
   Minus,
+  MoreHorizontal,
   Plus,
+  Settings,
   Sparkles,
   Workflow,
 } from 'lucide-react';
@@ -54,6 +55,7 @@ export function FactoryLayoutView() {
   const selectNodes = useFactoryStore((s) => s.setSelectedNodeIds);
   const setActiveView = useFactoryStore((s) => s.setActiveView);
   const setWizardOpen = useFactoryStore((s) => s.setWizardOpen);
+  const openSettingsTab = useFactoryStore((s) => s.openSettingsTab);
   const colorMode = useFactoryStore((s) => s.colorMode);
   const plannerConstraints = useFactoryStore((s) => s.plannerConstraints);
 
@@ -158,29 +160,41 @@ export function FactoryLayoutView() {
   const [bomOpen, setBomOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
   );
-  const [layersMenuOpen, setLayersMenuOpen] = useState(false);
-  const layersMenuRef = useRef<HTMLDivElement | null>(null);
   const lastFitSigRef = useRef<string>('');
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressTriggeredRef = useRef(false);
+
+  const clearLongPress = useCallback(() => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
-    if (!layersMenuOpen) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (layersMenuRef.current && !layersMenuRef.current.contains(e.target as Node)) {
-        setLayersMenuOpen(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setLayersMenuOpen(false);
-      }
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [layersMenuOpen]);
+    return () => clearLongPress();
+  }, [clearLongPress]);
+
+  const openNodeSettingsAt = useCallback(
+    (nodeId: string, clientX: number, clientY: number) => {
+      selectNodes([nodeId]);
+      const rect = containerRef.current?.getBoundingClientRect();
+      const relX = rect ? clientX - rect.left : clientX;
+      const relY = rect ? clientY - rect.top : clientY;
+      const popW = 352;
+      const popH = Math.min(560, rect ? rect.height - 24 : 560);
+      const maxX = rect ? Math.max(12, rect.width - popW) : relX;
+      const maxY = rect ? Math.max(12, rect.height - popH) : relY;
+      setNodeSettingsMenu({
+        nodeId,
+        screenPosition: {
+          x: Math.max(12, Math.min(relX + 8, maxX)),
+          y: Math.max(12, Math.min(relY, maxY)),
+        },
+      });
+    },
+    [selectNodes]
+  );
 
   const selectedSet = useMemo(() => new Set(selectedNodeIds), [selectedNodeIds]);
 
@@ -304,42 +318,83 @@ export function FactoryLayoutView() {
     });
   }, []);
 
-  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('[data-layout-ui="true"]')) return;
-    setNodeSettingsMenu(null);
-    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
-    const pointers = activePointersRef.current;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if ((e.target as HTMLElement).closest('[data-layout-ui="true"]')) return;
+      setNodeSettingsMenu(null);
+      if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
+      const pointers = activePointersRef.current;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    if (pointers.size === 1) {
-      setIsPanning(true);
-      pinchStartRef.current = null;
-      panStartRef.current = {
-        x: e.clientX,
-        y: e.clientY,
-        panX: panRef.current.x,
-        panY: panRef.current.y,
-        moved: 0,
-      };
-    } else if (pointers.size === 2) {
-      const el = containerRef.current;
-      const rect = el?.getBoundingClientRect();
-      const [p1, p2] = Array.from(pointers.values());
-      const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
-      const midX = (p1.x + p2.x) / 2 - (rect?.left ?? 0);
-      const midY = (p1.y + p2.y) / 2 - (rect?.top ?? 0);
-      pinchStartRef.current = {
-        dist,
-        midX,
-        midY,
-        zoom: zoomRef.current,
-        panX: panRef.current.x,
-        panY: panRef.current.y,
-      };
-      panStartRef.current.moved = 999;
-      setIsPanning(true);
-    }
-  }, []);
+      if (pointers.size === 1) {
+        setIsPanning(true);
+        pinchStartRef.current = null;
+        longPressTriggeredRef.current = false;
+        panStartRef.current = {
+          x: e.clientX,
+          y: e.clientY,
+          panX: panRef.current.x,
+          panY: panRef.current.y,
+          moved: 0,
+        };
+
+        // Touch long-press opens Node Settings popover on hit building/banner/logistics (D9)
+        if (e.pointerType === 'touch' && spatialIndex) {
+          clearLongPress();
+          const startClientX = e.clientX;
+          const startClientY = e.clientY;
+          longPressTimerRef.current = window.setTimeout(() => {
+            longPressTimerRef.current = null;
+            if (panStartRef.current.moved > 8 || activePointersRef.current.size !== 1) return;
+            const { wx, wy } = screenToWorldM(startClientX, startClientY);
+            const tolM = Math.max(1.0, 14 / (zoomRef.current * PX_PER_M));
+            const hit = spatialIndex.hitTest(wx, wy, {
+              showLogistics: layoutOptions.showLogistics,
+              showConduits: layoutOptions.showConduits,
+              conduitToleranceM: tolM,
+            });
+            const nodeId =
+              hit?.kind === 'machine' || hit?.kind === 'banner'
+                ? hit.data.sourceNodeId
+                : hit?.kind === 'logistics' && hit.data.sourceNodeId
+                  ? hit.data.sourceNodeId
+                  : null;
+            if (nodeId) {
+              longPressTriggeredRef.current = true;
+              setIsPanning(false);
+              openNodeSettingsAt(nodeId, startClientX, startClientY);
+            }
+          }, 480);
+        }
+      } else if (pointers.size === 2) {
+        clearLongPress();
+        const el = containerRef.current;
+        const rect = el?.getBoundingClientRect();
+        const [p1, p2] = Array.from(pointers.values());
+        const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+        const midX = (p1.x + p2.x) / 2 - (rect?.left ?? 0);
+        const midY = (p1.y + p2.y) / 2 - (rect?.top ?? 0);
+        pinchStartRef.current = {
+          dist,
+          midX,
+          midY,
+          zoom: zoomRef.current,
+          panX: panRef.current.x,
+          panY: panRef.current.y,
+        };
+        panStartRef.current.moved = 999;
+        setIsPanning(true);
+      }
+    },
+    [
+      spatialIndex,
+      clearLongPress,
+      screenToWorldM,
+      layoutOptions.showLogistics,
+      layoutOptions.showConduits,
+      openNodeSettingsAt,
+    ]
+  );
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -367,6 +422,9 @@ export function FactoryLayoutView() {
           const dx = e.clientX - panStartRef.current.x;
           const dy = e.clientY - panStartRef.current.y;
           panStartRef.current.moved = Math.max(panStartRef.current.moved, Math.hypot(dx, dy));
+          if (panStartRef.current.moved > 8) {
+            clearLongPress();
+          }
           setPan({ x: panStartRef.current.panX + dx, y: panStartRef.current.panY + dy });
           return;
         }
@@ -399,6 +457,7 @@ export function FactoryLayoutView() {
       isPanning,
       spatialIndex,
       screenToWorldM,
+      clearLongPress,
       layoutOptions.showLogistics,
       layoutOptions.showConduits,
     ]
@@ -406,10 +465,16 @@ export function FactoryLayoutView() {
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
+      clearLongPress();
       const pointers = activePointersRef.current;
       const wasTracked = pointers.has(e.pointerId);
       const wasSingleClick =
-        wasTracked && pointers.size === 1 && !pinchStartRef.current && panStartRef.current.moved < 7;
+        wasTracked &&
+        pointers.size === 1 &&
+        !pinchStartRef.current &&
+        !longPressTriggeredRef.current &&
+        panStartRef.current.moved < 7;
+      longPressTriggeredRef.current = false;
 
       pointers.delete(e.pointerId);
       if (pointers.size < 2) {
@@ -452,6 +517,7 @@ export function FactoryLayoutView() {
       }
     },
     [
+      clearLongPress,
       spatialIndex,
       screenToWorldM,
       layoutOptions.showLogistics,
@@ -482,28 +548,14 @@ export function FactoryLayoutView() {
         return;
       }
       e.preventDefault();
-      selectNodes([nodeId]);
-      const rect = containerRef.current?.getBoundingClientRect();
-      const relX = rect ? e.clientX - rect.left : e.clientX;
-      const relY = rect ? e.clientY - rect.top : e.clientY;
-      const popW = 352;
-      const popH = Math.min(560, rect ? rect.height - 24 : 560);
-      const maxX = rect ? Math.max(12, rect.width - popW) : relX;
-      const maxY = rect ? Math.max(12, rect.height - popH) : relY;
-      setNodeSettingsMenu({
-        nodeId,
-        screenPosition: {
-          x: Math.max(12, Math.min(relX + 8, maxX)),
-          y: Math.max(12, Math.min(relY, maxY)),
-        },
-      });
+      openNodeSettingsAt(nodeId, e.clientX, e.clientY);
     },
     [
       spatialIndex,
       screenToWorldM,
       layoutOptions.showLogistics,
       layoutOptions.showConduits,
-      selectNodes,
+      openNodeSettingsAt,
     ]
   );
 
@@ -635,7 +687,17 @@ export function FactoryLayoutView() {
             <span>
               {layout.bom.foundationsX} × {layout.bom.foundationsY} Foundations
             </span>
-            <span className="hidden sm:inline text-[11px] font-normal text-[var(--theme-text-muted)]">
+            <span
+              className="hidden sm:inline rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                color: 'var(--theme-primary)',
+              }}
+              title="Schematic stage-column layout with abstract port positions (not an in-game exact 3D blueprint)"
+            >
+              Schematic
+            </span>
+            <span className="hidden md:inline text-[11px] font-normal text-[var(--theme-text-muted)]">
               ({layout.widthM}m × {layout.heightM}m
               {compileTimeMs !== null ? ` · ${compileTimeMs.toFixed(0)}ms` : ''})
             </span>
@@ -682,9 +744,9 @@ export function FactoryLayoutView() {
             </select>
           </label>
 
-          {/* Distribution Mode: Manifold | Load-Balanced (desktop inline, inside Options menu on tablet/mobile) */}
+          {/* Quick Toggle: Manifold | Balanced (all other layout options live in unified Settings -> Layout) */}
           <div
-            className="hidden lg:flex items-center rounded-md border p-0.5 text-[11px]"
+            className="flex items-center rounded-md border p-0.5 text-[11px]"
             style={{ backgroundColor: 'var(--theme-bg)', borderColor: 'var(--theme-border)' }}
             title="Switch between Manifold lines and full Load-Balanced 2/3 splitter/merger trees, prime loopbacks, and M:N corridor balancers"
           >
@@ -721,129 +783,9 @@ export function FactoryLayoutView() {
               Balanced
             </button>
           </div>
-
-          {/* Clock Mode: Underclock Last | Balanced Even */}
-          <div
-            className="hidden lg:flex items-center rounded-md border p-0.5 text-[11px]"
-            style={{ backgroundColor: 'var(--theme-bg)', borderColor: 'var(--theme-border)' }}
-            title="How fractional machine counts are distributed across physical buildings"
-          >
-            <button
-              type="button"
-              onClick={() => updateLayoutOptions({ clockMode: 'underclock_last' })}
-              className={`px-2 py-0.5 rounded font-medium cursor-pointer transition ${
-                layoutOptions.clockMode === 'underclock_last'
-                  ? 'text-white'
-                  : 'text-[var(--theme-text-muted)] hover:opacity-80'
-              }`}
-              style={
-                layoutOptions.clockMode === 'underclock_last'
-                  ? { backgroundColor: 'var(--theme-primary)' }
-                  : undefined
-              }
-            >
-              Underclock Last
-            </button>
-            <button
-              type="button"
-              onClick={() => updateLayoutOptions({ clockMode: 'balanced_even' })}
-              className={`px-2 py-0.5 rounded font-medium cursor-pointer transition ${
-                layoutOptions.clockMode === 'balanced_even'
-                  ? 'text-white'
-                  : 'text-[var(--theme-text-muted)] hover:opacity-80'
-              }`}
-              style={
-                layoutOptions.clockMode === 'balanced_even'
-                  ? { backgroundColor: 'var(--theme-primary)' }
-                  : undefined
-              }
-            >
-              Even Clocks
-            </button>
-          </div>
-
-          {/* Belt Tier Strategy */}
-          <div
-            className="hidden xl:flex items-center rounded-md border p-0.5 text-[11px]"
-            style={{ backgroundColor: 'var(--theme-bg)', borderColor: 'var(--theme-border)' }}
-            title="Step down belt tiers on low-flow segments or use the highest selected tier everywhere"
-          >
-            <button
-              type="button"
-              onClick={() => updateLayoutOptions({ beltTierStrategy: 'optimize_per_segment' })}
-              className={`px-2 py-0.5 rounded font-medium cursor-pointer transition ${
-                layoutOptions.beltTierStrategy === 'optimize_per_segment'
-                  ? 'text-white'
-                  : 'text-[var(--theme-text-muted)] hover:opacity-80'
-              }`}
-              style={
-                layoutOptions.beltTierStrategy === 'optimize_per_segment'
-                  ? { backgroundColor: 'var(--theme-primary)' }
-                  : undefined
-              }
-            >
-              Opt. Belts
-            </button>
-            <button
-              type="button"
-              onClick={() => updateLayoutOptions({ beltTierStrategy: 'uniform_max' })}
-              className={`px-2 py-0.5 rounded font-medium cursor-pointer transition ${
-                layoutOptions.beltTierStrategy === 'uniform_max'
-                  ? 'text-white'
-                  : 'text-[var(--theme-text-muted)] hover:opacity-80'
-              }`}
-              style={
-                layoutOptions.beltTierStrategy === 'uniform_max'
-                  ? { backgroundColor: 'var(--theme-primary)' }
-                  : undefined
-              }
-            >
-              All Max
-            </button>
-          </div>
-
-          {/* Coloring: By Item | By Belt Tier */}
-          <div
-            className="hidden 2xl:flex items-center rounded-md border p-0.5 text-[11px]"
-            style={{ backgroundColor: 'var(--theme-bg)', borderColor: 'var(--theme-border)' }}
-            title="Color belts/pipes by carried item or by Mk. belt/pipe tier"
-          >
-            <button
-              type="button"
-              onClick={() => updateLayoutOptions({ colorMode: 'by_item' })}
-              className={`px-2 py-0.5 rounded font-medium cursor-pointer transition ${
-                layoutOptions.colorMode === 'by_item'
-                  ? 'text-white'
-                  : 'text-[var(--theme-text-muted)] hover:opacity-80'
-              }`}
-              style={
-                layoutOptions.colorMode === 'by_item'
-                  ? { backgroundColor: 'var(--theme-primary)' }
-                  : undefined
-              }
-            >
-              By Item
-            </button>
-            <button
-              type="button"
-              onClick={() => updateLayoutOptions({ colorMode: 'by_tier' })}
-              className={`px-2 py-0.5 rounded font-medium cursor-pointer transition ${
-                layoutOptions.colorMode === 'by_tier'
-                  ? 'text-white'
-                  : 'text-[var(--theme-text-muted)] hover:opacity-80'
-              }`}
-              style={
-                layoutOptions.colorMode === 'by_tier'
-                  ? { backgroundColor: 'var(--theme-primary)' }
-                  : undefined
-              }
-            >
-              By Tier
-            </button>
-          </div>
         </div>
 
-        {/* Right: Options Dropdown, Export SVG/PNG, Zoom Controls */}
+        {/* Right: Layout Settings shortcut, Export SVG/PNG, Zoom Controls */}
         <div
           className="pointer-events-auto flex items-center gap-1.5 rounded-xl border px-2 py-1.5 shadow-lg text-xs"
           style={{
@@ -852,207 +794,19 @@ export function FactoryLayoutView() {
             color: 'var(--theme-text)',
           }}
         >
-          <div ref={layersMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setLayersMenuOpen((v) => !v)}
-              className="inline-flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded-md border text-[11px] font-medium cursor-pointer hover:opacity-85"
-              style={{
-                backgroundColor: 'var(--theme-surface-alt)',
-                borderColor: 'var(--theme-border)',
-              }}
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>Options</span>
-            </button>
-            {layersMenuOpen && (
-              <div
-                className="absolute right-0 mt-1.5 w-60 max-w-[85vw] max-h-[70dvh] overflow-y-auto rounded-lg border p-2.5 shadow-xl z-30 space-y-2 text-xs"
-                style={{
-                  backgroundColor: 'var(--theme-surface)',
-                  borderColor: 'var(--theme-border)',
-                }}
-              >
-                {/* Distribution & Clock modes for tablet/mobile (< lg) */}
-                <div
-                  className="lg:hidden space-y-1.5 pb-2 border-b"
-                  style={{ borderColor: 'var(--theme-border)' }}
-                >
-                  <div className="text-[10px] uppercase tracking-wider text-[var(--theme-text-muted)]">
-                    Distribution
-                  </div>
-                  <div className="flex gap-1">
-                    {(['manifold', 'load_balanced'] as const).map((dm) => (
-                      <button
-                        key={dm}
-                        type="button"
-                        onClick={() => updateLayoutOptions({ distributionMode: dm })}
-                        className={`flex-1 py-1.5 rounded text-[11px] font-semibold cursor-pointer ${
-                          layoutOptions.distributionMode === dm
-                            ? 'text-white'
-                            : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]'
-                        }`}
-                        style={
-                          layoutOptions.distributionMode === dm
-                            ? { backgroundColor: 'var(--theme-primary)' }
-                            : undefined
-                        }
-                      >
-                        {dm === 'manifold' ? 'Manifold' : 'Balanced'}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="text-[10px] uppercase tracking-wider text-[var(--theme-text-muted)] pt-1">
-                    Fractional Clocks
-                  </div>
-                  <div className="flex gap-1">
-                    {(['underclock_last', 'balanced_even'] as const).map((cm) => (
-                      <button
-                        key={cm}
-                        type="button"
-                        onClick={() => updateLayoutOptions({ clockMode: cm })}
-                        className={`flex-1 py-1.5 rounded text-[11px] font-semibold cursor-pointer ${
-                          layoutOptions.clockMode === cm
-                            ? 'text-white'
-                            : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]'
-                        }`}
-                        style={
-                          layoutOptions.clockMode === cm
-                            ? { backgroundColor: 'var(--theme-primary)' }
-                            : undefined
-                        }
-                      >
-                        {cm === 'underclock_last' ? 'Underclock Last' : 'Even Clocks'}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="text-[10px] uppercase tracking-wider text-[var(--theme-text-muted)] pt-1">
-                    Belt Tiering
-                  </div>
-                  <div className="flex gap-1">
-                    {(['optimize_per_segment', 'uniform_max'] as const).map((bs) => (
-                      <button
-                        key={bs}
-                        type="button"
-                        onClick={() => updateLayoutOptions({ beltTierStrategy: bs })}
-                        className={`flex-1 py-1.5 rounded text-[11px] font-semibold cursor-pointer ${
-                          layoutOptions.beltTierStrategy === bs
-                            ? 'text-white'
-                            : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]'
-                        }`}
-                        style={
-                          layoutOptions.beltTierStrategy === bs
-                            ? { backgroundColor: 'var(--theme-primary)' }
-                            : undefined
-                        }
-                      >
-                        {bs === 'optimize_per_segment' ? 'Opt. Belts' : 'All Max'}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <label className="flex items-center justify-between cursor-pointer">
-                  <span>Foundation Grid</span>
-                  <input
-                    type="checkbox"
-                    checked={layoutOptions.showFoundations}
-                    onChange={(e) => updateLayoutOptions({ showFoundations: e.target.checked })}
-                  />
-                </label>
-                <label className="flex items-center justify-between cursor-pointer">
-                  <span>Belts &amp; Pipes</span>
-                  <input
-                    type="checkbox"
-                    checked={layoutOptions.showConduits}
-                    onChange={(e) => updateLayoutOptions({ showConduits: e.target.checked })}
-                  />
-                </label>
-                <label className="flex items-center justify-between cursor-pointer">
-                  <span>Splitters &amp; Mergers</span>
-                  <input
-                    type="checkbox"
-                    checked={layoutOptions.showLogistics}
-                    onChange={(e) => updateLayoutOptions({ showLogistics: e.target.checked })}
-                  />
-                </label>
-                <label className="flex items-center justify-between cursor-pointer">
-                  <span>Rate &amp; Tier Labels</span>
-                  <input
-                    type="checkbox"
-                    checked={layoutOptions.showLabels}
-                    onChange={(e) => updateLayoutOptions({ showLabels: e.target.checked })}
-                  />
-                </label>
-                <label
-                  className="flex items-center justify-between cursor-pointer pt-1 border-t"
-                  style={{ borderColor: 'var(--theme-border)' }}
-                  title="Summarize giant machine banks (> 4 lanes or > 64 units) into representative lanes, or uncheck for full 1:1 Canvas 2D megabase layout"
-                >
-                  <span>Mega-Factory Compact</span>
-                  <input
-                    type="checkbox"
-                    checked={layoutOptions.megaFactoryCompact}
-                    onChange={(e) =>
-                      updateLayoutOptions({ megaFactoryCompact: e.target.checked })
-                    }
-                  />
-                </label>
-                <div
-                  className="pt-1.5 border-t space-y-1.5"
-                  style={{ borderColor: 'var(--theme-border)' }}
-                >
-                  <div className="text-[10px] uppercase tracking-wider text-[var(--theme-text-muted)]">
-                    Color Mode
-                  </div>
-                  <div className="flex gap-1">
-                    {(['by_item', 'by_tier'] as const).map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => updateLayoutOptions({ colorMode: m })}
-                        className={`flex-1 py-1 rounded text-[11px] font-semibold cursor-pointer ${
-                          layoutOptions.colorMode === m
-                            ? 'text-white'
-                            : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]'
-                        }`}
-                        style={
-                          layoutOptions.colorMode === m
-                            ? { backgroundColor: 'var(--theme-primary)' }
-                            : undefined
-                        }
-                      >
-                        {m === 'by_item' ? 'By Item' : 'By Tier'}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="text-[10px] uppercase tracking-wider text-[var(--theme-text-muted)] pt-1">
-                    Scope
-                  </div>
-                  <div className="flex gap-1">
-                    {(['flattened', 'active'] as const).map((sc) => (
-                      <button
-                        key={sc}
-                        type="button"
-                        onClick={() => updateLayoutOptions({ scopeMode: sc })}
-                        className={`flex-1 py-1 rounded text-[11px] font-semibold cursor-pointer ${
-                          layoutOptions.scopeMode === sc
-                            ? 'text-white'
-                            : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]'
-                        }`}
-                        style={
-                          layoutOptions.scopeMode === sc
-                            ? { backgroundColor: 'var(--theme-primary)' }
-                            : undefined
-                        }
-                      >
-                        {sc === 'flattened' ? 'Full Factory' : 'Active View'}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => openSettingsTab('layout')}
+            className="inline-flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded-md border text-[11px] font-medium cursor-pointer hover:opacity-85"
+            style={{
+              backgroundColor: 'var(--theme-surface-alt)',
+              borderColor: 'var(--theme-border)',
+            }}
+            title="Open Layout Settings (clocks, belt tiering, conduit color, scope & layers)"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Layout Settings</span>
+          </button>
 
           <button
             type="button"
@@ -1143,7 +897,7 @@ export function FactoryLayoutView() {
               <h2 className="text-base font-bold">No Buildings to Lay Out Yet</h2>
               <p className="text-xs mt-1 text-[var(--theme-text-muted)]">
                 Add machines in Flow Graph or generate a complete production chain with Auto-Expand,
-                and Factory Layout will compile it onto an 8m × 8m foundation floorplan with
+                and Schematic Layout will compile it onto an 8m × 8m stage-column floorplan with
                 splitters, mergers, and belt-tiered manifolds automatically.
               </p>
             </div>
@@ -1198,7 +952,7 @@ export function FactoryLayoutView() {
           >
             <span className="flex items-center gap-1.5">
               <Boxes className="w-3.5 h-3.5" style={{ color: 'var(--theme-primary)' }} />
-              Physical Build Plan
+              Schematic Build Plan
             </span>
             <span className="flex items-center gap-1.5">
               {warnings.length > 0 && (
@@ -1248,6 +1002,32 @@ export function FactoryLayoutView() {
                   {!layout.isCompactSummary && (
                     <span className="text-[10px] font-normal text-[var(--theme-text-muted)]">
                       ({layout.bom.foundationsX}×{layout.bom.foundationsY})
+                    </span>
+                  )}
+                </span>
+              </div>
+
+              {/* Belt / Conduit Crossings Quality Signal (D11) */}
+              <div
+                className="flex items-center justify-between text-xs"
+                data-testid="bom-belt-crossings"
+                title="Proper interior crossings between routed belts/pipes in this schematic floorplan — indicates where conveyor lifts or pipe bridges are needed in-game"
+              >
+                <span className="text-[var(--theme-text-muted)]">Belt Crossings</span>
+                <span
+                  className={`font-mono font-bold text-[11px] px-1.5 py-0.5 rounded ${
+                    layout.bom.beltCrossings === 0
+                      ? 'bg-emerald-500/15 text-emerald-500'
+                      : layout.bom.beltCrossings <= 8
+                        ? 'bg-amber-500/15 text-amber-500'
+                        : 'bg-rose-500/15 text-rose-400'
+                  }`}
+                >
+                  {layout.bom.beltCrossings.toLocaleString()}
+                  {layout.bom.conduitCrossings > layout.bom.beltCrossings && (
+                    <span className="font-normal opacity-80">
+                      {' '}
+                      (+{layout.bom.conduitCrossings - layout.bom.beltCrossings} pipe)
                     </span>
                   )}
                 </span>
@@ -1407,17 +1187,47 @@ export function FactoryLayoutView() {
         </div>
       )}
 
-      {/* Bottom-Left / Above-BOM Hover Telemetry Bar */}
-      {hoverTarget && (
+      {/* Bottom-Left / Above-BOM Hover & Selection Telemetry Bar */}
+      {hoverTarget && (() => {
+        const editableNodeId =
+          hoverTarget.kind === 'machine' || hoverTarget.kind === 'banner'
+            ? hoverTarget.data.sourceNodeId
+            : hoverTarget.kind === 'logistics' && hoverTarget.data.sourceNodeId
+              ? hoverTarget.data.sourceNodeId
+              : null;
+        return (
         <div
           data-layout-ui="true"
-          className="absolute bottom-14 left-3 xl:bottom-3 z-20 rounded-xl border px-3.5 py-2 shadow-xl text-xs max-w-md pointer-events-none"
+          className={`absolute bottom-14 left-3 xl:bottom-3 z-20 rounded-xl border px-3.5 py-2 shadow-xl text-xs max-w-md ${
+            editableNodeId ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
           style={{
             backgroundColor: 'var(--theme-surface)',
             borderColor: 'var(--theme-border)',
             color: 'var(--theme-text)',
           }}
         >
+          {editableNodeId && (
+            <div className="flex justify-end mb-1">
+              <button
+                type="button"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  openNodeSettingsAt(editableNodeId, r.right, r.top);
+                }}
+                className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold cursor-pointer hover:border-[var(--theme-primary)]"
+                style={{
+                  backgroundColor: 'var(--theme-surface-alt)',
+                  borderColor: 'var(--theme-border)',
+                  color: 'var(--theme-primary)',
+                }}
+                title="Open Node Settings (also Right-Click or Long-Press building)"
+              >
+                <MoreHorizontal className="w-3 h-3" />
+                <span>Settings</span>
+              </button>
+            </div>
+          )}
           {hoverTarget.kind === 'banner' && (
             <div className="space-y-0.5">
               <div className="font-bold">
@@ -1520,7 +1330,8 @@ export function FactoryLayoutView() {
             </div>
           )}
         </div>
-      )}
+        );
+      })()}
 
       {/* Bottom-Right Legend Chip */}
       {!isEmpty && (
@@ -1533,9 +1344,9 @@ export function FactoryLayoutView() {
             color: 'var(--theme-text-muted)',
           }}
         >
-          <span>1 Grid = 8m Foundation</span>
+          <span>Schematic floorplan (abstract ports) · 1 Grid = 8m Foundation</span>
           <span>·</span>
-          <span>Tap building to edit in Inspector</span>
+          <span>Right-click or Long-press building for Settings</span>
           <span>·</span>
           <span>Drag to pan · Pinch/Scroll to zoom</span>
         </div>

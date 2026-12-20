@@ -18,6 +18,7 @@ export type ColorMode = 'dark' | 'light';
 export type ConnectionStyle = 'curved' | 'angled' | 'avoidance';
 export type GridStyle = 'lines' | 'dots';
 export type ActiveView = 'flow' | 'layout';
+export type SettingsTabId = 'rules' | 'planner' | 'canvas' | 'layout';
 
 export interface CanvasSettings {
   gridSize: number;
@@ -64,6 +65,7 @@ export interface UiSlice {
   selectedEdgeId: string | null;
   searchQuery: string;
   wizardOpen: boolean;
+  settingsRequest: { tab: SettingsTabId; nonce: number } | null;
 
   setColorMode: (mode: ColorMode) => void;
   toggleColorMode: () => void;
@@ -76,6 +78,7 @@ export interface UiSlice {
   updateLayoutOptions: (patch: Partial<LayoutOptions>) => void;
   setSearchQuery: (query: string) => void;
   setWizardOpen: (open: boolean) => void;
+  openSettingsTab: (tab: SettingsTabId) => void;
   selectNode: (id: string | null) => void;
   setSelectedNodeIds: (ids: string[]) => void;
   applyNodeSelectionChanges: (changes: Array<{ id: string; selected: boolean }>) => void;
