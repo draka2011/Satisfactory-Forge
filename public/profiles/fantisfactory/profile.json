@@ -2296,7 +2296,7 @@
         "lengthM": 14,
         "heightM": 18
       },
-      "icon": "/profiles/fantisfactory/icons/machine_timber_frame_auger.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_timber_frame_auger.png"
     },
     "deep_core_drill_mk_2": {
       "id": "deep_core_drill_mk_2",
@@ -2331,7 +2331,7 @@
         "lengthM": 14,
         "heightM": 18
       },
-      "icon": "/profiles/fantisfactory/icons/machine_deep_core_drill_mk_2.svg"
+      "icon": "/profiles/fantisfactory/icons/machine_deep_core_drill_mk_2.png"
     },
     "runed_deep_bore_mk_3": {
       "id": "runed_deep_bore_mk_3",

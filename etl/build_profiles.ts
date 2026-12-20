@@ -541,6 +541,8 @@ function buildProfile(
           displayName === 'Brass Steam Turbine' ? 'Steam Turbine' : '',
           displayName === 'Alchemical Fuel Dynamo' ? 'Aether Combustion Engine' : '',
           displayName === 'Astral Power Conduit' ? 'Astral Power Augmenter' : '',
+          displayName === 'Timber-Frame Auger' ? 'TimberAuger_Mk1' : '',
+          displayName === 'Deep-Core Drill Mk.2' ? 'DeepCoreDrill' : '',
         ].filter(Boolean);
         for (const c of candidates) {
           const norm = c.toLowerCase().replace(/[^a-z0-9]/g, '');
