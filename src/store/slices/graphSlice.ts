@@ -1,5 +1,10 @@
-import type { FactoryNode, MachineNode } from '../../types/graph';
-import { profileSupportsRateSplitter } from '../../types/profile';
+import {
+  getDominantPurity,
+  sanitizePurityCounts,
+  type FactoryNode,
+  type MachineNode,
+} from '../../types/graph';
+import { machineSupportsPurity, profileSupportsRateSplitter } from '../../types/profile';
 import { applyInsertOverflowSink, applyInsertPriorityMerger } from '../../solver/fixes';
 import { clampOverclock } from '../../utils/effectiveMachine';
 import {
@@ -146,6 +151,10 @@ export function createGraphSlice(
             : null;
         if (newRecipeId && profile?.recipes[newRecipeId]) {
           const nextRec = profile.recipes[newRecipeId];
+          const nextMach = profile.machines[nextRec.machineId];
+          if (!machineSupportsPurity(nextMach)) {
+            extraNodePatch = { ...extraNodePatch, purityCounts: undefined };
+          }
           const validInputs = new Set(nextRec.inputs.map((i) => i.itemId));
           const validOutputs = new Set(nextRec.outputs.map((o) => o.itemId));
           nextEdges = nextEdges
@@ -220,7 +229,7 @@ export function createGraphSlice(
           }
         }
 
-        // 4. Enforce active Clock & Somersloop constraints on MachineNode updates
+        // 4. Enforce active Clock, Somersloop & Mixed-Purity Cluster invariants on MachineNode updates
         const sanitizedPatch: Partial<FactoryNode> = { ...patch };
         if (target.kind === 'machine') {
           const mPatch = sanitizedPatch as Partial<MachineNode>;
@@ -229,6 +238,17 @@ export function createGraphSlice(
           }
           if (mPatch.somersloops !== undefined && s.plannerConstraints.noSomersloops) {
             mPatch.somersloops = 0;
+          }
+          if ('purityCounts' in mPatch) {
+            const clean = sanitizePurityCounts(mPatch.purityCounts);
+            mPatch.purityCounts = clean;
+            if (clean) {
+              mPatch.machineCount = clean.impure + clean.normal + clean.pure;
+              mPatch.purity = getDominantPurity(clean);
+              mPatch.autoScale = false;
+            }
+          } else if (mPatch.autoScale === true) {
+            mPatch.purityCounts = undefined;
           }
         }
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Lock, Unlock } from 'lucide-react';
 import type { SourceNode } from '../../../types/graph';
 import { machineSupportsPurity, type ModProfile } from '../../../types/profile';
@@ -34,6 +34,7 @@ export interface SourceSettingsProps {
 export function SourceSettings({ node: sNode, profile }: SourceSettingsProps) {
   const updateNode = useFactoryStore((s) => s.updateNode);
   const allItems = useMemo(() => searchItems(profile, ''), [profile]);
+  const [presetMode, setPresetMode] = useState<'set' | 'add'>('set');
 
   const extRecipes = Object.values(profile.recipes)
     .filter((r) => {
@@ -150,8 +151,40 @@ export function SourceSettings({ node: sNode, profile }: SourceSettingsProps) {
             borderColor: 'var(--theme-border)',
           }}
         >
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
-            Node Purity Presets (100% Clock)
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+              Node Purity Presets (100%)
+            </span>
+            <div
+              className="inline-flex items-center rounded border p-0.5 text-[9px]"
+              style={{
+                backgroundColor: 'var(--theme-bg)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setPresetMode('set')}
+                className={`px-1.5 py-0.5 rounded font-semibold cursor-pointer ${
+                  presetMode === 'set' ? 'text-white' : 'text-[var(--theme-text-muted)]'
+                }`}
+                style={presetMode === 'set' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+                title="Clicking a preset replaces the supply rate with 1 node"
+              >
+                Set 1×
+              </button>
+              <button
+                type="button"
+                onClick={() => setPresetMode('add')}
+                className={`px-1.5 py-0.5 rounded font-semibold cursor-pointer ${
+                  presetMode === 'add' ? 'text-white' : 'text-[var(--theme-text-muted)]'
+                }`}
+                style={presetMode === 'add' ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+                title="Clicking a preset adds another node's output to the current supply rate (stack mixed nodes)"
+              >
+                + Add
+              </button>
+            </div>
           </div>
           <div className="space-y-1">
             {extRecipes.map((r) => {
@@ -173,18 +206,24 @@ export function SourceSettings({ node: sNode, profile }: SourceSettingsProps) {
                   {PURITY_PRESETS.map((p) => {
                     const rate = Math.round(normalRate * p.mult * 100) / 100;
                     const isMatch =
-                      !sNode.autoSupply && Math.abs(sNode.ratePerMin - rate) < 1e-3;
+                      presetMode === 'set' &&
+                      !sNode.autoSupply &&
+                      Math.abs(sNode.ratePerMin - rate) < 1e-3;
                     return (
                       <button
                         key={p.id}
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          const nextRate =
+                            presetMode === 'add'
+                              ? Math.round(((sNode.autoSupply ? 0 : sNode.ratePerMin) + rate) * 100) / 100
+                              : rate;
                           updateNode(sNode.id, {
-                            ratePerMin: rate,
+                            ratePerMin: nextRate,
                             autoSupply: false,
                             locked: true,
-                          })
-                        }
+                          });
+                        }}
                         className={`rounded border px-1 py-0.5 font-mono font-bold cursor-pointer transition ${
                           isMatch ? 'text-white border-[var(--theme-primary)]' : p.cls
                         }`}
@@ -196,9 +235,13 @@ export function SourceSettings({ node: sNode, profile }: SourceSettingsProps) {
                             ? 'var(--theme-primary)'
                             : 'var(--theme-border)',
                         }}
-                        title={`${mach?.name} on ${p.id} node @ 100% = ${rate}/min`}
+                        title={
+                          presetMode === 'add'
+                            ? `Add +${rate}/min (${mach?.name} on ${p.id} node @ 100%)`
+                            : `${mach?.name} on ${p.id} node @ 100% = ${rate}/min`
+                        }
                       >
-                        {p.label} {rate}
+                        {presetMode === 'add' ? `+${rate}` : `${p.label} ${rate}`}
                       </button>
                     );
                   })}

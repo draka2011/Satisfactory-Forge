@@ -1,6 +1,9 @@
 import { Lock, Scale } from 'lucide-react';
 import {
+  formatMixedPurityCompact,
+  formatMixedPurityVerbose,
   getNodePurityMultiplier,
+  isMixedPurityCluster,
   type FactoryGraph,
   type MachineNode,
   type ResourceNodePurity,
@@ -68,6 +71,14 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
 
   const purityMult = eff?.purityMult ?? getNodePurityMultiplier(mNode, machine);
   const activePurity: ResourceNodePurity = mNode.purity ?? 'normal';
+  const supportsPurity = machineSupportsPurity(machine);
+  const mixedCluster = isMixedPurityCluster(mNode, machine);
+  const mainOutput = recipe?.outputs[0];
+  const mainOutputItem = mainOutput ? profile.items[mainOutput.itemId] : undefined;
+  const normalRateAt100 =
+    recipe && mainOutput && recipe.durationSec > 0
+      ? (mainOutput.amount / recipe.durationSec) * 60
+      : undefined;
 
   return (
     <div className="space-y-2.5 text-xs">
@@ -117,10 +128,17 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
         </select>
       </label>
 
-      {machineSupportsPurity(machine) && (
+      {supportsPurity && (
         <PurityPicker
           purity={activePurity}
-          onChange={(purity) => updateNode(mNode.id, { purity })}
+          purityCounts={mNode.purityCounts}
+          machineCount={effectiveCount}
+          normalRateAt100={normalRateAt100}
+          rateUnit={formatItemRateUnit(mainOutputItem)}
+          onChangeSingle={(purity) =>
+            updateNode(mNode.id, { purity, purityCounts: undefined })
+          }
+          onChangeMixed={(purityCounts) => updateNode(mNode.id, { purityCounts })}
         />
       )}
 
@@ -134,14 +152,17 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
         >
           <div className="flex items-center justify-between text-[var(--theme-text-muted)]">
             <span className="font-bold uppercase tracking-wider">
-              1× Machine @ 100%
-              {machineSupportsPurity(machine) && activePurity !== 'normal'
-                ? ` (${activePurity})`
-                : ''}
+              {mixedCluster
+                ? `Cluster @ 100% (${effectiveCount}× · ${formatMixedPurityCompact(mNode.purityCounts)})`
+                : `1× ${supportsPurity ? 'Node' : 'Machine'} @ 100%${
+                    supportsPurity && activePurity !== 'normal' ? ` (${activePurity})` : ''
+                  }`}
             </span>
             <span className="font-mono">
               {recipe.durationSec}s
-              {machine && machine.powerMW > 0 ? ` · ${machine.powerMW} MW` : ''}
+              {machine && machine.powerMW > 0
+                ? ` · ${mixedCluster ? `${snapRational(machine.powerMW * effectiveCount).formatted} MW` : `${machine.powerMW} MW`}`
+                : ''}
             </span>
           </div>
 
@@ -149,7 +170,8 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
             <div className="space-y-0.5 font-mono">
               {recipe.outputs.map((out) => {
                 const it = profile.items[out.itemId];
-                const base100 = (out.amount / recipe.durationSec) * 60 * purityMult;
+                const rateFactor = mixedCluster ? effectiveCount : 1;
+                const base100 = (out.amount / recipe.durationSec) * 60 * purityMult * rateFactor;
                 const sloopMult = eff?.sloopOutputMult ?? 1;
                 return (
                   <div
@@ -218,25 +240,27 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
 
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-muted)]">
-          <span>Machine Count</span>
-          <label className="inline-flex items-center gap-1 cursor-pointer select-none text-[10px]">
-            <input
-              type="checkbox"
-              checked={Boolean(mNode.autoScale)}
-              onChange={(e) =>
-                updateNode(mNode.id, {
-                  autoScale: e.target.checked,
-                  ...(e.target.checked
-                    ? { machineCount: 1 }
-                    : solvedNode?.computedMachineCount
-                      ? { machineCount: Math.max(0.1, solvedNode.computedMachineCount) }
-                      : {}),
-                })
-              }
-              className="accent-[var(--theme-accent)]"
-            />
-            <span className="font-semibold text-[var(--theme-accent)]">Auto-Size</span>
-          </label>
+          <span>{supportsPurity ? 'Nodes / Miners' : 'Machine Count'}</span>
+          {!mixedCluster && (
+            <label className="inline-flex items-center gap-1 cursor-pointer select-none text-[10px]">
+              <input
+                type="checkbox"
+                checked={Boolean(mNode.autoScale)}
+                onChange={(e) =>
+                  updateNode(mNode.id, {
+                    autoScale: e.target.checked,
+                    ...(e.target.checked
+                      ? { machineCount: 1 }
+                      : solvedNode?.computedMachineCount
+                        ? { machineCount: Math.max(0.1, solvedNode.computedMachineCount) }
+                        : {}),
+                  })
+                }
+                className="accent-[var(--theme-accent)]"
+              />
+              <span className="font-semibold text-[var(--theme-accent)]">Auto-Size</span>
+            </label>
+          )}
         </div>
 
         {(upstreamMachines.length > 0 || upstreamSources.length > 0) && (
@@ -280,7 +304,23 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
           </div>
         )}
 
-        {mNode.autoScale ? (
+        {mixedCluster ? (
+          <div
+            className="rounded border px-2 py-1 text-[11px] flex items-center justify-between gap-2"
+            style={{
+              backgroundColor: 'var(--theme-bg)',
+              borderColor: 'var(--theme-border)',
+            }}
+            title={`Mixed cluster: ${formatMixedPurityVerbose(mNode.purityCounts)}`}
+          >
+            <span className="font-mono font-bold text-[var(--theme-text)]">
+              {effectiveCount}× {machine?.name ?? 'Miners'}
+            </span>
+            <span className="text-[10px] text-[var(--theme-text-muted)] truncate">
+              {formatMixedPurityVerbose(mNode.purityCounts)}
+            </span>
+          </div>
+        ) : mNode.autoScale ? (
           <div
             className="rounded border px-2 py-1 text-xs font-mono text-[var(--theme-accent)] flex items-center justify-between"
             style={{
@@ -308,45 +348,57 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-1.5">
-            <input
-              type="number"
-              min={rules?.noUnderclocking ? 1 : 0.1}
-              max={1000000}
-              step={rules?.noUnderclocking ? 1 : 0.5}
-              value={mNode.machineCount}
-              onChange={(e) =>
-                updateNode(mNode.id, {
-                  machineCount: Math.max(
-                    rules?.noUnderclocking ? 1 : 0.1,
-                    Number(e.target.value) || 1
-                  ),
-                })
-              }
-              className="flex-1 min-w-0 rounded border px-2 py-1 text-xs font-mono"
-              style={{
-                backgroundColor: 'var(--theme-bg)',
-                borderColor: 'var(--theme-border)',
-              }}
-            />
-            {(isFractional || effOc > 1.001) && (
-              <button
-                type="button"
-                onClick={() => {
-                  const rounded = roundUpAndUnderclock(mNode.machineCount, mNode.overclock, rules);
-                  updateNode(mNode.id, rounded);
-                }}
-                className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[10px] font-semibold hover:border-[var(--theme-primary)] shrink-0 cursor-pointer"
-                style={{ borderColor: 'var(--theme-border)' }}
-                title={
-                  rules?.noUnderclocking
-                    ? 'Round up to whole physical machines at 100% (No Underclocking rule active)'
-                    : 'Round up to whole physical machines & underclock evenly to save MW'
+          <div className="space-y-1">
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                min={rules?.noUnderclocking || supportsPurity ? 1 : 0.1}
+                max={1000000}
+                step={rules?.noUnderclocking || supportsPurity ? 1 : 0.5}
+                value={mNode.machineCount}
+                onChange={(e) =>
+                  updateNode(mNode.id, {
+                    machineCount: Math.max(
+                      rules?.noUnderclocking ? 1 : 0.1,
+                      Number(e.target.value) || 1
+                    ),
+                  })
                 }
-              >
-                <Scale className="w-3 h-3" />
-                Round
-              </button>
+                className="flex-1 min-w-0 rounded border px-2 py-1 text-xs font-mono"
+                style={{
+                  backgroundColor: 'var(--theme-bg)',
+                  borderColor: 'var(--theme-border)',
+                }}
+              />
+              {(isFractional || effOc > 1.001) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const rounded = roundUpAndUnderclock(mNode.machineCount, mNode.overclock, rules);
+                    updateNode(mNode.id, rounded);
+                  }}
+                  className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[10px] font-semibold hover:border-[var(--theme-primary)] shrink-0 cursor-pointer"
+                  style={{ borderColor: 'var(--theme-border)' }}
+                  title={
+                    rules?.noUnderclocking
+                      ? 'Round up to whole physical machines at 100% (No Underclocking rule active)'
+                      : 'Round up to whole physical machines & underclock evenly to save MW'
+                  }
+                >
+                  <Scale className="w-3 h-3" />
+                  Round
+                </button>
+              )}
+            </div>
+            {supportsPurity && normalRateAt100 !== undefined && (
+              <div className="text-[10px] text-[var(--theme-text-muted)]">
+                {snapRational(effectiveCount).formatted} {activePurity}{' '}
+                {effectiveCount === 1 ? 'node' : 'nodes'} @ {Math.round(effOc * 100)}% ={' '}
+                <span className="font-mono font-semibold text-[var(--theme-text)]">
+                  {snapRational(normalRateAt100 * purityMult * effectiveCount * effOc).formatted}
+                  {formatItemRateUnit(mainOutputItem)}
+                </span>
+              </div>
             )}
           </div>
         )}

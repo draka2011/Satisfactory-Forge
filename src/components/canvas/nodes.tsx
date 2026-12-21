@@ -19,7 +19,10 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  formatMixedPurityCompact,
+  formatMixedPurityVerbose,
   getNodePurityMultiplier,
+  isMixedPurityCluster,
   type FactoryNode,
   type MachineNode,
   type MergerNode,
@@ -163,12 +166,13 @@ export const MachineNodeView = React.memo(function MachineNodeView({
   const effSloops = eff?.somersloops ?? 0;
   const purityMult = eff?.purityMult ?? getNodePurityMultiplier(node, machine);
   const activePurity = node.purity ?? 'normal';
+  const mixedCluster = isMixedPurityCluster(node, machine);
 
   const isPowerOrBoiler = machine?.category === 'power' || machine?.category === 'boiler';
   const displayMachineCount =
     node.autoScale && solved?.computedMachineCount !== undefined
       ? solved.computedMachineCount
-      : node.machineCount;
+      : eff?.machineCount ?? node.machineCount;
 
   return (
     <div
@@ -222,7 +226,7 @@ export const MachineNodeView = React.memo(function MachineNodeView({
             </>
           ) : (
             <>
-              {snapRational(node.machineCount).formatted}× @ {Math.round(effOc * 100)}%
+              {snapRational(displayMachineCount).formatted}× @ {Math.round(effOc * 100)}%
             </>
           )}
         </span>
@@ -230,15 +234,21 @@ export const MachineNodeView = React.memo(function MachineNodeView({
           {machineSupportsPurity(machine) && (
             <span
               className={`rounded px-1 py-0.5 text-[9px] font-bold uppercase ${
-                activePurity === 'impure'
-                  ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
-                  : activePurity === 'pure'
-                    ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                    : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                mixedCluster
+                  ? 'bg-violet-500/20 text-violet-600 dark:text-violet-300'
+                  : activePurity === 'impure'
+                    ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                    : activePurity === 'pure'
+                      ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
               }`}
-              title={`Resource Node Purity: ${activePurity} (${purityMult}×)`}
+              title={
+                mixedCluster
+                  ? `Mixed Resource Nodes: ${formatMixedPurityVerbose(node.purityCounts)} (avg ${snapRational(purityMult).formatted}× across ${displayMachineCount} miners)`
+                  : `Resource Node Purity: ${activePurity} (${purityMult}×)`
+              }
             >
-              {activePurity}
+              {mixedCluster ? formatMixedPurityCompact(node.purityCounts) : activePurity}
             </span>
           )}
           {effSloops > 0 && (

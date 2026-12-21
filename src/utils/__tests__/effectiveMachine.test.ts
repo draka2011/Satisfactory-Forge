@@ -74,6 +74,36 @@ describe('resolveEffectiveMachine (single source of truth for clock / sloop / pu
 
     const plate = resolveEffectiveMachine({ ...node('Iron Plate'), purity: 'pure' }, vanilla)!;
     expect(plate.purityMult).toBe(1);
+    expect(plate.isMixedPurity).toBe(false);
+  });
+
+  it('resolves mixed-purity extractor clusters with exact physical count, weighted average & peak multiplier', () => {
+    // 1 Pure (240/m) + 2 Normal (120/m each) on Miner Mk.2 @ 100% -> 3 physical miners, 480/m total
+    const mixed = resolveEffectiveMachine(
+      {
+        ...node('Extract Iron Ore (Miner Mk.2)', { somersloops: 0, overclock: 1, machineCount: 1 }),
+        purityCounts: { impure: 0, normal: 2, pure: 1 },
+      },
+      vanilla
+    )!;
+    expect(mixed.isMixedPurity).toBe(true);
+    expect(mixed.machineCount).toBe(3);
+    expect(mixed.purityMult).toBeCloseTo(4 / 3, 6);
+    expect(mixed.peakPurityMult).toBe(2);
+    expect(effectiveOutputRate(mixed, mixed.recipe.outputs[0].itemId)).toBeCloseTo(480, 6);
+
+    // Non-extractor ignores purityCounts
+    const constructorMixed = resolveEffectiveMachine(
+      {
+        ...node('Iron Plate', { somersloops: 0, overclock: 1, machineCount: 2 }),
+        purityCounts: { impure: 1, normal: 2, pure: 1 },
+      },
+      vanilla
+    )!;
+    expect(constructorMixed.isMixedPurity).toBe(false);
+    expect(constructorMixed.machineCount).toBe(2);
+    expect(constructorMixed.purityMult).toBe(1);
+    expect(constructorMixed.peakPurityMult).toBe(1);
   });
 
   it('normalizeMachineNode returns the same object when nothing changes', () => {

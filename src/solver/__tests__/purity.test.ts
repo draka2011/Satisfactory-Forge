@@ -250,4 +250,66 @@ describe('Resource Extractor Node Purity (Impure 0.5x / Normal 1x / Pure 2x)', (
     expect(layout.conduits.length).toBeGreaterThan(0);
     expect(layout.warnings.some((w) => w.code === 'BELT_TIER_TOO_LOW')).toBe(false);
   });
+
+  it('6. Mixed-purity extractor cluster (1 Pure + 2 Normal Miner Mk.2) solves to exact output (480/m), exact 3-miner power (45 MW) & shards, and checks peak Pure belt cap in Schematic Layout', async () => {
+    const rec = Object.values(vanilla.recipes).find(
+      (r) => r.machineId === 'miner_mk_2' && r.outputs.some((o) => o.itemId === 'iron_ore')
+    )!;
+    expect(rec).toBeDefined();
+    const mach = vanilla.machines[rec.machineId];
+    const ironOreId = rec.outputs[0].itemId;
+    const mixedNode: MachineNode = {
+      id: 'm_cluster',
+      kind: 'machine',
+      position: { x: 0, y: 0 },
+      recipeId: rec.id,
+      machineCount: 3,
+      overclock: 1,
+      somersloops: 0,
+      purity: 'normal',
+      purityCounts: { impure: 0, normal: 2, pure: 1 },
+    };
+    const graph: FactoryGraph = {
+      nodes: [
+        mixedNode,
+        { id: 'sink', kind: 'sink', position: { x: 300, y: 0 }, itemId: ironOreId },
+      ],
+      edges: [{ id: 'e1', source: 'm_cluster', target: 'sink', itemId: ironOreId }],
+    };
+
+    // 100% clock: 1*240 + 2*120 = 480/min across 3 physical Miner Mk.2 (3 * 15 MW = 45 MW)
+    const solved = await solveFactoryGraph(graph, vanilla);
+    expect(solved.edges['e1'].flowPerMin).toBeCloseTo(480, 4);
+    expect(solved.nodes['m_cluster'].powerConsumedMW.avg).toBeCloseTo(mach.powerMW * 3, 2);
+    expect(solved.power.totalPowerShards).toBe(0);
+    const bomMiner = solved.machineSummary.find((m) => m.machineId === 'miner_mk_2');
+    expect(bomMiner?.buildCount).toBe(3);
+    expect(bomMiner?.exactCount).toBeCloseTo(3, 5);
+
+    // 200% clock: 960/min and 3 * 2 = 6 Power Shards
+    const ocGraph: FactoryGraph = {
+      ...graph,
+      nodes: [{ ...mixedNode, overclock: 2 }, graph.nodes[1]],
+    };
+    const solvedOc = await solveFactoryGraph(ocGraph, vanilla);
+    expect(solvedOc.edges['e1'].flowPerMin).toBeCloseTo(960, 4);
+    expect(solvedOc.power.totalPowerShards).toBe(6);
+
+    // Target Output on fixed mixed cluster adjusts overclock without changing 3-miner cluster count
+    const targetRes = computeOverclockForTargetOutput(mixedNode, rec, mach, ironOreId, 720, true);
+    expect(targetRes.machineCount).toBe(3);
+    expect(targetRes.overclock).toBeCloseTo(1.5, 4);
+
+    // Schematic Layout places 3 physical Miner Mk.2 units and checks peak Pure output (240/m) against Mk.2 belt (120/m)
+    const layoutMk2 = compileFactoryLayout(graph, vanilla, solved, 'belt_mk2', 'pipe_mk1');
+    expect(layoutMk2.machines.length).toBe(3);
+    const capWarn = layoutMk2.warnings.find((w) => w.code === 'BELT_TIER_TOO_LOW');
+    expect(capWarn).toBeDefined();
+    expect(capWarn!.message).toContain('240');
+
+    // Upgrading to Mk.3 belt (270/m) clears per-miner peak cap warning!
+    const layoutMk3 = compileFactoryLayout(graph, vanilla, solved, 'belt_mk3', 'pipe_mk1');
+    expect(layoutMk3.machines.length).toBe(3);
+    expect(layoutMk3.warnings.some((w) => w.code === 'BELT_TIER_TOO_LOW')).toBe(false);
+  });
 });

@@ -94,7 +94,7 @@ function planMachineNode(
   const effectiveCount =
     n.autoScale && solved?.computedMachineCount !== undefined
       ? solved.computedMachineCount
-      : n.machineCount;
+      : eff.machineCount;
 
   if (!options.includeIdleMachines && (effectiveCount <= EPS || status === 'idle')) {
     return null;
@@ -125,9 +125,19 @@ function planMachineNode(
   const inserted = eff.somersloops;
   // Combined Somersloop x node-purity output multiplier (resolved once in effectiveMachine.ts)
   const sloopOutMult = eff.outputMult;
+  const peakOutMult = eff.peakOutputMult;
 
   // Determine max machines per manifold lane based on highest selected Belt & Pipe tiers!
-  const capacity = computeLaneCapacity(ctx, n, recipe, mach, buildCount, peakClock, sloopOutMult);
+  const capacity = computeLaneCapacity(
+    ctx,
+    n,
+    recipe,
+    mach,
+    buildCount,
+    peakClock,
+    sloopOutMult,
+    peakOutMult
+  );
   const split = splitIntoLanes(buildCount, hasUnderclockedTail, peakClock, tailClock, capacity);
   const { totalLogicalLanes } = split;
 

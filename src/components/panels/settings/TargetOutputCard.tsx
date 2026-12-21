@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Target } from 'lucide-react';
-import type { MachineNode } from '../../../types/graph';
+import { isMixedPurityCluster, getPurityCountsTotal, type MachineNode } from '../../../types/graph';
 import type { ModProfile, ProfileMachine, ProfileRecipe } from '../../../types/profile';
 import type { PlannerConstraints } from '../../../types/plannerConstraints';
 import { formatItemRateUnit } from '../../../utils/search';
@@ -37,6 +37,8 @@ export function TargetOutputCard({
 }: TargetOutputCardProps) {
   const [targetOutputItemId, setTargetOutputItemId] = useState<string>('');
   const [targetRateDraft, setTargetRateDraft] = useState<string>('');
+  const isMixed = isMixedPurityCluster(node, machine);
+  const clusterCount = isMixed ? getPurityCountsTotal(node.purityCounts) : node.machineCount || 1;
 
   useEffect(() => {
     if (recipe.outputs.length === 0) {
@@ -54,12 +56,11 @@ export function TargetOutputCard({
       chosenItemId,
       node.somersloops,
       node.purity,
-      plannerConstraints
+      plannerConstraints,
+      node.purityCounts
     );
     const effectiveCount =
-      node.autoScale && solvedMachineCount !== undefined
-        ? solvedMachineCount
-        : node.machineCount || 1;
+      node.autoScale && solvedMachineCount !== undefined ? solvedMachineCount : clusterCount;
     const effOc = clampOverclock(node.overclock || 1, plannerConstraints);
     const currentTotal = base100 * effectiveCount * effOc;
     setTargetRateDraft(String(Math.round(currentTotal * 1000) / 1000));
@@ -71,7 +72,9 @@ export function TargetOutputCard({
     node.overclock,
     node.somersloops,
     node.purity,
+    node.purityCounts,
     node.autoScale,
+    clusterCount,
     plannerConstraints,
     targetOutputItemId,
   ]);
@@ -86,9 +89,10 @@ export function TargetOutputCard({
     activeOutId,
     node.somersloops,
     node.purity,
-    plannerConstraints
+    plannerConstraints,
+    node.purityCounts
   );
-  const maxAtCap = base100 * (node.machineCount || 1) * maxOc;
+  const maxAtCap = base100 * clusterCount * maxOc;
 
   const applyTargetOverclock = () => {
     const desired = Number(targetRateDraft);
@@ -178,23 +182,25 @@ export function TargetOutputCard({
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5">
+      <div className={isMixed ? 'grid grid-cols-1' : 'grid grid-cols-2 gap-1.5'}>
         <button
           type="button"
           onClick={applyTargetOverclock}
           className="rounded px-2 py-1 text-[10px] font-bold text-white cursor-pointer"
           style={{ backgroundColor: 'var(--theme-primary)' }}
         >
-          Set Overclock
+          {isMixed ? 'Set Cluster Overclock' : 'Set Overclock'}
         </button>
-        <button
-          type="button"
-          onClick={applyAt100Clock}
-          className="rounded border px-2 py-1 text-[10px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
-          style={{ borderColor: 'var(--theme-border)' }}
-        >
-          Match @ 100%
-        </button>
+        {!isMixed && (
+          <button
+            type="button"
+            onClick={applyAt100Clock}
+            className="rounded border px-2 py-1 text-[10px] font-semibold hover:border-[var(--theme-primary)] cursor-pointer"
+            style={{ borderColor: 'var(--theme-border)' }}
+          >
+            Match @ 100%
+          </button>
+        )}
       </div>
     </div>
   );

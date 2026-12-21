@@ -1,6 +1,6 @@
-import type { MachineNode, ResourceNodePurity } from '../types/graph';
+import type { MachineNode, PurityNodeCounts, ResourceNodePurity } from '../types/graph';
 import type { ProfileMachine, ProfileRecipe } from '../types/profile';
-import { getNodePurityMultiplier } from '../types/graph';
+import { getNodePurityMultiplier, getPurityCountsTotal, isMixedPurityCluster } from '../types/graph';
 import {
   clampOverclock,
   getClockBounds,
@@ -20,12 +20,13 @@ export function getRecipeOutputRatePerMachineAt100(
   itemId: string,
   somersloops: number,
   purity?: ResourceNodePurity,
-  rules?: ConstraintsLike
+  rules?: ConstraintsLike,
+  purityCounts?: PurityNodeCounts
 ): number {
   const out = recipe.outputs.find((o) => o.itemId === itemId);
   if (!out || recipe.durationSec <= 0) return 0;
   const sloopOutMult = getSloopMultipliers(somersloops, machine, rules).outputMult;
-  const purityMult = getNodePurityMultiplier({ purity }, machine);
+  const purityMult = getNodePurityMultiplier({ purity, purityCounts }, machine);
   return (out.amount / recipe.durationSec) * 60 * sloopOutMult * purityMult;
 }
 
@@ -50,26 +51,32 @@ export function computeOverclockForTargetOutput(
     outputItemId,
     node.somersloops,
     node.purity,
-    rules
+    rules,
+    node.purityCounts
   );
+  const fixedMixed = isMixedPurityCluster(node, machine);
+  const effectiveMachineCount = fixedMixed
+    ? getPurityCountsTotal(node.purityCounts)
+    : node.machineCount;
   if (base100 <= 0 || !Number.isFinite(targetRatePerMin) || targetRatePerMin <= 0) {
     return {
-      machineCount: node.machineCount,
+      machineCount: effectiveMachineCount,
       overclock: clampOverclock(node.overclock, rules),
     };
   }
 
   const { min: minOc, max: maxOc } = getClockBounds(rules);
-  let count = Math.max(0.1, node.machineCount || 1);
+  let count = Math.max(0.1, effectiveMachineCount || 1);
   if (rules?.noUnderclocking) {
     count = Math.max(1, Math.ceil(count - 1e-6));
   }
   let oc = targetRatePerMin / (base100 * count);
 
-  if (oc > maxOc && autoScaleMachines) {
+  const canScaleMachines = autoScaleMachines && !fixedMixed;
+  if (oc > maxOc && canScaleMachines) {
     count = Math.max(1, Math.ceil(targetRatePerMin / (base100 * maxOc) - 1e-9));
     oc = targetRatePerMin / (base100 * count);
-  } else if (oc < minOc && autoScaleMachines && rules?.noUnderclocking) {
+  } else if (oc < minOc && canScaleMachines && rules?.noUnderclocking) {
     // Reduce excess machines so we meet the target without underclocking below 100%
     count = Math.max(1, Math.ceil(targetRatePerMin / (base100 * maxOc) - 1e-9));
     oc = targetRatePerMin / (base100 * count);
@@ -99,7 +106,8 @@ export function computeMachinesAt100ForTargetOutput(
     outputItemId,
     node.somersloops,
     node.purity,
-    rules
+    rules,
+    node.purityCounts
   );
   if (base100 <= 0 || !Number.isFinite(targetRatePerMin) || targetRatePerMin <= 0) {
     return { machineCount: node.machineCount, overclock: clampOverclock(node.overclock, rules) };

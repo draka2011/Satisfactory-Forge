@@ -1,4 +1,10 @@
-import { getNodePurityMultiplier, type MachineNode } from '../types/graph';
+import {
+  getNodePeakPurityMultiplier,
+  getNodePurityMultiplier,
+  getPurityCountsTotal,
+  isMixedPurityCluster,
+  type MachineNode,
+} from '../types/graph';
 import type { ModProfile, ProfileMachine, ProfileRecipe } from '../types/profile';
 import type { PlannerConstraints } from '../types/plannerConstraints';
 
@@ -69,13 +75,20 @@ export interface EffectiveMachine {
   sloopSlots: number;
   sloopOutputMult: number;
   sloopPowerMult: number;
+  /** Average per-machine purity multiplier (weighted for mixed-purity clusters). */
   purityMult: number;
+  /** Peak per-machine purity multiplier (max tier present in a mixed-purity cluster). */
+  peakPurityMult: number;
+  /** True when the node uses an explicit mixed-purity breakdown (`purityCounts`). */
+  isMixedPurity: boolean;
   /** sloopOutputMult x purityMult */
   outputMult: number;
+  /** sloopOutputMult x peakPurityMult (for per-machine belt cap checks) */
+  peakOutputMult: number;
 }
 
 export function resolveEffectiveMachine(
-  node: Pick<MachineNode, 'recipeId' | 'machineCount' | 'overclock' | 'somersloops' | 'purity'>,
+  node: Pick<MachineNode, 'recipeId' | 'machineCount' | 'overclock' | 'somersloops' | 'purity' | 'purityCounts'>,
   profile: ModProfile,
   c?: ConstraintsLike
 ): EffectiveMachine | null {
@@ -83,18 +96,26 @@ export function resolveEffectiveMachine(
   const machine = recipe ? profile.machines[recipe.machineId] : undefined;
   if (!recipe || !machine) return null;
   const sloop = getSloopMultipliers(node.somersloops, machine, c);
+  const isMixedPurity = isMixedPurityCluster(node, machine);
   const purityMult = getNodePurityMultiplier(node, machine);
+  const peakPurityMult = getNodePeakPurityMultiplier(node, machine);
+  const machineCount = isMixedPurity
+    ? getPurityCountsTotal(node.purityCounts)
+    : Math.max(0, node.machineCount || 0);
   return {
     recipe,
     machine,
-    machineCount: Math.max(0, node.machineCount || 0),
+    machineCount,
     clock: clampOverclock(node.overclock || 1, c),
     somersloops: sloop.inserted,
     sloopSlots: sloop.slots,
     sloopOutputMult: sloop.outputMult,
     sloopPowerMult: sloop.powerMult,
     purityMult,
+    peakPurityMult,
+    isMixedPurity,
     outputMult: sloop.outputMult * purityMult,
+    peakOutputMult: sloop.outputMult * peakPurityMult,
   };
 }
 
@@ -129,13 +150,25 @@ export function effectiveOutputRate(
  * Returns a copy of a MachineNode with constraints baked in (clamped clock, zeroed sloops),
  * or the same object when nothing changes. Used by the solver right after graph flattening.
  */
-export function normalizeMachineNode<T extends Pick<MachineNode, 'overclock' | 'somersloops'>>(
-  node: T,
-  c?: ConstraintsLike
-): T {
-  if (!c || (!c.noUnderclocking && !c.noOverclocking && !c.noSomersloops)) return node;
-  const overclock = clampOverclock(node.overclock || 1, c);
-  const somersloops = c.noSomersloops ? 0 : node.somersloops;
-  if (overclock === node.overclock && somersloops === node.somersloops) return node;
-  return { ...node, overclock, somersloops };
+export function normalizeMachineNode<
+  T extends Pick<MachineNode, 'overclock' | 'somersloops'> & Partial<Pick<MachineNode, 'machineCount' | 'purityCounts'>>,
+>(node: T, c?: ConstraintsLike): T {
+  const mixedTotal = getPurityCountsTotal(node.purityCounts);
+  const targetCount = mixedTotal > 0 ? mixedTotal : node.machineCount;
+  const hasConstraints = Boolean(c && (c.noUnderclocking || c.noOverclocking || c.noSomersloops));
+  const overclock = hasConstraints ? clampOverclock(node.overclock || 1, c) : node.overclock;
+  const somersloops = hasConstraints && c?.noSomersloops ? 0 : node.somersloops;
+  if (
+    overclock === node.overclock &&
+    somersloops === node.somersloops &&
+    targetCount === node.machineCount
+  ) {
+    return node;
+  }
+  return {
+    ...node,
+    overclock,
+    somersloops,
+    ...(targetCount !== undefined ? { machineCount: targetCount } : {}),
+  };
 }

@@ -26,7 +26,8 @@ export function computeLaneCapacity(
   mach: ProfileMachine,
   buildCount: number,
   peakClock: number,
-  sloopOutMult: number
+  sloopOutMult: number,
+  peakOutMult: number = sloopOutMult
 ): LaneCapacity {
   const { profile, options, maxBeltTier, maxPipeTier, warnings } = ctx;
   let maxMachinesPerLane = buildCount;
@@ -60,7 +61,7 @@ export function computeLaneCapacity(
   };
 
   for (const inp of recipe.inputs) checkPortLimit(inp.itemId, inp.amount, 1, 'in');
-  for (const out of recipe.outputs) checkPortLimit(out.itemId, out.amount, sloopOutMult, 'out');
+  for (const out of recipe.outputs) checkPortLimit(out.itemId, out.amount, peakOutMult, 'out');
 
   // Max cumulative clock sum that fits within selected belt/pipe cap across all ports
   let maxClockSumPerLane = Infinity;

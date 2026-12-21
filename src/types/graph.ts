@@ -8,18 +8,111 @@ import {
 
 export type ResourceNodePurity = 'impure' | 'normal' | 'pure';
 
+export interface PurityNodeCounts {
+  impure: number;
+  normal: number;
+  pure: number;
+}
+
 export const PURITY_MULTIPLIER: Record<ResourceNodePurity, number> = {
   impure: 0.5,
   normal: 1.0,
   pure: 2.0,
 };
 
+export function sanitizePurityCounts(
+  counts?: Partial<PurityNodeCounts> | null
+): PurityNodeCounts | undefined {
+  if (!counts) return undefined;
+  const impure = Math.max(0, Math.floor(Number(counts.impure) || 0));
+  const normal = Math.max(0, Math.floor(Number(counts.normal) || 0));
+  const pure = Math.max(0, Math.floor(Number(counts.pure) || 0));
+  if (impure + normal + pure <= 0) return undefined;
+  return { impure, normal, pure };
+}
+
+export function getPurityCountsTotal(counts?: Partial<PurityNodeCounts> | null): number {
+  const s = sanitizePurityCounts(counts);
+  return s ? s.impure + s.normal + s.pure : 0;
+}
+
+export function getDominantPurity(counts?: Partial<PurityNodeCounts> | null): ResourceNodePurity {
+  const s = sanitizePurityCounts(counts);
+  if (!s) return 'normal';
+  if (s.pure >= s.normal && s.pure >= s.impure && s.pure > 0) return 'pure';
+  if (s.normal >= s.impure && s.normal > 0) return 'normal';
+  return 'impure';
+}
+
+export function isMixedPurityCluster(
+  node: Pick<MachineNode, 'purityCounts'>,
+  machine?: ProfileMachine | null
+): boolean {
+  return machineSupportsPurity(machine) && getPurityCountsTotal(node.purityCounts) > 0;
+}
+
+/**
+ * Effective average per-machine purity multiplier.
+ * For single-purity nodes: 0.5 (impure), 1.0 (normal), or 2.0 (pure).
+ * For mixed-purity clusters (e.g. 1 Pure + 2 Normal = 3 physical miners):
+ * returns the weighted average (0.5*imp + 1.0*nrm + 2.0*pur) / total so that
+ * `totalOutput = baseRate * clock * machineCount * purityMult` stays exact while
+ * `machineCount = total` preserves exact physical miner count, power MW, shards & BOM.
+ */
 export function getNodePurityMultiplier(
-  node: Pick<MachineNode, 'purity'>,
+  node: Pick<MachineNode, 'purity' | 'purityCounts'>,
   machine?: ProfileMachine | null
 ): number {
   if (!machineSupportsPurity(machine)) return 1;
+  const counts = sanitizePurityCounts(node.purityCounts);
+  if (counts) {
+    const total = counts.impure + counts.normal + counts.pure;
+    return (
+      (counts.impure * PURITY_MULTIPLIER.impure +
+        counts.normal * PURITY_MULTIPLIER.normal +
+        counts.pure * PURITY_MULTIPLIER.pure) /
+      total
+    );
+  }
   return PURITY_MULTIPLIER[node.purity ?? 'normal'] ?? 1;
+}
+
+/**
+ * Peak per-machine purity multiplier within this node (used for per-port belt cap checks
+ * in Schematic Layout so a Pure miner inside a mixed cluster checks against its true 2x rate).
+ */
+export function getNodePeakPurityMultiplier(
+  node: Pick<MachineNode, 'purity' | 'purityCounts'>,
+  machine?: ProfileMachine | null
+): number {
+  if (!machineSupportsPurity(machine)) return 1;
+  const counts = sanitizePurityCounts(node.purityCounts);
+  if (counts) {
+    if (counts.pure > 0) return PURITY_MULTIPLIER.pure;
+    if (counts.normal > 0) return PURITY_MULTIPLIER.normal;
+    return PURITY_MULTIPLIER.impure;
+  }
+  return PURITY_MULTIPLIER[node.purity ?? 'normal'] ?? 1;
+}
+
+export function formatMixedPurityCompact(counts?: Partial<PurityNodeCounts> | null): string {
+  const s = sanitizePurityCounts(counts);
+  if (!s) return '';
+  const parts: string[] = [];
+  if (s.pure > 0) parts.push(`${s.pure}P`);
+  if (s.normal > 0) parts.push(`${s.normal}N`);
+  if (s.impure > 0) parts.push(`${s.impure}I`);
+  return parts.join('·');
+}
+
+export function formatMixedPurityVerbose(counts?: Partial<PurityNodeCounts> | null): string {
+  const s = sanitizePurityCounts(counts);
+  if (!s) return '';
+  const parts: string[] = [];
+  if (s.pure > 0) parts.push(`${s.pure} Pure`);
+  if (s.normal > 0) parts.push(`${s.normal} Normal`);
+  if (s.impure > 0) parts.push(`${s.impure} Impure`);
+  return parts.join(', ');
 }
 
 export type FactoryNodeKind =
@@ -57,6 +150,11 @@ export interface MachineNode extends BaseFactoryNode {
   somersloops: number;
   /** Resource node purity for extractors supporting purity (default 'normal' = 1x; 'impure' = 0.5x; 'pure' = 2x). */
   purity?: ResourceNodePurity;
+  /**
+   * Optional mixed-purity node breakdown for purity-capable extractors (e.g. 1 Pure + 2 Normal).
+   * When set with total > 0, machineCount represents the total physical miners (impure + normal + pure).
+   */
+  purityCounts?: PurityNodeCounts;
   /** When true, solver automatically scales effective machine count to match connected supply/demand. */
   autoScale?: boolean;
 }
