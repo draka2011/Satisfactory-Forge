@@ -2,7 +2,7 @@ import type { RationalValue } from '../types/solver';
 
 /**
  * Continued-fraction rational approximation at solver boundary.
- * Snaps float64 noise (e.g. 9.9999999998 -> 10, 33.3333333 -> 33.33 (100/3)).
+ * Snaps float64 noise (e.g. 9.9999999998 -> 10, 33.3333333 -> 100/3 formatted as "33.33").
  */
 export function snapRational(
   raw: number,
@@ -98,11 +98,14 @@ export function snapRational(
     }
   }
 
-  const shortDec = (Math.round(val * 100) / 100).toFixed(2);
+  const shortDec =
+    Math.abs(val) < 0.01
+      ? `${Number(val.toFixed(4))}`
+      : `${Number(val.toFixed(2))}`;
   return {
     value: val,
     numerator: num,
     denominator: den,
-    formatted: `${shortDec} (${num}/${den})`,
+    formatted: shortDec,
   };
 }

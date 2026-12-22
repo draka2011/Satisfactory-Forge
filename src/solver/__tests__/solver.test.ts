@@ -48,7 +48,7 @@ describe('Phase 2 Hard Gate: Headless Solver Engine', () => {
     const third = snapRational(33.3333333);
     expect(third.numerator).toBe(100);
     expect(third.denominator).toBe(3);
-    expect(third.formatted).toBe('33.33 (100/3)');
+    expect(third.formatted).toBe('33.33');
 
     const zero = snapRational(1e-11);
     expect(zero.value).toBe(0);
