@@ -117,6 +117,8 @@ export interface PlacedLogistics {
   throughputPerMin: number;
   /** Optional metadata e.g. Rate Splitter L/C/R limits or Source locked badge. */
   badge?: string;
+  /** Optional profile machineId (e.g. awesome_sink / storage_container) for exact buildCost lookup. */
+  machineId?: string;
 }
 
 export interface RoutedConduit {
@@ -158,6 +160,15 @@ export interface ConduitLengthEntry {
   segmentCount: number;
 }
 
+export interface BuildCostEntry {
+  itemId: string;
+  name: string;
+  icon: string;
+  amount: number;
+  /** Number of inventory stacks needed (ceil(amount / stackSize)). */
+  stacks: number;
+}
+
 export interface PhysicalBomSummary {
   foundationsX: number;
   foundationsY: number;
@@ -179,6 +190,10 @@ export interface PhysicalBomSummary {
   conduitCrossings: number;
   /** Proper interior crossings involving at least one solid conveyor belt. */
   beltCrossings: number;
+  /** Aggregated material build cost for all placed buildings, sinks, splitters, mergers & pipe junctions. */
+  buildCost: BuildCostEntry[];
+  /** Aggregated material build cost for the floorplan's 8m × 8m foundations. */
+  foundationBuildCost: BuildCostEntry[];
 }
 
 export interface PhysicalFactoryLayout {

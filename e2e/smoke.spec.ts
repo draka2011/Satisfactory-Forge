@@ -126,9 +126,10 @@ test.describe('Satisfactory Forge UI Smoke Suite (D12)', () => {
     expect(box!.width).toBeGreaterThan(200);
     expect(box!.height).toBeGreaterThan(200);
 
-    // Schematic Build Plan BOM card + Belt Crossings quality row (D11)
+    // Schematic Build Plan BOM card + Belt Crossings quality row (D11) + Total Build Cost
     await expect(page.getByText('Schematic Build Plan')).toBeVisible();
     await expect(page.getByTestId('bom-belt-crossings')).toBeVisible();
+    await expect(page.getByTestId('bom-total-build-cost')).toBeVisible();
 
     // Click Layout Settings shortcut -> opens unified TopBar Settings popover on Layout tab (D10)
     await page.getByRole('button', { name: /Layout Settings/i }).click();

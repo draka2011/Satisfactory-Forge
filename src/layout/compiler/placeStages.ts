@@ -221,6 +221,7 @@ function placeSinkNode(
     heightM: h,
     throughputPerMin: solvedIn,
     badge: sk.sinkMode === 'awesome' ? '30 MW' : sk.isOverflowSink ? 'OVF' : undefined,
+    ...(mach ? { machineId: mach.id } : {}),
   });
   const ep: EndpointRef = {
     x: bx,

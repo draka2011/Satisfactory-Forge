@@ -1,4 +1,6 @@
+import type { LogisticsRole, ModProfile } from '../../types/profile';
 import type {
+  BuildCostEntry,
   ConduitLengthEntry,
   PhysicalBomSummary,
   PhysicalFactoryLayout,
@@ -49,6 +51,8 @@ export function buildEmptyLayout(ctx: CompileContext): PhysicalFactoryLayout {
       totalPipeMeters: 0,
       conduitCrossings: 0,
       beltCrossings: 0,
+      buildCost: [],
+      foundationBuildCost: [],
     },
     stageCount: 0,
     isCompactSummary: false,
@@ -81,6 +85,69 @@ function measureFoundationGrid(ctx: CompileContext): { foundationsX: number; fou
   return { foundationsX, foundationsY };
 }
 
+/** Resolve a vanilla/aliased item id in the active ModProfile (works across Vanilla, SF+, PEP, FantisFactory & Live). */
+function resolveItemId(profile: ModProfile, idOrName: string): string | null {
+  if (profile.items[idOrName]) return idOrName;
+  const lower = idOrName.toLowerCase();
+  const byNameOrAlias = Object.values(profile.items).find(
+    (it) =>
+      it.name.toLowerCase() === lower ||
+      it.aliases?.some((a) => a.toLowerCase() === lower)
+  );
+  return byNameOrAlias?.id ?? null;
+}
+
+function addCostMap(
+  totals: Map<string, number>,
+  profile: ModProfile,
+  costs: Array<{ itemId: string; amount: number }>,
+  multiplier: number
+) {
+  if (multiplier <= 0) return;
+  for (const c of costs) {
+    if (c.amount <= 0) continue;
+    const resolved = resolveItemId(profile, c.itemId);
+    if (!resolved) continue;
+    totals.set(resolved, (totals.get(resolved) ?? 0) + c.amount * multiplier);
+  }
+}
+
+function addRoleCost(
+  totals: Map<string, number>,
+  profile: ModProfile,
+  role: LogisticsRole,
+  count: number,
+  fallbackCosts: Array<{ itemId: string; amount: number }>
+) {
+  if (count <= 0) return;
+  const roleMach = Object.values(profile.machines).find(
+    (m) => m.logisticsRole === role && m.buildCost && m.buildCost.length > 0
+  );
+  if (roleMach) {
+    addCostMap(totals, profile, roleMach.buildCost, count);
+  } else {
+    addCostMap(totals, profile, fallbackCosts, count);
+  }
+}
+
+function finalizeBuildCost(totals: Map<string, number>, profile: ModProfile): BuildCostEntry[] {
+  return Array.from(totals.entries())
+    .map(([itemId, rawAmount]) => {
+      const item = profile.items[itemId];
+      const amount = Math.ceil(rawAmount);
+      const stackSize = Math.max(1, item?.stackSize || 100);
+      return {
+        itemId,
+        name: item?.name ?? itemId,
+        icon: item?.icon ?? '',
+        amount,
+        stacks: Math.ceil(amount / stackSize),
+      };
+    })
+    .filter((e) => e.amount > 0)
+    .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name));
+}
+
 /**
  * Assemble Physical BOM Summary (including full 1:1 totals for any summarized mega-factory banks!).
  */
@@ -89,7 +156,7 @@ function buildBom(
   foundationsX: number,
   foundationsY: number
 ): PhysicalBomSummary {
-  const { placedMachines, placedLogistics, conduits, extras } = ctx;
+  const { placedMachines, placedLogistics, conduits, extras, profile } = ctx;
   const machCounts = new Map<string, ExtraMachineCount>();
   for (const pm of placedMachines) {
     const prev = machCounts.get(pm.machineId);
@@ -165,6 +232,61 @@ function buildBom(
     drawnFoundations + Math.ceil(extras.fullScaleAreaM2 / (FOUNDATION_M * FOUNDATION_M));
   const { beltCrossings, conduitCrossings } = countConduitCrossings(conduits);
 
+  // Aggregate total material build cost for placed buildings, sinks, splitters, mergers & junctions
+  const costTotals = new Map<string, number>();
+  for (const m of machCounts.values()) {
+    const machDef = profile.machines[m.machineId];
+    if (machDef?.buildCost?.length) {
+      addCostMap(costTotals, profile, machDef.buildCost, m.count);
+    }
+  }
+  for (const l of placedLogistics) {
+    if (l.kind !== 'sink_building') continue;
+    if (l.machineId && profile.machines[l.machineId]?.buildCost?.length) {
+      addCostMap(costTotals, profile, profile.machines[l.machineId].buildCost, 1);
+    } else if (l.badge === '30 MW') {
+      addRoleCost(costTotals, profile, 'sink_awesome', 1, []);
+    }
+  }
+
+  addRoleCost(costTotals, profile, 'splitter', splitters, [
+    { itemId: 'Iron Plate', amount: 2 },
+    { itemId: 'Cable', amount: 2 },
+  ]);
+  addRoleCost(costTotals, profile, 'merger', mergers, [
+    { itemId: 'Iron Plate', amount: 2 },
+    { itemId: 'Iron Rod', amount: 2 },
+  ]);
+  addRoleCost(costTotals, profile, 'priority_splitter', prioritySplitters, [
+    { itemId: 'Reinforced Iron Plate', amount: 2 },
+    { itemId: 'Rotor', amount: 2 },
+    { itemId: 'AI Limiter', amount: 1 },
+  ]);
+  addRoleCost(costTotals, profile, 'priority_merger', priorityMergers, [
+    { itemId: 'Reinforced Iron Plate', amount: 2 },
+    { itemId: 'Iron Rod', amount: 2 },
+  ]);
+  addRoleCost(costTotals, profile, 'rate_splitter', rateSplitters, [
+    { itemId: 'Iron Plate', amount: 2 },
+    { itemId: 'Cable', amount: 2 },
+  ]);
+  if (pipeJunctions > 0) {
+    addCostMap(costTotals, profile, [{ itemId: 'Copper Sheet', amount: 5 }], pipeJunctions);
+  }
+
+  // Optional 8m × 8m Foundation build cost (5 Concrete + 2 Iron Plate per foundation)
+  const foundationTotals = new Map<string, number>();
+  const foundationCount = extras.fullScaleAreaM2 > 0 ? fullScaleFoundations : drawnFoundations;
+  addCostMap(
+    foundationTotals,
+    profile,
+    [
+      { itemId: 'Concrete', amount: 5 },
+      { itemId: 'Iron Plate', amount: 2 },
+    ],
+    foundationCount
+  );
+
   return {
     foundationsX,
     foundationsY,
@@ -183,6 +305,8 @@ function buildBom(
     totalPipeMeters: Math.round(totalPipeMeters),
     conduitCrossings,
     beltCrossings,
+    buildCost: finalizeBuildCost(costTotals, profile),
+    foundationBuildCost: finalizeBuildCost(foundationTotals, profile),
   };
 }
 

@@ -750,4 +750,59 @@ describe('Physical Factory Layout Compiler', () => {
     }
     expectNoBoxOverlaps(balanced);
   });
+
+  it('14. Aggregates Total Build Cost (machines + splitters/mergers + optional foundations) across Vanilla & FantisFactory', async () => {
+    const vanilla = loadProfile('vanilla');
+    const ironOre = findItemByName(vanilla, 'Iron Ore');
+    const ironIngot = findItemByName(vanilla, 'Iron Ingot');
+    const smelterRec = findRecipeByName(vanilla, 'Iron Ingot');
+
+    const graph: FactoryGraph = {
+      nodes: [
+        { id: 'src', kind: 'source', position: { x: 0, y: 0 }, itemId: ironOre.id, ratePerMin: 120 },
+        {
+          id: 'sm',
+          kind: 'machine',
+          position: { x: 250, y: 0 },
+          recipeId: smelterRec.id,
+          machineCount: 4,
+          overclock: 1,
+          somersloops: 0,
+        },
+        { id: 'sk', kind: 'sink', position: { x: 500, y: 0 }, itemId: ironIngot.id, sinkMode: 'awesome' },
+      ],
+      edges: [
+        { id: 'e1', source: 'src', target: 'sm', itemId: ironOre.id },
+        { id: 'e2', source: 'sm', target: 'sk', itemId: ironIngot.id },
+      ],
+    };
+    const solved = await solveFactoryGraph(graph, vanilla);
+    const layout = compileFactoryLayout(graph, vanilla, solved, 'belt_mk3', 'pipe_mk1');
+
+    // 4 Smelters (5 Iron Rod + 8 Wire each) + 1 AWESOME Sink (15 RIP + 30 Cable + 45 Concrete) + splitters/mergers
+    const rodCost = layout.bom.buildCost.find((c) => c.itemId === 'iron_rod');
+    const wireCost = layout.bom.buildCost.find((c) => c.itemId === 'wire');
+    const ripCost = layout.bom.buildCost.find((c) => c.itemId === 'reinforced_iron_plate');
+    expect(rodCost?.amount).toBeGreaterThanOrEqual(20);
+    expect(wireCost?.amount).toBe(32);
+    expect(ripCost?.amount).toBe(15);
+    expect(layout.bom.foundationBuildCost.length).toBeGreaterThan(0);
+    const concreteFound = layout.bom.foundationBuildCost.find((c) => c.itemId === 'concrete');
+    expect(concreteFound?.amount).toBe(layout.bom.totalFoundations * 5);
+
+    // FantisFactory (aliased item names!) also populates both buildCost & foundationBuildCost cleanly
+    const ff = loadProfile('fantisfactory');
+    const ffIron = findItemByName(ff, 'Iron Ore');
+    const ffRec = Object.values(ff.recipes).find((r) => r.inputs.some((i) => i.itemId === ffIron.id))!;
+    const ffGraph: FactoryGraph = {
+      nodes: [
+        { id: 'src', kind: 'source', position: { x: 0, y: 0 }, itemId: ffIron.id, ratePerMin: 60 },
+        { id: 'm1', kind: 'machine', position: { x: 250, y: 0 }, recipeId: ffRec.id, machineCount: 2, overclock: 1, somersloops: 0 },
+      ],
+      edges: [{ id: 'e1', source: 'src', target: 'm1', itemId: ffIron.id }],
+    };
+    const ffLayout = compileFactoryLayout(ffGraph, ff, null, ff.logistics.belts[0].id, ff.logistics.pipes[0].id);
+    expect(ffLayout.bom.buildCost.length).toBeGreaterThan(0);
+    expect(ffLayout.bom.foundationBuildCost.length).toBeGreaterThan(0);
+  });
 });

@@ -160,6 +160,7 @@ export function FactoryLayoutView() {
   const [bomOpen, setBomOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
   );
+  const [includeFoundationCost, setIncludeFoundationCost] = useState(false);
   const lastFitSigRef = useRef<string>('');
   const longPressTimerRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef(false);
@@ -1182,6 +1183,106 @@ export function FactoryLayoutView() {
                   ))}
                 </div>
               )}
+
+              {/* Total Build Cost (Buildings + Logistics + optional Foundations) */}
+              {(layout.bom.buildCost.length > 0 || layout.bom.foundationBuildCost.length > 0) && (() => {
+                const combinedMap = new Map<
+                  string,
+                  { itemId: string; name: string; icon: string; amount: number; stacks: number }
+                >();
+                for (const entry of layout.bom.buildCost) {
+                  combinedMap.set(entry.itemId, { ...entry });
+                }
+                if (includeFoundationCost) {
+                  for (const entry of layout.bom.foundationBuildCost) {
+                    const prev = combinedMap.get(entry.itemId);
+                    const stackSize = Math.max(1, profile?.items[entry.itemId]?.stackSize || 100);
+                    if (prev) {
+                      prev.amount += entry.amount;
+                      prev.stacks = Math.ceil(prev.amount / stackSize);
+                    } else {
+                      combinedMap.set(entry.itemId, { ...entry });
+                    }
+                  }
+                }
+                const displayCosts = Array.from(combinedMap.values()).sort(
+                  (a, b) => b.amount - a.amount || a.name.localeCompare(b.name)
+                );
+                const totalStacks = displayCosts.reduce((acc, c) => acc + c.stacks, 0);
+
+                return (
+                  <div
+                    data-testid="bom-total-build-cost"
+                    className="space-y-1.5 pt-2 border-t"
+                    style={{ borderColor: 'var(--theme-border)' }}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-primary)]">
+                        Total Build Cost
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="font-mono text-[10px] text-[var(--theme-text-muted)]"
+                          title="Total inventory slots (stacks) needed to carry all listed materials"
+                        >
+                          {totalStacks.toLocaleString()} slots
+                        </span>
+                        {layout.bom.foundationBuildCost.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setIncludeFoundationCost((v) => !v)}
+                            className={`rounded border px-1.5 py-0.5 text-[9px] font-bold cursor-pointer transition ${
+                              includeFoundationCost
+                                ? 'text-white border-[var(--theme-primary)]'
+                                : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
+                            }`}
+                            style={{
+                              backgroundColor: includeFoundationCost
+                                ? 'var(--theme-primary)'
+                                : 'var(--theme-surface-alt)',
+                              borderColor: includeFoundationCost
+                                ? 'var(--theme-primary)'
+                                : 'var(--theme-border)',
+                            }}
+                            title="Include Concrete & Iron Plate needed to build all 8m × 8m Foundations"
+                          >
+                            + Foundations
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      {displayCosts.map((c) => (
+                        <div
+                          key={c.itemId}
+                          className="flex items-center justify-between gap-2 text-[11px]"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {c.icon && (
+                              <img
+                                src={c.icon}
+                                alt=""
+                                className="w-4 h-4 rounded object-contain shrink-0"
+                              />
+                            )}
+                            <span className="truncate">{c.name}</span>
+                          </div>
+                          <span className="font-mono font-bold shrink-0">
+                            {c.amount.toLocaleString()}
+                            {c.stacks > 1 && (
+                              <span className="text-[9px] font-normal text-[var(--theme-text-muted)]">
+                                {' '}
+                                ({c.stacks}st)
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
         </div>
