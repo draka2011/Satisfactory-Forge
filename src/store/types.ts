@@ -6,7 +6,7 @@ import type {
   ResourceNodePurity,
   SavedFactoryDocument,
 } from '../types/graph';
-import type { ModProfile, ModProfileId } from '../types/profile';
+import type { ModLayerSummary, ModProfile, ModProfileId } from '../types/profile';
 import type { SolverResult } from '../types/solver';
 import type { AlignMode } from '../utils/alignment';
 import type { SfmdDocument, SfmdImportResult } from '../utils/sfmdImporter';
@@ -35,6 +35,12 @@ export interface ProfileSlice {
   profile: ModProfile | null;
   profileLoading: boolean;
   profileError: string | null;
+  /** Toggleable Additional Mod layers available for this build. */
+  modLayerCatalog: ModLayerSummary[];
+  /** Layer IDs currently merged onto the base profile. */
+  enabledModLayerIds: string[];
+  /** Merge error shown in the Additional Mods menu (e.g. a clash between two layers). */
+  modLayerError: string | null;
   gameRules: GameRulesSettings;
   plannerConstraints: PlannerConstraints;
   selectedBeltTierId: string;
@@ -42,7 +48,8 @@ export interface ProfileSlice {
   maxUnlockedTier: number;
   allowAlternates: boolean;
 
-  loadProfile: (id: ModProfileId, resetGraph?: boolean) => Promise<void>;
+  loadProfile: (id: ModProfileId, resetGraph?: boolean, layerIds?: string[]) => Promise<void>;
+  setEnabledModLayerIds: (ids: string[]) => Promise<void>;
   updateGameRules: (patch: Partial<GameRulesSettings>) => void;
   resetGameRules: () => void;
   updatePlannerConstraints: (patch: Partial<PlannerConstraints>) => void;

@@ -12,6 +12,11 @@ Switch instantaneously between standalone mod profiles with zero UI branching (a
 - **PEP (Platform Expansion Program)** — Standalone PEP 1.1.5 (`165` items, `21` machines, `296` recipes)
 - **FantisFactory** — Standalone FantisFactory with bilingual `[Vanilla]` search aliases and Steam/Mithril/Arcane Boilers (`157` items, `24` machines, `318` recipes)
 
+## Additional Mods
+Use the **Additional Mods** button next to the profile selector to toggle extra mod layers on or off for the active base profile. Layers are stored under `public/mods/<id>/layer.json`, built by the ETL from `etl/overrides/<id>.json`, and merged onto the base profile when the app loads. Each layer lists the base profiles it works with.
+
+- **Ficsit Farming** — Dirt mining, Seed Extractor, Crop/Mycelia/Tree Plots, Composter, Cooking Hub and 10 crops (`34` items, `6` machines, `65` recipes). Works with Vanilla 1.2 and PEP; not offered on SF+, which has its own farming.
+
 ## Key Features
 - **HiGHS WASM Flow Simulator (Web Worker):** Tarjan SCC decomposition, overclocking, Somersloop `2×` output / `4×` power scaling, variable MW ranges, power/boiler ledgers, and bounded iterative max-min splitter fairness.
 - **Deadlock Inspector ("Why Is It Zero?"):** Detects cyclic loopback deadlocks (e.g. Alumina water loopback >50%), backed-up multi-output byproducts, starved inputs, and belt/pipe throughput overloads with **1-click Priority Merger / Overflow Sink fixes**.

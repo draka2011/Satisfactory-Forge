@@ -7,6 +7,7 @@ import type {
   LogisticsTier,
   MachineCategory,
   MachineFootprint,
+  ModLayer,
   ModProfile,
   ModProfileId,
   ProfileItem,
@@ -106,6 +107,12 @@ interface ProfileOverrideFile {
    * or an explicit recipe `form`. The ETL fails loudly if a fluid token cannot be resolved.
    */
   itemForms?: Record<string, 'fluid' | 'gas'>;
+  /** Present when this override defines a toggleable Additional Mod layer instead of a standalone profile. */
+  modLayer?: {
+    description: string;
+    color: string;
+    compatibleBaseProfiles: ModProfileId[];
+  };
 }
 
 interface IconCatalogEntry {
@@ -406,10 +413,12 @@ function buildProfile(
   enUsMeta: Map<string, EnUsItemMeta>,
   iconCatalog: IconCatalogEntry[],
   glossary: GlossaryEntry[],
-  fantisExportIcons: Map<string, string>
+  fantisExportIcons: Map<string, string>,
+  opts: { bucket?: 'profiles' | 'mods'; skipWrite?: boolean } = {}
 ): ModProfile {
   const override = JSON.parse(fs.readFileSync(overridePath, 'utf-8')) as ProfileOverrideFile;
-  const profileDir = path.join(PUBLIC_PROFILES_DIR, override.id);
+  const bucket = opts.bucket ?? 'profiles';
+  const profileDir = path.join(WORKSPACE_ROOT, 'public', bucket, override.id);
   const iconsDir = path.join(profileDir, 'icons');
   fs.mkdirSync(iconsDir, { recursive: true });
 
@@ -523,7 +532,7 @@ function buildProfile(
       const destName = `${id}.png`;
       const destPath = path.join(iconsDir, destName);
       fs.writeFileSync(destPath, pepBuf);
-      return `/profiles/${override.id}/icons/${destName}`;
+      return `/${bucket}/${override.id}/icons/${destName}`;
     }
 
     let sourcePng: string | undefined;
@@ -566,7 +575,7 @@ function buildProfile(
       if (!fs.existsSync(destPath)) {
         fs.copyFileSync(sourcePng, destPath);
       }
-      return `/profiles/${override.id}/icons/${destName}`;
+      return `/${bucket}/${override.id}/icons/${destName}`;
     }
 
     // External icon sources unavailable (e.g. CI) or no match: reuse a previously committed PNG
@@ -574,7 +583,7 @@ function buildProfile(
     {
       const destName = `${id}.png`;
       if (fs.existsSync(path.join(iconsDir, destName))) {
-        return `/profiles/${override.id}/icons/${destName}`;
+        return `/${bucket}/${override.id}/icons/${destName}`;
       }
     }
 
@@ -588,7 +597,7 @@ function buildProfile(
       machineCategory
     );
     fs.writeFileSync(destPath, svg, 'utf-8');
-    return `/profiles/${override.id}/icons/${destName}`;
+    return `/${bucket}/${override.id}/icons/${destName}`;
   }
 
   function ensureItem(
@@ -1089,7 +1098,9 @@ function buildProfile(
     logistics: override.logistics,
   };
 
-  fs.writeFileSync(path.join(profileDir, 'profile.json'), JSON.stringify(profile, null, 2), 'utf-8');
+  if (!opts.skipWrite) {
+    fs.writeFileSync(path.join(profileDir, 'profile.json'), JSON.stringify(profile, null, 2), 'utf-8');
+  }
   return profile;
 }
 
@@ -1131,6 +1142,81 @@ function main() {
       `✓ Built [${profile.id}] "${profile.name}": ${Object.keys(profile.items).length} items (${aliasCount} with aliases), ${Object.keys(profile.machines).length} machines, ${Object.keys(profile.recipes).length} recipes.`
     );
   }
+
+  // Toggleable Additional Mod layers: build the mod on top of a base CSV, then store only its own
+  // items/machines/recipes (delta) so the app can merge any compatible layer onto any base profile.
+  const MODS_DIR = path.join(WORKSPACE_ROOT, 'public', 'mods');
+  const layerSpecs: Array<{ id: string; override: string; csv: string; baseProfileId: ModProfileId }> = [
+    {
+      id: 'ficsitfarming',
+      override: path.join(OVERRIDES_DIR, 'ficsitfarming.json'),
+      csv: SOURCES.vanillaCsv,
+      baseProfileId: 'vanilla',
+    },
+  ];
+  const layerCatalog: Array<Omit<ModLayer, 'items' | 'machines' | 'recipes'>> = [];
+  for (const spec of layerSpecs) {
+    const override = JSON.parse(fs.readFileSync(spec.override, 'utf-8')) as ProfileOverrideFile;
+    if (!override.modLayer) {
+      throw new Error(`[etl] Mod layer override ${spec.override} is missing its "modLayer" metadata block`);
+    }
+    for (const compat of override.modLayer.compatibleBaseProfiles) {
+      if (!specs.some((s) => s.id === compat)) {
+        throw new Error(`[etl] Mod layer "${override.id}" lists unknown base profile "${compat}"`);
+      }
+    }
+    const combined = buildProfile(
+      spec.override,
+      spec.csv,
+      enUsMeta,
+      iconCatalog,
+      glossary,
+      fantisExportIcons,
+      { bucket: 'mods', skipWrite: true }
+    );
+    const base = JSON.parse(
+      fs.readFileSync(path.join(PUBLIC_PROFILES_DIR, spec.baseProfileId, 'profile.json'), 'utf-8')
+    ) as ModProfile;
+    const layerDir = path.join(MODS_DIR, override.id);
+    fs.mkdirSync(layerDir, { recursive: true });
+    const keep = <T extends { id: string }>(all: Record<string, T>, baseAll: Record<string, T>) =>
+      Object.fromEntries(Object.entries(all).filter(([id]) => !(id in baseAll)));
+    const layer: ModLayer = {
+      id: override.id,
+      name: override.name,
+      version: override.version,
+      description: override.modLayer.description,
+      color: override.modLayer.color,
+      compatibleBaseProfiles: override.modLayer.compatibleBaseProfiles,
+      items: keep(combined.items, base.items),
+      machines: keep(combined.machines, base.machines),
+      recipes: keep(combined.recipes, base.recipes),
+    };
+    // Prune icons written for base-profile records: a layer keeps only its own icons.
+    const keepIcons = new Set(
+      [...Object.values(layer.items), ...Object.values(layer.machines)].map((r) =>
+        path.basename(r.icon)
+      )
+    );
+    const iconsDir = path.join(layerDir, 'icons');
+    if (fs.existsSync(iconsDir)) {
+      for (const file of fs.readdirSync(iconsDir)) {
+        if (!keepIcons.has(file)) fs.rmSync(path.join(iconsDir, file));
+      }
+    }
+    fs.writeFileSync(path.join(layerDir, 'layer.json'), JSON.stringify(layer, null, 2), 'utf-8');
+    const { items: _i, machines: _m, recipes: _r, ...summary } = layer;
+    layerCatalog.push(summary);
+    console.log(
+      `✓ Built mod layer [${layer.id}] "${layer.name}": ${Object.keys(layer.items).length} items, ${Object.keys(layer.machines).length} machines, ${Object.keys(layer.recipes).length} recipes (delta over ${spec.baseProfileId}).`
+    );
+  }
+  fs.mkdirSync(MODS_DIR, { recursive: true });
+  fs.writeFileSync(
+    path.join(MODS_DIR, 'index.json'),
+    JSON.stringify({ layers: layerCatalog }, null, 2),
+    'utf-8'
+  );
 }
 
 main();

@@ -1,0 +1,2811 @@
+{
+  "id": "ficsitfarming",
+  "name": "Ficsit Farming",
+  "version": "2026.3.18",
+  "theme": {
+    "primary": "#65a30d",
+    "surface": "#142018",
+    "accent": "#f59e0b",
+    "bg": "#0b120e",
+    "surfaceAlt": "#1a2b1f",
+    "border": "#2a4033",
+    "text": "#f0fdf4",
+    "textMuted": "#9bb8a4",
+    "isLight": false,
+    "fontDisplay": "'Inter', system-ui, sans-serif"
+  },
+  "logistics": {
+    "belts": [
+      {
+        "id": "belt_mk1",
+        "name": "Conveyor Belt Mk.1",
+        "ratePerMin": 60
+      },
+      {
+        "id": "belt_mk2",
+        "name": "Conveyor Belt Mk.2",
+        "ratePerMin": 120
+      },
+      {
+        "id": "belt_mk3",
+        "name": "Conveyor Belt Mk.3",
+        "ratePerMin": 270
+      },
+      {
+        "id": "belt_mk4",
+        "name": "Conveyor Belt Mk.4",
+        "ratePerMin": 480
+      },
+      {
+        "id": "belt_mk5",
+        "name": "Conveyor Belt Mk.5",
+        "ratePerMin": 780
+      },
+      {
+        "id": "belt_mk6",
+        "name": "Conveyor Belt Mk.6",
+        "ratePerMin": 1200
+      }
+    ],
+    "pipes": [
+      {
+        "id": "pipe_mk1",
+        "name": "Pipeline Mk.1",
+        "ratePerMin": 300
+      },
+      {
+        "id": "pipe_mk2",
+        "name": "Pipeline Mk.2",
+        "ratePerMin": 600
+      }
+    ]
+  },
+  "rawResources": [
+    "Non-Fissile Uranium",
+    "Quartz Crystal",
+    "Jar of Dirt"
+  ],
+  "machines": {
+    "Smelter": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Constructor": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 1,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    },
+    "Assembler": {
+      "category": "production",
+      "powerMW": 15,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 15,
+        "heightM": 11
+      }
+    },
+    "Foundry": {
+      "category": "production",
+      "powerMW": 16,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Refinery": {
+      "category": "production",
+      "powerMW": 30,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 20,
+        "heightM": 31
+      }
+    },
+    "Packager": {
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      }
+    },
+    "Manufacturer": {
+      "category": "production",
+      "powerMW": 55,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 20,
+        "heightM": 12
+      }
+    },
+    "Blender": {
+      "category": "production",
+      "powerMW": 75,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 16,
+        "heightM": 15
+      }
+    },
+    "Particle Accelerator": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 250,
+      "powerMaxMW": 1500,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 38,
+        "heightM": 32
+      }
+    },
+    "Converter": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 100,
+      "powerMaxMW": 400,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 16
+      }
+    },
+    "Quantum Encoder": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 0,
+      "powerMaxMW": 2000,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 22,
+        "lengthM": 50,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.1": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 5,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.2": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 15,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.3": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 45,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Water Extractor": {
+      "category": "extraction",
+      "powerMW": 20,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 26
+      }
+    },
+    "Oil Extractor": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 40,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 16,
+        "heightM": 20
+      }
+    },
+    "Resource Well Pressurizer": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 150,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 28
+      }
+    },
+    "Biomass Burner": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 7
+      }
+    },
+    "Coal-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 75,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 26,
+        "heightM": 36
+      }
+    },
+    "Fuel-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 250,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 27
+      }
+    },
+    "Geothermal Generator": {
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 32
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 200,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Supercomputer",
+          "amount": 8
+        },
+        {
+          "itemName": "Heavy Modular Frame",
+          "amount": 16
+        },
+        {
+          "itemName": "High-Speed Connector",
+          "amount": 16
+        },
+        {
+          "itemName": "Copper Sheet",
+          "amount": 40
+        },
+        {
+          "itemName": "Rubber",
+          "amount": 50
+        }
+      ]
+    },
+    "Nuclear Power Plant": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 2500,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 36,
+        "lengthM": 43,
+        "heightM": 49
+      }
+    },
+    "Alien Power Augmenter": {
+      "footprint": {
+        "widthM": 28,
+        "lengthM": 28,
+        "heightM": 38
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Somersloop",
+          "amount": 10
+        },
+        {
+          "itemName": "SAM Fluctuator",
+          "amount": 50
+        },
+        {
+          "itemName": "Cable",
+          "amount": 100
+        },
+        {
+          "itemName": "Encased Industrial Beam",
+          "amount": 50
+        },
+        {
+          "itemName": "Motor",
+          "amount": 25
+        },
+        {
+          "itemName": "Computer",
+          "amount": 10
+        }
+      ]
+    },
+    "AWESOME Sink": {
+      "category": "logistics",
+      "logisticsRole": "sink_awesome",
+      "powerMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 13,
+        "heightM": 24
+      }
+    },
+    "Dimensional Depot Uploader": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 8
+      }
+    },
+    "Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 4
+      }
+    },
+    "Industrial Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    },
+    "Seed Extractor": {
+      "category": "production",
+      "powerMW": 25,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 16,
+        "heightM": 12
+      },
+      "buildCost": [
+        {
+          "itemName": "Modular Frame",
+          "amount": 20
+        },
+        {
+          "itemName": "Rotor",
+          "amount": 18
+        },
+        {
+          "itemName": "Cable",
+          "amount": 25
+        }
+      ]
+    },
+    "Composter": {
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 10
+      },
+      "buildCost": [
+        {
+          "itemName": "Modular Frame",
+          "amount": 12
+        },
+        {
+          "itemName": "Cable",
+          "amount": 20
+        },
+        {
+          "itemName": "Rotor",
+          "amount": 12
+        }
+      ]
+    },
+    "Cooking Hub": {
+      "category": "production",
+      "powerMW": 28,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 12
+      },
+      "buildCost": [
+        {
+          "itemName": "Steel Beam",
+          "amount": 20
+        },
+        {
+          "itemName": "Cable",
+          "amount": 20
+        },
+        {
+          "itemName": "Encased Industrial Beam",
+          "amount": 12
+        }
+      ]
+    },
+    "Crop Plot": {
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 6
+      },
+      "buildCost": [
+        {
+          "itemName": "Jar of Dirt",
+          "amount": 40
+        },
+        {
+          "itemName": "Reinforced Iron Plate",
+          "amount": 8
+        }
+      ]
+    },
+    "Mycelia Plot": {
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 6
+      },
+      "buildCost": [
+        {
+          "itemName": "Jar of Dirt",
+          "amount": 40
+        },
+        {
+          "itemName": "Reinforced Iron Plate",
+          "amount": 8
+        }
+      ]
+    },
+    "Tree Plot": {
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 8
+      },
+      "buildCost": [
+        {
+          "itemName": "Jar of Dirt",
+          "amount": 40
+        },
+        {
+          "itemName": "Reinforced Iron Plate",
+          "amount": 8
+        }
+      ]
+    }
+  },
+  "extraRecipes": [
+    {
+      "id": "ext_miner_mk1_iron",
+      "name": "Extract Iron Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_copper",
+      "name": "Extract Copper Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Copper Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_limestone",
+      "name": "Extract Limestone (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Limestone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_coal",
+      "name": "Extract Coal (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Coal",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_iron",
+      "name": "Extract Iron Ore (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_bauxite",
+      "name": "Extract Bauxite (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Bauxite",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_uranium",
+      "name": "Extract Uranium (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Uranium",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_water_extractor",
+      "name": "Extract Water (Water Extractor)",
+      "machineName": "Water Extractor",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Water",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_oil_extractor",
+      "name": "Extract Crude Oil (Oil Extractor)",
+      "machineName": "Oil Extractor",
+      "durationSec": 1,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Crude Oil",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_well_nitrogen",
+      "name": "Extract Nitrogen Gas (Resource Well)",
+      "machineName": "Resource Well Pressurizer",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Nitrogen Gas",
+          "amount": 3,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "gen_biomass_solid",
+      "name": "Solid Biofuel Power",
+      "machineName": "Biomass Burner",
+      "durationSec": 15,
+      "tier": 0,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [
+        {
+          "itemName": "Solid Biofuel",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coal_power",
+      "name": "Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_compacted_coal_power",
+      "name": "Compacted Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 8.4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Compacted Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 6.3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coke_power",
+      "name": "Petroleum Coke Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 2.4,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1.8,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_fuel_power",
+      "name": "Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Fuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_liquid_biofuel_power",
+      "name": "Liquid Biofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Liquid Biofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_turbofuel_power",
+      "name": "Turbofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 8,
+      "tier": 5,
+      "isAlternate": true,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Turbofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_rocket_fuel_power",
+      "name": "Rocket Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 14.4,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Rocket Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_ionized_fuel_power",
+      "name": "Ionized Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 20,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Ionized Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_geothermal_power",
+      "name": "Geothermal Geyser Harvest",
+      "machineName": "Geothermal Generator",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 200,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_nuclear_uranium",
+      "name": "Uranium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 300,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Uranium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1200,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Uranium Waste",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_plutonium",
+      "name": "Plutonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 600,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Plutonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 2400,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Plutonium Waste",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_ficsonium",
+      "name": "Ficsonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 60,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Ficsonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 240,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_passive",
+      "name": "Alien Power Augmenter (Unfueled +10% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 10,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_fueled",
+      "name": "Alien Power Augmenter (Matrix Fueled +30% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 12,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 30,
+      "inputs": [
+        {
+          "itemName": "Alien Power Matrix",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "ff_ext_miner_mk1_dirt",
+      "name": "Extract Jar of Dirt (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 2,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Jar of Dirt",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_ext_miner_mk2_dirt",
+      "name": "Extract Jar of Dirt (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Jar of Dirt",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_ext_miner_mk3_dirt",
+      "name": "Extract Jar of Dirt (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Jar of Dirt",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ff_package_jar_of_wet_dirt",
+      "name": "Jar of Wet Dirt",
+      "aliases": [
+        "Jar of Bog Earth"
+      ],
+      "machineName": "Packager",
+      "durationSec": 3,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Jar of Dirt",
+          "amount": 3
+        },
+        {
+          "itemName": "Water",
+          "amount": 1.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Jar of Wet Dirt",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "ff_package_jar_of_peat_soil",
+      "name": "Jar of Peat Soil",
+      "aliases": [
+        "Jar of Peat Soil (Fertilised Dirt)"
+      ],
+      "machineName": "Packager",
+      "durationSec": 3,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Jar of Dirt",
+          "amount": 3
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 1.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Jar of Peat Soil",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "ff_seed_extract_dirt",
+      "name": "Extract Seeds (Jar of Dirt)",
+      "machineName": "Seed Extractor",
+      "durationSec": 1,
+      "tier": 2,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Jar of Dirt",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Carrot Seed",
+          "amount": 1
+        },
+        {
+          "itemName": "Corn Seed",
+          "amount": 1
+        },
+        {
+          "itemName": "Potato Seed",
+          "amount": 1
+        },
+        {
+          "itemName": "Wheat Seed",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_seed_extract_peat_soil",
+      "name": "Extract Seeds (Jar of Peat Soil)",
+      "machineName": "Seed Extractor",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Jar of Peat Soil",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Apple Seed",
+          "amount": 1
+        },
+        {
+          "itemName": "Banana Seed",
+          "amount": 1
+        },
+        {
+          "itemName": "Yosse Seed",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_seed_extract_wet_dirt",
+      "name": "Extract Seeds (Jar of Wet Dirt)",
+      "machineName": "Seed Extractor",
+      "durationSec": 2,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Jar of Wet Dirt",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Cotton Seed",
+          "amount": 1
+        },
+        {
+          "itemName": "Mycelia Seed",
+          "amount": 1
+        },
+        {
+          "itemName": "Pumpkin Seed",
+          "amount": 2
+        },
+        {
+          "itemName": "Yosse Seed",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_wheat",
+      "name": "Wheat",
+      "aliases": [
+        "Wheat (Normal)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 12,
+      "tier": 2,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_wheat_enriched",
+      "name": "Enriched Wheat",
+      "aliases": [
+        "Wheat (Water-Enriched)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 10,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_wheat_fertilized",
+      "name": "Fertilized Wheat",
+      "aliases": [
+        "Fertilised Wheat",
+        "Wheat (Fertilized)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_carrot",
+      "name": "Carrot",
+      "aliases": [
+        "Carrot (Normal)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 12,
+      "tier": 2,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Carrot Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Carrot",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_carrot_enriched",
+      "name": "Enriched Carrot",
+      "aliases": [
+        "Carrot (Water-Enriched)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 10,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Carrot Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Carrot",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_carrot_fertilized",
+      "name": "Fertilized Carrot",
+      "aliases": [
+        "Fertilised Carrot",
+        "Carrot (Fertilized)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Carrot Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Carrot",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_corn",
+      "name": "Corn",
+      "aliases": [
+        "Corn (Normal)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 12,
+      "tier": 2,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Corn Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Corn",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_corn_enriched",
+      "name": "Enriched Corn",
+      "aliases": [
+        "Corn (Water-Enriched)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 10,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Corn Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Corn",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_corn_fertilized",
+      "name": "Fertilized Corn",
+      "aliases": [
+        "Fertilised Corn",
+        "Corn (Fertilized)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Corn Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Corn",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_potato",
+      "name": "Potato",
+      "aliases": [
+        "Potato (Normal)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 12,
+      "tier": 2,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Potato Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Potato",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_potato_enriched",
+      "name": "Enriched Potato",
+      "aliases": [
+        "Potato (Water-Enriched)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 10,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Potato Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Potato",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_potato_fertilized",
+      "name": "Fertilized Potato",
+      "aliases": [
+        "Fertilised Potato",
+        "Potato (Fertilized)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Potato Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Potato",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_cotton",
+      "name": "Cotton",
+      "aliases": [
+        "Cotton (Normal)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 12,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Cotton Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Cotton",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_cotton_enriched",
+      "name": "Enriched Cotton",
+      "aliases": [
+        "Cotton (Water-Enriched)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 10,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Cotton Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Cotton",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_cotton_fertilized",
+      "name": "Fertilized Cotton",
+      "aliases": [
+        "Fertilised Cotton",
+        "Cotton (Fertilized)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Cotton Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Cotton",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_pumpkin",
+      "name": "Pumpkin",
+      "aliases": [
+        "Pumpkin (Normal)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 12,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Pumpkin Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Pumpkin",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_pumpkin_enriched",
+      "name": "Enriched Pumpkin",
+      "aliases": [
+        "Pumpkin (Water-Enriched)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 10,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Pumpkin Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Pumpkin",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_pumpkin_fertilized",
+      "name": "Fertilized Pumpkin",
+      "aliases": [
+        "Fertilised Pumpkin",
+        "Pumpkin (Fertilized)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Pumpkin Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Pumpkin",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_yosse_berry",
+      "name": "Yosse Berry",
+      "aliases": [
+        "Yosse Berry (Normal)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 12,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Yosse Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Yosse Berry",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_yosse_berry_enriched",
+      "name": "Enriched Yosse Berry",
+      "aliases": [
+        "Yosse Berry (Water-Enriched)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 10,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Yosse Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Yosse Berry",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_yosse_berry_fertilized",
+      "name": "Fertilized Yosse Berry",
+      "aliases": [
+        "Fertilised Yosse Berry",
+        "Yosse Berry (Fertilized)"
+      ],
+      "machineName": "Crop Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Yosse Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Yosse Berry",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_mycelia",
+      "name": "Mycelia",
+      "aliases": [
+        "Mycelia (Normal)"
+      ],
+      "machineName": "Mycelia Plot",
+      "durationSec": 12,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Mycelia Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Mycelia",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_mycelia_enriched",
+      "name": "Enriched Mycelia",
+      "aliases": [
+        "Mycelia (Water-Enriched)"
+      ],
+      "machineName": "Mycelia Plot",
+      "durationSec": 10,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Mycelia Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Mycelia",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_mycelia_fertilized",
+      "name": "Fertilized Mycelia",
+      "aliases": [
+        "Fertilised Mycelia",
+        "Mycelia (Fertilized)"
+      ],
+      "machineName": "Mycelia Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Mycelia Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Mycelia",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_apple",
+      "name": "Apple",
+      "aliases": [
+        "Apple (Normal)"
+      ],
+      "machineName": "Tree Plot",
+      "durationSec": 12,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Apple Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Apple",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_apple_enriched",
+      "name": "Enriched Apple",
+      "aliases": [
+        "Apple (Water-Enriched)"
+      ],
+      "machineName": "Tree Plot",
+      "durationSec": 10,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Apple Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Apple",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_apple_fertilized",
+      "name": "Fertilized Apple",
+      "aliases": [
+        "Fertilised Apple",
+        "Apple (Fertilized)"
+      ],
+      "machineName": "Tree Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Apple Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Apple",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_banana",
+      "name": "Banana",
+      "aliases": [
+        "Banana (Normal)"
+      ],
+      "machineName": "Tree Plot",
+      "durationSec": 12,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Banana Seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Banana",
+          "amount": 1
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_banana_enriched",
+      "name": "Enriched Banana",
+      "aliases": [
+        "Banana (Water-Enriched)"
+      ],
+      "machineName": "Tree Plot",
+      "durationSec": 10,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Banana Seed",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Banana",
+          "amount": 2
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_crop_banana_fertilized",
+      "name": "Fertilized Banana",
+      "aliases": [
+        "Fertilised Banana",
+        "Banana (Fertilized)"
+      ],
+      "machineName": "Tree Plot",
+      "durationSec": 30,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Banana Seed",
+          "amount": 15
+        },
+        {
+          "itemName": "Fertilizer",
+          "amount": 7.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Banana",
+          "amount": 10
+        },
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_wheat",
+      "name": "Compost: Wheat",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_carrot",
+      "name": "Compost: Carrot",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Carrot",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_corn",
+      "name": "Compost: Corn",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Corn",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_potato",
+      "name": "Compost: Potato",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Potato",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_pumpkin",
+      "name": "Compost: Pumpkin",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Pumpkin",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_yosse_berry",
+      "name": "Compost: Yosse Berry",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Yosse Berry",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_apple",
+      "name": "Compost: Apple",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Apple",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_banana",
+      "name": "Compost: Banana",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Banana",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_cotton",
+      "name": "Compost: Cotton",
+      "machineName": "Composter",
+      "durationSec": 10,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Cotton",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_mycelia",
+      "name": "Compost: Mycelia",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Mycelia",
+          "amount": 4
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_leaves",
+      "name": "Compost: Leaves",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Leaves",
+          "amount": 12
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_wood",
+      "name": "Compost: Wood",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wood",
+          "amount": 6
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_fabric",
+      "name": "Compost: Fabric",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Fabric",
+          "amount": 6
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_biomass",
+      "name": "Compost: Biomass",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Biomass",
+          "amount": 3
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 4,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_compost_solid_biofuel",
+      "name": "Compost: Solid Biofuel",
+      "machineName": "Composter",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Solid Biofuel",
+          "amount": 4
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fertilizer",
+          "amount": 4,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ff_biomass_from_capsule",
+      "name": "Biomass (Capsule)",
+      "machineName": "Constructor",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 9
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Biomass",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "ff_biopolymer_resin",
+      "name": "Biopolymer Resin (Biomass Capsule)",
+      "machineName": "Refinery",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Biomass Capsule",
+          "amount": 8
+        },
+        {
+          "itemName": "Water",
+          "amount": 8,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_bread",
+      "name": "Bread",
+      "machineName": "Cooking Hub",
+      "durationSec": 15,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 15
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Bread",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_banana_bread",
+      "name": "Banana Bread",
+      "machineName": "Cooking Hub",
+      "durationSec": 15,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 10
+        },
+        {
+          "itemName": "Banana",
+          "amount": 10
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Banana Bread",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_wheat_muffin",
+      "name": "Wheat Muffin",
+      "machineName": "Cooking Hub",
+      "durationSec": 120,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 100
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Wheat Muffin",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_corn_muffin",
+      "name": "Corn Muffin",
+      "machineName": "Cooking Hub",
+      "durationSec": 120,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 60
+        },
+        {
+          "itemName": "Corn",
+          "amount": 40
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Corn Muffin",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_yosse_muffin",
+      "name": "Yosse Muffin",
+      "machineName": "Cooking Hub",
+      "durationSec": 120,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 60
+        },
+        {
+          "itemName": "Yosse Berry",
+          "amount": 40
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Yosse Muffin",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_apple_pie",
+      "name": "Apple Pie",
+      "machineName": "Cooking Hub",
+      "durationSec": 120,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 60
+        },
+        {
+          "itemName": "Apple",
+          "amount": 80
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Apple Pie",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_banana_pie",
+      "name": "Banana Pie",
+      "machineName": "Cooking Hub",
+      "durationSec": 120,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 60
+        },
+        {
+          "itemName": "Banana",
+          "amount": 80
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Banana Pie",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_berry_pie",
+      "name": "Berry Pie",
+      "machineName": "Cooking Hub",
+      "durationSec": 120,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 60
+        },
+        {
+          "itemName": "Yosse Berry",
+          "amount": 80
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Berry Pie",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_pumpkin_pie",
+      "name": "Pumpkin Pie",
+      "machineName": "Cooking Hub",
+      "durationSec": 120,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wheat",
+          "amount": 60
+        },
+        {
+          "itemName": "Pumpkin",
+          "amount": 80
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Pumpkin Pie",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ff_cook_doggo_chow",
+      "name": "Doggo Chow",
+      "machineName": "Cooking Hub",
+      "durationSec": 60,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Yosse Berry",
+          "amount": 35
+        },
+        {
+          "itemName": "Mycelia",
+          "amount": 35
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Doggo Chow",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "modLayer": {
+    "description": "Adds dirt mining, seeds, crops, cooking and composting to the base game.",
+    "color": "#65a30d",
+    "compatibleBaseProfiles": [
+      "vanilla",
+      "pep"
+    ]
+  }
+}

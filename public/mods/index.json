@@ -1,0 +1,15 @@
+{
+  "layers": [
+    {
+      "id": "ficsitfarming",
+      "name": "Ficsit Farming",
+      "version": "2026.3.18",
+      "description": "Adds dirt mining, seeds, crops, cooking and composting to the base game.",
+      "color": "#65a30d",
+      "compatibleBaseProfiles": [
+        "vanilla",
+        "pep"
+      ]
+    }
+  ]
+}

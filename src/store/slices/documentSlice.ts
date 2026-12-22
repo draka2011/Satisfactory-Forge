@@ -45,6 +45,7 @@ export function createDocumentSlice(
         allowAlternates: s.allowAlternates,
         gameRules: s.gameRules,
         plannerConstraints: s.plannerConstraints,
+        ...(s.enabledModLayerIds.length > 0 ? { modLayerIds: s.enabledModLayerIds } : {}),
         graph: s.graph,
       };
     },
@@ -65,8 +66,15 @@ export function createDocumentSlice(
         throw new Error(`Unsupported profileId "${String(doc.profileId)}" in save document.`);
       }
       const targetProfileId = rawId as ModProfileId;
-      if (targetProfileId !== get().profileId || !get().profile) {
-        await get().loadProfile(targetProfileId, false);
+      const wantedLayers = Array.isArray(doc.modLayerIds)
+        ? doc.modLayerIds.filter((v): v is string => typeof v === 'string')
+        : [];
+      const currentLayers = get().enabledModLayerIds;
+      const sameLayers =
+        wantedLayers.length === currentLayers.length &&
+        wantedLayers.every((lid) => currentLayers.includes(lid));
+      if (targetProfileId !== get().profileId || !get().profile || !sameLayers) {
+        await get().loadProfile(targetProfileId, false, wantedLayers);
         if (get().profileError || !get().profile) {
           throw new Error(get().profileError ?? `Failed to load profile "${targetProfileId}".`);
         }

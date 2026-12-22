@@ -103,6 +103,23 @@ export interface LogisticsTier {
   ratePerMin: number;
 }
 
+/** Toggleable Additional Mod layer: only its own items, machines and recipes (merged onto a base profile at runtime). */
+export interface ModLayer {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  color?: string;
+  /** Base profiles this layer can be merged onto (e.g. SF+ already ships its own farming, so it is excluded). */
+  compatibleBaseProfiles: ModProfileId[];
+  items: Record<string, ProfileItem>;
+  machines: Record<string, ProfileMachine>;
+  recipes: Record<string, ProfileRecipe>;
+}
+
+/** Lightweight layer entry from /mods/index.json (everything except the data records). */
+export type ModLayerSummary = Omit<ModLayer, 'items' | 'machines' | 'recipes'>;
+
 export interface ModProfile {
   id: ModProfileId;
   name: string;
