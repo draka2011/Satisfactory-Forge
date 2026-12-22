@@ -140,6 +140,8 @@ export interface GraphSlice {
 export interface CanvasOpsSlice {
   autoScaleUpstreamOfNode: (nodeId: string) => void;
   lockUpstreamAutoScaleOfNode: (nodeId: string) => void;
+  autoScaleDownstreamOfNode: (nodeId: string) => void;
+  lockDownstreamAutoScaleOfNode: (nodeId: string) => void;
   tidyLayoutActiveScope: (measuredDims?: Record<string, { width: number; height: number }>) => void;
   alignSelectedNodes: (
     mode: AlignMode,

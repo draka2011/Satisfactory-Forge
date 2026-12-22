@@ -183,4 +183,63 @@ test.describe('Satisfactory Forge UI Smoke Suite (D12)', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('6. Auto-Expand From Resources maximizes downstream output & Supply Node recalculates downstream', async ({
+    page,
+  }) => {
+    const errors = trackPageErrors(page);
+    await waitForAppReady(page);
+
+    // Clear canvas so we inspect only our newly planned chain
+    await page.getByTitle('Clear Canvas').click();
+    await expect
+      .poll(() => page.locator('.react-flow__node').count(), { timeout: 10_000 })
+      .toBe(0);
+
+    // Open Auto-Expand Wizard -> select Iron Plate -> switch to From Resources
+    await page.getByRole('button', { name: /Auto-Expand/i }).click();
+    const searchInput = page.getByPlaceholder(/Filter items/i);
+    await searchInput.fill('Iron Plate');
+    await page.getByRole('option', { name: /^Iron Plate/i }).first().click();
+
+    await page.getByRole('tab', { name: /From Resources/i }).click();
+    const oreInput = page.getByLabel(/Iron Ore dedicated rate/i);
+    await expect(oreInput).toBeVisible();
+    await oreInput.fill('120');
+
+    // Calculate max downstream chain -> 120 Iron Ore yields 80 Iron Plate/min
+    await page.getByRole('button', { name: /Calculate Chain/i }).click();
+    const maxBanner = page.getByTestId('wizard-max-output-banner');
+    await expect(maxBanner).toBeVisible({ timeout: 20_000 });
+    await expect(maxBanner).toContainText('80/m');
+
+    await page.getByRole('button', { name: /Insert onto Canvas/i }).click();
+    await expect(maxBanner).toBeHidden();
+    await page.getByRole('button', { name: 'Fit View' }).click();
+
+    // Right-click the Iron Ore Supply Node, change supply to 240, and click Recalculate Downstream -> Bake
+    const ironSourceNode = page
+      .locator('.react-flow__node')
+      .filter({ hasText: 'Iron Ore' })
+      .first();
+    await expect(ironSourceNode).toBeVisible({ timeout: 10_000 });
+    await ironSourceNode.click({ button: 'right' });
+
+    const popover = page.getByTestId('node-settings-popover');
+    await expect(popover).toBeVisible();
+    const supplyRateInput = popover.locator('input[type="number"]').first();
+    await supplyRateInput.fill('240');
+
+    await popover.getByRole('button', { name: /Recalculate Downstream/i }).click();
+    await expect(popover.getByRole('button', { name: /Live Downstream/i })).toBeVisible();
+
+    // Verify Supply Node now flows 240 / 240/min after downstream auto-scaling
+    await expect(ironSourceNode).toContainText('240 / 240', { timeout: 10_000 });
+
+    // Bake locked counts cleanly
+    await popover.getByRole('button', { name: /^Bake$/i }).click();
+    await expect(popover.getByRole('button', { name: /Recalculate Downstream/i })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });

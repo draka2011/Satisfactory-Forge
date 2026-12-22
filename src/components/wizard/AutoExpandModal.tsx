@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Layers, Loader2, Play, Search, Sparkles, X } from 'lucide-react';
+import { Gauge, Layers, Loader2, Play, Plus, Search, Sparkles, Trash2, X } from 'lucide-react';
 import { useFactoryStore } from '../../store/factoryStore';
 import {
   formatItemRateUnit,
@@ -8,7 +8,11 @@ import {
   searchItems,
 } from '../../utils/search';
 import { solverClient } from '../../solver/workerClient';
-import type { WizardPlanResult } from '../../wizard/planner';
+import {
+  getRelevantRawResources,
+  type WizardPlanMode,
+  type WizardPlanResult,
+} from '../../wizard/planner';
 import { snapRational } from '../../solver/rational';
 
 export function AutoExpandModal() {
@@ -22,7 +26,11 @@ export function AutoExpandModal() {
 
   const [itemSearch, setItemSearch] = useState('');
   const [targetItemId, setTargetItemId] = useState('');
+  const [planMode, setPlanMode] = useState<WizardPlanMode>('target_output');
   const [targetRate, setTargetRate] = useState(30);
+  const [resourceBudgets, setResourceBudgets] = useState<
+    Array<{ itemId: string; ratePerMin: number }>
+  >([]);
   const [maxTier, setMaxTier] = useState(storeMaxTier);
   const [allowAlternates, setAllowAlternates] = useState(storeAllowAlts);
   const [preferredRecipeId, setPreferredRecipeId] = useState('');
@@ -87,6 +95,7 @@ export function AutoExpandModal() {
       setTierNotice(null);
     }
     setAllowAlternates(storeAllowAlts);
+    setResourceBudgets((prev) => prev.filter((row) => Boolean(profile.items[row.itemId]) && row.itemId !== nextTarget));
     setPreview(null);
     setPlanError(null);
   }, [wizardOpen, profile, storeMaxTier, storeAllowAlts]);
@@ -112,6 +121,32 @@ export function AutoExpandModal() {
       });
   }, [profile, targetItemId, maxTier, allowAlternates]);
 
+  const relevantRawResources = useMemo(() => {
+    if (!profile || !targetItemId) return [];
+    return getRelevantRawResources(
+      profile,
+      targetItemId,
+      maxTier,
+      allowAlternates,
+      preferredRecipeId || undefined
+    );
+  }, [profile, targetItemId, maxTier, allowAlternates, preferredRecipeId]);
+
+  const budgetableItemGroups = useMemo(() => {
+    if (!profile) return { raw: [], intermediates: [] };
+    const alreadyAdded = new Set(resourceBudgets.map((b) => b.itemId));
+    const allItems = Object.values(profile.items).filter(
+      (it) => it.id !== targetItemId && !alreadyAdded.has(it.id)
+    );
+    const raw = allItems
+      .filter((it) => it.isRawResource)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const intermediates = allItems
+      .filter((it) => !it.isRawResource)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return { raw, intermediates };
+  }, [profile, targetItemId, resourceBudgets]);
+
   const requiredTargetTier = targetItemId ? getRequiredTierForItem(targetItemId) : 0;
   const targetLockedByTier = Boolean(targetItemId) && candidateRecipes.length === 0 && requiredTargetTier > maxTier;
 
@@ -119,16 +154,77 @@ export function AutoExpandModal() {
 
   const targetItem = profile.items[targetItemId];
 
+  const getDefaultBudgetRate = (itemId: string): number => {
+    const it = profile.items[itemId];
+    return it && it.form !== 'solid' ? 300 : 120;
+  };
+
+  const validBudgetEntries = resourceBudgets.filter(
+    (b) => b.itemId !== targetItemId && Number.isFinite(b.ratePerMin) && b.ratePerMin > 0
+  );
+
+  const addBudgetItem = (itemId: string) => {
+    if (!itemId || itemId === targetItemId) return;
+    setResourceBudgets((prev) => {
+      if (prev.some((b) => b.itemId === itemId)) return prev;
+      return [...prev, { itemId, ratePerMin: getDefaultBudgetRate(itemId) }];
+    });
+    setPreview(null);
+    setPlanError(null);
+  };
+
+  const updateBudgetRate = (itemId: string, ratePerMin: number) => {
+    setResourceBudgets((prev) =>
+      prev.map((b) => (b.itemId === itemId ? { ...b, ratePerMin } : b))
+    );
+    setPreview(null);
+    setPlanError(null);
+  };
+
+  const removeBudgetItem = (itemId: string) => {
+    setResourceBudgets((prev) => prev.filter((b) => b.itemId !== itemId));
+    setPreview(null);
+    setPlanError(null);
+  };
+
+  const switchPlanMode = (nextMode: WizardPlanMode) => {
+    setPlanMode(nextMode);
+    setPreview(null);
+    setPlanError(null);
+    if (nextMode === 'maximize_output') {
+      const relevantSet = new Set(relevantRawResources.map((r) => r.itemId));
+      const hasRelevant = resourceBudgets.some(
+        (b) => b.itemId !== targetItemId && b.ratePerMin > 0 && relevantSet.has(b.itemId)
+      );
+      if (resourceBudgets.length === 0 || (!hasRelevant && relevantRawResources.length > 0)) {
+        const primary = relevantRawResources[0];
+        if (primary) {
+          setResourceBudgets([
+            { itemId: primary.itemId, ratePerMin: getDefaultBudgetRate(primary.itemId) },
+          ]);
+        }
+      }
+    }
+  };
+
   const handleComputePlan = async () => {
     if (!targetItemId) return;
     setPlanning(true);
     setPlanError(null);
     try {
+      const budgetMap: Record<string, number> = {};
+      if (planMode === 'maximize_output') {
+        for (const row of validBudgetEntries) {
+          budgetMap[row.itemId] = row.ratePerMin;
+        }
+      }
       const result = await solverClient.plan(profile, {
         targetItemId,
         targetRatePerMin: targetRate,
         maxTier,
         allowAlternates,
+        mode: planMode,
+        resourceBudgets: planMode === 'maximize_output' ? budgetMap : undefined,
         preferredRecipeByItem: preferredRecipeId
           ? { [targetItemId]: preferredRecipeId }
           : undefined,
@@ -149,21 +245,40 @@ export function AutoExpandModal() {
     setPreview(null);
     setPlanError(null);
     const reqTier = getRequiredTierForItem(nextId);
+    let nextTier = maxTier;
     if (reqTier > maxTier) {
-      const bumped = Math.min(reqTier, maxProfileTier);
-      setMaxTier(bumped);
+      nextTier = Math.min(reqTier, maxProfileTier);
+      setMaxTier(nextTier);
       setTierNotice(
-        `Auto-raised Tier filter to ≤ ${bumped} so standard recipes for ${profile.items[nextId]?.name ?? nextId} are unlocked.`
+        `Auto-raised Tier filter to ≤ ${nextTier} so standard recipes for ${profile.items[nextId]?.name ?? nextId} are unlocked.`
       );
     } else {
       setTierNotice(null);
+    }
+
+    if (planMode === 'maximize_output') {
+      const nextRelevant = getRelevantRawResources(profile, nextId, nextTier, allowAlternates);
+      const nextRelevantSet = new Set(nextRelevant.map((r) => r.itemId));
+      setResourceBudgets((prev) => {
+        const filtered = prev.filter((b) => b.itemId !== nextId);
+        // Preserve existing dedicated resources if at least one is relevant to the newly picked target
+        // (lets players compare multiple products using the same ore budget!).
+        if (filtered.some((b) => nextRelevantSet.has(b.itemId))) {
+          return filtered;
+        }
+        const primary = nextRelevant[0];
+        return primary
+          ? [{ itemId: primary.itemId, ratePerMin: getDefaultBudgetRate(primary.itemId) }]
+          : filtered;
+      });
     }
   };
 
   const handleInsert = () => {
     if (!preview) return;
+    const rateForLabel = snapRational(preview.summary.targetRatePerMin).formatted;
     const label = wrapAsOutpost
-      ? outpostName.trim() || `${targetItem?.name ?? 'Production'} (${targetRate}/m)`
+      ? outpostName.trim() || `${targetItem?.name ?? 'Production'} (${rateForLabel}/m)`
       : undefined;
     insertGraphFragment(preview.graph, label);
     setWizardOpen(false);
@@ -310,27 +425,248 @@ export function AutoExpandModal() {
             </div>
 
             <div className="space-y-3">
-              <label className="block space-y-1">
+              {/* Planning Mode Toggle */}
+              <div className="space-y-1">
                 <span className="text-[11px] font-semibold text-[var(--theme-text-muted)]">
-                  Target Output Rate ({formatItemRateUnit(targetItem)})
+                  Planning Mode
                 </span>
-                <input
-                  type="number"
-                  min={0.5}
-                  max={10000}
-                  step={5}
-                  value={targetRate}
-                  onChange={(e) => {
-                    setTargetRate(Math.max(0.5, Number(e.target.value) || 10));
-                    setPreview(null);
-                  }}
-                  className="w-full rounded-md border px-2.5 py-1.5 text-sm font-mono font-bold"
+                <div
+                  role="tablist"
+                  aria-label="Planning Mode"
+                  className="grid grid-cols-2 gap-1 rounded-lg border p-0.5"
                   style={{
                     backgroundColor: 'var(--theme-bg)',
                     borderColor: 'var(--theme-border)',
                   }}
-                />
-              </label>
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={planMode === 'target_output'}
+                    onClick={() => switchPlanMode('target_output')}
+                    className={`rounded-md px-2 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                      planMode === 'target_output'
+                        ? 'text-white shadow-xs'
+                        : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
+                    }`}
+                    style={
+                      planMode === 'target_output'
+                        ? { backgroundColor: 'var(--theme-primary)' }
+                        : undefined
+                    }
+                  >
+                    Target Output
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={planMode === 'maximize_output'}
+                    onClick={() => switchPlanMode('maximize_output')}
+                    className={`inline-flex items-center justify-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                      planMode === 'maximize_output'
+                        ? 'text-white shadow-xs'
+                        : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
+                    }`}
+                    style={
+                      planMode === 'maximize_output'
+                        ? { backgroundColor: 'var(--theme-primary)' }
+                        : undefined
+                    }
+                  >
+                    <Gauge className="w-3 h-3" />
+                    <span>From Resources</span>
+                  </button>
+                </div>
+              </div>
+
+              {planMode === 'target_output' ? (
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-semibold text-[var(--theme-text-muted)]">
+                    Target Output Rate ({formatItemRateUnit(targetItem)})
+                  </span>
+                  <input
+                    type="number"
+                    min={0.5}
+                    max={10000}
+                    step={5}
+                    value={targetRate}
+                    onChange={(e) => {
+                      setTargetRate(Math.max(0.5, Number(e.target.value) || 10));
+                      setPreview(null);
+                    }}
+                    className="w-full rounded-md border px-2.5 py-1.5 text-sm font-mono font-bold"
+                    style={{
+                      backgroundColor: 'var(--theme-bg)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  />
+                </label>
+              ) : (
+                <div
+                  className="rounded-lg border p-2.5 space-y-2"
+                  style={{
+                    backgroundColor: 'var(--theme-bg)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-[var(--theme-text)]">
+                      Dedicated Resources
+                    </span>
+                    <span className="text-[10px] text-[var(--theme-text-muted)]">
+                      Max downstream output
+                    </span>
+                  </div>
+
+                  {resourceBudgets.length === 0 ? (
+                    <div className="rounded border border-dashed border-[var(--theme-border)] px-2 py-2 text-[11px] text-[var(--theme-text-muted)] text-center">
+                      Pick a resource below to cap supply and maximize{' '}
+                      <strong>{targetItem?.name ?? 'output'}</strong>.
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5 max-h-36 overflow-y-auto pr-0.5">
+                      {resourceBudgets.map((row) => {
+                        const it = profile.items[row.itemId];
+                        const unit = formatItemRateUnit(it);
+                        return (
+                          <div
+                            key={row.itemId}
+                            className="flex items-center gap-1.5 rounded-md border px-2 py-1"
+                            style={{
+                              backgroundColor: 'var(--theme-surface)',
+                              borderColor: 'var(--theme-border)',
+                            }}
+                          >
+                            {it?.icon && (
+                              <img
+                                src={it.icon}
+                                alt=""
+                                className="w-4 h-4 object-contain shrink-0"
+                              />
+                            )}
+                            <span
+                              className="text-[11px] font-medium truncate flex-1 min-w-0"
+                              title={it?.name ?? row.itemId}
+                            >
+                              {it?.name ?? row.itemId}
+                            </span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={100000}
+                              step="any"
+                              aria-label={`${it?.name ?? row.itemId} dedicated rate`}
+                              value={row.ratePerMin || ''}
+                              onChange={(e) =>
+                                updateBudgetRate(row.itemId, Math.max(0, Number(e.target.value) || 0))
+                              }
+                              className="w-18 rounded border px-1.5 py-0.5 text-right text-xs font-mono font-bold outline-none focus:border-[var(--theme-primary)]"
+                              style={{
+                                backgroundColor: 'var(--theme-bg)',
+                                borderColor: 'var(--theme-border)',
+                              }}
+                            />
+                            <span className="text-[10px] font-mono text-[var(--theme-text-muted)] shrink-0">
+                              {unit}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeBudgetItem(row.itemId)}
+                              title={`Remove ${it?.name ?? row.itemId}`}
+                              className="p-0.5 rounded text-[var(--theme-text-muted)] hover:text-red-400 cursor-pointer shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Quick-add chips for relevant raw resources not yet added */}
+                  {(() => {
+                    const addedSet = new Set(resourceBudgets.map((b) => b.itemId));
+                    const unaddedRelevant = relevantRawResources.filter(
+                      (r) => !addedSet.has(r.itemId)
+                    );
+                    if (unaddedRelevant.length === 0) return null;
+                    return (
+                      <div className="flex flex-wrap gap-1 pt-0.5">
+                        {unaddedRelevant.slice(0, 6).map((r) => {
+                          const it = profile.items[r.itemId];
+                          return (
+                            <button
+                              key={r.itemId}
+                              type="button"
+                              onClick={() => addBudgetItem(r.itemId)}
+                              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium hover:border-[var(--theme-primary)] hover:text-[var(--theme-primary)] cursor-pointer transition"
+                              style={{
+                                backgroundColor: 'var(--theme-surface)',
+                                borderColor: 'var(--theme-border)',
+                              }}
+                              title={
+                                r.fromStandardPath
+                                  ? `Add required raw resource (${it?.name})`
+                                  : `Add alternate-path raw resource (${it?.name})`
+                              }
+                            >
+                              <Plus className="w-2.5 h-2.5" />
+                              {it?.icon && (
+                                <img
+                                  src={it.icon}
+                                  alt=""
+                                  className="w-3 h-3 object-contain shrink-0"
+                                />
+                              )}
+                              <span>{it?.name ?? r.itemId}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+
+                  {/* Add any raw resource or intermediate item */}
+                  <select
+                    aria-label="Add dedicated resource or intermediate"
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value) addBudgetItem(e.target.value);
+                    }}
+                    className="w-full rounded-md border px-2 py-1 text-[11px]"
+                    style={{
+                      backgroundColor: 'var(--theme-surface)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  >
+                    <option value="">+ Add raw resource or intermediate…</option>
+                    {budgetableItemGroups.raw.length > 0 && (
+                      <optgroup label="Raw Resources">
+                        {budgetableItemGroups.raw.map((it) => (
+                          <option key={it.id} value={it.id}>
+                            {it.name} ({formatItemRateUnit(it)})
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {budgetableItemGroups.intermediates.length > 0 && (
+                      <optgroup label="Craftable Intermediates (use as supply)">
+                        {budgetableItemGroups.intermediates.map((it) => (
+                          <option key={it.id} value={it.id}>
+                            {it.name} ({formatItemRateUnit(it)})
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+
+                  <p className="text-[10px] leading-snug text-[var(--theme-text-muted)]">
+                    Caps these inputs and computes the max{' '}
+                    <strong>{targetItem?.name ?? 'target'}</strong> rate downstream. Unlisted raw
+                    resources are pulled as needed.
+                  </p>
+                </div>
+              )}
 
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px] text-[var(--theme-text-muted)]">
@@ -547,7 +883,7 @@ export function AutoExpandModal() {
                             })}
                           </div>
 
-                          {targetOutRate100 > 0 && (
+                          {planMode === 'target_output' && targetOutRate100 > 0 && (
                             <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--theme-border)] text-[10px]">
                               <span className="text-[var(--theme-text-muted)]">
                                 At target ({snapRational(targetRate).formatted}
@@ -596,7 +932,13 @@ export function AutoExpandModal() {
                     type="text"
                     value={outpostName}
                     onChange={(e) => setOutpostName(e.target.value)}
-                    placeholder={`${targetItem?.name ?? 'Outpost'} (${targetRate}/min)`}
+                    placeholder={`${targetItem?.name ?? 'Outpost'} (${
+                      preview
+                        ? snapRational(preview.summary.targetRatePerMin).formatted
+                        : planMode === 'maximize_output'
+                          ? 'Max'
+                          : targetRate
+                    }/min)`}
                     className="w-full rounded-md border px-2.5 py-1 text-xs"
                     style={{
                       backgroundColor: 'var(--theme-bg)',
@@ -632,24 +974,85 @@ export function AutoExpandModal() {
                 </span>
               </div>
 
+              {preview.summary.mode === 'maximize_output' && (
+                <div
+                  data-testid="wizard-max-output-banner"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2"
+                >
+                  <span className="text-[11px] font-semibold text-emerald-300">
+                    Max Achievable Output
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-emerald-200">
+                    {targetItem?.icon && (
+                      <img
+                        src={targetItem.icon}
+                        alt=""
+                        className="w-4 h-4 object-contain shrink-0"
+                      />
+                    )}
+                    <span>
+                      {snapRational(preview.summary.targetRatePerMin).formatted}
+                      {formatItemRateUnit(targetItem)}
+                    </span>
+                    <span className="text-xs font-sans font-semibold text-emerald-300/90">
+                      {targetItem?.name ?? preview.summary.targetItemId}
+                    </span>
+                  </span>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <div className="text-[10px] font-bold uppercase text-[var(--theme-text-muted)] mb-1">
-                    Raw Inputs
+                    {preview.summary.mode === 'maximize_output'
+                      ? 'Dedicated & Raw Inputs'
+                      : 'Raw Inputs'}
                   </div>
                   <div className="space-y-1">
                     {preview.summary.rawInputs.map((r) => {
                       const it = profile.items[r.itemId];
+                      const isLimiting = preview.summary.limitingResourceIds.includes(r.itemId);
+                      const unit = formatItemRateUnit(it);
                       return (
-                        <div key={r.itemId} className="flex items-center justify-between text-[11px]">
-                          <span className="truncate">{it?.name ?? r.itemId}</span>
-                          <span className="font-mono font-semibold">
+                        <div key={r.itemId} className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="inline-flex items-center gap-1 min-w-0 truncate">
+                            <span className="truncate">{it?.name ?? r.itemId}</span>
+                            {isLimiting && (
+                              <span className="shrink-0 rounded bg-amber-500/20 px-1 py-0.2 text-[9px] font-bold uppercase text-amber-300">
+                                Maxed
+                              </span>
+                            )}
+                          </span>
+                          <span className="font-mono font-semibold shrink-0">
                             {snapRational(r.ratePerMin).formatted}
-                            {formatItemRateUnit(it)}
+                            {r.budgetPerMin !== undefined
+                              ? ` / ${snapRational(r.budgetPerMin).formatted}`
+                              : ''}
+                            {unit}
                           </span>
                         </div>
                       );
                     })}
+                    {preview.summary.mode === 'maximize_output' &&
+                      validBudgetEntries
+                        .filter(
+                          (b) => !preview.summary.rawInputs.some((r) => r.itemId === b.itemId)
+                        )
+                        .map((unused) => {
+                          const it = profile.items[unused.itemId];
+                          return (
+                            <div
+                              key={`unused-${unused.itemId}`}
+                              className="flex items-center justify-between gap-2 text-[11px] text-[var(--theme-text-muted)]"
+                            >
+                              <span className="truncate">{it?.name ?? unused.itemId}</span>
+                              <span className="font-mono shrink-0">
+                                0 / {snapRational(unused.ratePerMin).formatted}
+                                {formatItemRateUnit(it)}
+                              </span>
+                            </div>
+                          );
+                        })}
                   </div>
                 </div>
 
@@ -698,7 +1101,12 @@ export function AutoExpandModal() {
 
           <button
             type="button"
-            disabled={planning || !targetItemId || targetLockedByTier}
+            disabled={
+              planning ||
+              !targetItemId ||
+              targetLockedByTier ||
+              (planMode === 'maximize_output' && validBudgetEntries.length === 0)
+            }
             onClick={handleComputePlan}
             className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-bold hover:border-[var(--theme-primary)] disabled:opacity-50 cursor-pointer"
             style={{

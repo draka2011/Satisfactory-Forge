@@ -24,6 +24,7 @@ export { applyProfileTheme, fetchModProfile } from './slices/profileSlice';
 
 export {
   cloneFragmentWithFreshIds,
+  collectDownstreamNodeIds,
   collectUpstreamNodeIds,
   findEdgeScopePath,
   findNodeScopePath,

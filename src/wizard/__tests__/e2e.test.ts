@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { ModProfile, ModProfileId } from '../../types/profile';
-import { planProductionChain } from '../planner';
+import { getRelevantRawResources, planProductionChain } from '../planner';
 import { solveFactoryGraph } from '../../solver/engine';
 import { applyInsertOverflowSink, applyInsertPriorityMerger } from '../../solver/fixes';
-import { buildDeadlockDemoGraph } from '../../store/factoryStore';
+import { buildDeadlockDemoGraph, useFactoryStore } from '../../store/factoryStore';
+import type { MachineNode, SourceNode } from '../../types/graph';
 
 const PUBLIC_DIR = path.resolve(import.meta.dirname, '../../../public');
 
@@ -184,5 +185,257 @@ describe('Phase 4 Hard Gate: E2E Wizard Generation & Deadlock 1-Click Fixes acro
     const solved = await solveFactoryGraph(plan.graph, ff);
     const targetSink = plan.graph.nodes.find((n) => n.kind === 'sink' && !n.isOverflowSink);
     expect(solved.nodes[targetSink!.id].inputRates[guildTrussing.id]).toBeCloseTo(30, 2);
+  });
+});
+
+describe('Auto-Expand Maximize from Dedicated Resources & Supply Downstream Recalculation', () => {
+  it('Vanilla: maximizes Reinforced Iron Plate downstream from dedicated Iron Ore (120/min -> 10/min)', async () => {
+    const vanilla = loadProfile('vanilla');
+    const rip = findItem(vanilla, 'Reinforced Iron Plate');
+    const ironOre = findItem(vanilla, 'Iron Ore');
+
+    const relevantStd = getRelevantRawResources(vanilla, rip.id, 4, false);
+    expect(relevantStd.some((r) => r.itemId === ironOre.id && r.fromStandardPath)).toBe(true);
+
+    const plan = await planProductionChain(vanilla, {
+      targetItemId: rip.id,
+      targetRatePerMin: 30,
+      maxTier: 4,
+      allowAlternates: false,
+      mode: 'maximize_output',
+      resourceBudgets: { [ironOre.id]: 120 },
+    });
+
+    expect(plan.summary.mode).toBe('maximize_output');
+    expect(plan.summary.targetRatePerMin).toBeCloseTo(10, 3);
+    expect(plan.summary.limitingResourceIds).toContain(ironOre.id);
+    const ironSrc = plan.graph.nodes.find(
+      (n): n is SourceNode => n.kind === 'source' && n.itemId === ironOre.id
+    );
+    expect(ironSrc).toBeDefined();
+    expect(ironSrc!.locked).toBe(true);
+    expect(ironSrc!.ratePerMin).toBeCloseTo(120, 3);
+
+    const solved = await solveFactoryGraph(plan.graph, vanilla);
+    expect(solved.status).toBe('optimal');
+    const targetSink = plan.graph.nodes.find((n) => n.kind === 'sink' && !n.isOverflowSink);
+    expect(solved.nodes[targetSink!.id].inputRates[rip.id]).toBeCloseTo(10, 3);
+  });
+
+  it('Vanilla: multi-resource budget with alternates optimizes recipe mix (120 Iron + 120 Copper -> 24 RIP/min)', async () => {
+    const vanilla = loadProfile('vanilla');
+    const rip = findItem(vanilla, 'Reinforced Iron Plate');
+    const ironOre = findItem(vanilla, 'Iron Ore');
+    const copperOre = findItem(vanilla, 'Copper Ore');
+
+    const plan = await planProductionChain(vanilla, {
+      targetItemId: rip.id,
+      targetRatePerMin: 1,
+      maxTier: 4,
+      allowAlternates: true,
+      mode: 'maximize_output',
+      resourceBudgets: {
+        [ironOre.id]: 120,
+        [copperOre.id]: 120,
+      },
+    });
+
+    // With Stitched Iron Plate, 120 Iron Ore + 80 Copper Ore yields 24 RIP/min (vs 10/min standard!)
+    expect(plan.summary.targetRatePerMin).toBeGreaterThan(20);
+    expect(plan.summary.limitingResourceIds).toContain(ironOre.id);
+    const solved = await solveFactoryGraph(plan.graph, vanilla);
+    expect(solved.status).toBe('optimal');
+    const targetSink = plan.graph.nodes.find((n) => n.kind === 'sink' && !n.isOverflowSink);
+    expect(solved.nodes[targetSink!.id].inputRates[rip.id]).toBeCloseTo(
+      plan.summary.targetRatePerMin,
+      2
+    );
+  });
+
+  it('Vanilla: dedicating a craftable intermediate (180 Iron Ingot/min -> 120 Iron Plate/min) skips upstream smelting', async () => {
+    const vanilla = loadProfile('vanilla');
+    const ironPlate = findItem(vanilla, 'Iron Plate');
+    const ironIngot = findItem(vanilla, 'Iron Ingot');
+
+    const plan = await planProductionChain(vanilla, {
+      targetItemId: ironPlate.id,
+      targetRatePerMin: 1,
+      maxTier: 4,
+      allowAlternates: false,
+      mode: 'maximize_output',
+      resourceBudgets: { [ironIngot.id]: 180 },
+    });
+
+    expect(plan.summary.targetRatePerMin).toBeCloseTo(120, 3);
+    expect(plan.summary.selectedRecipes).toHaveLength(1);
+    expect(plan.summary.selectedRecipes[0].machineCount).toBeCloseTo(6, 3);
+    const ingotSrc = plan.graph.nodes.find(
+      (n): n is SourceNode => n.kind === 'source' && n.itemId === ironIngot.id
+    );
+    expect(ingotSrc?.locked).toBe(true);
+    expect(ingotSrc?.ratePerMin).toBeCloseTo(180, 3);
+
+    const solved = await solveFactoryGraph(plan.graph, vanilla);
+    const targetSink = plan.graph.nodes.find((n) => n.kind === 'sink' && !n.isOverflowSink);
+    expect(solved.nodes[targetSink!.id].inputRates[ironPlate.id]).toBeCloseTo(120, 3);
+  });
+
+  it('Vanilla: rejects unrelated or self-referential dedicated resources with clear actionable errors', async () => {
+    const vanilla = loadProfile('vanilla');
+    const ironPlate = findItem(vanilla, 'Iron Plate');
+    const sulfur = findItem(vanilla, 'Sulfur');
+
+    await expect(
+      planProductionChain(vanilla, {
+        targetItemId: ironPlate.id,
+        targetRatePerMin: 1,
+        maxTier: 4,
+        allowAlternates: false,
+        mode: 'maximize_output',
+        resourceBudgets: { [sulfur.id]: 120 },
+      })
+    ).rejects.toThrow(/Iron Ore/i);
+
+    await expect(
+      planProductionChain(vanilla, {
+        targetItemId: ironPlate.id,
+        targetRatePerMin: 1,
+        maxTier: 4,
+        allowAlternates: false,
+        mode: 'maximize_output',
+        resourceBudgets: { [ironPlate.id]: 120 },
+      })
+    ).rejects.toThrow(/target output item/i);
+  });
+
+  it('FantisFactory: maximizes Riveted Iron Plate downstream from dedicated raw iron ore', async () => {
+    const ff = loadProfile('fantisfactory');
+    const rip = findItem(ff, 'Reinforced Iron Plate');
+    const rawRaws = getRelevantRawResources(ff, rip.id, 4, false);
+    expect(rawRaws.length).toBeGreaterThan(0);
+
+    const plan = await planProductionChain(ff, {
+      targetItemId: rip.id,
+      targetRatePerMin: 1,
+      maxTier: 4,
+      allowAlternates: false,
+      mode: 'maximize_output',
+      resourceBudgets: { [rawRaws[0].itemId]: 240 },
+    });
+
+    expect(plan.summary.targetRatePerMin).toBeGreaterThan(0);
+    expect(plan.summary.limitingResourceIds).toContain(rawRaws[0].itemId);
+    const solved = await solveFactoryGraph(plan.graph, ff);
+    expect(solved.status).toBe('optimal');
+    const targetSink = plan.graph.nodes.find((n) => n.kind === 'sink' && !n.isOverflowSink);
+    expect(solved.nodes[targetSink!.id].inputRates[rip.id]).toBeCloseTo(
+      plan.summary.targetRatePerMin,
+      2
+    );
+  });
+
+  it('Supply Node Recalculate Downstream scales entire chain live when supply changes and bakes cleanly', async () => {
+    const vanilla = loadProfile('vanilla');
+    const rip = findItem(vanilla, 'Reinforced Iron Plate');
+    const ironOre = findItem(vanilla, 'Iron Ore');
+
+    const plan = await planProductionChain(vanilla, {
+      targetItemId: rip.id,
+      targetRatePerMin: 10,
+      maxTier: 4,
+      allowAlternates: false,
+    });
+    const ironSrc = plan.graph.nodes.find(
+      (n): n is SourceNode => n.kind === 'source' && n.itemId === ironOre.id
+    )!;
+    const targetSink = plan.graph.nodes.find((n) => n.kind === 'sink' && !n.isOverflowSink)!;
+
+    useFactoryStore.setState({
+      profile: vanilla,
+      graph: plan.graph,
+      activeSubGraphPath: [],
+      plannerConstraints: { noUnderclocking: false, noOverclocking: false, noSomersloops: false },
+    });
+
+    // User edits Supply Node from 120 -> 480 and clicks Recalculate Downstream
+    useFactoryStore.getState().updateNode(ironSrc.id, {
+      ratePerMin: 480,
+      autoSupply: false,
+      locked: true,
+    });
+    useFactoryStore.getState().autoScaleDownstreamOfNode(ironSrc.id);
+
+    const solved480 = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
+    expect(solved480.status).toBe('optimal');
+    expect(solved480.nodes[targetSink.id].inputRates[rip.id]).toBeCloseTo(40, 2);
+
+    // User edits Supply Node again from 480 -> 240 -> live downstream recalculates to 20/min!
+    useFactoryStore.getState().updateNode(ironSrc.id, {
+      ratePerMin: 240,
+      autoSupply: false,
+      locked: true,
+    });
+    const solved240 = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
+    expect(solved240.status).toBe('optimal');
+    expect(solved240.nodes[targetSink.id].inputRates[rip.id]).toBeCloseTo(20, 2);
+
+    // Bake locks solved counts back into fixed machineCounts
+    useFactoryStore.setState({ solverResult: solved240 });
+    useFactoryStore.getState().lockDownstreamAutoScaleOfNode(ironSrc.id);
+
+    const bakedMachines = useFactoryStore
+      .getState()
+      .graph.nodes.filter((n): n is MachineNode => n.kind === 'machine');
+    expect(bakedMachines.every((m) => !m.autoScale)).toBe(true);
+    const solvedBaked = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
+    expect(solvedBaked.nodes[targetSink.id].inputRates[rip.id]).toBeCloseTo(20, 2);
+  });
+
+  it('Supply Node Recalculate Downstream scales unlocked sibling inputs while respecting locked sibling caps', async () => {
+    const vanilla = loadProfile('vanilla');
+    const steelBeam = findItem(vanilla, 'Steel Beam');
+    const ironOre = findItem(vanilla, 'Iron Ore');
+    const coal = findItem(vanilla, 'Coal');
+
+    const plan = await planProductionChain(vanilla, {
+      targetItemId: steelBeam.id,
+      targetRatePerMin: 30,
+      maxTier: 4,
+      allowAlternates: false,
+    });
+    const ironSrc = plan.graph.nodes.find(
+      (n): n is SourceNode => n.kind === 'source' && n.itemId === ironOre.id
+    )!;
+    const coalSrc = plan.graph.nodes.find(
+      (n): n is SourceNode => n.kind === 'source' && n.itemId === coal.id
+    )!;
+    const targetSink = plan.graph.nodes.find((n) => n.kind === 'sink' && !n.isOverflowSink)!;
+
+    useFactoryStore.setState({
+      profile: vanilla,
+      graph: plan.graph,
+      activeSubGraphPath: [],
+      plannerConstraints: { noUnderclocking: false, noOverclocking: false, noSomersloops: false },
+    });
+
+    // Raise Iron Ore to 240 while Coal is unlocked -> Coal auto-scales to 240 and Steel Beam doubles to 60/min!
+    useFactoryStore.getState().updateNode(ironSrc.id, {
+      ratePerMin: 240,
+      autoSupply: false,
+      locked: true,
+    });
+    useFactoryStore.getState().autoScaleDownstreamOfNode(ironSrc.id);
+    const solvedUnlocked = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
+    expect(solvedUnlocked.nodes[targetSink.id].inputRates[steelBeam.id]).toBeCloseTo(60, 2);
+
+    // Lock Coal to 120 -> Recalculate Downstream respects Coal's cap and produces 30/min Steel Beam!
+    useFactoryStore.getState().updateNode(coalSrc.id, {
+      ratePerMin: 120,
+      autoSupply: false,
+      locked: true,
+    });
+    useFactoryStore.getState().autoScaleDownstreamOfNode(ironSrc.id);
+    const solvedLocked = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
+    expect(solvedLocked.nodes[targetSink.id].inputRates[steelBeam.id]).toBeCloseTo(30, 2);
   });
 });

@@ -168,7 +168,7 @@ export function BuildingSettingsContent({
       )}
 
       {node.kind === 'source' && (
-        <SourceSettings node={node as SourceNode} profile={profile} />
+        <SourceSettings node={node as SourceNode} profile={profile} nodeScope={nodeScope} />
       )}
 
       {node.kind === 'sink' && <SinkSettings node={node as SinkNode} profile={profile} />}

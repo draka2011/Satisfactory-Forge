@@ -29,6 +29,24 @@ export function collectUpstreamNodeIds(scope: FactoryGraph, startNodeId: string)
   return upstream;
 }
 
+export function collectDownstreamNodeIds(scope: FactoryGraph, startNodeId: string): Set<string> {
+  const downstream = new Set<string>();
+  const queue: string[] = [startNodeId];
+  const visited = new Set<string>([startNodeId]);
+
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    for (const e of scope.edges) {
+      if (e.source === cur && !visited.has(e.target)) {
+        visited.add(e.target);
+        downstream.add(e.target);
+        queue.push(e.target);
+      }
+    }
+  }
+  return downstream;
+}
+
 export function getScopeAtPath(graph: FactoryGraph, path: string[]): FactoryGraph {
   let current: FactoryGraph = graph;
   for (const sgId of path) {

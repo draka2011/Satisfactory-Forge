@@ -3,6 +3,7 @@ import { alignNodesInScope } from '../../utils/alignment';
 import { autoLayoutGraph, tidyLayoutGraph } from '../../utils/layout';
 import {
   cloneFragmentWithFreshIds,
+  collectDownstreamNodeIds,
   collectUpstreamNodeIds,
   findNodeScopePath,
   getScopeAtPath,
@@ -80,6 +81,183 @@ export function createCanvasOpsSlice(set: StoreSet, get: StoreGet): CanvasOpsSli
           ...scope,
           nodes: scope.nodes.map((n) => {
             if (!upstreamIds.has(n.id)) return n;
+            if (n.kind === 'machine' && n.autoScale) {
+              const solvedCount = solvedNodes?.[n.id]?.computedMachineCount;
+              const bakedCount =
+                solvedCount && solvedCount > 0
+                  ? s.plannerConstraints.noUnderclocking
+                    ? Math.max(1, Math.ceil(solvedCount - 1e-5))
+                    : Math.round(solvedCount * 1000) / 1000
+                  : n.machineCount || 1;
+              return {
+                ...n,
+                autoScale: false,
+                machineCount: bakedCount,
+              };
+            }
+            if (n.kind === 'source' && n.autoSupply && !n.locked) {
+              const solvedOut = solvedNodes?.[n.id]?.outputRates[n.itemId];
+              return {
+                ...n,
+                autoSupply: false,
+                ratePerMin:
+                  solvedOut && solvedOut > 0
+                    ? Math.round(solvedOut * 1000) / 1000
+                    : n.ratePerMin,
+              };
+            }
+            return n;
+          }),
+        };
+      });
+      if (nextGraph !== s.graph) {
+        get().commitGraph(nextGraph);
+      }
+    },
+
+    autoScaleDownstreamOfNode: (nodeId) => {
+      const s = get();
+      const solvedNodes = s.solverResult?.nodes;
+      const profile = s.profile;
+      const activeScope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      const targetPath = activeScope.nodes.some((n) => n.id === nodeId)
+        ? s.activeSubGraphPath
+        : findNodeScopePath(s.graph, nodeId)?.path ?? s.activeSubGraphPath;
+
+      const nextGraph = updateScopeAtPath(s.graph, targetPath, (scope) => {
+        const startNode = scope.nodes.find((n) => n.id === nodeId);
+        const downstreamIds = collectDownstreamNodeIds(scope, nodeId);
+        if (!startNode || downstreamIds.size === 0) return scope;
+
+        // Track items supplied/produced along the anchor's downstream chain so we never turn on
+        // autoSupply/autoScale for a parallel supplier of the same item (which would bypass this anchor).
+        const downstreamProducedItems = new Set<string>();
+        if (startNode.kind === 'source') {
+          downstreamProducedItems.add(startNode.itemId);
+        } else if (startNode.kind === 'machine' && profile) {
+          const startRec = profile.recipes[startNode.recipeId];
+          if (startRec) {
+            for (const o of startRec.outputs) downstreamProducedItems.add(o.itemId);
+          }
+        }
+        for (const n of scope.nodes) {
+          if (downstreamIds.has(n.id) && n.kind === 'machine' && profile) {
+            const rec = profile.recipes[n.recipeId];
+            if (rec) {
+              for (const o of rec.outputs) downstreamProducedItems.add(o.itemId);
+            }
+          }
+        }
+
+        // Collect co-ingredient upstream nodes feeding downstream machines (e.g. Coal/Limestone in a
+        // multi-ingredient chain) so unlocked sibling inputs scale up with the anchor while locked limits hold.
+        const coUpstreamIds = new Set<string>();
+        for (const n of scope.nodes) {
+          if (downstreamIds.has(n.id) && n.kind === 'machine') {
+            for (const uid of collectUpstreamNodeIds(scope, n.id)) {
+              if (uid !== nodeId && !downstreamIds.has(uid)) {
+                coUpstreamIds.add(uid);
+              }
+            }
+          }
+        }
+
+        return {
+          ...scope,
+          nodes: scope.nodes.map((n) => {
+            if (n.id === nodeId) {
+              if (n.kind === 'source') {
+                return {
+                  ...n,
+                  autoSupply: false,
+                  locked: true,
+                };
+              }
+              if (n.kind === 'machine' && n.autoScale) {
+                const solvedCount = solvedNodes?.[n.id]?.computedMachineCount;
+                const bakedCount =
+                  solvedCount && solvedCount > 0
+                    ? s.plannerConstraints.noUnderclocking
+                      ? Math.max(1, Math.ceil(solvedCount - 1e-5))
+                      : Math.round(solvedCount * 1000) / 1000
+                    : n.machineCount || 1;
+                return {
+                  ...n,
+                  autoScale: false,
+                  machineCount: bakedCount,
+                };
+              }
+              return n;
+            }
+
+            if (downstreamIds.has(n.id)) {
+              if (n.kind === 'machine') {
+                return {
+                  ...n,
+                  autoScale: true,
+                  machineCount: n.machineCount > 0 ? n.machineCount : 1,
+                };
+              }
+              return n;
+            }
+
+            if (coUpstreamIds.has(n.id)) {
+              if (n.kind === 'source') {
+                // Respect locked limits and never make a parallel supplier of an anchored item unlimited
+                if (n.locked || downstreamProducedItems.has(n.itemId)) return n;
+                return { ...n, autoSupply: true };
+              }
+              if (n.kind === 'machine' && profile) {
+                const rec = profile.recipes[n.recipeId];
+                // Never overwrite fixed zero-input extractors or parallel producers of downstream-chain items
+                if (!rec || rec.inputs.length === 0) return n;
+                if (rec.outputs.some((o) => downstreamProducedItems.has(o.itemId))) return n;
+                return {
+                  ...n,
+                  autoScale: true,
+                  machineCount: n.machineCount > 0 ? n.machineCount : 1,
+                };
+              }
+            }
+
+            return n;
+          }),
+        };
+      });
+      if (nextGraph !== s.graph) {
+        get().commitGraph(nextGraph);
+      }
+    },
+
+    lockDownstreamAutoScaleOfNode: (nodeId) => {
+      const s = get();
+      const solvedNodes = s.solverResult?.nodes;
+      const activeScope = getScopeAtPath(s.graph, s.activeSubGraphPath);
+      const targetPath = activeScope.nodes.some((n) => n.id === nodeId)
+        ? s.activeSubGraphPath
+        : findNodeScopePath(s.graph, nodeId)?.path ?? s.activeSubGraphPath;
+
+      const nextGraph = updateScopeAtPath(s.graph, targetPath, (scope) => {
+        const downstreamIds = collectDownstreamNodeIds(scope, nodeId);
+        if (downstreamIds.size === 0) return scope;
+
+        const coUpstreamIds = new Set<string>();
+        for (const n of scope.nodes) {
+          if (downstreamIds.has(n.id) && n.kind === 'machine') {
+            for (const uid of collectUpstreamNodeIds(scope, n.id)) {
+              if (uid !== nodeId && !downstreamIds.has(uid)) {
+                coUpstreamIds.add(uid);
+              }
+            }
+          }
+        }
+
+        const affectedIds = new Set<string>([...downstreamIds, ...coUpstreamIds]);
+
+        return {
+          ...scope,
+          nodes: scope.nodes.map((n) => {
+            if (!affectedIds.has(n.id)) return n;
             if (n.kind === 'machine' && n.autoScale) {
               const solvedCount = solvedNodes?.[n.id]?.computedMachineCount;
               const bakedCount =

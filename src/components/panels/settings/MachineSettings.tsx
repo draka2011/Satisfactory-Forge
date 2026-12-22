@@ -10,7 +10,11 @@ import {
   type SourceNode,
 } from '../../../types/graph';
 import { machineSupportsPurity, type ModProfile } from '../../../types/profile';
-import { collectUpstreamNodeIds, useFactoryStore } from '../../../store/factoryStore';
+import {
+  collectDownstreamNodeIds,
+  collectUpstreamNodeIds,
+  useFactoryStore,
+} from '../../../store/factoryStore';
 import { formatItemRateUnit } from '../../../utils/search';
 import {
   clampOverclock,
@@ -35,6 +39,8 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
   const updateNode = useFactoryStore((s) => s.updateNode);
   const autoScaleUpstreamOfNode = useFactoryStore((s) => s.autoScaleUpstreamOfNode);
   const lockUpstreamAutoScaleOfNode = useFactoryStore((s) => s.lockUpstreamAutoScaleOfNode);
+  const autoScaleDownstreamOfNode = useFactoryStore((s) => s.autoScaleDownstreamOfNode);
+  const lockDownstreamAutoScaleOfNode = useFactoryStore((s) => s.lockDownstreamAutoScaleOfNode);
 
   const rules = plannerConstraints;
   const { min: minOc, max: maxOc } = getClockBounds(rules);
@@ -68,6 +74,19 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
   const anyUpstreamAuto =
     upstreamMachines.some((m) => m.autoScale) ||
     upstreamSources.some((s) => s.autoSupply && !s.locked);
+
+  const isZeroInputExtractor = Boolean(recipe && recipe.inputs.length === 0);
+  const downstreamIds = isZeroInputExtractor
+    ? collectDownstreamNodeIds(nodeScope, mNode.id)
+    : new Set<string>();
+  const downstreamMachines = isZeroInputExtractor
+    ? nodeScope.nodes.filter(
+        (n): n is MachineNode => n.kind === 'machine' && downstreamIds.has(n.id)
+      )
+    : [];
+  const anyDownstreamAuto = downstreamMachines.some((m) => m.autoScale);
+  const allDownstreamAuto =
+    downstreamMachines.length > 0 && downstreamMachines.every((m) => Boolean(m.autoScale));
 
   const purityMult = eff?.purityMult ?? getNodePurityMultiplier(mNode, machine);
   const activePurity: ResourceNodePurity = mNode.purity ?? 'normal';
@@ -300,6 +319,42 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
                 <Lock className="w-3 h-3" />
                 {lockedSrcCount}
               </span>
+            )}
+          </div>
+        )}
+
+        {isZeroInputExtractor && downstreamMachines.length > 0 && (
+          <div className="flex items-center gap-1.5 pt-0.5">
+            <button
+              type="button"
+              onClick={() => autoScaleDownstreamOfNode(mNode.id)}
+              className="flex-1 inline-flex items-center justify-center gap-1 rounded border px-2 py-1 text-[10px] font-bold hover:border-[var(--theme-accent)] text-[var(--theme-accent)] cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-surface-alt)',
+                borderColor: 'var(--theme-border)',
+              }}
+              title="Auto-size all downstream machines to maximize output from this extractor's supply rate"
+            >
+              <Scale className="w-3 h-3 shrink-0" />
+              <span>
+                {allDownstreamAuto
+                  ? `Live Downstream (${downstreamMachines.length})`
+                  : `Recalculate Downstream (${downstreamMachines.length})`}
+              </span>
+            </button>
+            {anyDownstreamAuto && (
+              <button
+                type="button"
+                onClick={() => lockDownstreamAutoScaleOfNode(mNode.id)}
+                className="rounded border px-2 py-1 text-[10px] font-semibold hover:border-[var(--theme-primary)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] cursor-pointer shrink-0"
+                style={{
+                  backgroundColor: 'var(--theme-surface-alt)',
+                  borderColor: 'var(--theme-border)',
+                }}
+                title="Bake current solved downstream machine counts back into fixed numbers"
+              >
+                Bake
+              </button>
             )}
           </div>
         )}
