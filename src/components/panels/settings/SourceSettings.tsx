@@ -54,7 +54,7 @@ export function SourceSettings({ node: sNode, profile, nodeScope }: SourceSettin
       ),
     [nodeScope.nodes, downstreamIds]
   );
-  const { coSources, anyAffectedAuto, lockedSiblingCount } = useMemo(() => {
+  const { anyAffectedAuto } = useMemo(() => {
     const coUp = new Set<string>();
     for (const m of downstreamMachines) {
       for (const uid of collectUpstreamNodeIds(nodeScope, m.id)) {
@@ -71,8 +71,7 @@ export function SourceSettings({ node: sNode, profile, nodeScope }: SourceSettin
       downstreamMachines.some((m) => m.autoScale) ||
       coMachs.some((m) => m.autoScale) ||
       coSrcs.some((s) => s.autoSupply && !s.locked);
-    const lockedCount = coSrcs.filter((s) => s.locked).length;
-    return { coSources: coSrcs, anyAffectedAuto: anyAuto, lockedSiblingCount: lockedCount };
+    return { anyAffectedAuto: anyAuto };
   }, [downstreamMachines, nodeScope, sNode.id, downstreamIds]);
   const allDownstreamAuto =
     downstreamMachines.length > 0 && downstreamMachines.every((m) => Boolean(m.autoScale));
@@ -194,11 +193,7 @@ export function SourceSettings({ node: sNode, profile, nodeScope }: SourceSettin
                   backgroundColor: 'var(--theme-surface-alt)',
                   borderColor: 'var(--theme-border)',
                 }}
-                title={
-                  coSources.length > 0
-                    ? 'Auto-size all downstream machines to maximize output from this supply rate (respecting any locked sibling supply caps)'
-                    : 'Auto-size all downstream machines to maximize output from this supply rate'
-                }
+                title="Recalculate all downstream machines and other required resources to match this supply rate"
               >
                 <Scale className="w-3 h-3 shrink-0" />
                 <span>
@@ -216,25 +211,16 @@ export function SourceSettings({ node: sNode, profile, nodeScope }: SourceSettin
                     backgroundColor: 'var(--theme-surface-alt)',
                     borderColor: 'var(--theme-border)',
                   }}
-                  title="Bake current solved downstream machine counts back into fixed numbers"
+                  title="Bake current solved downstream machine counts and resource rates back into fixed numbers"
                 >
                   Bake
                 </button>
               )}
-              {lockedSiblingCount > 0 && (
-                <span
-                  className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-amber-600 dark:text-amber-400 shrink-0"
-                  title={`${lockedSiblingCount} other locked supply limit${lockedSiblingCount > 1 ? 's' : ''} will also be respected as upper cap${lockedSiblingCount > 1 ? 's' : ''}`}
-                >
-                  <Lock className="w-3 h-3" />
-                  {lockedSiblingCount}
-                </span>
-              )}
             </div>
             {allDownstreamAuto && (
               <p className="text-[10px] text-[var(--theme-text-muted)] leading-snug">
-                Downstream machines auto-scale live as you edit this supply rate. Click{' '}
-                <strong>Bake</strong> to lock counts.
+                Downstream machines &amp; other resources recalculate live to match this supply
+                rate. Click <strong>Bake</strong> to lock numbers.
               </p>
             )}
           </div>

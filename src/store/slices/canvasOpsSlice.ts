@@ -203,15 +203,16 @@ export function createCanvasOpsSlice(set: StoreSet, get: StoreGet): CanvasOpsSli
 
             if (coUpstreamIds.has(n.id)) {
               if (n.kind === 'source') {
-                // Respect locked limits and never make a parallel supplier of an anchored item unlimited
-                if (n.locked || downstreamProducedItems.has(n.itemId)) return n;
-                return { ...n, autoSupply: true };
+                // Recalculate all other co-ingredient resources (even if previously locked) to match
+                // the edited supply anchor; only guard against parallel sources of the same anchored item
+                // that would bypass this supply node's cap.
+                if (downstreamProducedItems.has(n.itemId)) return n;
+                return { ...n, locked: false, autoSupply: true };
               }
               if (n.kind === 'machine' && profile) {
                 const rec = profile.recipes[n.recipeId];
-                // Never overwrite fixed zero-input extractors or parallel producers of downstream-chain items
-                if (!rec || rec.inputs.length === 0) return n;
-                if (rec.outputs.some((o) => downstreamProducedItems.has(o.itemId))) return n;
+                // Never make a parallel producer of an item already supplied by the anchored chain unlimited
+                if (!rec || rec.outputs.some((o) => downstreamProducedItems.has(o.itemId))) return n;
                 return {
                   ...n,
                   autoScale: true,

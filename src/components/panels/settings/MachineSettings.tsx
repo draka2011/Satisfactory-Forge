@@ -333,7 +333,7 @@ export function MachineSettings({ node: mNode, profile, nodeScope }: MachineSett
                 backgroundColor: 'var(--theme-surface-alt)',
                 borderColor: 'var(--theme-border)',
               }}
-              title="Auto-size all downstream machines to maximize output from this extractor's supply rate"
+              title="Recalculate all downstream machines and other required resources to match this extractor's supply rate"
             >
               <Scale className="w-3 h-3 shrink-0" />
               <span>

@@ -391,17 +391,25 @@ describe('Auto-Expand Maximize from Dedicated Resources & Supply Downstream Reca
     expect(solvedBaked.nodes[targetSink.id].inputRates[rip.id]).toBeCloseTo(20, 2);
   });
 
-  it('Supply Node Recalculate Downstream scales unlocked sibling inputs while respecting locked sibling caps', async () => {
+  it('Supply Node Recalculate Downstream recalculates ALL downstream machines and other resources (even previously locked ones) to match', async () => {
     const vanilla = loadProfile('vanilla');
-    const steelBeam = findItem(vanilla, 'Steel Beam');
+    const eib = findItem(vanilla, 'Encased Industrial Beam');
     const ironOre = findItem(vanilla, 'Iron Ore');
     const coal = findItem(vanilla, 'Coal');
+    const limestone = findItem(vanilla, 'Limestone');
 
+    // Start from a From-Resources plan where Iron Ore, Coal, and Limestone were all locked
     const plan = await planProductionChain(vanilla, {
-      targetItemId: steelBeam.id,
-      targetRatePerMin: 30,
+      targetItemId: eib.id,
+      targetRatePerMin: 1,
       maxTier: 4,
       allowAlternates: false,
+      mode: 'maximize_output',
+      resourceBudgets: {
+        [ironOre.id]: 120,
+        [coal.id]: 120,
+        [limestone.id]: 120,
+      },
     });
     const ironSrc = plan.graph.nodes.find(
       (n): n is SourceNode => n.kind === 'source' && n.itemId === ironOre.id
@@ -409,7 +417,15 @@ describe('Auto-Expand Maximize from Dedicated Resources & Supply Downstream Reca
     const coalSrc = plan.graph.nodes.find(
       (n): n is SourceNode => n.kind === 'source' && n.itemId === coal.id
     )!;
+    const limeSrc = plan.graph.nodes.find(
+      (n): n is SourceNode => n.kind === 'source' && n.itemId === limestone.id
+    )!;
     const targetSink = plan.graph.nodes.find((n) => n.kind === 'sink' && !n.isOverflowSink)!;
+
+    // Verify all 3 resources started locked
+    expect(ironSrc.locked).toBe(true);
+    expect(coalSrc.locked).toBe(true);
+    expect(limeSrc.locked).toBe(true);
 
     useFactoryStore.setState({
       profile: vanilla,
@@ -418,24 +434,29 @@ describe('Auto-Expand Maximize from Dedicated Resources & Supply Downstream Reca
       plannerConstraints: { noUnderclocking: false, noOverclocking: false, noSomersloops: false },
     });
 
-    // Raise Iron Ore to 240 while Coal is unlocked -> Coal auto-scales to 240 and Steel Beam doubles to 60/min!
+    // User sets Iron Ore to 240 and clicks Recalculate Downstream ->
+    // Coal (240), Limestone (225), Concrete Constructor, Foundry, Steel Beam, and EIB ALL recalculate to match!
     useFactoryStore.getState().updateNode(ironSrc.id, {
       ratePerMin: 240,
       autoSupply: false,
       locked: true,
     });
     useFactoryStore.getState().autoScaleDownstreamOfNode(ironSrc.id);
-    const solvedUnlocked = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
-    expect(solvedUnlocked.nodes[targetSink.id].inputRates[steelBeam.id]).toBeCloseTo(60, 2);
 
-    // Lock Coal to 120 -> Recalculate Downstream respects Coal's cap and produces 30/min Steel Beam!
-    useFactoryStore.getState().updateNode(coalSrc.id, {
-      ratePerMin: 120,
-      autoSupply: false,
-      locked: true,
-    });
-    useFactoryStore.getState().autoScaleDownstreamOfNode(ironSrc.id);
-    const solvedLocked = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
-    expect(solvedLocked.nodes[targetSink.id].inputRates[steelBeam.id]).toBeCloseTo(30, 2);
+    const solved240 = await solveFactoryGraph(useFactoryStore.getState().graph, vanilla);
+    expect(solved240.status).toBe('optimal');
+    // Satisfactory 1.2: 240 Iron Ore + 240 Coal -> 240 Steel Ingot -> 60 Steel Beam
+    // -> 20 Encased Industrial Beam/min (3 Steel Beam + 6 Concrete each = 120 Concrete = 360 Limestone!)
+    expect(solved240.nodes[coalSrc.id].outputRates[coal.id]).toBeCloseTo(240, 2);
+    expect(solved240.nodes[limeSrc.id].outputRates[limestone.id]).toBeCloseTo(360, 2);
+    expect(solved240.nodes[targetSink.id].inputRates[eib.id]).toBeCloseTo(20, 2);
+
+    // Clicking Bake writes the recalculated Coal (240) and Limestone (360) rates back into the SourceNodes!
+    useFactoryStore.setState({ solverResult: solved240 });
+    useFactoryStore.getState().lockDownstreamAutoScaleOfNode(ironSrc.id);
+    const updatedCoal = useFactoryStore.getState().graph.nodes.find((n) => n.id === coalSrc.id) as SourceNode;
+    const updatedLime = useFactoryStore.getState().graph.nodes.find((n) => n.id === limeSrc.id) as SourceNode;
+    expect(updatedCoal.ratePerMin).toBeCloseTo(240, 2);
+    expect(updatedLime.ratePerMin).toBeCloseTo(360, 2);
   });
 });
