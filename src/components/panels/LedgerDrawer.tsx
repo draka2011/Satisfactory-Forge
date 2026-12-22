@@ -8,6 +8,7 @@ import {
   AlignStartVertical,
   AlignVerticalDistributeCenter,
   ArrowRightLeft,
+  ClipboardCheck,
   Copy,
   Cpu,
   Flame,
@@ -19,6 +20,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
+import { isInGameMod, pushBuildingsToTodoList } from '../../bridge/inGameBridge';
 import { getProfileAwesomeSinkName } from '../../types/profile';
 import { findNodeScopePath, getScopeAtPath, useFactoryStore } from '../../store/factoryStore';
 import { getCookie, setCookie } from '../../utils/cookies';
@@ -59,6 +61,8 @@ export function LedgerDrawer() {
   const selectNode = useFactoryStore((s) => s.selectNode);
 
   const [summaryTab, setSummaryTabState] = useState<SummaryTab>(() => loadSavedSummaryTab());
+  const [todoStatus, setTodoStatus] = useState<string | null>(null);
+  const inGame = isInGameMod();
   const setSummaryTab = (tab: SummaryTab) => {
     setCookie(SUMMARY_TAB_COOKIE, tab);
     setSummaryTabState(tab);
@@ -548,6 +552,40 @@ export function LedgerDrawer() {
 
         {summaryTab === 'bom' && (
           <div className="space-y-1">
+            {inGame && solverResult && solverResult.machineSummary.length > 0 && (
+              <div className="pb-1 space-y-1">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setTodoStatus('Sending…');
+                    try {
+                      const entries = solverResult.machineSummary
+                        .filter((m) => m.buildCount > 0)
+                        .map((m) => ({ machineId: m.machineId, count: m.buildCount }));
+                      const res = await pushBuildingsToTodoList(entries);
+                      setTodoStatus(res.message ?? `Added ${res.added} buildings to To-Do List`);
+                    } catch (err) {
+                      setTodoStatus(err instanceof Error ? err.message : 'Failed to update To-Do List');
+                    }
+                    setTimeout(() => setTodoStatus(null), 3500);
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-bold hover:border-[var(--theme-primary)] text-[var(--theme-primary)] cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-alt)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                  title="Push this factory's building counts into Satisfactory's native HUD To-Do List"
+                >
+                  <ClipboardCheck className="w-3.5 h-3.5" />
+                  <span>Send Buildings to To-Do List</span>
+                </button>
+                {todoStatus && (
+                  <div className="text-[10px] text-center text-emerald-400 font-medium">
+                    {todoStatus}
+                  </div>
+                )}
+              </div>
+            )}
             {!solverResult || solverResult.bom.length === 0 ? (
               <div className="text-[11px] text-[var(--theme-text-muted)]">
                 Place buildings to calculate construction BOM.

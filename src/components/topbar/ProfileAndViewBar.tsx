@@ -1,4 +1,5 @@
-import { Grid3x3, PanelLeft, Workflow } from 'lucide-react';
+import { Grid3x3, PanelLeft, RefreshCw, Workflow } from 'lucide-react';
+import { isInGameMod } from '../../bridge/inGameBridge';
 import type { ModProfileId } from '../../types/profile';
 import { useFactoryStore } from '../../store/factoryStore';
 
@@ -11,7 +12,9 @@ const PROFILE_OPTIONS: Array<{ id: ModProfileId; label: string; dotColor: string
 
 export function ProfileAndViewBar() {
   const profileId = useFactoryStore((s) => s.profileId);
+  const profile = useFactoryStore((s) => s.profile);
   const profileLoading = useFactoryStore((s) => s.profileLoading);
+  const inGame = isInGameMod();
   const solverResult = useFactoryStore((s) => s.solverResult);
   const solving = useFactoryStore((s) => s.solving);
   const leftPaneOpen = useFactoryStore((s) => s.leftPaneOpen);
@@ -56,57 +59,85 @@ export function ProfileAndViewBar() {
         </div>
       </div>
 
-      {/* Profile Selector: Compact <select> on phones/tablets/laptops (< 2xl), full pills on 2xl+ */}
-      <select
-        aria-label="Mod Profile"
-        disabled={profileLoading}
-        value={profileId}
-        onChange={(e) => loadProfile(e.target.value as ModProfileId, true)}
-        className="2xl:hidden rounded-lg border px-2 py-1.5 text-xs font-semibold outline-none max-w-[116px] sm:max-w-[132px] shrink-0 cursor-pointer"
-        style={{
-          backgroundColor: 'var(--theme-bg)',
-          borderColor: 'var(--theme-border)',
-          color: 'var(--theme-text)',
-        }}
-      >
-        {PROFILE_OPTIONS.map((opt) => (
-          <option key={opt.id} value={opt.id}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+      {/* In-Game Live Save badge vs Standalone Profile Selector */}
+      {inGame ? (
+        <div
+          className="flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold shrink-0"
+          style={{
+            backgroundColor: 'var(--theme-bg)',
+            borderColor: 'var(--theme-border)',
+            color: 'var(--theme-text)',
+          }}
+          title="Reading live recipes, machines, icons, and unlocked milestones directly from your running Satisfactory session"
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+          <span className="truncate max-w-[160px]">{profile?.name ?? 'Live Save'}</span>
+          <button
+            type="button"
+            disabled={profileLoading}
+            onClick={() => void loadProfile('live', false)}
+            className="p-0.5 rounded hover:bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] cursor-pointer disabled:opacity-50"
+            title="Refresh live recipes & unlocked tiers from game"
+            aria-label="Refresh Live Save Profile"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${profileLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Profile Selector: Compact <select> on phones/tablets/laptops (< 2xl), full pills on 2xl+ */}
+          <select
+            aria-label="Mod Profile"
+            disabled={profileLoading}
+            value={profileId}
+            onChange={(e) => loadProfile(e.target.value as ModProfileId, true)}
+            className="2xl:hidden rounded-lg border px-2 py-1.5 text-xs font-semibold outline-none max-w-[116px] sm:max-w-[132px] shrink-0 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-bg)',
+              borderColor: 'var(--theme-border)',
+              color: 'var(--theme-text)',
+            }}
+          >
+            {PROFILE_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
 
-      <div
-        className="hidden 2xl:flex items-center rounded-lg p-0.5 border shrink-0"
-        style={{
-          backgroundColor: 'var(--theme-bg)',
-          borderColor: 'var(--theme-border)',
-        }}
-      >
-        {PROFILE_OPTIONS.map((opt) => {
-          const active = profileId === opt.id;
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              disabled={profileLoading}
-              onClick={() => loadProfile(opt.id, true)}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                active
-                  ? 'text-white shadow-sm'
-                  : 'text-[var(--theme-text-muted)] hover:opacity-80'
-              }`}
-              style={active ? { backgroundColor: 'var(--theme-primary)' } : undefined}
-            >
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: active ? '#ffffff' : opt.dotColor }}
-              />
-              <span>{opt.label}</span>
-            </button>
-          );
-        })}
-      </div>
+          <div
+            className="hidden 2xl:flex items-center rounded-lg p-0.5 border shrink-0"
+            style={{
+              backgroundColor: 'var(--theme-bg)',
+              borderColor: 'var(--theme-border)',
+            }}
+          >
+            {PROFILE_OPTIONS.map((opt) => {
+              const active = profileId === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={profileLoading}
+                  onClick={() => loadProfile(opt.id, true)}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                    active
+                      ? 'text-white shadow-sm'
+                      : 'text-[var(--theme-text-muted)] hover:opacity-80'
+                  }`}
+                  style={active ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: active ? '#ffffff' : opt.dotColor }}
+                  />
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
 
       {/* View Switcher: ALWAYS visible on mobile, tablet, and desktop! */}
       <div

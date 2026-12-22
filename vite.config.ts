@@ -4,13 +4,17 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const base = process.env.GITHUB_PAGES === 'true' ? '/Satisfactory-Forge/' : '/';
+const isInGameModBuild = process.env.INGAME_MOD === 'true';
 
 export default defineConfig({
   base,
+  publicDir: isInGameModBuild ? false : 'public',
   plugins: [
     react(),
     tailwindcss(),
-    VitePWA({
+    ...(!isInGameModBuild
+      ? [
+          VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
@@ -81,7 +85,9 @@ export default defineConfig({
           },
         ],
       },
-    }),
+          }),
+        ]
+      : []),
   ],
   worker: {
     format: 'es',

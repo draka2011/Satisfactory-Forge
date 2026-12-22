@@ -1,6 +1,6 @@
 import type { GameRulesSettings } from './gameRules';
 
-export type ModProfileId = 'vanilla' | 'sf_plus' | 'pep' | 'fantisfactory';
+export type ModProfileId = 'vanilla' | 'sf_plus' | 'pep' | 'fantisfactory' | 'live';
 
 export type ItemForm = 'solid' | 'fluid' | 'gas';
 
@@ -117,6 +117,12 @@ export interface ModProfile {
   };
   /** Present when Satisfactory 1.2 Game Modes / Creative rules have been applied to this profile. */
   appliedGameRules?: GameRulesSettings;
+  /** Present when loaded dynamically inside Satisfactory via the SatisfactoryForge in-game mod. */
+  liveMeta?: {
+    sessionName?: string;
+    unlockedTier?: number;
+    activeModCount?: number;
+  };
 }
 
 /** True only when the active ModProfile catalog defines a rate_splitter building (e.g. SF+). */

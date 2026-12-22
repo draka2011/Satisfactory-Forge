@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:smod": "INGAME_MOD=true VITE_INGAME_MOD=true vite build --outDir dist-mod",
     "preview": "vite preview",
     "etl": "tsx etl/build_profiles.ts",
     "etl:sync-sources": "tsx etl/sync_sources.ts",

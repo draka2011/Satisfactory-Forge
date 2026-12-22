@@ -1,4 +1,5 @@
 import type { ModProfile, ModProfileId } from '../../types/profile';
+import { fetchLiveGameProfile, loadInGameSave } from '../../bridge/inGameBridge';
 import { assetUrl } from '../../utils/assets';
 import { getMaxProfileTier } from '../../utils/search';
 import { DEFAULT_GAME_RULES } from '../../types/gameRules';
@@ -29,6 +30,10 @@ const profileCache = new Map<ModProfileId, ModProfile>();
 let profileLoadSeq = 0;
 
 export async function fetchModProfile(id: ModProfileId): Promise<ModProfile> {
+  if (id === 'live') {
+    // Always fetch fresh live game state (newly unlocked milestones / alternates / mods)
+    return fetchLiveGameProfile();
+  }
   const cached = profileCache.get(id);
   if (cached) return cached;
   const resp = await fetch(assetUrl(`profiles/${id}/profile.json`));
@@ -106,7 +111,10 @@ export function createProfileSlice(
       try {
         const fetchedBase = await fetchModProfile(id);
         if (myLoadSeq !== profileLoadSeq) return;
-        const saved = resetGraph ? loadAutosave(id) : null;
+        const saved = resetGraph
+          ? (id === 'live' ? (await loadInGameSave()) ?? loadAutosave(id) : loadAutosave(id))
+          : null;
+        if (myLoadSeq !== profileLoadSeq) return;
         const resolvedRules = saved?.gameRules ? sanitizeGameRules(saved.gameRules) : get().gameRules;
         const profile = applyGameRulesToProfile(fetchedBase, resolvedRules);
         applyProfileTheme(profile, get().colorMode);
@@ -116,10 +124,13 @@ export function createProfileSlice(
           profile.logistics.pipes[profile.logistics.pipes.length - 1]?.id ?? 'pipe_mk2';
         const nextGraph = resetGraph ? (saved?.graph ?? buildStarterGraph(profile)) : get().graph;
         const maxProfileTier = getMaxProfileTier(profile);
+        const liveTier = fetchedBase.liveMeta?.unlockedTier;
         const resolvedMaxTier =
           saved?.maxUnlockedTier !== undefined
             ? Math.min(saved.maxUnlockedTier, maxProfileTier)
-            : maxProfileTier;
+            : liveTier !== undefined
+              ? Math.min(liveTier, maxProfileTier)
+              : maxProfileTier;
 
         set({
           profileId: id,

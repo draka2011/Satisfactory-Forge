@@ -1,5 +1,10 @@
 import { useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Sliders } from 'lucide-react';
+import {
+  isInGameMod,
+  notifyCloseCodex,
+  subscribeInGameCommands,
+} from './bridge/inGameBridge';
 import { TopBar } from './components/TopBar';
 import { PaletteSidebar } from './components/panels/PaletteSidebar';
 import { LedgerDrawer } from './components/panels/LedgerDrawer';
@@ -30,6 +35,16 @@ export function App() {
   }, [loadProfile]);
 
   useEffect(() => {
+    return subscribeInGameCommands((cmd) => {
+      if (cmd.type === 'refresh_profile') {
+        void loadProfile('live', false);
+      } else if (cmd.type === 'plan_item') {
+        useFactoryStore.getState().setWizardOpen(true);
+      }
+    });
+  }, [loadProfile]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (
@@ -42,6 +57,17 @@ export function App() {
         return;
       }
       const mod = e.ctrlKey || e.metaKey;
+      if (!mod && !e.altKey && e.key === 'Escape' && isInGameMod()) {
+        const state = useFactoryStore.getState();
+        const hasOpenPopover = Boolean(
+          document.querySelector('[data-testid="node-settings-popover"], [data-testid="settings-popover"]')
+        );
+        if (!state.wizardOpen && !hasOpenPopover) {
+          e.preventDefault();
+          notifyCloseCodex();
+          return;
+        }
+      }
       if (!mod && !e.altKey) {
         if (e.key === '[') {
           e.preventDefault();

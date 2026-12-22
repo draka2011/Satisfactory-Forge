@@ -1,3 +1,4 @@
+import { isInGameMod, saveInGameDocument } from '../bridge/inGameBridge';
 import type { SavedFactoryDocument } from '../types/graph';
 import type { ModProfileId } from '../types/profile';
 import { getCookie, setCookie } from '../utils/cookies';
@@ -123,6 +124,7 @@ export function saveCanvasSettings(settings: CanvasSettings) {
 }
 
 export function loadSavedProfileId(): ModProfileId {
+  if (isInGameMod()) return 'live';
   const v = getCookie(ACTIVE_PROFILE_COOKIE);
   if (v && (VALID_PROFILE_IDS as readonly string[]).includes(v)) {
     return v as ModProfileId;
@@ -281,6 +283,9 @@ export function saveColorMode(mode: ColorMode) {
 }
 
 export function saveAutosave(doc: SavedFactoryDocument) {
+  if (doc.profileId === 'live') {
+    saveInGameDocument(doc);
+  }
   try {
     const storage = getBrowserStorage();
     if (!storage) return;
