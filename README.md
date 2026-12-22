@@ -15,7 +15,12 @@ Switch instantaneously between standalone mod profiles with zero UI branching (a
 ## Additional Mods
 Use the **Additional Mods** button next to the profile selector to toggle extra mod layers on or off for the active base profile. Layers are stored under `public/mods/<id>/layer.json`, built by the ETL from `etl/overrides/<id>.json`, and merged onto the base profile when the app loads. Each layer lists the base profiles it works with.
 
+- **Refined Power** — Wind/Water/Solar/Hydro Dams, Modular Power steam boilers/turbines/generators, Micro & Modular Reactors, and Thorium/Deanium fuel chains (`23` items, `19` machines, `51` recipes). Works with Vanilla 1.2.
 - **Ficsit Farming** — Dirt mining, Seed Extractor, Crop/Mycelia/Tree Plots, Composter, Cooking Hub and 10 crops (`34` items, `6` machines, `65` recipes). Works with Vanilla 1.2 and PEP; not offered on SF+, which has its own farming.
+- **Fluid Extras** — Compact 50 m³/min Mini Water Extractor (3.5 MW) and smart A.I. Fluid Packer (`2` machines, `25` recipes). Works with Vanilla 1.2 and PEP.
+- **Waste Shielding** — Lead refinement, nuclear waste shielding, bioremediation, and 35+ alternate recipes (`8` items, `43` recipes). Works with Vanilla 1.2 and PEP.
+- **Vanilla Green House** — Automated Greenhouse for Leaves, Wood, Mycelia, Paleberry, Beryl Nut, and Bacon Agaric (`5` items, `1` machine, `8` recipes). Works with Vanilla 1.2 and PEP.
+- **RePan - Oil** — 38 ContentLib alternate oil, petrochemical, and nuclear processing recipes (`38` recipes). Works with Vanilla 1.2 and PEP.
 
 ## Key Features
 - **HiGHS WASM Flow Simulator (Web Worker):** Tarjan SCC decomposition, overclocking, Somersloop `2×` output / `4×` power scaling, variable MW ranges, power/boiler ledgers, and bounded iterative max-min splitter fairness.

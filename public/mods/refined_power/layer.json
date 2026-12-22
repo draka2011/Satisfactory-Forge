@@ -1,0 +1,1510 @@
+{
+  "id": "refined_power",
+  "name": "Refined Power",
+  "version": "2026.4.2",
+  "description": "Wind, Water, Solar, Modular Power steam boilers/turbines/generators, Micro & Modular Reactors, and Thorium/Deanium fuel chains.",
+  "color": "#eab308",
+  "compatibleBaseProfiles": [
+    "vanilla"
+  ],
+  "items": {
+    "thorium": {
+      "id": "thorium",
+      "name": "Thorium",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/refined_power/icons/item_thorium.svg",
+      "isRawResource": true
+    },
+    "deanium": {
+      "id": "deanium",
+      "name": "Deanium",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_deanium.svg",
+      "isRawResource": true
+    },
+    "toxic_gas": {
+      "id": "toxic_gas",
+      "name": "Toxic Gas",
+      "form": "gas",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_toxic_gas.svg",
+      "isRawResource": true
+    },
+    "carbon_dust": {
+      "id": "carbon_dust",
+      "name": "Carbon Dust",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/refined_power/icons/item_carbon_dust.svg"
+    },
+    "co2": {
+      "id": "co2",
+      "name": "CO2",
+      "form": "gas",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_co2.svg"
+    },
+    "carbon_mesh": {
+      "id": "carbon_mesh",
+      "name": "Carbon Mesh",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/refined_power/icons/item_carbon_mesh.svg"
+    },
+    "photovoltaic_cell": {
+      "id": "photovoltaic_cell",
+      "name": "Photovoltaic Cell",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/refined_power/icons/item_photovoltaic_cell.svg"
+    },
+    "methane_gas": {
+      "id": "methane_gas",
+      "name": "Methane Gas",
+      "form": "gas",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_methane_gas.svg"
+    },
+    "low_pressure_steam": {
+      "id": "low_pressure_steam",
+      "name": "Low Pressure Steam",
+      "form": "gas",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_low_pressure_steam.svg",
+      "isRawResource": true
+    },
+    "coolant_powder": {
+      "id": "coolant_powder",
+      "name": "Coolant Powder",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/refined_power/icons/item_coolant_powder.svg"
+    },
+    "cloudy_coolant": {
+      "id": "cloudy_coolant",
+      "name": "Cloudy Coolant",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_cloudy_coolant.svg"
+    },
+    "reactor_coolant": {
+      "id": "reactor_coolant",
+      "name": "Reactor Coolant",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_reactor_coolant.svg"
+    },
+    "enriched_thorium": {
+      "id": "enriched_thorium",
+      "name": "Enriched Thorium",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/refined_power/icons/item_enriched_thorium.svg"
+    },
+    "concentrated_deanium": {
+      "id": "concentrated_deanium",
+      "name": "Concentrated Deanium",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_concentrated_deanium.svg"
+    },
+    "deanorium": {
+      "id": "deanorium",
+      "name": "Deanorium",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_deanorium.svg"
+    },
+    "liquid_deuterium": {
+      "id": "liquid_deuterium",
+      "name": "Liquid Deuterium",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_liquid_deuterium.svg"
+    },
+    "liquid_tritium": {
+      "id": "liquid_tritium",
+      "name": "Liquid Tritium",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_liquid_tritium.svg"
+    },
+    "d_t_blend": {
+      "id": "d_t_blend",
+      "name": "D-T Blend",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_d_t_blend.svg"
+    },
+    "advanced_reactor_casing": {
+      "id": "advanced_reactor_casing",
+      "name": "Advanced Reactor Casing",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/refined_power/icons/item_advanced_reactor_casing.svg"
+    },
+    "d_t_reactor_core": {
+      "id": "d_t_reactor_core",
+      "name": "D-T Reactor Core",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/refined_power/icons/item_d_t_reactor_core.svg"
+    },
+    "deanorium_reactor_core": {
+      "id": "deanorium_reactor_core",
+      "name": "Deanorium Reactor Core",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/refined_power/icons/item_deanorium_reactor_core.svg"
+    },
+    "high_pressure_steam": {
+      "id": "high_pressure_steam",
+      "name": "High Pressure Steam",
+      "form": "gas",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_high_pressure_steam.svg"
+    },
+    "compressed_steam": {
+      "id": "compressed_steam",
+      "name": "Compressed Steam",
+      "form": "gas",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/refined_power/icons/item_compressed_steam.svg",
+      "isRawResource": true
+    }
+  },
+  "machines": {
+    "wind_turbine_mk_1": {
+      "id": "wind_turbine_mk_1",
+      "name": "Wind Turbine Mk.1",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 30,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 24
+      },
+      "icon": "/mods/refined_power/icons/machine_wind_turbine_mk_1.svg"
+    },
+    "wind_turbine_mk_2": {
+      "id": "wind_turbine_mk_2",
+      "name": "Wind Turbine Mk.2",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 100,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 36
+      },
+      "icon": "/mods/refined_power/icons/machine_wind_turbine_mk_2.svg"
+    },
+    "wind_turbine_mk_3": {
+      "id": "wind_turbine_mk_3",
+      "name": "Wind Turbine Mk.3",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 150,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 48
+      },
+      "icon": "/mods/refined_power/icons/machine_wind_turbine_mk_3.svg"
+    },
+    "water_turbine_mk_1": {
+      "id": "water_turbine_mk_1",
+      "name": "Water Turbine Mk.1",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 50,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 10,
+        "heightM": 12
+      },
+      "icon": "/mods/refined_power/icons/machine_water_turbine_mk_1.svg"
+    },
+    "water_dam": {
+      "id": "water_dam",
+      "name": "Water Dam",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 40,
+        "lengthM": 16,
+        "heightM": 24
+      },
+      "icon": "/mods/refined_power/icons/machine_water_dam.svg"
+    },
+    "solar_panel_mk_1": {
+      "id": "solar_panel_mk_1",
+      "name": "Solar Panel Mk.1",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 8,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 6
+      },
+      "icon": "/mods/refined_power/icons/machine_solar_panel_mk_1.svg"
+    },
+    "solar_panel_mk_2": {
+      "id": "solar_panel_mk_2",
+      "name": "Solar Panel Mk.2",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 75,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 8
+      },
+      "icon": "/mods/refined_power/icons/machine_solar_panel_mk_2.svg"
+    },
+    "solar_panel_mk_3": {
+      "id": "solar_panel_mk_3",
+      "name": "Solar Panel Mk.3",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 150,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 24,
+        "heightM": 10
+      },
+      "icon": "/mods/refined_power/icons/machine_solar_panel_mk_3.svg"
+    },
+    "rp_gas_extractor": {
+      "id": "rp_gas_extractor",
+      "name": "RP Gas Extractor",
+      "category": "extraction",
+      "powerMW": 40,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 18
+      },
+      "icon": "/mods/refined_power/icons/machine_rp_gas_extractor.svg"
+    },
+    "mp_boiler_mk_1": {
+      "id": "mp_boiler_mk_1",
+      "name": "MP Boiler Mk.1",
+      "category": "boiler",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      },
+      "icon": "/mods/refined_power/icons/machine_mp_boiler_mk_1.svg"
+    },
+    "mp_boiler_mk_2": {
+      "id": "mp_boiler_mk_2",
+      "name": "MP Boiler Mk.2",
+      "category": "boiler",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 16
+      },
+      "icon": "/mods/refined_power/icons/machine_mp_boiler_mk_2.svg"
+    },
+    "mp_turbine_mk_1_lv": {
+      "id": "mp_turbine_mk_1_lv",
+      "name": "MP Turbine Mk.1 (LV)",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 150,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 16,
+        "heightM": 12
+      },
+      "icon": "/mods/refined_power/icons/machine_mp_turbine_mk_1_lv.svg"
+    },
+    "mp_turbine_mk_2_mv": {
+      "id": "mp_turbine_mk_2_mv",
+      "name": "MP Turbine Mk.2 (MV)",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 300,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 16,
+        "heightM": 14
+      },
+      "icon": "/mods/refined_power/icons/machine_mp_turbine_mk_2_mv.svg"
+    },
+    "mp_turbine_mk_2_hv": {
+      "id": "mp_turbine_mk_2_hv",
+      "name": "MP Turbine Mk.2 (HV)",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 16,
+        "heightM": 16
+      },
+      "icon": "/mods/refined_power/icons/machine_mp_turbine_mk_2_hv.svg"
+    },
+    "super_hv_turbine": {
+      "id": "super_hv_turbine",
+      "name": "Super HV Turbine",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 2500,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 24,
+        "heightM": 20
+      },
+      "icon": "/mods/refined_power/icons/machine_super_hv_turbine.svg"
+    },
+    "co2_chimney": {
+      "id": "co2_chimney",
+      "name": "CO2 Chimney",
+      "category": "production",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 16
+      },
+      "icon": "/mods/refined_power/icons/machine_co2_chimney.svg"
+    },
+    "steam_cooling_tower": {
+      "id": "steam_cooling_tower",
+      "name": "Steam Cooling Tower",
+      "category": "production",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 16
+      },
+      "icon": "/mods/refined_power/icons/machine_steam_cooling_tower.svg"
+    },
+    "micro_reactor": {
+      "id": "micro_reactor",
+      "name": "Micro Reactor",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 1000,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 14
+      },
+      "icon": "/mods/refined_power/icons/machine_micro_reactor.svg"
+    },
+    "modular_reactor": {
+      "id": "modular_reactor",
+      "name": "Modular Reactor",
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 5000,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 24,
+        "heightM": 32
+      },
+      "icon": "/mods/refined_power/icons/machine_modular_reactor.svg"
+    }
+  },
+  "recipes": {
+    "rp_ext_thorium_mk1": {
+      "id": "rp_ext_thorium_mk1",
+      "name": "Extract Thorium (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "thorium",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_ext_thorium_mk2": {
+      "id": "rp_ext_thorium_mk2",
+      "name": "Extract Thorium (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "thorium",
+          "amount": 2
+        }
+      ]
+    },
+    "rp_ext_thorium_mk3": {
+      "id": "rp_ext_thorium_mk3",
+      "name": "Extract Thorium (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "thorium",
+          "amount": 4
+        }
+      ]
+    },
+    "rp_ext_deanium": {
+      "id": "rp_ext_deanium",
+      "name": "Extract Deanium (Resource Well)",
+      "machineId": "resource_well_pressurizer",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "deanium",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_ext_toxic_gas": {
+      "id": "rp_ext_toxic_gas",
+      "name": "Extract Toxic Gas (Gas Extractor)",
+      "machineId": "rp_gas_extractor",
+      "durationSec": 5,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "toxic_gas",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_carbon_dust": {
+      "id": "rp_carbon_dust",
+      "name": "Carbon Dust",
+      "machineId": "constructor",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "coal",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "carbon_dust",
+          "amount": 2
+        }
+      ]
+    },
+    "rp_carbon_dust_co2": {
+      "id": "rp_carbon_dust_co2",
+      "name": "Carbon Dust (CO2 Capture)",
+      "machineId": "refinery",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "co2",
+          "amount": 3
+        },
+        {
+          "itemId": "limestone",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "carbon_dust",
+          "amount": 2
+        }
+      ]
+    },
+    "rp_carbon_mesh": {
+      "id": "rp_carbon_mesh",
+      "name": "Carbon Mesh",
+      "machineId": "assembler",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "wire",
+          "amount": 4
+        },
+        {
+          "itemId": "carbon_dust",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "carbon_mesh",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_photovoltaic_cell": {
+      "id": "rp_photovoltaic_cell",
+      "name": "Photovoltaic Cell",
+      "machineId": "assembler",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "quartz_crystal",
+          "amount": 10
+        },
+        {
+          "itemId": "carbon_mesh",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "photovoltaic_cell",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_methane_gas": {
+      "id": "rp_methane_gas",
+      "name": "Methane Gas",
+      "machineId": "refinery",
+      "durationSec": 2,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "toxic_gas",
+          "amount": 2
+        },
+        {
+          "itemId": "carbon_mesh",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "methane_gas",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_steam_water": {
+      "id": "rp_steam_water",
+      "name": "Steam Water Condensation",
+      "machineId": "refinery",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "low_pressure_steam",
+          "amount": 8
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "water",
+          "amount": 6
+        }
+      ]
+    },
+    "rp_coolant_powder": {
+      "id": "rp_coolant_powder",
+      "name": "Coolant Powder",
+      "machineId": "manufacturer",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "limestone",
+          "amount": 2
+        },
+        {
+          "itemId": "coal",
+          "amount": 1
+        },
+        {
+          "itemId": "bauxite",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "coolant_powder",
+          "amount": 5
+        }
+      ]
+    },
+    "rp_cloudy_coolant": {
+      "id": "rp_cloudy_coolant",
+      "name": "Cloudy Coolant",
+      "machineId": "refinery",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "water",
+          "amount": 0.5
+        },
+        {
+          "itemId": "coolant_powder",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "cloudy_coolant",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_reactor_coolant": {
+      "id": "rp_reactor_coolant",
+      "name": "Reactor Coolant",
+      "machineId": "refinery",
+      "durationSec": 20,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "cloudy_coolant",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "reactor_coolant",
+          "amount": 3
+        }
+      ]
+    },
+    "rp_enriched_thorium": {
+      "id": "rp_enriched_thorium",
+      "name": "Enriched Thorium",
+      "machineId": "foundry",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "thorium",
+          "amount": 2
+        },
+        {
+          "itemId": "uranium",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "enriched_thorium",
+          "amount": 3
+        }
+      ]
+    },
+    "rp_concentrated_deanium": {
+      "id": "rp_concentrated_deanium",
+      "name": "Concentrated Deanium",
+      "machineId": "blender",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "deanium",
+          "amount": 4
+        },
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "concentrated_deanium",
+          "amount": 5
+        }
+      ]
+    },
+    "rp_deanorium": {
+      "id": "rp_deanorium",
+      "name": "Deanorium",
+      "machineId": "refinery",
+      "durationSec": 15,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "concentrated_deanium",
+          "amount": 2
+        },
+        {
+          "itemId": "enriched_thorium",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "deanorium",
+          "amount": 2
+        }
+      ]
+    },
+    "rp_liquid_deuterium": {
+      "id": "rp_liquid_deuterium",
+      "name": "Liquid Deuterium",
+      "machineId": "blender",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "bauxite",
+          "amount": 20
+        },
+        {
+          "itemId": "limestone",
+          "amount": 20
+        },
+        {
+          "itemId": "water",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "liquid_deuterium",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_liquid_tritium": {
+      "id": "rp_liquid_tritium",
+      "name": "Liquid Tritium",
+      "machineId": "refinery",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 4
+        },
+        {
+          "itemId": "limestone",
+          "amount": 15
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "liquid_tritium",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_dt_blend": {
+      "id": "rp_dt_blend",
+      "name": "D-T Blend",
+      "machineId": "blender",
+      "durationSec": 15,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "liquid_deuterium",
+          "amount": 1
+        },
+        {
+          "itemId": "liquid_tritium",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "d_t_blend",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_adv_reactor_casing": {
+      "id": "rp_adv_reactor_casing",
+      "name": "Advanced Reactor Casing",
+      "machineId": "assembler",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "quartz_crystal",
+          "amount": 24
+        },
+        {
+          "itemId": "heavy_modular_frame",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "advanced_reactor_casing",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_dt_reactor_core": {
+      "id": "rp_dt_reactor_core",
+      "name": "D-T Reactor Core",
+      "machineId": "packager",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "d_t_blend",
+          "amount": 4
+        },
+        {
+          "itemId": "advanced_reactor_casing",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "d_t_reactor_core",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_deanorium_reactor_core": {
+      "id": "rp_deanorium_reactor_core",
+      "name": "Deanorium Reactor Core",
+      "machineId": "packager",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "deanorium",
+          "amount": 5
+        },
+        {
+          "itemId": "advanced_reactor_casing",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "deanorium_reactor_core",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_boiler_mk1_coal": {
+      "id": "rp_boiler_mk1_coal",
+      "name": "HP Steam — Coal (MP Boiler Mk.1)",
+      "machineId": "mp_boiler_mk_1",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "coal",
+          "amount": 15
+        },
+        {
+          "itemId": "water",
+          "amount": 45
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 60
+        },
+        {
+          "itemId": "co2",
+          "amount": 30
+        }
+      ]
+    },
+    "rp_boiler_mk1_coke": {
+      "id": "rp_boiler_mk1_coke",
+      "name": "HP Steam — Petroleum Coke (MP Boiler Mk.1)",
+      "machineId": "mp_boiler_mk_1",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "petroleum_coke",
+          "amount": 25
+        },
+        {
+          "itemId": "water",
+          "amount": 45
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 60
+        },
+        {
+          "itemId": "co2",
+          "amount": 30
+        }
+      ]
+    },
+    "rp_boiler_mk1_compacted": {
+      "id": "rp_boiler_mk1_compacted",
+      "name": "HP Steam — Compacted Coal (MP Boiler Mk.1)",
+      "machineId": "mp_boiler_mk_1",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "compacted_coal",
+          "amount": 7.143
+        },
+        {
+          "itemId": "water",
+          "amount": 45
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 60
+        },
+        {
+          "itemId": "co2",
+          "amount": 30
+        }
+      ]
+    },
+    "rp_boiler_mk1_biofuel": {
+      "id": "rp_boiler_mk1_biofuel",
+      "name": "HP Steam — Solid Biofuel (MP Boiler Mk.1)",
+      "machineId": "mp_boiler_mk_1",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "solid_biofuel",
+          "amount": 8
+        },
+        {
+          "itemId": "water",
+          "amount": 45
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 60
+        },
+        {
+          "itemId": "co2",
+          "amount": 30
+        }
+      ]
+    },
+    "rp_boiler_mk2_fuel": {
+      "id": "rp_boiler_mk2_fuel",
+      "name": "HP Steam — Fuel (MP Boiler Mk.2)",
+      "machineId": "mp_boiler_mk_2",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "fuel",
+          "amount": 12
+        },
+        {
+          "itemId": "water",
+          "amount": 90
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 120
+        },
+        {
+          "itemId": "co2",
+          "amount": 30
+        }
+      ]
+    },
+    "rp_boiler_mk2_turbofuel": {
+      "id": "rp_boiler_mk2_turbofuel",
+      "name": "HP Steam — Turbofuel (MP Boiler Mk.2)",
+      "machineId": "mp_boiler_mk_2",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "turbofuel",
+          "amount": 4
+        },
+        {
+          "itemId": "water",
+          "amount": 90
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 120
+        },
+        {
+          "itemId": "co2",
+          "amount": 45
+        }
+      ]
+    },
+    "rp_boiler_mk2_methane": {
+      "id": "rp_boiler_mk2_methane",
+      "name": "HP Steam — Methane Gas (MP Boiler Mk.2)",
+      "machineId": "mp_boiler_mk_2",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "methane_gas",
+          "amount": 6
+        },
+        {
+          "itemId": "water",
+          "amount": 90
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 120
+        },
+        {
+          "itemId": "co2",
+          "amount": 30
+        }
+      ]
+    },
+    "rp_turbine_lv": {
+      "id": "rp_turbine_lv",
+      "name": "Steam Power 150 MW (MP Turbine Mk.1 LV)",
+      "machineId": "mp_turbine_mk_1_lv",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 60
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "low_pressure_steam",
+          "amount": 60
+        }
+      ]
+    },
+    "rp_turbine_mv": {
+      "id": "rp_turbine_mv",
+      "name": "Steam Power 300 MW (MP Turbine Mk.2 MV)",
+      "machineId": "mp_turbine_mk_2_mv",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 120
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "low_pressure_steam",
+          "amount": 120
+        }
+      ]
+    },
+    "rp_turbine_hv": {
+      "id": "rp_turbine_hv",
+      "name": "Steam Power 500 MW (MP Turbine Mk.2 HV)",
+      "machineId": "mp_turbine_mk_2_hv",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "high_pressure_steam",
+          "amount": 120
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "low_pressure_steam",
+          "amount": 120
+        }
+      ]
+    },
+    "rp_turbine_super_hv": {
+      "id": "rp_turbine_super_hv",
+      "name": "Compressed Steam Power 2500 MW (Super HV)",
+      "machineId": "super_hv_turbine",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "compressed_steam",
+          "amount": 300
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "low_pressure_steam",
+          "amount": 450
+        }
+      ]
+    },
+    "rp_vent_co2": {
+      "id": "rp_vent_co2",
+      "name": "Vent CO2 (CO2 Chimney)",
+      "machineId": "co2_chimney",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "co2",
+          "amount": 150
+        }
+      ],
+      "outputs": []
+    },
+    "rp_vent_lp_steam": {
+      "id": "rp_vent_lp_steam",
+      "name": "Vent Low Pressure Steam (Cooling Tower)",
+      "machineId": "steam_cooling_tower",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "low_pressure_steam",
+          "amount": 300
+        }
+      ],
+      "outputs": []
+    },
+    "rp_micro_uranium": {
+      "id": "rp_micro_uranium",
+      "name": "Micro Reactor 1 GW (Uranium Fuel Rod)",
+      "machineId": "micro_reactor",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "uranium_fuel_rod",
+          "amount": 0.08
+        }
+      ],
+      "outputs": []
+    },
+    "rp_micro_plutonium": {
+      "id": "rp_micro_plutonium",
+      "name": "Micro Reactor 1 GW (Plutonium Fuel Rod)",
+      "machineId": "micro_reactor",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "plutonium_fuel_rod",
+          "amount": 0.04
+        }
+      ],
+      "outputs": []
+    },
+    "rp_micro_dt_core": {
+      "id": "rp_micro_dt_core",
+      "name": "Micro Reactor 1 GW (D-T Reactor Core)",
+      "machineId": "micro_reactor",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "d_t_reactor_core",
+          "amount": 0.2
+        }
+      ],
+      "outputs": []
+    },
+    "rp_micro_deanorium": {
+      "id": "rp_micro_deanorium",
+      "name": "Micro Reactor 1 GW (Deanorium Reactor Core)",
+      "machineId": "micro_reactor",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "deanorium_reactor_core",
+          "amount": 0.05
+        }
+      ],
+      "outputs": []
+    },
+    "rp_micro_ficsonium": {
+      "id": "rp_micro_ficsonium",
+      "name": "Micro Reactor 1 GW (Ficsonium Fuel Rod)",
+      "machineId": "micro_reactor",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "ficsonium_fuel_rod",
+          "amount": 0.4
+        }
+      ],
+      "outputs": []
+    },
+    "rp_modreactor_dt": {
+      "id": "rp_modreactor_dt",
+      "name": "Modular Reactor 5 GW (D-T Core)",
+      "machineId": "modular_reactor",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "d_t_reactor_core",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        },
+        {
+          "itemId": "reactor_coolant",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "advanced_reactor_casing",
+          "amount": 1
+        }
+      ]
+    },
+    "rp_modreactor_deanorium": {
+      "id": "rp_modreactor_deanorium",
+      "name": "Modular Reactor 5 GW (Deanorium Core)",
+      "machineId": "modular_reactor",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "deanorium_reactor_core",
+          "amount": 0.25
+        },
+        {
+          "itemId": "water",
+          "amount": 2
+        },
+        {
+          "itemId": "reactor_coolant",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "advanced_reactor_casing",
+          "amount": 0.25
+        }
+      ]
+    },
+    "rp_wind_mk1": {
+      "id": "rp_wind_mk1",
+      "name": "Wind Power (30 MW)",
+      "machineId": "wind_turbine_mk_1",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 1,
+      "inputs": [],
+      "outputs": []
+    },
+    "rp_wind_mk2": {
+      "id": "rp_wind_mk2",
+      "name": "Wind Power (100 MW)",
+      "machineId": "wind_turbine_mk_2",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [],
+      "outputs": []
+    },
+    "rp_wind_mk3": {
+      "id": "rp_wind_mk3",
+      "name": "Wind Power (150 MW)",
+      "machineId": "wind_turbine_mk_3",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [],
+      "outputs": []
+    },
+    "rp_water_turbine": {
+      "id": "rp_water_turbine",
+      "name": "Hydro Turbine Power (50 MW)",
+      "machineId": "water_turbine_mk_1",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [],
+      "outputs": []
+    },
+    "rp_water_dam": {
+      "id": "rp_water_dam",
+      "name": "Hydro Water Dam (500 MW + 600 m³/min Water)",
+      "machineId": "water_dam",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "water",
+          "amount": 600
+        }
+      ]
+    },
+    "rp_solar_mk1": {
+      "id": "rp_solar_mk1",
+      "name": "Solar Power Mk.1 (8 MW)",
+      "machineId": "solar_panel_mk_1",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [],
+      "outputs": []
+    },
+    "rp_solar_mk2": {
+      "id": "rp_solar_mk2",
+      "name": "Solar Power Mk.2 (75 MW)",
+      "machineId": "solar_panel_mk_2",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [],
+      "outputs": []
+    },
+    "rp_solar_mk3": {
+      "id": "rp_solar_mk3",
+      "name": "Solar Power Mk.3 (150 MW)",
+      "machineId": "solar_panel_mk_3",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [],
+      "outputs": []
+    }
+  }
+}

@@ -59,6 +59,16 @@ export function mergeModLayers(base: ModProfile, layers: ModLayer[]): MergeModLa
       };
     }
     for (const item of Object.values(layer.items)) {
+      // Allow two profiles/layers to reference the exact same vanilla forageable/consumable
+      // (e.g. Medicinal Inhaler, Paleberry) when ID, name, and form match identically.
+      const existing = items[item.id];
+      if (
+        existing &&
+        existing.name.trim().toLowerCase() === item.name.trim().toLowerCase() &&
+        existing.form === item.form
+      ) {
+        continue;
+      }
       const err = claim(itemOwner, item.id, item.name, layer.name, 'item');
       if (err) return { profile: null, error: err };
       items[item.id] = item;

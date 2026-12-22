@@ -1,0 +1,1212 @@
+{
+  "id": "waste_shielding",
+  "name": "Waste Shielding",
+  "version": "3.6.1",
+  "description": "Lead refinement, nuclear waste shielding, bioremediation, and 35+ alternate recipes.",
+  "color": "#84cc16",
+  "compatibleBaseProfiles": [
+    "vanilla",
+    "pep"
+  ],
+  "items": {
+    "lead_reduction_agent": {
+      "id": "lead_reduction_agent",
+      "name": "Lead Reduction Agent",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/waste_shielding/icons/item_lead_reduction_agent.svg"
+    },
+    "lead_ore": {
+      "id": "lead_ore",
+      "name": "Lead Ore",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/waste_shielding/icons/item_lead_ore.svg"
+    },
+    "lead_sheet": {
+      "id": "lead_sheet",
+      "name": "Lead Sheet",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/waste_shielding/icons/item_lead_sheet.svg"
+    },
+    "shielded_waste": {
+      "id": "shielded_waste",
+      "name": "Shielded Waste",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/waste_shielding/icons/item_shielded_waste.svg"
+    },
+    "lead_ingot": {
+      "id": "lead_ingot",
+      "name": "Lead Ingot",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/waste_shielding/icons/item_lead_ingot.svg"
+    },
+    "packaged_biowaste": {
+      "id": "packaged_biowaste",
+      "name": "Packaged Biowaste",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/waste_shielding/icons/item_packaged_biowaste.svg"
+    },
+    "biowaste": {
+      "id": "biowaste",
+      "name": "Biowaste",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/waste_shielding/icons/item_biowaste.svg"
+    },
+    "medicinal_inhaler": {
+      "id": "medicinal_inhaler",
+      "name": "Medicinal Inhaler",
+      "form": "solid",
+      "sinkPoints": 125,
+      "stackSize": 50,
+      "icon": "/mods/waste_shielding/icons/item_medicinal_inhaler.png"
+    }
+  },
+  "machines": {},
+  "recipes": {
+    "ws_recipe_alternate_catalyzedlra": {
+      "id": "ws_recipe_alternate_catalyzedlra",
+      "name": "Alternate: Catalyzed Reduction Agent",
+      "machineId": "assembler",
+      "durationSec": 8,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 4
+        },
+        {
+          "itemId": "lead_ore",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 5
+        }
+      ]
+    },
+    "ws_recipe_alternate_crystallra": {
+      "id": "ws_recipe_alternate_crystallra",
+      "name": "Alternate: Crystal Reduction Agent",
+      "machineId": "assembler",
+      "durationSec": 8,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "silica",
+          "amount": 8
+        },
+        {
+          "itemId": "coal",
+          "amount": 16
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 9
+        }
+      ]
+    },
+    "ws_recipe_alternate_efficientshielding": {
+      "id": "ws_recipe_alternate_efficientshielding",
+      "name": "Alternate: Efficient Waste Shielding",
+      "machineId": "manufacturer",
+      "durationSec": 10,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 2
+        },
+        {
+          "itemId": "plutonium_waste",
+          "amount": 1
+        },
+        {
+          "itemId": "uranium_waste",
+          "amount": 15
+        },
+        {
+          "itemId": "quickwire",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "shielded_waste",
+          "amount": 3
+        }
+      ]
+    },
+    "ws_recipe_alternate_etchedsheets": {
+      "id": "ws_recipe_alternate_etchedsheets",
+      "name": "Alternate: Etched Lead Sheet",
+      "machineId": "blender",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "lead_ingot",
+          "amount": 9
+        },
+        {
+          "itemId": "nitrogen_gas",
+          "amount": 16
+        },
+        {
+          "itemId": "water",
+          "amount": 6
+        },
+        {
+          "itemId": "iron_plate",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 12
+        },
+        {
+          "itemId": "nitric_acid",
+          "amount": 2.4
+        }
+      ]
+    },
+    "ws_recipe_alternate_sloppylead": {
+      "id": "ws_recipe_alternate_sloppylead",
+      "name": "Alternate: Filtered Lead",
+      "machineId": "refinery",
+      "durationSec": 5,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_ore",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 2
+        }
+      ]
+    },
+    "ws_recipe_alternate_sourcoke": {
+      "id": "ws_recipe_alternate_sourcoke",
+      "name": "Alternate: Sour Coke",
+      "machineId": "foundry",
+      "durationSec": 2,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "lead_ore",
+          "amount": 1
+        },
+        {
+          "itemId": "coal",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "petroleum_coke",
+          "amount": 10
+        }
+      ]
+    },
+    "ws_recipe_alternate_sulfuricingot": {
+      "id": "ws_recipe_alternate_sulfuricingot",
+      "name": "Alternate: Sulfuric Ingot",
+      "machineId": "foundry",
+      "durationSec": 6,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "sulfur",
+          "amount": 3
+        },
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_ingot",
+          "amount": 3
+        }
+      ]
+    },
+    "ws_recipe_bioextractedfuel": {
+      "id": "ws_recipe_bioextractedfuel",
+      "name": "Alternate: Bioextracted Fuel",
+      "machineId": "refinery",
+      "durationSec": 6,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "packaged_biowaste",
+          "amount": 4
+        },
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 4
+        },
+        {
+          "itemId": "liquid_biofuel",
+          "amount": 6
+        }
+      ]
+    },
+    "ws_recipe_bioreduction": {
+      "id": "ws_recipe_bioreduction",
+      "name": "Bioreduction",
+      "machineId": "blender",
+      "durationSec": 8,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "empty_canister",
+          "amount": 8
+        },
+        {
+          "itemId": "coal",
+          "amount": 12
+        },
+        {
+          "itemId": "heavy_oil_residue",
+          "amount": 8
+        },
+        {
+          "itemId": "water",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_liquid_biofuel",
+          "amount": 8
+        },
+        {
+          "itemId": "water",
+          "amount": 6
+        }
+      ]
+    },
+    "ws_recipe_bioremediatedwaste": {
+      "id": "ws_recipe_bioremediatedwaste",
+      "name": "Biowaste",
+      "machineId": "blender",
+      "durationSec": 24,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 5
+        },
+        {
+          "itemId": "non_fissile_uranium",
+          "amount": 10
+        },
+        {
+          "itemId": "liquid_biofuel",
+          "amount": 8
+        },
+        {
+          "itemId": "water",
+          "amount": 8
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "silica",
+          "amount": 4
+        },
+        {
+          "itemId": "biowaste",
+          "amount": 16
+        }
+      ]
+    },
+    "ws_recipe_chainmeltedsphere": {
+      "id": "ws_recipe_chainmeltedsphere",
+      "name": "Chain-melted State Sphere",
+      "machineId": "quantum_encoder",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "shielded_waste",
+          "amount": 10
+        },
+        {
+          "itemId": "nuclear_pasta",
+          "amount": 1
+        },
+        {
+          "itemId": "neural_quantum_processor",
+          "amount": 3
+        },
+        {
+          "itemId": "excited_photonic_matter",
+          "amount": 40
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "mercer_sphere",
+          "amount": 1
+        },
+        {
+          "itemId": "dark_matter_residue",
+          "amount": 40
+        }
+      ]
+    },
+    "ws_recipe_coal_lead": {
+      "id": "ws_recipe_coal_lead",
+      "name": "Lead (Coal)",
+      "machineId": "converter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "reanimated_sam",
+          "amount": 1
+        },
+        {
+          "itemId": "coal",
+          "amount": 18
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_ore",
+          "amount": 12
+        }
+      ]
+    },
+    "ws_recipe_encodedcells": {
+      "id": "ws_recipe_encodedcells",
+      "name": "Alternate: Encoded Cells",
+      "machineId": "quantum_encoder",
+      "durationSec": 5,
+      "isAlternate": true,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 5
+        },
+        {
+          "itemId": "copper_powder",
+          "amount": 20
+        },
+        {
+          "itemId": "dark_matter_crystal",
+          "amount": 9
+        },
+        {
+          "itemId": "excited_photonic_matter",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "singularity_cell",
+          "amount": 2
+        },
+        {
+          "itemId": "dark_matter_residue",
+          "amount": 20
+        }
+      ]
+    },
+    "ws_recipe_ficsiteingot_lead": {
+      "id": "ws_recipe_ficsiteingot_lead",
+      "name": "Ficsite Ingot (Lead)",
+      "machineId": "converter",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "lead_ingot",
+          "amount": 3
+        },
+        {
+          "itemId": "reanimated_sam",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "ficsite_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    "ws_recipe_heavyleadframes": {
+      "id": "ws_recipe_heavyleadframes",
+      "name": "Alternate: Heavy Lead Frame",
+      "machineId": "assembler",
+      "durationSec": 30,
+      "isAlternate": true,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 4
+        },
+        {
+          "itemId": "modular_frame",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "heavy_modular_frame",
+          "amount": 1
+        }
+      ]
+    },
+    "ws_recipe_jacketedrods": {
+      "id": "ws_recipe_jacketedrods",
+      "name": "Alternate: Jacketed Rods",
+      "machineId": "assembler",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_ingot",
+          "amount": 12
+        },
+        {
+          "itemId": "ai_limiter",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "electromagnetic_control_rod",
+          "amount": 2
+        }
+      ]
+    },
+    "ws_recipe_leadbattery": {
+      "id": "ws_recipe_leadbattery",
+      "name": "Alternate: Lead Acid Battery",
+      "machineId": "blender",
+      "durationSec": 15,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "lead_ore",
+          "amount": 12
+        },
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 6
+        },
+        {
+          "itemId": "alumina_solution",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "battery",
+          "amount": 5
+        }
+      ]
+    },
+    "ws_recipe_leadfluidcanister": {
+      "id": "ws_recipe_leadfluidcanister",
+      "name": "Alternate: Lead Fluid Canister",
+      "machineId": "constructor",
+      "durationSec": 5,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "lead_ingot",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "empty_canister",
+          "amount": 20
+        }
+      ]
+    },
+    "ws_recipe_leadfluidtank": {
+      "id": "ws_recipe_leadfluidtank",
+      "name": "Alternate: Lead Fluid Tank",
+      "machineId": "constructor",
+      "durationSec": 5,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_ingot",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 2
+        }
+      ]
+    },
+    "ws_recipe_leadingot": {
+      "id": "ws_recipe_leadingot",
+      "name": "Lead Ingot",
+      "machineId": "foundry",
+      "durationSec": 4,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "lead_ore",
+          "amount": 1
+        },
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_ingot",
+          "amount": 2
+        }
+      ]
+    },
+    "ws_recipe_leadpowder": {
+      "id": "ws_recipe_leadpowder",
+      "name": "Alternate: Lead Powder",
+      "machineId": "constructor",
+      "durationSec": 6,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_ingot",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "copper_powder",
+          "amount": 5
+        }
+      ]
+    },
+    "ws_recipe_leadquickwire": {
+      "id": "ws_recipe_leadquickwire",
+      "name": "Alternate: Leadweight Quickwire",
+      "machineId": "blender",
+      "durationSec": 15,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "lead_ore",
+          "amount": 4
+        },
+        {
+          "itemId": "caterium_ingot",
+          "amount": 4
+        },
+        {
+          "itemId": "water",
+          "amount": 8
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "quickwire",
+          "amount": 60
+        }
+      ]
+    },
+    "ws_recipe_leadreductionagent": {
+      "id": "ws_recipe_leadreductionagent",
+      "name": "Lead Reduction Agent",
+      "machineId": "manufacturer",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "limestone",
+          "amount": 8
+        },
+        {
+          "itemId": "iron_ore",
+          "amount": 8
+        },
+        {
+          "itemId": "petroleum_coke",
+          "amount": 16
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 9
+        }
+      ]
+    },
+    "ws_recipe_leadrefinement": {
+      "id": "ws_recipe_leadrefinement",
+      "name": "Lead Ore",
+      "machineId": "refinery",
+      "durationSec": 5,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "sulfur",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_ore",
+          "amount": 3
+        },
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 4
+        }
+      ]
+    },
+    "ws_recipe_leadsheet": {
+      "id": "ws_recipe_leadsheet",
+      "name": "Lead Sheet",
+      "machineId": "assembler",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "lead_ingot",
+          "amount": 9
+        },
+        {
+          "itemId": "aluminum_ingot",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 4
+        }
+      ]
+    },
+    "ws_recipe_lead_caterium": {
+      "id": "ws_recipe_lead_caterium",
+      "name": "Caterium (Lead)",
+      "machineId": "converter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "reanimated_sam",
+          "amount": 1
+        },
+        {
+          "itemId": "lead_ore",
+          "amount": 12
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "caterium_ore",
+          "amount": 12
+        }
+      ]
+    },
+    "ws_recipe_lead_uranium": {
+      "id": "ws_recipe_lead_uranium",
+      "name": "Uranium (Lead)",
+      "machineId": "converter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "reanimated_sam",
+          "amount": 1
+        },
+        {
+          "itemId": "lead_ore",
+          "amount": 48
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "uranium",
+          "amount": 12
+        }
+      ]
+    },
+    "ws_recipe_mercermatrix": {
+      "id": "ws_recipe_mercermatrix",
+      "name": "Alternate: Mercer Matrices",
+      "machineId": "converter",
+      "durationSec": 120,
+      "isAlternate": true,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "mercer_sphere",
+          "amount": 1
+        },
+        {
+          "itemId": "power_shard",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "alien_power_matrix",
+          "amount": 10
+        }
+      ]
+    },
+    "ws_recipe_packagebioremediatedwaste": {
+      "id": "ws_recipe_packagebioremediatedwaste",
+      "name": "Packaged Biowaste",
+      "machineId": "packager",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "biowaste",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_biowaste",
+          "amount": 2
+        }
+      ]
+    },
+    "ws_recipe_particulatecomputer": {
+      "id": "ws_recipe_particulatecomputer",
+      "name": "Alternate: Particulate Computer",
+      "machineId": "manufacturer",
+      "durationSec": 30,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 20
+        },
+        {
+          "itemId": "silica",
+          "amount": 30
+        },
+        {
+          "itemId": "copper_powder",
+          "amount": 15
+        },
+        {
+          "itemId": "concrete",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "computer",
+          "amount": 3
+        }
+      ]
+    },
+    "ws_recipe_quantumwaste": {
+      "id": "ws_recipe_quantumwaste",
+      "name": "Alternate: Quantum Waste",
+      "machineId": "particle_accelerator",
+      "durationSec": 90,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 18
+        },
+        {
+          "itemId": "plutonium_waste",
+          "amount": 6
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "shielded_waste",
+          "amount": 3
+        }
+      ]
+    },
+    "ws_recipe_radioisotopicinhaler": {
+      "id": "ws_recipe_radioisotopicinhaler",
+      "name": "Radioisotopic Inhaler",
+      "machineId": "blender",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "biowaste",
+          "amount": 4
+        },
+        {
+          "itemId": "copper_powder",
+          "amount": 10
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "medicinal_inhaler",
+          "amount": 1
+        }
+      ]
+    },
+    "ws_recipe_reductionsteel": {
+      "id": "ws_recipe_reductionsteel",
+      "name": "Alternate: Reduction Steel",
+      "machineId": "smelter",
+      "durationSec": 10,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "steel_ingot",
+          "amount": 9
+        }
+      ]
+    },
+    "ws_recipe_reductionturbofuel": {
+      "id": "ws_recipe_reductionturbofuel",
+      "name": "Alternate: Reduction Turbofuel",
+      "machineId": "blender",
+      "durationSec": 6,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 4
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 4
+        },
+        {
+          "itemId": "liquid_biofuel",
+          "amount": 4
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_turbofuel",
+          "amount": 20
+        },
+        {
+          "itemId": "water",
+          "amount": 2
+        }
+      ]
+    },
+    "ws_recipe_shardbattery": {
+      "id": "ws_recipe_shardbattery",
+      "name": "Alternate: Sharded Battery",
+      "machineId": "constructor",
+      "durationSec": 200,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "power_shard",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "battery",
+          "amount": 90
+        }
+      ]
+    },
+    "ws_recipe_shieldedbwaste": {
+      "id": "ws_recipe_shieldedbwaste",
+      "name": "Shielded Biowaste",
+      "machineId": "assembler",
+      "durationSec": 9,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 3
+        },
+        {
+          "itemId": "packaged_biowaste",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "shielded_waste",
+          "amount": 1
+        }
+      ]
+    },
+    "ws_recipe_shieldedlimiter": {
+      "id": "ws_recipe_shieldedlimiter",
+      "name": "Alternate: Shielded Limiter",
+      "machineId": "assembler",
+      "durationSec": 15,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 2
+        },
+        {
+          "itemId": "quickwire",
+          "amount": 12
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "ai_limiter",
+          "amount": 3
+        }
+      ]
+    },
+    "ws_recipe_shieldedwaste": {
+      "id": "ws_recipe_shieldedwaste",
+      "name": "Shielded Plutonium Waste",
+      "machineId": "assembler",
+      "durationSec": 18,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 6
+        },
+        {
+          "itemId": "plutonium_waste",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "shielded_waste",
+          "amount": 1
+        }
+      ]
+    },
+    "ws_recipe_sulfur_lead": {
+      "id": "ws_recipe_sulfur_lead",
+      "name": "Lead (Sulfur)",
+      "machineId": "converter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "reanimated_sam",
+          "amount": 1
+        },
+        {
+          "itemId": "sulfur",
+          "amount": 8
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "lead_ore",
+          "amount": 12
+        }
+      ]
+    },
+    "ws_recipe_sulfuricreduction": {
+      "id": "ws_recipe_sulfuricreduction",
+      "name": "Accelerated Sulfuric Amplification",
+      "machineId": "particle_accelerator",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "lead_reduction_agent",
+          "amount": 45
+        },
+        {
+          "itemId": "sulfur",
+          "amount": 10
+        },
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 50
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "sulfur",
+          "amount": 80
+        }
+      ]
+    },
+    "ws_recipe_superchilledleadsinks": {
+      "id": "ws_recipe_superchilledleadsinks",
+      "name": "Alternate: Superchilled Lead Sinks",
+      "machineId": "manufacturer",
+      "durationSec": 6,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "lead_sheet",
+          "amount": 1
+        },
+        {
+          "itemId": "copper_sheet",
+          "amount": 4
+        },
+        {
+          "itemId": "packaged_nitrogen_gas",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "heat_sink",
+          "amount": 4
+        }
+      ]
+    },
+    "ws_recipe_unpackagebioremediatedwaste": {
+      "id": "ws_recipe_unpackagebioremediatedwaste",
+      "name": "Unpackage Biowaste",
+      "machineId": "packager",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "packaged_biowaste",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "biowaste",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 2
+        }
+      ]
+    },
+    "ws_recipe_wasteconversionshard": {
+      "id": "ws_recipe_wasteconversionshard",
+      "name": "Waste Conversion Shard",
+      "machineId": "particle_accelerator",
+      "durationSec": 96,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "shielded_waste",
+          "amount": 50
+        },
+        {
+          "itemId": "pressure_conversion_cube",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "power_shard",
+          "amount": 4
+        }
+      ]
+    }
+  }
+}

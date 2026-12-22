@@ -1,0 +1,1069 @@
+{
+  "id": "vanilla_greenhouse",
+  "name": "Vanilla Green House",
+  "version": "1.6.2",
+  "theme": {
+    "primary": "#22c55e",
+    "surface": "#161b24",
+    "accent": "#38bdf8",
+    "bg": "#0e1219",
+    "surfaceAlt": "#1e2532",
+    "border": "#2d3748",
+    "text": "#f1f5f9",
+    "textMuted": "#94a3b8",
+    "isLight": false,
+    "fontDisplay": "'Inter', system-ui, sans-serif"
+  },
+  "logistics": {
+    "belts": [
+      {
+        "id": "belt_mk1",
+        "name": "Conveyor Belt Mk.1",
+        "ratePerMin": 60
+      },
+      {
+        "id": "belt_mk2",
+        "name": "Conveyor Belt Mk.2",
+        "ratePerMin": 120
+      },
+      {
+        "id": "belt_mk3",
+        "name": "Conveyor Belt Mk.3",
+        "ratePerMin": 270
+      },
+      {
+        "id": "belt_mk4",
+        "name": "Conveyor Belt Mk.4",
+        "ratePerMin": 480
+      },
+      {
+        "id": "belt_mk5",
+        "name": "Conveyor Belt Mk.5",
+        "ratePerMin": 780
+      },
+      {
+        "id": "belt_mk6",
+        "name": "Conveyor Belt Mk.6",
+        "ratePerMin": 1200
+      }
+    ],
+    "pipes": [
+      {
+        "id": "pipe_mk1",
+        "name": "Pipeline Mk.1",
+        "ratePerMin": 300
+      },
+      {
+        "id": "pipe_mk2",
+        "name": "Pipeline Mk.2",
+        "ratePerMin": 600
+      }
+    ]
+  },
+  "rawResources": [
+    "Non-Fissile Uranium",
+    "Quartz Crystal"
+  ],
+  "machines": {
+    "Smelter": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Constructor": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 1,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    },
+    "Assembler": {
+      "category": "production",
+      "powerMW": 15,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 15,
+        "heightM": 11
+      }
+    },
+    "Foundry": {
+      "category": "production",
+      "powerMW": 16,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Refinery": {
+      "category": "production",
+      "powerMW": 30,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 20,
+        "heightM": 31
+      }
+    },
+    "Packager": {
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      }
+    },
+    "Manufacturer": {
+      "category": "production",
+      "powerMW": 55,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 20,
+        "heightM": 12
+      }
+    },
+    "Blender": {
+      "category": "production",
+      "powerMW": 75,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 16,
+        "heightM": 15
+      }
+    },
+    "Particle Accelerator": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 250,
+      "powerMaxMW": 1500,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 38,
+        "heightM": 32
+      }
+    },
+    "Converter": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 100,
+      "powerMaxMW": 400,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 16
+      }
+    },
+    "Quantum Encoder": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 0,
+      "powerMaxMW": 2000,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 22,
+        "lengthM": 50,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.1": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 5,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.2": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 15,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.3": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 45,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Water Extractor": {
+      "category": "extraction",
+      "powerMW": 20,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 26
+      }
+    },
+    "Oil Extractor": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 40,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 16,
+        "heightM": 20
+      }
+    },
+    "Resource Well Pressurizer": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 150,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 28
+      }
+    },
+    "Biomass Burner": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 7
+      }
+    },
+    "Coal-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 75,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 26,
+        "heightM": 36
+      }
+    },
+    "Fuel-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 250,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 27
+      }
+    },
+    "Geothermal Generator": {
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 32
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 200,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Supercomputer",
+          "amount": 8
+        },
+        {
+          "itemName": "Heavy Modular Frame",
+          "amount": 16
+        },
+        {
+          "itemName": "High-Speed Connector",
+          "amount": 16
+        },
+        {
+          "itemName": "Copper Sheet",
+          "amount": 40
+        },
+        {
+          "itemName": "Rubber",
+          "amount": 50
+        }
+      ]
+    },
+    "Nuclear Power Plant": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 2500,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 36,
+        "lengthM": 43,
+        "heightM": 49
+      }
+    },
+    "Alien Power Augmenter": {
+      "footprint": {
+        "widthM": 28,
+        "lengthM": 28,
+        "heightM": 38
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Somersloop",
+          "amount": 10
+        },
+        {
+          "itemName": "SAM Fluctuator",
+          "amount": 50
+        },
+        {
+          "itemName": "Cable",
+          "amount": 100
+        },
+        {
+          "itemName": "Encased Industrial Beam",
+          "amount": 50
+        },
+        {
+          "itemName": "Motor",
+          "amount": 25
+        },
+        {
+          "itemName": "Computer",
+          "amount": 10
+        }
+      ]
+    },
+    "AWESOME Sink": {
+      "category": "logistics",
+      "logisticsRole": "sink_awesome",
+      "powerMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 13,
+        "heightM": 24
+      }
+    },
+    "Dimensional Depot Uploader": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 8
+      }
+    },
+    "Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 4
+      }
+    },
+    "Industrial Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    },
+    "Greenhouse": {
+      "category": "production",
+      "powerMW": 15,
+      "somersloopSlots": 1,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 10,
+        "heightM": 10
+      }
+    }
+  },
+  "extraRecipes": [
+    {
+      "id": "ext_miner_mk1_iron",
+      "name": "Extract Iron Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_copper",
+      "name": "Extract Copper Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Copper Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_limestone",
+      "name": "Extract Limestone (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Limestone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_coal",
+      "name": "Extract Coal (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Coal",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_iron",
+      "name": "Extract Iron Ore (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_bauxite",
+      "name": "Extract Bauxite (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Bauxite",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_uranium",
+      "name": "Extract Uranium (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Uranium",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_water_extractor",
+      "name": "Extract Water (Water Extractor)",
+      "machineName": "Water Extractor",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Water",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_oil_extractor",
+      "name": "Extract Crude Oil (Oil Extractor)",
+      "machineName": "Oil Extractor",
+      "durationSec": 1,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Crude Oil",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_well_nitrogen",
+      "name": "Extract Nitrogen Gas (Resource Well)",
+      "machineName": "Resource Well Pressurizer",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Nitrogen Gas",
+          "amount": 3,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "gen_biomass_solid",
+      "name": "Solid Biofuel Power",
+      "machineName": "Biomass Burner",
+      "durationSec": 15,
+      "tier": 0,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [
+        {
+          "itemName": "Solid Biofuel",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coal_power",
+      "name": "Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_compacted_coal_power",
+      "name": "Compacted Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 8.4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Compacted Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 6.3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coke_power",
+      "name": "Petroleum Coke Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 2.4,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1.8,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_fuel_power",
+      "name": "Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Fuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_liquid_biofuel_power",
+      "name": "Liquid Biofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Liquid Biofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_turbofuel_power",
+      "name": "Turbofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 8,
+      "tier": 5,
+      "isAlternate": true,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Turbofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_rocket_fuel_power",
+      "name": "Rocket Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 14.4,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Rocket Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_ionized_fuel_power",
+      "name": "Ionized Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 20,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Ionized Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_geothermal_power",
+      "name": "Geothermal Geyser Harvest",
+      "machineName": "Geothermal Generator",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 200,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_nuclear_uranium",
+      "name": "Uranium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 300,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Uranium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1200,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Uranium Waste",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_plutonium",
+      "name": "Plutonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 600,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Plutonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 2400,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Plutonium Waste",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_ficsonium",
+      "name": "Ficsonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 60,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Ficsonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 240,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_passive",
+      "name": "Alien Power Augmenter (Unfueled +10% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 10,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_fueled",
+      "name": "Alien Power Augmenter (Matrix Fueled +30% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 12,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 30,
+      "inputs": [
+        {
+          "itemName": "Alien Power Matrix",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "vgh_seed_paleberry",
+      "name": "Paleberry Seed",
+      "machineName": "Constructor",
+      "durationSec": 12,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Paleberry",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Paleberry Seed",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "vgh_seed_beryl_nut",
+      "name": "Beryl Nut Seed",
+      "machineName": "Constructor",
+      "durationSec": 12,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Beryl Nut",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Beryl Nut Seed",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "vgh_farm_leaves",
+      "name": "Leaves Farming (Greenhouse)",
+      "machineName": "Greenhouse",
+      "durationSec": 120,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Leaves",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 10,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Leaves",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "vgh_farm_wood",
+      "name": "Wood Farming (Greenhouse)",
+      "machineName": "Greenhouse",
+      "durationSec": 120,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wood",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 20,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Wood",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "vgh_farm_paleberry",
+      "name": "Paleberry Farming (Greenhouse)",
+      "machineName": "Greenhouse",
+      "durationSec": 120,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Paleberry Seed",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 50,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Paleberry",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "vgh_farm_beryl_nut",
+      "name": "Beryl Nut Farming (Greenhouse)",
+      "machineName": "Greenhouse",
+      "durationSec": 120,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Beryl Nut Seed",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 50,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Beryl Nut",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "vgh_farm_mycelia",
+      "name": "Mycelia Farming (Greenhouse)",
+      "machineName": "Greenhouse",
+      "durationSec": 120,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Mycelia",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 30,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Mycelia",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "vgh_farm_bacon_agaric",
+      "name": "Bacon Agaric Farming (Greenhouse)",
+      "machineName": "Greenhouse",
+      "durationSec": 120,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Bacon Agaric",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 50,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Bacon Agaric",
+          "amount": 2
+        }
+      ]
+    }
+  ],
+  "itemForms": {},
+  "machineBuildCosts": {
+    "Greenhouse": [
+      {
+        "itemName": "Reinforced Iron Plate",
+        "amount": 10
+      },
+      {
+        "itemName": "Copper Sheet",
+        "amount": 20
+      },
+      {
+        "itemName": "Cable",
+        "amount": 20
+      },
+      {
+        "itemName": "Concrete",
+        "amount": 20
+      }
+    ]
+  },
+  "modLayer": {
+    "description": "Automated Greenhouse for farming Leaves, Wood, Mycelia, Paleberry, Beryl Nut, and Bacon Agaric.",
+    "color": "#22c55e",
+    "compatibleBaseProfiles": [
+      "vanilla",
+      "pep"
+    ]
+  }
+}

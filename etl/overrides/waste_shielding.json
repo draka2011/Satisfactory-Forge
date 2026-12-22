@@ -1,0 +1,2033 @@
+{
+  "id": "waste_shielding",
+  "name": "Waste Shielding",
+  "version": "3.6.1",
+  "theme": {
+    "primary": "#84cc16",
+    "surface": "#161b24",
+    "accent": "#38bdf8",
+    "bg": "#0e1219",
+    "surfaceAlt": "#1e2532",
+    "border": "#2d3748",
+    "text": "#f1f5f9",
+    "textMuted": "#94a3b8",
+    "isLight": false,
+    "fontDisplay": "'Inter', system-ui, sans-serif"
+  },
+  "logistics": {
+    "belts": [
+      {
+        "id": "belt_mk1",
+        "name": "Conveyor Belt Mk.1",
+        "ratePerMin": 60
+      },
+      {
+        "id": "belt_mk2",
+        "name": "Conveyor Belt Mk.2",
+        "ratePerMin": 120
+      },
+      {
+        "id": "belt_mk3",
+        "name": "Conveyor Belt Mk.3",
+        "ratePerMin": 270
+      },
+      {
+        "id": "belt_mk4",
+        "name": "Conveyor Belt Mk.4",
+        "ratePerMin": 480
+      },
+      {
+        "id": "belt_mk5",
+        "name": "Conveyor Belt Mk.5",
+        "ratePerMin": 780
+      },
+      {
+        "id": "belt_mk6",
+        "name": "Conveyor Belt Mk.6",
+        "ratePerMin": 1200
+      }
+    ],
+    "pipes": [
+      {
+        "id": "pipe_mk1",
+        "name": "Pipeline Mk.1",
+        "ratePerMin": 300
+      },
+      {
+        "id": "pipe_mk2",
+        "name": "Pipeline Mk.2",
+        "ratePerMin": 600
+      }
+    ]
+  },
+  "rawResources": [
+    "Non-Fissile Uranium",
+    "Quartz Crystal"
+  ],
+  "machines": {
+    "Smelter": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Constructor": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 1,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    },
+    "Assembler": {
+      "category": "production",
+      "powerMW": 15,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 15,
+        "heightM": 11
+      }
+    },
+    "Foundry": {
+      "category": "production",
+      "powerMW": 16,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Refinery": {
+      "category": "production",
+      "powerMW": 30,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 20,
+        "heightM": 31
+      }
+    },
+    "Packager": {
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      }
+    },
+    "Manufacturer": {
+      "category": "production",
+      "powerMW": 55,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 20,
+        "heightM": 12
+      }
+    },
+    "Blender": {
+      "category": "production",
+      "powerMW": 75,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 16,
+        "heightM": 15
+      }
+    },
+    "Particle Accelerator": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 250,
+      "powerMaxMW": 1500,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 38,
+        "heightM": 32
+      }
+    },
+    "Converter": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 100,
+      "powerMaxMW": 400,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 16
+      }
+    },
+    "Quantum Encoder": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 0,
+      "powerMaxMW": 2000,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 22,
+        "lengthM": 50,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.1": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 5,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.2": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 15,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.3": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 45,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Water Extractor": {
+      "category": "extraction",
+      "powerMW": 20,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 26
+      }
+    },
+    "Oil Extractor": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 40,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 16,
+        "heightM": 20
+      }
+    },
+    "Resource Well Pressurizer": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 150,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 28
+      }
+    },
+    "Biomass Burner": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 7
+      }
+    },
+    "Coal-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 75,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 26,
+        "heightM": 36
+      }
+    },
+    "Fuel-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 250,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 27
+      }
+    },
+    "Geothermal Generator": {
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 32
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 200,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Supercomputer",
+          "amount": 8
+        },
+        {
+          "itemName": "Heavy Modular Frame",
+          "amount": 16
+        },
+        {
+          "itemName": "High-Speed Connector",
+          "amount": 16
+        },
+        {
+          "itemName": "Copper Sheet",
+          "amount": 40
+        },
+        {
+          "itemName": "Rubber",
+          "amount": 50
+        }
+      ]
+    },
+    "Nuclear Power Plant": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 2500,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 36,
+        "lengthM": 43,
+        "heightM": 49
+      }
+    },
+    "Alien Power Augmenter": {
+      "footprint": {
+        "widthM": 28,
+        "lengthM": 28,
+        "heightM": 38
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Somersloop",
+          "amount": 10
+        },
+        {
+          "itemName": "SAM Fluctuator",
+          "amount": 50
+        },
+        {
+          "itemName": "Cable",
+          "amount": 100
+        },
+        {
+          "itemName": "Encased Industrial Beam",
+          "amount": 50
+        },
+        {
+          "itemName": "Motor",
+          "amount": 25
+        },
+        {
+          "itemName": "Computer",
+          "amount": 10
+        }
+      ]
+    },
+    "AWESOME Sink": {
+      "category": "logistics",
+      "logisticsRole": "sink_awesome",
+      "powerMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 13,
+        "heightM": 24
+      }
+    },
+    "Dimensional Depot Uploader": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 8
+      }
+    },
+    "Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 4
+      }
+    },
+    "Industrial Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    }
+  },
+  "extraRecipes": [
+    {
+      "id": "ext_miner_mk1_iron",
+      "name": "Extract Iron Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_copper",
+      "name": "Extract Copper Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Copper Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_limestone",
+      "name": "Extract Limestone (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Limestone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_coal",
+      "name": "Extract Coal (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Coal",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_iron",
+      "name": "Extract Iron Ore (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_bauxite",
+      "name": "Extract Bauxite (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Bauxite",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_uranium",
+      "name": "Extract Uranium (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Uranium",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_water_extractor",
+      "name": "Extract Water (Water Extractor)",
+      "machineName": "Water Extractor",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Water",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_oil_extractor",
+      "name": "Extract Crude Oil (Oil Extractor)",
+      "machineName": "Oil Extractor",
+      "durationSec": 1,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Crude Oil",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_well_nitrogen",
+      "name": "Extract Nitrogen Gas (Resource Well)",
+      "machineName": "Resource Well Pressurizer",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Nitrogen Gas",
+          "amount": 3,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "gen_biomass_solid",
+      "name": "Solid Biofuel Power",
+      "machineName": "Biomass Burner",
+      "durationSec": 15,
+      "tier": 0,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [
+        {
+          "itemName": "Solid Biofuel",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coal_power",
+      "name": "Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_compacted_coal_power",
+      "name": "Compacted Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 8.4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Compacted Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 6.3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coke_power",
+      "name": "Petroleum Coke Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 2.4,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1.8,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_fuel_power",
+      "name": "Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Fuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_liquid_biofuel_power",
+      "name": "Liquid Biofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Liquid Biofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_turbofuel_power",
+      "name": "Turbofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 8,
+      "tier": 5,
+      "isAlternate": true,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Turbofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_rocket_fuel_power",
+      "name": "Rocket Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 14.4,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Rocket Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_ionized_fuel_power",
+      "name": "Ionized Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 20,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Ionized Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_geothermal_power",
+      "name": "Geothermal Geyser Harvest",
+      "machineName": "Geothermal Generator",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 200,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_nuclear_uranium",
+      "name": "Uranium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 300,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Uranium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1200,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Uranium Waste",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_plutonium",
+      "name": "Plutonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 600,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Plutonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 2400,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Plutonium Waste",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_ficsonium",
+      "name": "Ficsonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 60,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Ficsonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 240,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_passive",
+      "name": "Alien Power Augmenter (Unfueled +10% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 10,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_fueled",
+      "name": "Alien Power Augmenter (Matrix Fueled +30% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 12,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 30,
+      "inputs": [
+        {
+          "itemName": "Alien Power Matrix",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "ws_recipe_alternate_catalyzedlra",
+      "name": "Alternate: Catalyzed Reduction Agent",
+      "machineName": "Assembler",
+      "durationSec": 8.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 4
+        },
+        {
+          "itemName": "Lead Ore",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_alternate_crystallra",
+      "name": "Alternate: Crystal Reduction Agent",
+      "machineName": "Assembler",
+      "durationSec": 8.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Silica",
+          "amount": 8
+        },
+        {
+          "itemName": "Coal",
+          "amount": 16
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 9
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_alternate_efficientshielding",
+      "name": "Alternate: Efficient Waste Shielding",
+      "machineName": "Manufacturer",
+      "durationSec": 10.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 2
+        },
+        {
+          "itemName": "Plutonium Waste",
+          "amount": 1
+        },
+        {
+          "itemName": "Uranium Waste",
+          "amount": 15
+        },
+        {
+          "itemName": "Quickwire",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Shielded Waste",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_alternate_etchedsheets",
+      "name": "Alternate: Etched Lead Sheet",
+      "machineName": "Blender",
+      "durationSec": 12.0,
+      "tier": 7,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Ingot",
+          "amount": 9
+        },
+        {
+          "itemName": "Nitrogen Gas",
+          "amount": 16.0,
+          "form": "gas"
+        },
+        {
+          "itemName": "Water",
+          "amount": 6.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Iron Plate",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 12
+        },
+        {
+          "itemName": "Nitric Acid",
+          "amount": 2.4,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_alternate_sloppylead",
+      "name": "Alternate: Filtered Lead",
+      "machineName": "Refinery",
+      "durationSec": 5.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 4.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Ore",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 2.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_alternate_sourcoke",
+      "name": "Alternate: Sour Coke",
+      "machineName": "Foundry",
+      "durationSec": 2.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Ore",
+          "amount": 1
+        },
+        {
+          "itemName": "Coal",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_alternate_sulfuricingot",
+      "name": "Alternate: Sulfuric Ingot",
+      "machineName": "Foundry",
+      "durationSec": 6.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Sulfur",
+          "amount": 3
+        },
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Ingot",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_bioextractedfuel",
+      "name": "Alternate: Bioextracted Fuel",
+      "machineName": "Refinery",
+      "durationSec": 6.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Packaged Biowaste",
+          "amount": 4
+        },
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 2.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Empty Fluid Tank",
+          "amount": 4
+        },
+        {
+          "itemName": "Liquid Biofuel",
+          "amount": 6.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_bioreduction",
+      "name": "Bioreduction",
+      "machineName": "Blender",
+      "durationSec": 8.0,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Empty Canister",
+          "amount": 8
+        },
+        {
+          "itemName": "Coal",
+          "amount": 12
+        },
+        {
+          "itemName": "Heavy Oil Residue",
+          "amount": 8.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Water",
+          "amount": 4.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Packaged Liquid Biofuel",
+          "amount": 8
+        },
+        {
+          "itemName": "Water",
+          "amount": 6.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_bioremediatedwaste",
+      "name": "Biowaste",
+      "machineName": "Blender",
+      "durationSec": 24.0,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 5
+        },
+        {
+          "itemName": "Non-Fissile Uranium",
+          "amount": 10
+        },
+        {
+          "itemName": "Liquid Biofuel",
+          "amount": 8.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Water",
+          "amount": 8.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Silica",
+          "amount": 4
+        },
+        {
+          "itemName": "Biowaste",
+          "amount": 16.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_chainmeltedsphere",
+      "name": "Chain-melted State Sphere",
+      "machineName": "Quantum Encoder",
+      "durationSec": 60.0,
+      "tier": 9,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Shielded Waste",
+          "amount": 10
+        },
+        {
+          "itemName": "Nuclear Pasta",
+          "amount": 1
+        },
+        {
+          "itemName": "Neural-Quantum Processor",
+          "amount": 3
+        },
+        {
+          "itemName": "Excited Photonic Matter",
+          "amount": 40.0,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Mercer Sphere",
+          "amount": 1
+        },
+        {
+          "itemName": "Dark Matter Residue",
+          "amount": 40.0,
+          "form": "gas"
+        }
+      ],
+      "variablePowerMinMW": 1000.0,
+      "variablePowerMaxMW": 4000.0
+    },
+    {
+      "id": "ws_recipe_coal_lead",
+      "name": "Lead (Coal)",
+      "machineName": "Converter",
+      "durationSec": 6.0,
+      "tier": 9,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Reanimated SAM",
+          "amount": 1
+        },
+        {
+          "itemName": "Coal",
+          "amount": 18
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Ore",
+          "amount": 12
+        }
+      ],
+      "variablePowerMinMW": 100.0,
+      "variablePowerMaxMW": 400.0
+    },
+    {
+      "id": "ws_recipe_encodedcells",
+      "name": "Alternate: Encoded Cells",
+      "machineName": "Quantum Encoder",
+      "durationSec": 5.0,
+      "tier": 9,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 5
+        },
+        {
+          "itemName": "Copper Powder",
+          "amount": 20
+        },
+        {
+          "itemName": "Dark Matter Crystal",
+          "amount": 9
+        },
+        {
+          "itemName": "Excited Photonic Matter",
+          "amount": 20.0,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Singularity Cell",
+          "amount": 2
+        },
+        {
+          "itemName": "Dark Matter Residue",
+          "amount": 20.0,
+          "form": "gas"
+        }
+      ],
+      "variablePowerMinMW": 1000.0,
+      "variablePowerMaxMW": 4000.0
+    },
+    {
+      "id": "ws_recipe_ficsiteingot_lead",
+      "name": "Ficsite Ingot (Lead)",
+      "machineName": "Converter",
+      "durationSec": 3.0,
+      "tier": 9,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Lead Ingot",
+          "amount": 3
+        },
+        {
+          "itemName": "Reanimated SAM",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Ficsite Ingot",
+          "amount": 1
+        }
+      ],
+      "variablePowerMinMW": 100.0,
+      "variablePowerMaxMW": 400.0
+    },
+    {
+      "id": "ws_recipe_heavyleadframes",
+      "name": "Alternate: Heavy Lead Frame",
+      "machineName": "Assembler",
+      "durationSec": 30.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 4
+        },
+        {
+          "itemName": "Modular Frame",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Heavy Modular Frame",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_jacketedrods",
+      "name": "Alternate: Jacketed Rods",
+      "machineName": "Assembler",
+      "durationSec": 12.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Ingot",
+          "amount": 12
+        },
+        {
+          "itemName": "AI Limiter",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Electromagnetic Control Rod",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_leadbattery",
+      "name": "Alternate: Lead Acid Battery",
+      "machineName": "Blender",
+      "durationSec": 15.0,
+      "tier": 7,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Ore",
+          "amount": 12
+        },
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 6.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Alumina Solution",
+          "amount": 20.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Battery",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_leadfluidcanister",
+      "name": "Alternate: Lead Fluid Canister",
+      "machineName": "Constructor",
+      "durationSec": 5.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Ingot",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Empty Canister",
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_leadfluidtank",
+      "name": "Alternate: Lead Fluid Tank",
+      "machineName": "Constructor",
+      "durationSec": 5.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Ingot",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Empty Fluid Tank",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_leadingot",
+      "name": "Lead Ingot",
+      "machineName": "Foundry",
+      "durationSec": 4.0,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Lead Ore",
+          "amount": 1
+        },
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Ingot",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_leadpowder",
+      "name": "Alternate: Lead Powder",
+      "machineName": "Constructor",
+      "durationSec": 6.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Ingot",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Copper Powder",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_leadquickwire",
+      "name": "Alternate: Leadweight Quickwire",
+      "machineName": "Blender",
+      "durationSec": 15.0,
+      "tier": 7,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Ore",
+          "amount": 4
+        },
+        {
+          "itemName": "Caterium Ingot",
+          "amount": 4
+        },
+        {
+          "itemName": "Water",
+          "amount": 8.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Quickwire",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_leadreductionagent",
+      "name": "Lead Reduction Agent",
+      "machineName": "Manufacturer",
+      "durationSec": 6.0,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Limestone",
+          "amount": 8
+        },
+        {
+          "itemName": "Iron Ore",
+          "amount": 8
+        },
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 16
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 9
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_leadrefinement",
+      "name": "Lead Ore",
+      "machineName": "Refinery",
+      "durationSec": 5.0,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Sulfur",
+          "amount": 5
+        },
+        {
+          "itemName": "Water",
+          "amount": 5.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Ore",
+          "amount": 3
+        },
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 4.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_leadsheet",
+      "name": "Lead Sheet",
+      "machineName": "Assembler",
+      "durationSec": 12.0,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Lead Ingot",
+          "amount": 9
+        },
+        {
+          "itemName": "Aluminum Ingot",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_lead_caterium",
+      "name": "Caterium (Lead)",
+      "machineName": "Converter",
+      "durationSec": 6.0,
+      "tier": 9,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Reanimated SAM",
+          "amount": 1
+        },
+        {
+          "itemName": "Lead Ore",
+          "amount": 12
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Caterium Ore",
+          "amount": 12
+        }
+      ],
+      "variablePowerMinMW": 100.0,
+      "variablePowerMaxMW": 400.0
+    },
+    {
+      "id": "ws_recipe_lead_uranium",
+      "name": "Uranium (Lead)",
+      "machineName": "Converter",
+      "durationSec": 6.0,
+      "tier": 9,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Reanimated SAM",
+          "amount": 1
+        },
+        {
+          "itemName": "Lead Ore",
+          "amount": 48
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Uranium",
+          "amount": 12
+        }
+      ],
+      "variablePowerMinMW": 100.0,
+      "variablePowerMaxMW": 400.0
+    },
+    {
+      "id": "ws_recipe_mercermatrix",
+      "name": "Alternate: Mercer Matrices",
+      "machineName": "Converter",
+      "durationSec": 120.0,
+      "tier": 9,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Mercer Sphere",
+          "amount": 1
+        },
+        {
+          "itemName": "Power Shard",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Alien Power Matrix",
+          "amount": 10
+        }
+      ],
+      "variablePowerMinMW": 100.0,
+      "variablePowerMaxMW": 400.0
+    },
+    {
+      "id": "ws_recipe_packagebioremediatedwaste",
+      "name": "Packaged Biowaste",
+      "machineName": "Packager",
+      "durationSec": 3.0,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Biowaste",
+          "amount": 2.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Empty Fluid Tank",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Packaged Biowaste",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_particulatecomputer",
+      "name": "Alternate: Particulate Computer",
+      "machineName": "Manufacturer",
+      "durationSec": 30.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 20
+        },
+        {
+          "itemName": "Silica",
+          "amount": 30
+        },
+        {
+          "itemName": "Copper Powder",
+          "amount": 15
+        },
+        {
+          "itemName": "Concrete",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Computer",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_quantumwaste",
+      "name": "Alternate: Quantum Waste",
+      "machineName": "Particle Accelerator",
+      "durationSec": 90.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 18
+        },
+        {
+          "itemName": "Plutonium Waste",
+          "amount": 6
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Shielded Waste",
+          "amount": 3
+        }
+      ],
+      "variablePowerMinMW": 400.0,
+      "variablePowerMaxMW": 1200.0
+    },
+    {
+      "id": "ws_recipe_radioisotopicinhaler",
+      "name": "Radioisotopic Inhaler",
+      "machineName": "Blender",
+      "durationSec": 12.0,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Biowaste",
+          "amount": 4.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Copper Powder",
+          "amount": 10
+        },
+        {
+          "itemName": "Empty Canister",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Medicinal Inhaler",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_reductionsteel",
+      "name": "Alternate: Reduction Steel",
+      "machineName": "Smelter",
+      "durationSec": 10.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Steel Ingot",
+          "amount": 9
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_reductionturbofuel",
+      "name": "Alternate: Reduction Turbofuel",
+      "machineName": "Blender",
+      "durationSec": 6.0,
+      "tier": 7,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 4
+        },
+        {
+          "itemName": "Empty Canister",
+          "amount": 4
+        },
+        {
+          "itemName": "Liquid Biofuel",
+          "amount": 4.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Water",
+          "amount": 3.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Packaged Turbofuel",
+          "amount": 20
+        },
+        {
+          "itemName": "Water",
+          "amount": 2.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_shardbattery",
+      "name": "Alternate: Sharded Battery",
+      "machineName": "Constructor",
+      "durationSec": 200.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Power Shard",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Battery",
+          "amount": 90
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_shieldedbwaste",
+      "name": "Shielded Biowaste",
+      "machineName": "Assembler",
+      "durationSec": 9.0,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 3
+        },
+        {
+          "itemName": "Packaged Biowaste",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Shielded Waste",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_shieldedlimiter",
+      "name": "Alternate: Shielded Limiter",
+      "machineName": "Assembler",
+      "durationSec": 15.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 2
+        },
+        {
+          "itemName": "Quickwire",
+          "amount": 12
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "AI Limiter",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_shieldedwaste",
+      "name": "Shielded Plutonium Waste",
+      "machineName": "Assembler",
+      "durationSec": 18.0,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 6
+        },
+        {
+          "itemName": "Plutonium Waste",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Shielded Waste",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_sulfur_lead",
+      "name": "Lead (Sulfur)",
+      "machineName": "Converter",
+      "durationSec": 6.0,
+      "tier": 9,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Reanimated SAM",
+          "amount": 1
+        },
+        {
+          "itemName": "Sulfur",
+          "amount": 8
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Lead Ore",
+          "amount": 12
+        }
+      ],
+      "variablePowerMinMW": 100.0,
+      "variablePowerMaxMW": 400.0
+    },
+    {
+      "id": "ws_recipe_sulfuricreduction",
+      "name": "Accelerated Sulfuric Amplification",
+      "machineName": "Particle Accelerator",
+      "durationSec": 30.0,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Lead Reduction Agent",
+          "amount": 45
+        },
+        {
+          "itemName": "Sulfur",
+          "amount": 10
+        },
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 50.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Sulfur",
+          "amount": 80
+        }
+      ],
+      "variablePowerMinMW": 250.0,
+      "variablePowerMaxMW": 750.0
+    },
+    {
+      "id": "ws_recipe_superchilledleadsinks",
+      "name": "Alternate: Superchilled Lead Sinks",
+      "machineName": "Manufacturer",
+      "durationSec": 6.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Lead Sheet",
+          "amount": 1
+        },
+        {
+          "itemName": "Copper Sheet",
+          "amount": 4
+        },
+        {
+          "itemName": "Packaged Nitrogen Gas",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Heat Sink",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_unpackagebioremediatedwaste",
+      "name": "Unpackage Biowaste",
+      "machineName": "Packager",
+      "durationSec": 3.0,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Packaged Biowaste",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Biowaste",
+          "amount": 2.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Empty Fluid Tank",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ws_recipe_wasteconversionshard",
+      "name": "Waste Conversion Shard",
+      "machineName": "Particle Accelerator",
+      "durationSec": 96.0,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Shielded Waste",
+          "amount": 50
+        },
+        {
+          "itemName": "Pressure Conversion Cube",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Power Shard",
+          "amount": 4
+        }
+      ],
+      "variablePowerMinMW": 1000.0,
+      "variablePowerMaxMW": 15000.0
+    }
+  ],
+  "itemForms": {},
+  "machineBuildCosts": {},
+  "modLayer": {
+    "description": "Lead refinement, nuclear waste shielding, bioremediation, and 35+ alternate recipes.",
+    "color": "#84cc16",
+    "compatibleBaseProfiles": [
+      "vanilla",
+      "pep"
+    ]
+  }
+}

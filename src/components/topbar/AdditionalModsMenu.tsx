@@ -90,7 +90,7 @@ export function AdditionalModsMenu() {
               Extra mods added on top of {baseName ?? 'this profile'}.
             </div>
           </div>
-          <ul className="space-y-1">
+          <ul className="space-y-1 max-h-[60vh] overflow-y-auto pr-0.5">
             {catalog.map((layer) => {
               const compatible = layer.compatibleBaseProfiles.includes(profileId);
               const checked = compatible && enabledIds.includes(layer.id);

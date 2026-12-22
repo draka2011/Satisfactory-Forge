@@ -1148,8 +1148,38 @@ function main() {
   const MODS_DIR = path.join(WORKSPACE_ROOT, 'public', 'mods');
   const layerSpecs: Array<{ id: string; override: string; csv: string; baseProfileId: ModProfileId }> = [
     {
+      id: 'refined_power',
+      override: path.join(OVERRIDES_DIR, 'refined_power.json'),
+      csv: SOURCES.vanillaCsv,
+      baseProfileId: 'vanilla',
+    },
+    {
       id: 'ficsitfarming',
       override: path.join(OVERRIDES_DIR, 'ficsitfarming.json'),
+      csv: SOURCES.vanillaCsv,
+      baseProfileId: 'vanilla',
+    },
+    {
+      id: 'fluid_extras',
+      override: path.join(OVERRIDES_DIR, 'fluid_extras.json'),
+      csv: SOURCES.vanillaCsv,
+      baseProfileId: 'vanilla',
+    },
+    {
+      id: 'waste_shielding',
+      override: path.join(OVERRIDES_DIR, 'waste_shielding.json'),
+      csv: SOURCES.vanillaCsv,
+      baseProfileId: 'vanilla',
+    },
+    {
+      id: 'vanilla_greenhouse',
+      override: path.join(OVERRIDES_DIR, 'vanilla_greenhouse.json'),
+      csv: SOURCES.vanillaCsv,
+      baseProfileId: 'vanilla',
+    },
+    {
+      id: 'repan_oil',
+      override: path.join(OVERRIDES_DIR, 'repan_oil.json'),
       csv: SOURCES.vanillaCsv,
       baseProfileId: 'vanilla',
     },

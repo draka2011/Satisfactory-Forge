@@ -1,11 +1,65 @@
 {
   "layers": [
     {
+      "id": "refined_power",
+      "name": "Refined Power",
+      "version": "2026.4.2",
+      "description": "Wind, Water, Solar, Modular Power steam boilers/turbines/generators, Micro & Modular Reactors, and Thorium/Deanium fuel chains.",
+      "color": "#eab308",
+      "compatibleBaseProfiles": [
+        "vanilla"
+      ]
+    },
+    {
       "id": "ficsitfarming",
       "name": "Ficsit Farming",
       "version": "2026.3.18",
       "description": "Adds dirt mining, seeds, crops, cooking and composting to the base game.",
       "color": "#65a30d",
+      "compatibleBaseProfiles": [
+        "vanilla",
+        "pep"
+      ]
+    },
+    {
+      "id": "fluid_extras",
+      "name": "Fluid Extras",
+      "version": "1.0.14",
+      "description": "Compact 50 m³/min Mini Water Extractor (3.5 MW) and smart A.I. Fluid Packer.",
+      "color": "#0ea5e9",
+      "compatibleBaseProfiles": [
+        "vanilla",
+        "pep"
+      ]
+    },
+    {
+      "id": "waste_shielding",
+      "name": "Waste Shielding",
+      "version": "3.6.1",
+      "description": "Lead refinement, nuclear waste shielding, bioremediation, and 35+ alternate recipes.",
+      "color": "#84cc16",
+      "compatibleBaseProfiles": [
+        "vanilla",
+        "pep"
+      ]
+    },
+    {
+      "id": "vanilla_greenhouse",
+      "name": "Vanilla Green House",
+      "version": "1.6.2",
+      "description": "Automated Greenhouse for farming Leaves, Wood, Mycelia, Paleberry, Beryl Nut, and Bacon Agaric.",
+      "color": "#22c55e",
+      "compatibleBaseProfiles": [
+        "vanilla",
+        "pep"
+      ]
+    },
+    {
+      "id": "repan_oil",
+      "name": "RePan - Oil",
+      "version": "1.1.4",
+      "description": "38 alternate oil, petrochemical, and nuclear processing recipes (ContentLib).",
+      "color": "#a855f7",
       "compatibleBaseProfiles": [
         "vanilla",
         "pep"

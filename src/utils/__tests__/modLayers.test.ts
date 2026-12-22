@@ -68,14 +68,66 @@ describe('Additional Mod layers: merge & store lifecycle', () => {
     expect(solved.nodes[targetSink!.id].inputRates['corn']).toBeCloseTo(5, 2);
   });
 
-  it('merges the Ficsit Farming layer cleanly onto PEP', () => {
+  it('merges all 6 Additional Mod layers simultaneously onto vanilla with zero clashes and solves chains across them', async () => {
+    const vanilla = loadProfileJson('vanilla');
+    const catalog = JSON.parse(
+      fs.readFileSync(path.join(PUBLIC_DIR, 'mods', 'index.json'), 'utf-8')
+    ) as { layers: Array<{ id: string; compatibleBaseProfiles: ModProfileId[] }> };
+    expect(catalog.layers.length).toBeGreaterThanOrEqual(6);
+
+    const vanillaLayers = catalog.layers
+      .filter((l) => l.compatibleBaseProfiles.includes('vanilla'))
+      .map((l) => loadLayer(l.id));
+    const merged = mergeModLayers(vanilla, vanillaLayers);
+    expect(merged.error).toBeNull();
+    const profile = merged.profile!;
+
+    // Verify records from every new layer exist cleanly
+    expect(profile.items['d_t_reactor_core']).toBeDefined();
+    expect(profile.machines['micro_reactor']?.powerGeneratedMW).toBe(1000);
+    expect(profile.machines['mini_water_extractor']?.powerMW).toBe(3.5);
+    expect(profile.items['shielded_waste']).toBeDefined();
+    expect(profile.machines['greenhouse']?.powerMW).toBe(15);
+    expect(profile.recipes['repan_recipe_acidblendfuel']).toBeDefined();
+
+    // Solve a Refined Power D-T Reactor Core chain
+    const rpPlan = await planProductionChain(profile, {
+      targetItemId: 'd_t_reactor_core',
+      targetRatePerMin: 2,
+      maxTier: 9,
+      allowAlternates: false,
+    });
+    const rpSolved = await solveFactoryGraph(rpPlan.graph, profile);
+    expect(rpSolved.status).toBe('optimal');
+
+    // Solve a Waste Shielding Lead Sheet chain
+    const wsPlan = await planProductionChain(profile, {
+      targetItemId: 'lead_sheet',
+      targetRatePerMin: 20,
+      maxTier: 9,
+      allowAlternates: false,
+    });
+    const wsSolved = await solveFactoryGraph(wsPlan.graph, profile);
+    expect(wsSolved.status).toBe('optimal');
+  });
+
+  it('merges all PEP-compatible layers simultaneously onto PEP with zero clashes', () => {
     const pep = loadProfileJson('pep');
-    const layer = loadLayer('ficsitfarming');
-    const merged = mergeModLayers(pep, [layer]);
+    const catalog = JSON.parse(
+      fs.readFileSync(path.join(PUBLIC_DIR, 'mods', 'index.json'), 'utf-8')
+    ) as { layers: Array<{ id: string; compatibleBaseProfiles: ModProfileId[] }> };
+    const pepLayers = catalog.layers
+      .filter((l) => l.compatibleBaseProfiles.includes('pep'))
+      .map((l) => loadLayer(l.id));
+    expect(pepLayers.length).toBeGreaterThanOrEqual(5);
+    const merged = mergeModLayers(pep, pepLayers);
     expect(merged.error).toBeNull();
     expect(merged.profile?.id).toBe('pep');
     expect(merged.profile?.items['wheat']?.name).toBe('Wheat');
-    expect(merged.profile?.machines['cooking_hub']).toBeDefined();
+    expect(merged.profile?.items['lead_sheet']?.name).toBe('Lead Sheet');
+    expect(merged.profile?.machines['mini_water_extractor']).toBeDefined();
+    expect(merged.profile?.machines['greenhouse']).toBeDefined();
+    expect(merged.profile?.recipes['repan_recipe_acidblendfuel']).toBeDefined();
   });
 
   it('rejects a layer with a clashing item id and a layer that is not compatible with the base', () => {

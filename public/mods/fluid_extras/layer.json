@@ -1,0 +1,635 @@
+{
+  "id": "fluid_extras",
+  "name": "Fluid Extras",
+  "version": "1.0.14",
+  "description": "Compact 50 m³/min Mini Water Extractor (3.5 MW) and smart A.I. Fluid Packer.",
+  "color": "#0ea5e9",
+  "compatibleBaseProfiles": [
+    "vanilla",
+    "pep"
+  ],
+  "items": {},
+  "machines": {
+    "mini_water_extractor": {
+      "id": "mini_water_extractor",
+      "name": "Mini Water Extractor",
+      "category": "extraction",
+      "powerMW": 3.5,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 10
+      },
+      "icon": "/mods/fluid_extras/icons/machine_mini_water_extractor.svg"
+    },
+    "a_i_fluid_packer": {
+      "id": "a_i_fluid_packer",
+      "name": "A.I. Fluid Packer",
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 10
+      },
+      "icon": "/mods/fluid_extras/icons/machine_a_i_fluid_packer.svg"
+    }
+  },
+  "recipes": {
+    "fe_extract_water_mini": {
+      "id": "fe_extract_water_mini",
+      "name": "Extract Water (Mini Water Extractor)",
+      "machineId": "mini_water_extractor",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "water",
+          "amount": 5
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagedalumina_c": {
+      "id": "fe_aipack_recipe_packagedalumina_c",
+      "name": "Packaged Alumina Solution (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "alumina_solution",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_alumina_solution",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_fuel_c": {
+      "id": "fe_aipack_recipe_fuel_c",
+      "name": "Packaged Fuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "fuel",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_fuel",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagedoilresidue_c": {
+      "id": "fe_aipack_recipe_packagedoilresidue_c",
+      "name": "Packaged Heavy Oil Residue (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 4,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "heavy_oil_residue",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_heavy_oil_residue",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagedionizedfuel_c": {
+      "id": "fe_aipack_recipe_packagedionizedfuel_c",
+      "name": "Packaged Ionized Fuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "ionized_fuel",
+          "amount": 4
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_ionized_fuel",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagedbiofuel_c": {
+      "id": "fe_aipack_recipe_packagedbiofuel_c",
+      "name": "Packaged Liquid Biofuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "liquid_biofuel",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_liquid_biofuel",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagednitricacid_c": {
+      "id": "fe_aipack_recipe_packagednitricacid_c",
+      "name": "Packaged Nitric Acid (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 2,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "nitric_acid",
+          "amount": 1
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_nitric_acid",
+          "amount": 1
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagednitrogen_c": {
+      "id": "fe_aipack_recipe_packagednitrogen_c",
+      "name": "Packaged Nitrogen Gas (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "nitrogen_gas",
+          "amount": 4
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_nitrogen_gas",
+          "amount": 1
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagedcrudeoil_c": {
+      "id": "fe_aipack_recipe_packagedcrudeoil_c",
+      "name": "Packaged Oil (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 4,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "crude_oil",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_oil",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagedrocketfuel_c": {
+      "id": "fe_aipack_recipe_packagedrocketfuel_c",
+      "name": "Packaged Rocket Fuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "rocket_fuel",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_rocket_fuel",
+          "amount": 1
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagedsulfuricacid_c": {
+      "id": "fe_aipack_recipe_packagedsulfuricacid_c",
+      "name": "Packaged Sulfuric Acid (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_sulfuric_acid",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagedturbofuel_c": {
+      "id": "fe_aipack_recipe_packagedturbofuel_c",
+      "name": "Packaged Turbofuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "turbofuel",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_turbofuel",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_packagedwater_c": {
+      "id": "fe_aipack_recipe_packagedwater_c",
+      "name": "Packaged Water (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 2,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "water",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "packaged_water",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackagealumina_c": {
+      "id": "fe_aipack_recipe_unpackagealumina_c",
+      "name": "Unpackage Alumina Solution (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "packaged_alumina_solution",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "alumina_solution",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackagefuel_c": {
+      "id": "fe_aipack_recipe_unpackagefuel_c",
+      "name": "Unpackage Fuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 2,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "packaged_fuel",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fuel",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackageoilresidue_c": {
+      "id": "fe_aipack_recipe_unpackageoilresidue_c",
+      "name": "Unpackage Heavy Oil Residue (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "packaged_heavy_oil_residue",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "heavy_oil_residue",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackageionizedfuel_c": {
+      "id": "fe_aipack_recipe_unpackageionizedfuel_c",
+      "name": "Unpackage Ionized Fuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "packaged_ionized_fuel",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "ionized_fuel",
+          "amount": 4
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackagebiofuel_c": {
+      "id": "fe_aipack_recipe_unpackagebiofuel_c",
+      "name": "Unpackage Liquid Biofuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 2,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "packaged_liquid_biofuel",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "liquid_biofuel",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackagenitricacid_c": {
+      "id": "fe_aipack_recipe_unpackagenitricacid_c",
+      "name": "Unpackage Nitric Acid (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "packaged_nitric_acid",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "nitric_acid",
+          "amount": 1
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 1
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackagenitrogen_c": {
+      "id": "fe_aipack_recipe_unpackagenitrogen_c",
+      "name": "Unpackage Nitrogen Gas (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "packaged_nitrogen_gas",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "nitrogen_gas",
+          "amount": 4
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 1
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackageoil_c": {
+      "id": "fe_aipack_recipe_unpackageoil_c",
+      "name": "Unpackage Oil (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 2,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "packaged_oil",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "crude_oil",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackagerocketfuel_c": {
+      "id": "fe_aipack_recipe_unpackagerocketfuel_c",
+      "name": "Unpackage Rocket Fuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "packaged_rocket_fuel",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "rocket_fuel",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 1
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackagesulfuricacid_c": {
+      "id": "fe_aipack_recipe_unpackagesulfuricacid_c",
+      "name": "Unpackage Sulfuric Acid (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "packaged_sulfuric_acid",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 1
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 1
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackageturbofuel_c": {
+      "id": "fe_aipack_recipe_unpackageturbofuel_c",
+      "name": "Unpackage Turbofuel (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "packaged_turbofuel",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "turbofuel",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ]
+    },
+    "fe_aipack_recipe_unpackagewater_c": {
+      "id": "fe_aipack_recipe_unpackagewater_c",
+      "name": "Unpackage Water (A.I. Packer)",
+      "machineId": "a_i_fluid_packer",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "packaged_water",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "water",
+          "amount": 2
+        },
+        {
+          "itemId": "empty_canister",
+          "amount": 2
+        }
+      ]
+    }
+  }
+}

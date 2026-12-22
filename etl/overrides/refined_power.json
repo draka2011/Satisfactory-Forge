@@ -1,0 +1,2460 @@
+{
+  "id": "refined_power",
+  "name": "Refined Power",
+  "version": "2026.4.2",
+  "theme": {
+    "primary": "#eab308",
+    "surface": "#161b24",
+    "accent": "#38bdf8",
+    "bg": "#0e1219",
+    "surfaceAlt": "#1e2532",
+    "border": "#2d3748",
+    "text": "#f1f5f9",
+    "textMuted": "#94a3b8",
+    "isLight": false,
+    "fontDisplay": "'Inter', system-ui, sans-serif"
+  },
+  "logistics": {
+    "belts": [
+      {
+        "id": "belt_mk1",
+        "name": "Conveyor Belt Mk.1",
+        "ratePerMin": 60
+      },
+      {
+        "id": "belt_mk2",
+        "name": "Conveyor Belt Mk.2",
+        "ratePerMin": 120
+      },
+      {
+        "id": "belt_mk3",
+        "name": "Conveyor Belt Mk.3",
+        "ratePerMin": 270
+      },
+      {
+        "id": "belt_mk4",
+        "name": "Conveyor Belt Mk.4",
+        "ratePerMin": 480
+      },
+      {
+        "id": "belt_mk5",
+        "name": "Conveyor Belt Mk.5",
+        "ratePerMin": 780
+      },
+      {
+        "id": "belt_mk6",
+        "name": "Conveyor Belt Mk.6",
+        "ratePerMin": 1200
+      }
+    ],
+    "pipes": [
+      {
+        "id": "pipe_mk1",
+        "name": "Pipeline Mk.1",
+        "ratePerMin": 300
+      },
+      {
+        "id": "pipe_mk2",
+        "name": "Pipeline Mk.2",
+        "ratePerMin": 600
+      }
+    ]
+  },
+  "rawResources": [
+    "Non-Fissile Uranium",
+    "Quartz Crystal",
+    "Thorium",
+    "Deanium",
+    "Toxic Gas"
+  ],
+  "machines": {
+    "Smelter": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Constructor": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 1,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    },
+    "Assembler": {
+      "category": "production",
+      "powerMW": 15,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 15,
+        "heightM": 11
+      }
+    },
+    "Foundry": {
+      "category": "production",
+      "powerMW": 16,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Refinery": {
+      "category": "production",
+      "powerMW": 30,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 20,
+        "heightM": 31
+      }
+    },
+    "Packager": {
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      }
+    },
+    "Manufacturer": {
+      "category": "production",
+      "powerMW": 55,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 20,
+        "heightM": 12
+      }
+    },
+    "Blender": {
+      "category": "production",
+      "powerMW": 75,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 16,
+        "heightM": 15
+      }
+    },
+    "Particle Accelerator": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 250,
+      "powerMaxMW": 1500,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 38,
+        "heightM": 32
+      }
+    },
+    "Converter": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 100,
+      "powerMaxMW": 400,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 16
+      }
+    },
+    "Quantum Encoder": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 0,
+      "powerMaxMW": 2000,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 22,
+        "lengthM": 50,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.1": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 5,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.2": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 15,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.3": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 45,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Water Extractor": {
+      "category": "extraction",
+      "powerMW": 20,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 26
+      }
+    },
+    "Oil Extractor": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 40,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 16,
+        "heightM": 20
+      }
+    },
+    "Resource Well Pressurizer": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 150,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 28
+      }
+    },
+    "Biomass Burner": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 7
+      }
+    },
+    "Coal-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 75,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 26,
+        "heightM": 36
+      }
+    },
+    "Fuel-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 250,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 27
+      }
+    },
+    "Geothermal Generator": {
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 32
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 200,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Supercomputer",
+          "amount": 8
+        },
+        {
+          "itemName": "Heavy Modular Frame",
+          "amount": 16
+        },
+        {
+          "itemName": "High-Speed Connector",
+          "amount": 16
+        },
+        {
+          "itemName": "Copper Sheet",
+          "amount": 40
+        },
+        {
+          "itemName": "Rubber",
+          "amount": 50
+        }
+      ]
+    },
+    "Nuclear Power Plant": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 2500,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 36,
+        "lengthM": 43,
+        "heightM": 49
+      }
+    },
+    "Alien Power Augmenter": {
+      "footprint": {
+        "widthM": 28,
+        "lengthM": 28,
+        "heightM": 38
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Somersloop",
+          "amount": 10
+        },
+        {
+          "itemName": "SAM Fluctuator",
+          "amount": 50
+        },
+        {
+          "itemName": "Cable",
+          "amount": 100
+        },
+        {
+          "itemName": "Encased Industrial Beam",
+          "amount": 50
+        },
+        {
+          "itemName": "Motor",
+          "amount": 25
+        },
+        {
+          "itemName": "Computer",
+          "amount": 10
+        }
+      ]
+    },
+    "AWESOME Sink": {
+      "category": "logistics",
+      "logisticsRole": "sink_awesome",
+      "powerMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 13,
+        "heightM": 24
+      }
+    },
+    "Dimensional Depot Uploader": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 8
+      }
+    },
+    "Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 4
+      }
+    },
+    "Industrial Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    },
+    "Wind Turbine Mk.1": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 24
+      }
+    },
+    "Wind Turbine Mk.2": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 100,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 36
+      }
+    },
+    "Wind Turbine Mk.3": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 150,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 48
+      }
+    },
+    "Water Turbine Mk.1": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 50,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 10,
+        "heightM": 12
+      }
+    },
+    "Water Dam": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 40,
+        "lengthM": 16,
+        "heightM": 24
+      }
+    },
+    "Solar Panel Mk.1": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 8,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 6
+      }
+    },
+    "Solar Panel Mk.2": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 75,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 8
+      }
+    },
+    "Solar Panel Mk.3": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 150,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 24,
+        "heightM": 10
+      }
+    },
+    "RP Gas Extractor": {
+      "category": "extraction",
+      "powerMW": 40,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 18
+      }
+    },
+    "MP Boiler Mk.1": {
+      "category": "boiler",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      }
+    },
+    "MP Boiler Mk.2": {
+      "category": "boiler",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 16
+      }
+    },
+    "MP Turbine Mk.1 (LV)": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 150,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 16,
+        "heightM": 12
+      }
+    },
+    "MP Turbine Mk.2 (MV)": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 300,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 16,
+        "heightM": 14
+      }
+    },
+    "MP Turbine Mk.2 (HV)": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 16,
+        "heightM": 16
+      }
+    },
+    "Super HV Turbine": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 2500,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 24,
+        "heightM": 20
+      }
+    },
+    "CO2 Chimney": {
+      "category": "production",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 16
+      }
+    },
+    "Steam Cooling Tower": {
+      "category": "production",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 16
+      }
+    },
+    "Micro Reactor": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 1000,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 12,
+        "lengthM": 12,
+        "heightM": 14
+      }
+    },
+    "Modular Reactor": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 5000,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 24,
+        "heightM": 32
+      }
+    }
+  },
+  "extraRecipes": [
+    {
+      "id": "ext_miner_mk1_iron",
+      "name": "Extract Iron Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_copper",
+      "name": "Extract Copper Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Copper Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_limestone",
+      "name": "Extract Limestone (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Limestone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_coal",
+      "name": "Extract Coal (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Coal",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_iron",
+      "name": "Extract Iron Ore (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_bauxite",
+      "name": "Extract Bauxite (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Bauxite",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_uranium",
+      "name": "Extract Uranium (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Uranium",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_water_extractor",
+      "name": "Extract Water (Water Extractor)",
+      "machineName": "Water Extractor",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Water",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_oil_extractor",
+      "name": "Extract Crude Oil (Oil Extractor)",
+      "machineName": "Oil Extractor",
+      "durationSec": 1,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Crude Oil",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_well_nitrogen",
+      "name": "Extract Nitrogen Gas (Resource Well)",
+      "machineName": "Resource Well Pressurizer",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Nitrogen Gas",
+          "amount": 3,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "gen_biomass_solid",
+      "name": "Solid Biofuel Power",
+      "machineName": "Biomass Burner",
+      "durationSec": 15,
+      "tier": 0,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [
+        {
+          "itemName": "Solid Biofuel",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coal_power",
+      "name": "Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_compacted_coal_power",
+      "name": "Compacted Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 8.4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Compacted Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 6.3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coke_power",
+      "name": "Petroleum Coke Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 2.4,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1.8,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_fuel_power",
+      "name": "Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Fuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_liquid_biofuel_power",
+      "name": "Liquid Biofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Liquid Biofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_turbofuel_power",
+      "name": "Turbofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 8,
+      "tier": 5,
+      "isAlternate": true,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Turbofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_rocket_fuel_power",
+      "name": "Rocket Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 14.4,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Rocket Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_ionized_fuel_power",
+      "name": "Ionized Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 20,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Ionized Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_geothermal_power",
+      "name": "Geothermal Geyser Harvest",
+      "machineName": "Geothermal Generator",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 200,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_nuclear_uranium",
+      "name": "Uranium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 300,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Uranium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1200,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Uranium Waste",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_plutonium",
+      "name": "Plutonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 600,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Plutonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 2400,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Plutonium Waste",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_ficsonium",
+      "name": "Ficsonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 60,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Ficsonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 240,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_passive",
+      "name": "Alien Power Augmenter (Unfueled +10% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 10,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_fueled",
+      "name": "Alien Power Augmenter (Matrix Fueled +30% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 12,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 30,
+      "inputs": [
+        {
+          "itemName": "Alien Power Matrix",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "rp_ext_thorium_mk1",
+      "name": "Extract Thorium (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Thorium",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rp_ext_thorium_mk2",
+      "name": "Extract Thorium (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Thorium",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "rp_ext_thorium_mk3",
+      "name": "Extract Thorium (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Thorium",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "rp_ext_deanium",
+      "name": "Extract Deanium (Resource Well)",
+      "machineName": "Resource Well Pressurizer",
+      "durationSec": 1,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Deanium",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_ext_toxic_gas",
+      "name": "Extract Toxic Gas (Gas Extractor)",
+      "machineName": "RP Gas Extractor",
+      "durationSec": 5,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Toxic Gas",
+          "amount": 1,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_carbon_dust",
+      "name": "Carbon Dust",
+      "machineName": "Constructor",
+      "durationSec": 6,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Coal",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Carbon Dust",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "rp_carbon_dust_co2",
+      "name": "Carbon Dust (CO2 Capture)",
+      "machineName": "Refinery",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "CO2",
+          "amount": 3,
+          "form": "gas"
+        },
+        {
+          "itemName": "Limestone",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Carbon Dust",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "rp_carbon_mesh",
+      "name": "Carbon Mesh",
+      "machineName": "Assembler",
+      "durationSec": 12,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Wire",
+          "amount": 4
+        },
+        {
+          "itemName": "Carbon Dust",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Carbon Mesh",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rp_photovoltaic_cell",
+      "name": "Photovoltaic Cell",
+      "machineName": "Assembler",
+      "durationSec": 60,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Quartz Crystal",
+          "amount": 10
+        },
+        {
+          "itemName": "Carbon Mesh",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Photovoltaic Cell",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rp_methane_gas",
+      "name": "Methane Gas",
+      "machineName": "Refinery",
+      "durationSec": 2,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Toxic Gas",
+          "amount": 2,
+          "form": "gas"
+        },
+        {
+          "itemName": "Carbon Mesh",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Methane Gas",
+          "amount": 1,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_steam_water",
+      "name": "Steam Water Condensation",
+      "machineName": "Refinery",
+      "durationSec": 6,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Low Pressure Steam",
+          "amount": 8,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Water",
+          "amount": 6,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_coolant_powder",
+      "name": "Coolant Powder",
+      "machineName": "Manufacturer",
+      "durationSec": 3,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Limestone",
+          "amount": 2
+        },
+        {
+          "itemName": "Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Bauxite",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Coolant Powder",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "rp_cloudy_coolant",
+      "name": "Cloudy Coolant",
+      "machineName": "Refinery",
+      "durationSec": 6,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Water",
+          "amount": 0.5,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Coolant Powder",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Cloudy Coolant",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_reactor_coolant",
+      "name": "Reactor Coolant",
+      "machineName": "Refinery",
+      "durationSec": 20,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Cloudy Coolant",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Reactor Coolant",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_enriched_thorium",
+      "name": "Enriched Thorium",
+      "machineName": "Foundry",
+      "durationSec": 6,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Thorium",
+          "amount": 2
+        },
+        {
+          "itemName": "Uranium",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Enriched Thorium",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "rp_concentrated_deanium",
+      "name": "Concentrated Deanium",
+      "machineName": "Blender",
+      "durationSec": 12,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Deanium",
+          "amount": 4,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 4,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Concentrated Deanium",
+          "amount": 5,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_deanorium",
+      "name": "Deanorium",
+      "machineName": "Refinery",
+      "durationSec": 15,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Concentrated Deanium",
+          "amount": 2,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Enriched Thorium",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Deanorium",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_liquid_deuterium",
+      "name": "Liquid Deuterium",
+      "machineName": "Blender",
+      "durationSec": 30,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Bauxite",
+          "amount": 20
+        },
+        {
+          "itemName": "Limestone",
+          "amount": 20
+        },
+        {
+          "itemName": "Water",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Liquid Deuterium",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_liquid_tritium",
+      "name": "Liquid Tritium",
+      "machineName": "Refinery",
+      "durationSec": 30,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 4,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Limestone",
+          "amount": 15
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Liquid Tritium",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_dt_blend",
+      "name": "D-T Blend",
+      "machineName": "Blender",
+      "durationSec": 15,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Liquid Deuterium",
+          "amount": 1,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Liquid Tritium",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "D-T Blend",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_adv_reactor_casing",
+      "name": "Advanced Reactor Casing",
+      "machineName": "Assembler",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Quartz Crystal",
+          "amount": 24
+        },
+        {
+          "itemName": "Heavy Modular Frame",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Advanced Reactor Casing",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rp_dt_reactor_core",
+      "name": "D-T Reactor Core",
+      "machineName": "Packager",
+      "durationSec": 30,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "D-T Blend",
+          "amount": 4,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Advanced Reactor Casing",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "D-T Reactor Core",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rp_deanorium_reactor_core",
+      "name": "Deanorium Reactor Core",
+      "machineName": "Packager",
+      "durationSec": 120,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Deanorium",
+          "amount": 5,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Advanced Reactor Casing",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Deanorium Reactor Core",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rp_boiler_mk1_coal",
+      "name": "HP Steam \u2014 Coal (MP Boiler Mk.1)",
+      "machineName": "MP Boiler Mk.1",
+      "durationSec": 60,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Coal",
+          "amount": 15
+        },
+        {
+          "itemName": "Water",
+          "amount": 45,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 60,
+          "form": "gas"
+        },
+        {
+          "itemName": "CO2",
+          "amount": 30,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_boiler_mk1_coke",
+      "name": "HP Steam \u2014 Petroleum Coke (MP Boiler Mk.1)",
+      "machineName": "MP Boiler Mk.1",
+      "durationSec": 60,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 25
+        },
+        {
+          "itemName": "Water",
+          "amount": 45,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 60,
+          "form": "gas"
+        },
+        {
+          "itemName": "CO2",
+          "amount": 30,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_boiler_mk1_compacted",
+      "name": "HP Steam \u2014 Compacted Coal (MP Boiler Mk.1)",
+      "machineName": "MP Boiler Mk.1",
+      "durationSec": 60,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Compacted Coal",
+          "amount": 7.143
+        },
+        {
+          "itemName": "Water",
+          "amount": 45,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 60,
+          "form": "gas"
+        },
+        {
+          "itemName": "CO2",
+          "amount": 30,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_boiler_mk1_biofuel",
+      "name": "HP Steam \u2014 Solid Biofuel (MP Boiler Mk.1)",
+      "machineName": "MP Boiler Mk.1",
+      "durationSec": 60,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Solid Biofuel",
+          "amount": 8
+        },
+        {
+          "itemName": "Water",
+          "amount": 45,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 60,
+          "form": "gas"
+        },
+        {
+          "itemName": "CO2",
+          "amount": 30,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_boiler_mk2_fuel",
+      "name": "HP Steam \u2014 Fuel (MP Boiler Mk.2)",
+      "machineName": "MP Boiler Mk.2",
+      "durationSec": 60,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Fuel",
+          "amount": 12,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Water",
+          "amount": 90,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 120,
+          "form": "gas"
+        },
+        {
+          "itemName": "CO2",
+          "amount": 30,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_boiler_mk2_turbofuel",
+      "name": "HP Steam \u2014 Turbofuel (MP Boiler Mk.2)",
+      "machineName": "MP Boiler Mk.2",
+      "durationSec": 60,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Turbofuel",
+          "amount": 4,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Water",
+          "amount": 90,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 120,
+          "form": "gas"
+        },
+        {
+          "itemName": "CO2",
+          "amount": 45,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_boiler_mk2_methane",
+      "name": "HP Steam \u2014 Methane Gas (MP Boiler Mk.2)",
+      "machineName": "MP Boiler Mk.2",
+      "durationSec": 60,
+      "tier": 6,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Methane Gas",
+          "amount": 6,
+          "form": "gas"
+        },
+        {
+          "itemName": "Water",
+          "amount": 90,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 120,
+          "form": "gas"
+        },
+        {
+          "itemName": "CO2",
+          "amount": 30,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_turbine_lv",
+      "name": "Steam Power 150 MW (MP Turbine Mk.1 LV)",
+      "machineName": "MP Turbine Mk.1 (LV)",
+      "durationSec": 60,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 60,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Low Pressure Steam",
+          "amount": 60,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_turbine_mv",
+      "name": "Steam Power 300 MW (MP Turbine Mk.2 MV)",
+      "machineName": "MP Turbine Mk.2 (MV)",
+      "durationSec": 60,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 120,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Low Pressure Steam",
+          "amount": 120,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_turbine_hv",
+      "name": "Steam Power 500 MW (MP Turbine Mk.2 HV)",
+      "machineName": "MP Turbine Mk.2 (HV)",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "High Pressure Steam",
+          "amount": 120,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Low Pressure Steam",
+          "amount": 120,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_turbine_super_hv",
+      "name": "Compressed Steam Power 2500 MW (Super HV)",
+      "machineName": "Super HV Turbine",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Compressed Steam",
+          "amount": 300,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Low Pressure Steam",
+          "amount": 450,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "rp_vent_co2",
+      "name": "Vent CO2 (CO2 Chimney)",
+      "machineName": "CO2 Chimney",
+      "durationSec": 60,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "CO2",
+          "amount": 150,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "rp_vent_lp_steam",
+      "name": "Vent Low Pressure Steam (Cooling Tower)",
+      "machineName": "Steam Cooling Tower",
+      "durationSec": 60,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Low Pressure Steam",
+          "amount": 300,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "rp_micro_uranium",
+      "name": "Micro Reactor 1 GW (Uranium Fuel Rod)",
+      "machineName": "Micro Reactor",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Uranium Fuel Rod",
+          "amount": 0.08
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "rp_micro_plutonium",
+      "name": "Micro Reactor 1 GW (Plutonium Fuel Rod)",
+      "machineName": "Micro Reactor",
+      "durationSec": 60,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Plutonium Fuel Rod",
+          "amount": 0.04
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "rp_micro_dt_core",
+      "name": "Micro Reactor 1 GW (D-T Reactor Core)",
+      "machineName": "Micro Reactor",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "D-T Reactor Core",
+          "amount": 0.2
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "rp_micro_deanorium",
+      "name": "Micro Reactor 1 GW (Deanorium Reactor Core)",
+      "machineName": "Micro Reactor",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Deanorium Reactor Core",
+          "amount": 0.05
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "rp_micro_ficsonium",
+      "name": "Micro Reactor 1 GW (Ficsonium Fuel Rod)",
+      "machineName": "Micro Reactor",
+      "durationSec": 60,
+      "tier": 9,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Ficsonium Fuel Rod",
+          "amount": 0.4
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "rp_modreactor_dt",
+      "name": "Modular Reactor 5 GW (D-T Core)",
+      "machineName": "Modular Reactor",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "D-T Reactor Core",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Reactor Coolant",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Advanced Reactor Casing",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rp_modreactor_deanorium",
+      "name": "Modular Reactor 5 GW (Deanorium Core)",
+      "machineName": "Modular Reactor",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [
+        {
+          "itemName": "Deanorium Reactor Core",
+          "amount": 0.25
+        },
+        {
+          "itemName": "Water",
+          "amount": 2,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Reactor Coolant",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Advanced Reactor Casing",
+          "amount": 0.25
+        }
+      ]
+    },
+    {
+      "id": "rp_wind_mk1",
+      "name": "Wind Power (30 MW)",
+      "machineName": "Wind Turbine Mk.1",
+      "durationSec": 60,
+      "tier": 1,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "rp_wind_mk2",
+      "name": "Wind Power (100 MW)",
+      "machineName": "Wind Turbine Mk.2",
+      "durationSec": 60,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "rp_wind_mk3",
+      "name": "Wind Power (150 MW)",
+      "machineName": "Wind Turbine Mk.3",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "rp_water_turbine",
+      "name": "Hydro Turbine Power (50 MW)",
+      "machineName": "Water Turbine Mk.1",
+      "durationSec": 60,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "rp_water_dam",
+      "name": "Hydro Water Dam (500 MW + 600 m\u00b3/min Water)",
+      "machineName": "Water Dam",
+      "durationSec": 60,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Water",
+          "amount": 600,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "rp_solar_mk1",
+      "name": "Solar Power Mk.1 (8 MW)",
+      "machineName": "Solar Panel Mk.1",
+      "durationSec": 60,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "rp_solar_mk2",
+      "name": "Solar Power Mk.2 (75 MW)",
+      "machineName": "Solar Panel Mk.2",
+      "durationSec": 60,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "rp_solar_mk3",
+      "name": "Solar Power Mk.3 (150 MW)",
+      "machineName": "Solar Panel Mk.3",
+      "durationSec": 60,
+      "tier": 7,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": []
+    }
+  ],
+  "itemForms": {},
+  "machineBuildCosts": {
+    "Wind Turbine Mk.1": [
+      {
+        "itemName": "Iron Plate",
+        "amount": 20
+      },
+      {
+        "itemName": "Iron Rod",
+        "amount": 30
+      }
+    ],
+    "Wind Turbine Mk.2": [
+      {
+        "itemName": "Concrete",
+        "amount": 20
+      },
+      {
+        "itemName": "Steel Pipe",
+        "amount": 20
+      },
+      {
+        "itemName": "Encased Industrial Beam",
+        "amount": 10
+      },
+      {
+        "itemName": "Motor",
+        "amount": 5
+      }
+    ],
+    "Wind Turbine Mk.3": [
+      {
+        "itemName": "Fabric",
+        "amount": 50
+      },
+      {
+        "itemName": "Cable",
+        "amount": 100
+      },
+      {
+        "itemName": "Alclad Aluminum Sheet",
+        "amount": 40
+      },
+      {
+        "itemName": "Heavy Modular Frame",
+        "amount": 50
+      }
+    ],
+    "Water Turbine Mk.1": [
+      {
+        "itemName": "Steel Pipe",
+        "amount": 50
+      },
+      {
+        "itemName": "Wire",
+        "amount": 150
+      }
+    ],
+    "Water Dam": [
+      {
+        "itemName": "Computer",
+        "amount": 5
+      },
+      {
+        "itemName": "Heavy Modular Frame",
+        "amount": 5
+      },
+      {
+        "itemName": "Rubber",
+        "amount": 10
+      },
+      {
+        "itemName": "Concrete",
+        "amount": 50
+      }
+    ],
+    "Solar Panel Mk.1": [
+      {
+        "itemName": "Photovoltaic Cell",
+        "amount": 4
+      }
+    ],
+    "Solar Panel Mk.2": [
+      {
+        "itemName": "Heavy Modular Frame",
+        "amount": 10
+      },
+      {
+        "itemName": "Photovoltaic Cell",
+        "amount": 30
+      },
+      {
+        "itemName": "Steel Pipe",
+        "amount": 20
+      },
+      {
+        "itemName": "Cable",
+        "amount": 25
+      }
+    ],
+    "Solar Panel Mk.3": [
+      {
+        "itemName": "Heavy Modular Frame",
+        "amount": 10
+      },
+      {
+        "itemName": "Photovoltaic Cell",
+        "amount": 40
+      },
+      {
+        "itemName": "Steel Pipe",
+        "amount": 25
+      },
+      {
+        "itemName": "Cable",
+        "amount": 20
+      },
+      {
+        "itemName": "Alclad Aluminum Sheet",
+        "amount": 100
+      },
+      {
+        "itemName": "Computer",
+        "amount": 5
+      }
+    ],
+    "RP Gas Extractor": [
+      {
+        "itemName": "Modular Frame",
+        "amount": 10
+      },
+      {
+        "itemName": "Steel Pipe",
+        "amount": 20
+      },
+      {
+        "itemName": "Motor",
+        "amount": 5
+      },
+      {
+        "itemName": "Rubber",
+        "amount": 20
+      }
+    ],
+    "MP Boiler Mk.1": [
+      {
+        "itemName": "Copper Sheet",
+        "amount": 20
+      },
+      {
+        "itemName": "Reinforced Iron Plate",
+        "amount": 12
+      },
+      {
+        "itemName": "Modular Frame",
+        "amount": 4
+      }
+    ],
+    "MP Boiler Mk.2": [
+      {
+        "itemName": "Copper Sheet",
+        "amount": 100
+      },
+      {
+        "itemName": "Reinforced Iron Plate",
+        "amount": 20
+      },
+      {
+        "itemName": "Heavy Modular Frame",
+        "amount": 5
+      }
+    ],
+    "MP Turbine Mk.1 (LV)": [
+      {
+        "itemName": "Reinforced Iron Plate",
+        "amount": 35
+      },
+      {
+        "itemName": "Modular Frame",
+        "amount": 14
+      },
+      {
+        "itemName": "Rotor",
+        "amount": 10
+      },
+      {
+        "itemName": "Wire",
+        "amount": 50
+      }
+    ],
+    "MP Turbine Mk.2 (MV)": [
+      {
+        "itemName": "Heavy Modular Frame",
+        "amount": 10
+      },
+      {
+        "itemName": "Motor",
+        "amount": 10
+      },
+      {
+        "itemName": "Computer",
+        "amount": 4
+      },
+      {
+        "itemName": "Circuit Board",
+        "amount": 20
+      },
+      {
+        "itemName": "Quickwire",
+        "amount": 100
+      }
+    ],
+    "MP Turbine Mk.2 (HV)": [
+      {
+        "itemName": "Heavy Modular Frame",
+        "amount": 26
+      },
+      {
+        "itemName": "Motor",
+        "amount": 10
+      },
+      {
+        "itemName": "Computer",
+        "amount": 4
+      },
+      {
+        "itemName": "Supercomputer",
+        "amount": 5
+      },
+      {
+        "itemName": "Quickwire",
+        "amount": 200
+      },
+      {
+        "itemName": "High-Speed Connector",
+        "amount": 15
+      }
+    ],
+    "Super HV Turbine": [
+      {
+        "itemName": "Fused Modular Frame",
+        "amount": 10
+      },
+      {
+        "itemName": "Supercomputer",
+        "amount": 20
+      },
+      {
+        "itemName": "Quickwire",
+        "amount": 100
+      },
+      {
+        "itemName": "Turbo Motor",
+        "amount": 10
+      }
+    ],
+    "CO2 Chimney": [
+      {
+        "itemName": "Copper Sheet",
+        "amount": 20
+      },
+      {
+        "itemName": "Reinforced Iron Plate",
+        "amount": 4
+      },
+      {
+        "itemName": "Carbon Mesh",
+        "amount": 2
+      }
+    ],
+    "Steam Cooling Tower": [
+      {
+        "itemName": "Copper Sheet",
+        "amount": 20
+      },
+      {
+        "itemName": "Reinforced Iron Plate",
+        "amount": 4
+      },
+      {
+        "itemName": "Carbon Mesh",
+        "amount": 2
+      }
+    ],
+    "Micro Reactor": [
+      {
+        "itemName": "Supercomputer",
+        "amount": 5
+      },
+      {
+        "itemName": "Alclad Aluminum Sheet",
+        "amount": 40
+      },
+      {
+        "itemName": "AI Limiter",
+        "amount": 30
+      }
+    ],
+    "Modular Reactor": [
+      {
+        "itemName": "Heavy Modular Frame",
+        "amount": 50
+      },
+      {
+        "itemName": "Supercomputer",
+        "amount": 15
+      },
+      {
+        "itemName": "Alclad Aluminum Sheet",
+        "amount": 150
+      },
+      {
+        "itemName": "Advanced Reactor Casing",
+        "amount": 10
+      }
+    ]
+  },
+  "modLayer": {
+    "description": "Wind, Water, Solar, Modular Power steam boilers/turbines/generators, Micro & Modular Reactors, and Thorium/Deanium fuel chains.",
+    "color": "#eab308",
+    "compatibleBaseProfiles": [
+      "vanilla"
+    ]
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "id": "vanilla_greenhouse",
+  "name": "Vanilla Green House",
+  "version": "1.6.2",
+  "description": "Automated Greenhouse for farming Leaves, Wood, Mycelia, Paleberry, Beryl Nut, and Bacon Agaric.",
+  "color": "#22c55e",
+  "compatibleBaseProfiles": [
+    "vanilla",
+    "pep"
+  ],
+  "items": {
+    "paleberry": {
+      "id": "paleberry",
+      "name": "Paleberry",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50,
+      "icon": "/mods/vanilla_greenhouse/icons/item_paleberry.png"
+    },
+    "paleberry_seed": {
+      "id": "paleberry_seed",
+      "name": "Paleberry Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/vanilla_greenhouse/icons/item_paleberry_seed.svg"
+    },
+    "beryl_nut": {
+      "id": "beryl_nut",
+      "name": "Beryl Nut",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 100,
+      "icon": "/mods/vanilla_greenhouse/icons/item_beryl_nut.png"
+    },
+    "beryl_nut_seed": {
+      "id": "beryl_nut_seed",
+      "name": "Beryl Nut Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/vanilla_greenhouse/icons/item_beryl_nut_seed.svg"
+    },
+    "bacon_agaric": {
+      "id": "bacon_agaric",
+      "name": "Bacon Agaric",
+      "form": "solid",
+      "sinkPoints": 0,
+      "stackSize": 50,
+      "icon": "/mods/vanilla_greenhouse/icons/item_bacon_agaric.png"
+    }
+  },
+  "machines": {
+    "greenhouse": {
+      "id": "greenhouse",
+      "name": "Greenhouse",
+      "category": "production",
+      "powerMW": 15,
+      "somersloopSlots": 1,
+      "buildCost": [],
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 10,
+        "heightM": 10
+      },
+      "icon": "/mods/vanilla_greenhouse/icons/machine_greenhouse.svg"
+    }
+  },
+  "recipes": {
+    "vgh_seed_paleberry": {
+      "id": "vgh_seed_paleberry",
+      "name": "Paleberry Seed",
+      "machineId": "constructor",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "paleberry",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "paleberry_seed",
+          "amount": 2
+        }
+      ]
+    },
+    "vgh_seed_beryl_nut": {
+      "id": "vgh_seed_beryl_nut",
+      "name": "Beryl Nut Seed",
+      "machineId": "constructor",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "beryl_nut",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "beryl_nut_seed",
+          "amount": 2
+        }
+      ]
+    },
+    "vgh_farm_leaves": {
+      "id": "vgh_farm_leaves",
+      "name": "Leaves Farming (Greenhouse)",
+      "machineId": "greenhouse",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "leaves",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "leaves",
+          "amount": 4
+        }
+      ]
+    },
+    "vgh_farm_wood": {
+      "id": "vgh_farm_wood",
+      "name": "Wood Farming (Greenhouse)",
+      "machineId": "greenhouse",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "wood",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "wood",
+          "amount": 4
+        }
+      ]
+    },
+    "vgh_farm_paleberry": {
+      "id": "vgh_farm_paleberry",
+      "name": "Paleberry Farming (Greenhouse)",
+      "machineId": "greenhouse",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "paleberry_seed",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 50
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "paleberry",
+          "amount": 6
+        }
+      ]
+    },
+    "vgh_farm_beryl_nut": {
+      "id": "vgh_farm_beryl_nut",
+      "name": "Beryl Nut Farming (Greenhouse)",
+      "machineId": "greenhouse",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "beryl_nut_seed",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 50
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "beryl_nut",
+          "amount": 6
+        }
+      ]
+    },
+    "vgh_farm_mycelia": {
+      "id": "vgh_farm_mycelia",
+      "name": "Mycelia Farming (Greenhouse)",
+      "machineId": "greenhouse",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "mycelia",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 30
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "mycelia",
+          "amount": 4
+        }
+      ]
+    },
+    "vgh_farm_bacon_agaric": {
+      "id": "vgh_farm_bacon_agaric",
+      "name": "Bacon Agaric Farming (Greenhouse)",
+      "machineId": "greenhouse",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "bacon_agaric",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 50
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "bacon_agaric",
+          "amount": 2
+        }
+      ]
+    }
+  }
+}

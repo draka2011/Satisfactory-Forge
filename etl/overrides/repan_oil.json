@@ -1,0 +1,1917 @@
+{
+  "id": "repan_oil",
+  "name": "RePan - Oil",
+  "version": "1.1.4",
+  "theme": {
+    "primary": "#a855f7",
+    "surface": "#161b24",
+    "accent": "#38bdf8",
+    "bg": "#0e1219",
+    "surfaceAlt": "#1e2532",
+    "border": "#2d3748",
+    "text": "#f1f5f9",
+    "textMuted": "#94a3b8",
+    "isLight": false,
+    "fontDisplay": "'Inter', system-ui, sans-serif"
+  },
+  "logistics": {
+    "belts": [
+      {
+        "id": "belt_mk1",
+        "name": "Conveyor Belt Mk.1",
+        "ratePerMin": 60
+      },
+      {
+        "id": "belt_mk2",
+        "name": "Conveyor Belt Mk.2",
+        "ratePerMin": 120
+      },
+      {
+        "id": "belt_mk3",
+        "name": "Conveyor Belt Mk.3",
+        "ratePerMin": 270
+      },
+      {
+        "id": "belt_mk4",
+        "name": "Conveyor Belt Mk.4",
+        "ratePerMin": 480
+      },
+      {
+        "id": "belt_mk5",
+        "name": "Conveyor Belt Mk.5",
+        "ratePerMin": 780
+      },
+      {
+        "id": "belt_mk6",
+        "name": "Conveyor Belt Mk.6",
+        "ratePerMin": 1200
+      }
+    ],
+    "pipes": [
+      {
+        "id": "pipe_mk1",
+        "name": "Pipeline Mk.1",
+        "ratePerMin": 300
+      },
+      {
+        "id": "pipe_mk2",
+        "name": "Pipeline Mk.2",
+        "ratePerMin": 600
+      }
+    ]
+  },
+  "rawResources": [
+    "Non-Fissile Uranium",
+    "Quartz Crystal"
+  ],
+  "machines": {
+    "Smelter": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Constructor": {
+      "category": "production",
+      "powerMW": 4,
+      "somersloopSlots": 1,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    },
+    "Assembler": {
+      "category": "production",
+      "powerMW": 15,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 15,
+        "heightM": 11
+      }
+    },
+    "Foundry": {
+      "category": "production",
+      "powerMW": 16,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    "Refinery": {
+      "category": "production",
+      "powerMW": 30,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 20,
+        "heightM": 31
+      }
+    },
+    "Packager": {
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      }
+    },
+    "Manufacturer": {
+      "category": "production",
+      "powerMW": 55,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 20,
+        "heightM": 12
+      }
+    },
+    "Blender": {
+      "category": "production",
+      "powerMW": 75,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 18,
+        "lengthM": 16,
+        "heightM": 15
+      }
+    },
+    "Particle Accelerator": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 250,
+      "powerMaxMW": 1500,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 24,
+        "lengthM": 38,
+        "heightM": 32
+      }
+    },
+    "Converter": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 100,
+      "powerMaxMW": 400,
+      "somersloopSlots": 2,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 16
+      }
+    },
+    "Quantum Encoder": {
+      "category": "production",
+      "powerMW": 0,
+      "powerMinMW": 0,
+      "powerMaxMW": 2000,
+      "somersloopSlots": 4,
+      "footprint": {
+        "widthM": 22,
+        "lengthM": 50,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.1": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 5,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.2": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 15,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Miner Mk.3": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 45,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 14,
+        "heightM": 18
+      }
+    },
+    "Water Extractor": {
+      "category": "extraction",
+      "powerMW": 20,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 26
+      }
+    },
+    "Oil Extractor": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 40,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 16,
+        "heightM": 20
+      }
+    },
+    "Resource Well Pressurizer": {
+      "category": "extraction",
+      "supportsPurity": true,
+      "powerMW": 150,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 28
+      }
+    },
+    "Biomass Burner": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 7
+      }
+    },
+    "Coal-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 75,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 10,
+        "lengthM": 26,
+        "heightM": 36
+      }
+    },
+    "Fuel-Powered Generator": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 250,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 27
+      }
+    },
+    "Geothermal Generator": {
+      "footprint": {
+        "widthM": 20,
+        "lengthM": 20,
+        "heightM": 32
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 200,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Supercomputer",
+          "amount": 8
+        },
+        {
+          "itemName": "Heavy Modular Frame",
+          "amount": 16
+        },
+        {
+          "itemName": "High-Speed Connector",
+          "amount": 16
+        },
+        {
+          "itemName": "Copper Sheet",
+          "amount": 40
+        },
+        {
+          "itemName": "Rubber",
+          "amount": 50
+        }
+      ]
+    },
+    "Nuclear Power Plant": {
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 2500,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 36,
+        "lengthM": 43,
+        "heightM": 49
+      }
+    },
+    "Alien Power Augmenter": {
+      "footprint": {
+        "widthM": 28,
+        "lengthM": 28,
+        "heightM": 38
+      },
+      "category": "power",
+      "powerMW": 0,
+      "powerGeneratedMW": 500,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemName": "Somersloop",
+          "amount": 10
+        },
+        {
+          "itemName": "SAM Fluctuator",
+          "amount": 50
+        },
+        {
+          "itemName": "Cable",
+          "amount": 100
+        },
+        {
+          "itemName": "Encased Industrial Beam",
+          "amount": 50
+        },
+        {
+          "itemName": "Motor",
+          "amount": 25
+        },
+        {
+          "itemName": "Computer",
+          "amount": 10
+        }
+      ]
+    },
+    "AWESOME Sink": {
+      "category": "logistics",
+      "logisticsRole": "sink_awesome",
+      "powerMW": 30,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 13,
+        "heightM": 24
+      }
+    },
+    "Dimensional Depot Uploader": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 8
+      }
+    },
+    "Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 4
+      }
+    },
+    "Industrial Storage Container": {
+      "category": "logistics",
+      "logisticsRole": "sink_storage",
+      "powerMW": 0,
+      "somersloopSlots": 0,
+      "footprint": {
+        "widthM": 5,
+        "lengthM": 10,
+        "heightM": 8
+      }
+    }
+  },
+  "extraRecipes": [
+    {
+      "id": "ext_miner_mk1_iron",
+      "name": "Extract Iron Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_copper",
+      "name": "Extract Copper Ore (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Copper Ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk1_limestone",
+      "name": "Extract Limestone (Miner Mk.1)",
+      "machineName": "Miner Mk.1",
+      "durationSec": 1,
+      "tier": 0,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Limestone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_coal",
+      "name": "Extract Coal (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Coal",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk2_iron",
+      "name": "Extract Iron Ore (Miner Mk.2)",
+      "machineName": "Miner Mk.2",
+      "durationSec": 1,
+      "tier": 4,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_bauxite",
+      "name": "Extract Bauxite (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Bauxite",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_miner_mk3_uranium",
+      "name": "Extract Uranium (Miner Mk.3)",
+      "machineName": "Miner Mk.3",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Uranium",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ext_water_extractor",
+      "name": "Extract Water (Water Extractor)",
+      "machineName": "Water Extractor",
+      "durationSec": 1,
+      "tier": 3,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Water",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_oil_extractor",
+      "name": "Extract Crude Oil (Oil Extractor)",
+      "machineName": "Oil Extractor",
+      "durationSec": 1,
+      "tier": 5,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Crude Oil",
+          "amount": 2,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "ext_well_nitrogen",
+      "name": "Extract Nitrogen Gas (Resource Well)",
+      "machineName": "Resource Well Pressurizer",
+      "durationSec": 1,
+      "tier": 8,
+      "isAlternate": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemName": "Nitrogen Gas",
+          "amount": 3,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "gen_biomass_solid",
+      "name": "Solid Biofuel Power",
+      "machineName": "Biomass Burner",
+      "durationSec": 15,
+      "tier": 0,
+      "isAlternate": false,
+      "powerGeneratedMW": 30,
+      "inputs": [
+        {
+          "itemName": "Solid Biofuel",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coal_power",
+      "name": "Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_compacted_coal_power",
+      "name": "Compacted Coal Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 8.4,
+      "tier": 3,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Compacted Coal",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 6.3,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_coke_power",
+      "name": "Petroleum Coke Power Generation",
+      "machineName": "Coal-Powered Generator",
+      "durationSec": 2.4,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 75,
+      "inputs": [
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1.8,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_fuel_power",
+      "name": "Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Fuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_liquid_biofuel_power",
+      "name": "Liquid Biofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 3,
+      "tier": 5,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Liquid Biofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_turbofuel_power",
+      "name": "Turbofuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 8,
+      "tier": 5,
+      "isAlternate": true,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Turbofuel",
+          "amount": 1,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_rocket_fuel_power",
+      "name": "Rocket Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 14.4,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Rocket Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_ionized_fuel_power",
+      "name": "Ionized Fuel Power Generation",
+      "machineName": "Fuel-Powered Generator",
+      "durationSec": 20,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 250,
+      "inputs": [
+        {
+          "itemName": "Ionized Fuel",
+          "amount": 1,
+          "form": "gas"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_geothermal_power",
+      "name": "Geothermal Geyser Harvest",
+      "machineName": "Geothermal Generator",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 200,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_nuclear_uranium",
+      "name": "Uranium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 300,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Uranium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 1200,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Uranium Waste",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_plutonium",
+      "name": "Plutonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 600,
+      "tier": 8,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Plutonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 2400,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Plutonium Waste",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "gen_nuclear_ficsonium",
+      "name": "Ficsonium Nuclear Power",
+      "machineName": "Nuclear Power Plant",
+      "durationSec": 60,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 2500,
+      "inputs": [
+        {
+          "itemName": "Ficsonium Fuel Rod",
+          "amount": 1
+        },
+        {
+          "itemName": "Water",
+          "amount": 240,
+          "form": "fluid"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_passive",
+      "name": "Alien Power Augmenter (Unfueled +10% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 1,
+      "tier": 6,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 10,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "gen_alien_augmenter_fueled",
+      "name": "Alien Power Augmenter (Matrix Fueled +30% Grid)",
+      "machineName": "Alien Power Augmenter",
+      "durationSec": 12,
+      "tier": 9,
+      "isAlternate": false,
+      "powerGeneratedMW": 500,
+      "powerBoostPercent": 30,
+      "inputs": [
+        {
+          "itemName": "Alien Power Matrix",
+          "amount": 1
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "repan_recipe_acidblendfuel",
+      "name": "Acid Blend Turbofuel",
+      "machineName": "Blender",
+      "durationSec": 8.0,
+      "tier": 6,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 6.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Fuel",
+          "amount": 4.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Turbofuel",
+          "amount": 5.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Compacted Coal",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_blowmoldedtank",
+      "name": "Blow Molded Tank",
+      "machineName": "Refinery",
+      "durationSec": 30.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Plastic",
+          "amount": 40
+        },
+        {
+          "itemName": "Nitrogen Gas",
+          "amount": 5.0,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Empty Fluid Tank",
+          "amount": 40
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_calcinatediron",
+      "name": "Calcinated Iron",
+      "machineName": "Foundry",
+      "durationSec": 12.0,
+      "tier": 6,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Iron Ore",
+          "amount": 15
+        },
+        {
+          "itemName": "Limestone",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Iron Ingot",
+          "amount": 25
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_catalyticfuel",
+      "name": "Catalytic Fuel",
+      "machineName": "Refinery",
+      "durationSec": 6.0,
+      "tier": 7,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Heavy Oil Residue",
+          "amount": 4.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Silica",
+          "amount": 9
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Fuel",
+          "amount": 12.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Silica",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_catalyticnitricacid",
+      "name": "Catalytic Nitric Acid",
+      "machineName": "Refinery",
+      "durationSec": 15.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Crude Oil",
+          "amount": 9.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Packaged Water",
+          "amount": 6
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Nitric Acid",
+          "amount": 1.5,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Packaged Heavy Oil Residue",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_catalyticresin",
+      "name": "Catalytic Resin",
+      "machineName": "Refinery",
+      "durationSec": 4.0,
+      "tier": 7,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Fuel",
+          "amount": 8.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Bauxite",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 18
+        },
+        {
+          "itemName": "Alumina Solution",
+          "amount": 2.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_centrifugeuranium",
+      "name": "Uranium Centrifuge Cell",
+      "machineName": "Particle Accelerator",
+      "durationSec": 90.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Non-Fissile Uranium",
+          "amount": 150
+        },
+        {
+          "itemName": "Concrete",
+          "amount": 120
+        },
+        {
+          "itemName": "Nitric Acid",
+          "amount": 15.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Encased Uranium Cell",
+          "amount": 25
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_cryostaticsystem",
+      "name": "Cryostatic System",
+      "machineName": "Manufacturer",
+      "durationSec": 50.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Packaged Nitrogen Gas",
+          "amount": 6
+        },
+        {
+          "itemName": "Heat Sink",
+          "amount": 8
+        },
+        {
+          "itemName": "Plastic",
+          "amount": 40
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Cooling System",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_curedconcrete",
+      "name": "Cured Polymer Concrete",
+      "machineName": "Foundry",
+      "durationSec": 4.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 2
+        },
+        {
+          "itemName": "Limestone",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Concrete",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_etchedboards",
+      "name": "Etched Circuit Board",
+      "machineName": "Blender",
+      "durationSec": 32.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 24
+        },
+        {
+          "itemName": "Copper Ingot",
+          "amount": 42
+        },
+        {
+          "itemName": "Nitric Acid",
+          "amount": 6.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Circuit Board",
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_fibreglassplastic",
+      "name": "Fibreglass Plastic",
+      "machineName": "Foundry",
+      "durationSec": 12.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 3
+        },
+        {
+          "itemName": "Silica",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Plastic",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_heavycoaloil",
+      "name": "Heavy Coal Oil",
+      "machineName": "Refinery",
+      "durationSec": 24.0,
+      "tier": 6,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Coal",
+          "amount": 24
+        },
+        {
+          "itemName": "Heavy Oil Residue",
+          "amount": 4.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Heavy Oil Residue",
+          "amount": 12.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Sulfur",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_heavyweldedframe",
+      "name": "Heavy Welded Frame",
+      "machineName": "Blender",
+      "durationSec": 12.0,
+      "tier": 6,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Modular Frame",
+          "amount": 4
+        },
+        {
+          "itemName": "Steel Ingot",
+          "amount": 27
+        },
+        {
+          "itemName": "Nitrogen Gas",
+          "amount": 3.0,
+          "form": "gas"
+        },
+        {
+          "itemName": "Fuel",
+          "amount": 5.5,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Heavy Modular Frame",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_incineratedwaste",
+      "name": "Incinerated Waste",
+      "machineName": "Particle Accelerator",
+      "durationSec": 6.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Plutonium Waste",
+          "amount": 1
+        },
+        {
+          "itemName": "Dark Matter Residue",
+          "amount": 25.0,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Uranium Waste",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_inertweldedframe",
+      "name": "Inert Welded Frame",
+      "machineName": "Blender",
+      "durationSec": 20.0,
+      "tier": 6,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Iron Plate",
+          "amount": 24
+        },
+        {
+          "itemName": "Iron Rod",
+          "amount": 42
+        },
+        {
+          "itemName": "Nitrogen Gas",
+          "amount": 3.0,
+          "form": "gas"
+        },
+        {
+          "itemName": "Fuel",
+          "amount": 7.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Modular Frame",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_ionimplantboards",
+      "name": "Ion Implanted Boards",
+      "machineName": "Particle Accelerator",
+      "durationSec": 40.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Copper Powder",
+          "amount": 8
+        },
+        {
+          "itemName": "Caterium Ingot",
+          "amount": 25
+        },
+        {
+          "itemName": "Excited Photonic Matter",
+          "amount": 25.0,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Circuit Board",
+          "amount": 45
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_ionimplantunit",
+      "name": "AI Control Unit",
+      "machineName": "Quantum Encoder",
+      "durationSec": 40.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Computer",
+          "amount": 3
+        },
+        {
+          "itemName": "AI Limiter",
+          "amount": 20
+        },
+        {
+          "itemName": "Ficsite Trigon",
+          "amount": 15
+        },
+        {
+          "itemName": "Excited Photonic Matter",
+          "amount": 50.0,
+          "form": "gas"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Adaptive Control Unit",
+          "amount": 3
+        },
+        {
+          "itemName": "Dark Matter Residue",
+          "amount": 50.0,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_jetcutplates",
+      "name": "Jet Cut Plates",
+      "machineName": "Packager",
+      "durationSec": 12.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Iron Ingot",
+          "amount": 3
+        },
+        {
+          "itemName": "Water",
+          "amount": 16.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Iron Plate",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_jetcutrods",
+      "name": "Jet Cut Rods",
+      "machineName": "Packager",
+      "durationSec": 8.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Iron Ingot",
+          "amount": 2
+        },
+        {
+          "itemName": "Water",
+          "amount": 8.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Iron Rod",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_nuclearbattery",
+      "name": "Nuclear Battery",
+      "machineName": "Manufacturer",
+      "durationSec": 12.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Encased Uranium Cell",
+          "amount": 4
+        },
+        {
+          "itemName": "Heat Sink",
+          "amount": 2
+        },
+        {
+          "itemName": "Electromagnetic Control Rod",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Battery",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_plexpellets",
+      "name": "PLEX Pellets",
+      "machineName": "Blender",
+      "durationSec": 120.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Non-Fissile Uranium",
+          "amount": 120
+        },
+        {
+          "itemName": "Concrete",
+          "amount": 60
+        },
+        {
+          "itemName": "Fuel",
+          "amount": 20.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Nitric Acid",
+          "amount": 20.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Plutonium Pellet",
+          "amount": 16
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_pickledsteelbeam",
+      "name": "Stained Steel Beams",
+      "machineName": "Refinery",
+      "durationSec": 10.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Steel Ingot",
+          "amount": 25
+        },
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 10.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Steel Beam",
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_pickledsteelingots",
+      "name": "Leached Steel Ingots",
+      "machineName": "Blender",
+      "durationSec": 12.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Iron Ingot",
+          "amount": 15
+        },
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 15
+        },
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 12.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Steel Ingot",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_pyrocoke",
+      "name": "Pyrolyzed Coke",
+      "machineName": "Smelter",
+      "durationSec": 4.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Coal",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_pyrolysisresidue",
+      "name": "Pyrolysis Residue",
+      "machineName": "Blender",
+      "durationSec": 30.0,
+      "tier": 7,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 10
+        },
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 16
+        },
+        {
+          "itemName": "Water",
+          "amount": 10.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Heavy Oil Residue",
+          "amount": 12.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_radiationcuredplastic",
+      "name": "Radiation Cured Plastic",
+      "machineName": "Particle Accelerator",
+      "durationSec": 20.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 40
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Plastic",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_radiationvulcanizedrubber",
+      "name": "Radiation Hardened Rubber",
+      "machineName": "Particle Accelerator",
+      "durationSec": 20.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 40
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Rubber",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_recoveredsilica",
+      "name": "Recovered Silica",
+      "machineName": "Blender",
+      "durationSec": 12.0,
+      "tier": 7,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Heavy Oil Residue",
+          "amount": 3.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Water",
+          "amount": 8.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 9
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Silica",
+          "amount": 18
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_refinedsam",
+      "name": "Refined SAM",
+      "machineName": "Converter",
+      "durationSec": 2.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "SAM",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Reanimated SAM",
+          "amount": 2
+        },
+        {
+          "itemName": "Excited Photonic Matter",
+          "amount": 2.5,
+          "form": "gas"
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_regeneratedacid",
+      "name": "Regenerated Acid",
+      "machineName": "Refinery",
+      "durationSec": 6.0,
+      "tier": 7,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Compacted Coal",
+          "amount": 6
+        },
+        {
+          "itemName": "Water",
+          "amount": 8.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 9.0,
+          "form": "fluid"
+        },
+        {
+          "itemName": "Petroleum Coke",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_reprocesseduranium",
+      "name": "Reprocessed Uranium",
+      "machineName": "Blender",
+      "durationSec": 40.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Uranium Waste",
+          "amount": 30
+        },
+        {
+          "itemName": "Encased Uranium Cell",
+          "amount": 2
+        },
+        {
+          "itemName": "Nitric Acid",
+          "amount": 16.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Non-Fissile Uranium",
+          "amount": 100
+        },
+        {
+          "itemName": "Nitric Acid",
+          "amount": 6.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_residualresin",
+      "name": "Residual Resin",
+      "machineName": "Refinery",
+      "durationSec": 4.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Heavy Oil Residue",
+          "amount": 6.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 6
+        },
+        {
+          "itemName": "Fuel",
+          "amount": 1.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_syntheticquartz",
+      "name": "Synthetic Quartz Crystal",
+      "machineName": "Blender",
+      "durationSec": 8.0,
+      "tier": 6,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Raw Quartz",
+          "amount": 12
+        },
+        {
+          "itemName": "Limestone",
+          "amount": 8
+        },
+        {
+          "itemName": "Dissolved Silica",
+          "amount": 6.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Quartz Crystal",
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_turboplastic",
+      "name": "Turboformed Plastic",
+      "machineName": "Refinery",
+      "durationSec": 24.0,
+      "tier": 6,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Rubber",
+          "amount": 18
+        },
+        {
+          "itemName": "Turbofuel",
+          "amount": 18.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Plastic",
+          "amount": 48
+        },
+        {
+          "itemName": "Water",
+          "amount": 15.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_turborubber",
+      "name": "Turboformed Rubber",
+      "machineName": "Refinery",
+      "durationSec": 24.0,
+      "tier": 6,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Plastic",
+          "amount": 18
+        },
+        {
+          "itemName": "Turbofuel",
+          "amount": 18.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Rubber",
+          "amount": 48
+        },
+        {
+          "itemName": "Water",
+          "amount": 15.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_urexcells",
+      "name": "UREX Cells",
+      "machineName": "Refinery",
+      "durationSec": 50.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Non-Fissile Uranium",
+          "amount": 75
+        },
+        {
+          "itemName": "Sulfuric Acid",
+          "amount": 15.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Encased Uranium Cell",
+          "amount": 9
+        },
+        {
+          "itemName": "Water",
+          "amount": 20.0,
+          "form": "fluid"
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_uvexposedlimiter",
+      "name": "UV Etched Limiter",
+      "machineName": "Particle Accelerator",
+      "durationSec": 40.0,
+      "tier": 8,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Aluminum Casing",
+          "amount": 5
+        },
+        {
+          "itemName": "Caterium Ingot",
+          "amount": 30
+        },
+        {
+          "itemName": "Water",
+          "amount": 20.0,
+          "form": "fluid"
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "AI Limiter",
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "id": "repan_recipe_vulcanizedrubber",
+      "name": "Vulcanized Rubber",
+      "machineName": "Foundry",
+      "durationSec": 12.0,
+      "tier": 5,
+      "isAlternate": true,
+      "inputs": [
+        {
+          "itemName": "Polymer Resin",
+          "amount": 4
+        },
+        {
+          "itemName": "Sulfur",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemName": "Rubber",
+          "amount": 8
+        }
+      ]
+    }
+  ],
+  "itemForms": {},
+  "machineBuildCosts": {},
+  "modLayer": {
+    "description": "38 alternate oil, petrochemical, and nuclear processing recipes (ContentLib).",
+    "color": "#a855f7",
+    "compatibleBaseProfiles": [
+      "vanilla",
+      "pep"
+    ]
+  }
+}

@@ -1,0 +1,1035 @@
+{
+  "id": "repan_oil",
+  "name": "RePan - Oil",
+  "version": "1.1.4",
+  "description": "38 alternate oil, petrochemical, and nuclear processing recipes (ContentLib).",
+  "color": "#a855f7",
+  "compatibleBaseProfiles": [
+    "vanilla",
+    "pep"
+  ],
+  "items": {},
+  "machines": {},
+  "recipes": {
+    "repan_recipe_acidblendfuel": {
+      "id": "repan_recipe_acidblendfuel",
+      "name": "Acid Blend Turbofuel",
+      "machineId": "blender",
+      "durationSec": 8,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 6
+        },
+        {
+          "itemId": "fuel",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "turbofuel",
+          "amount": 5
+        },
+        {
+          "itemId": "compacted_coal",
+          "amount": 1
+        }
+      ]
+    },
+    "repan_recipe_blowmoldedtank": {
+      "id": "repan_recipe_blowmoldedtank",
+      "name": "Blow Molded Tank",
+      "machineId": "refinery",
+      "durationSec": 30,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "plastic",
+          "amount": 40
+        },
+        {
+          "itemId": "nitrogen_gas",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "empty_fluid_tank",
+          "amount": 40
+        }
+      ]
+    },
+    "repan_recipe_calcinatediron": {
+      "id": "repan_recipe_calcinatediron",
+      "name": "Calcinated Iron",
+      "machineId": "foundry",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "iron_ore",
+          "amount": 15
+        },
+        {
+          "itemId": "limestone",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "iron_ingot",
+          "amount": 25
+        }
+      ]
+    },
+    "repan_recipe_catalyticfuel": {
+      "id": "repan_recipe_catalyticfuel",
+      "name": "Catalytic Fuel",
+      "machineId": "refinery",
+      "durationSec": 6,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "heavy_oil_residue",
+          "amount": 4
+        },
+        {
+          "itemId": "silica",
+          "amount": 9
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fuel",
+          "amount": 12
+        },
+        {
+          "itemId": "silica",
+          "amount": 6
+        }
+      ]
+    },
+    "repan_recipe_catalyticnitricacid": {
+      "id": "repan_recipe_catalyticnitricacid",
+      "name": "Catalytic Nitric Acid",
+      "machineId": "refinery",
+      "durationSec": 15,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "crude_oil",
+          "amount": 9
+        },
+        {
+          "itemId": "packaged_water",
+          "amount": 6
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "nitric_acid",
+          "amount": 1.5
+        },
+        {
+          "itemId": "packaged_heavy_oil_residue",
+          "amount": 6
+        }
+      ]
+    },
+    "repan_recipe_catalyticresin": {
+      "id": "repan_recipe_catalyticresin",
+      "name": "Catalytic Resin",
+      "machineId": "refinery",
+      "durationSec": 4,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "fuel",
+          "amount": 8
+        },
+        {
+          "itemId": "bauxite",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 18
+        },
+        {
+          "itemId": "alumina_solution",
+          "amount": 2
+        }
+      ]
+    },
+    "repan_recipe_centrifugeuranium": {
+      "id": "repan_recipe_centrifugeuranium",
+      "name": "Uranium Centrifuge Cell",
+      "machineId": "particle_accelerator",
+      "durationSec": 90,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "non_fissile_uranium",
+          "amount": 150
+        },
+        {
+          "itemId": "concrete",
+          "amount": 120
+        },
+        {
+          "itemId": "nitric_acid",
+          "amount": 15
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "encased_uranium_cell",
+          "amount": 25
+        }
+      ]
+    },
+    "repan_recipe_cryostaticsystem": {
+      "id": "repan_recipe_cryostaticsystem",
+      "name": "Cryostatic System",
+      "machineId": "manufacturer",
+      "durationSec": 50,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "packaged_nitrogen_gas",
+          "amount": 6
+        },
+        {
+          "itemId": "heat_sink",
+          "amount": 8
+        },
+        {
+          "itemId": "plastic",
+          "amount": 40
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "cooling_system",
+          "amount": 6
+        }
+      ]
+    },
+    "repan_recipe_curedconcrete": {
+      "id": "repan_recipe_curedconcrete",
+      "name": "Cured Polymer Concrete",
+      "machineId": "foundry",
+      "durationSec": 4,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 2
+        },
+        {
+          "itemId": "limestone",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "concrete",
+          "amount": 5
+        }
+      ]
+    },
+    "repan_recipe_etchedboards": {
+      "id": "repan_recipe_etchedboards",
+      "name": "Etched Circuit Board",
+      "machineId": "blender",
+      "durationSec": 32,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 24
+        },
+        {
+          "itemId": "copper_ingot",
+          "amount": 42
+        },
+        {
+          "itemId": "nitric_acid",
+          "amount": 6
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "circuit_board",
+          "amount": 20
+        }
+      ]
+    },
+    "repan_recipe_fibreglassplastic": {
+      "id": "repan_recipe_fibreglassplastic",
+      "name": "Fibreglass Plastic",
+      "machineId": "foundry",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 3
+        },
+        {
+          "itemId": "silica",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "plastic",
+          "amount": 6
+        }
+      ]
+    },
+    "repan_recipe_heavycoaloil": {
+      "id": "repan_recipe_heavycoaloil",
+      "name": "Heavy Coal Oil",
+      "machineId": "refinery",
+      "durationSec": 24,
+      "isAlternate": true,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "coal",
+          "amount": 24
+        },
+        {
+          "itemId": "heavy_oil_residue",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "heavy_oil_residue",
+          "amount": 12
+        },
+        {
+          "itemId": "sulfur",
+          "amount": 4
+        }
+      ]
+    },
+    "repan_recipe_heavyweldedframe": {
+      "id": "repan_recipe_heavyweldedframe",
+      "name": "Heavy Welded Frame",
+      "machineId": "blender",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "modular_frame",
+          "amount": 4
+        },
+        {
+          "itemId": "steel_ingot",
+          "amount": 27
+        },
+        {
+          "itemId": "nitrogen_gas",
+          "amount": 3
+        },
+        {
+          "itemId": "fuel",
+          "amount": 5.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "heavy_modular_frame",
+          "amount": 1
+        }
+      ]
+    },
+    "repan_recipe_incineratedwaste": {
+      "id": "repan_recipe_incineratedwaste",
+      "name": "Incinerated Waste",
+      "machineId": "particle_accelerator",
+      "durationSec": 6,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "plutonium_waste",
+          "amount": 1
+        },
+        {
+          "itemId": "dark_matter_residue",
+          "amount": 25
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "uranium_waste",
+          "amount": 1
+        }
+      ]
+    },
+    "repan_recipe_inertweldedframe": {
+      "id": "repan_recipe_inertweldedframe",
+      "name": "Inert Welded Frame",
+      "machineId": "blender",
+      "durationSec": 20,
+      "isAlternate": true,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "iron_plate",
+          "amount": 24
+        },
+        {
+          "itemId": "iron_rod",
+          "amount": 42
+        },
+        {
+          "itemId": "nitrogen_gas",
+          "amount": 3
+        },
+        {
+          "itemId": "fuel",
+          "amount": 7
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "modular_frame",
+          "amount": 3
+        }
+      ]
+    },
+    "repan_recipe_ionimplantboards": {
+      "id": "repan_recipe_ionimplantboards",
+      "name": "Ion Implanted Boards",
+      "machineId": "particle_accelerator",
+      "durationSec": 40,
+      "isAlternate": true,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "copper_powder",
+          "amount": 8
+        },
+        {
+          "itemId": "caterium_ingot",
+          "amount": 25
+        },
+        {
+          "itemId": "excited_photonic_matter",
+          "amount": 25
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "circuit_board",
+          "amount": 45
+        }
+      ]
+    },
+    "repan_recipe_ionimplantunit": {
+      "id": "repan_recipe_ionimplantunit",
+      "name": "AI Control Unit",
+      "machineId": "quantum_encoder",
+      "durationSec": 40,
+      "isAlternate": true,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "computer",
+          "amount": 3
+        },
+        {
+          "itemId": "ai_limiter",
+          "amount": 20
+        },
+        {
+          "itemId": "ficsite_trigon",
+          "amount": 15
+        },
+        {
+          "itemId": "excited_photonic_matter",
+          "amount": 50
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "adaptive_control_unit",
+          "amount": 3
+        },
+        {
+          "itemId": "dark_matter_residue",
+          "amount": 50
+        }
+      ]
+    },
+    "repan_recipe_jetcutplates": {
+      "id": "repan_recipe_jetcutplates",
+      "name": "Jet Cut Plates",
+      "machineId": "packager",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "iron_ingot",
+          "amount": 3
+        },
+        {
+          "itemId": "water",
+          "amount": 16
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "iron_plate",
+          "amount": 4
+        }
+      ]
+    },
+    "repan_recipe_jetcutrods": {
+      "id": "repan_recipe_jetcutrods",
+      "name": "Jet Cut Rods",
+      "machineId": "packager",
+      "durationSec": 8,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "iron_ingot",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 8
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "iron_rod",
+          "amount": 4
+        }
+      ]
+    },
+    "repan_recipe_nuclearbattery": {
+      "id": "repan_recipe_nuclearbattery",
+      "name": "Nuclear Battery",
+      "machineId": "manufacturer",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "encased_uranium_cell",
+          "amount": 4
+        },
+        {
+          "itemId": "heat_sink",
+          "amount": 2
+        },
+        {
+          "itemId": "electromagnetic_control_rod",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "battery",
+          "amount": 10
+        }
+      ]
+    },
+    "repan_recipe_plexpellets": {
+      "id": "repan_recipe_plexpellets",
+      "name": "PLEX Pellets",
+      "machineId": "blender",
+      "durationSec": 120,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "non_fissile_uranium",
+          "amount": 120
+        },
+        {
+          "itemId": "concrete",
+          "amount": 60
+        },
+        {
+          "itemId": "fuel",
+          "amount": 20
+        },
+        {
+          "itemId": "nitric_acid",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "plutonium_pellet",
+          "amount": 16
+        }
+      ]
+    },
+    "repan_recipe_pickledsteelbeam": {
+      "id": "repan_recipe_pickledsteelbeam",
+      "name": "Stained Steel Beams",
+      "machineId": "refinery",
+      "durationSec": 10,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "steel_ingot",
+          "amount": 25
+        },
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "steel_beam",
+          "amount": 15
+        }
+      ]
+    },
+    "repan_recipe_pickledsteelingots": {
+      "id": "repan_recipe_pickledsteelingots",
+      "name": "Leached Steel Ingots",
+      "machineId": "blender",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "iron_ingot",
+          "amount": 15
+        },
+        {
+          "itemId": "petroleum_coke",
+          "amount": 15
+        },
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 12
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "steel_ingot",
+          "amount": 30
+        }
+      ]
+    },
+    "repan_recipe_pyrocoke": {
+      "id": "repan_recipe_pyrocoke",
+      "name": "Pyrolyzed Coke",
+      "machineId": "smelter",
+      "durationSec": 4,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "coal",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "petroleum_coke",
+          "amount": 4
+        }
+      ]
+    },
+    "repan_recipe_pyrolysisresidue": {
+      "id": "repan_recipe_pyrolysisresidue",
+      "name": "Pyrolysis Residue",
+      "machineId": "blender",
+      "durationSec": 30,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 10
+        },
+        {
+          "itemId": "petroleum_coke",
+          "amount": 16
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "heavy_oil_residue",
+          "amount": 12
+        }
+      ]
+    },
+    "repan_recipe_radiationcuredplastic": {
+      "id": "repan_recipe_radiationcuredplastic",
+      "name": "Radiation Cured Plastic",
+      "machineId": "particle_accelerator",
+      "durationSec": 20,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 40
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "plastic",
+          "amount": 50
+        }
+      ]
+    },
+    "repan_recipe_radiationvulcanizedrubber": {
+      "id": "repan_recipe_radiationvulcanizedrubber",
+      "name": "Radiation Hardened Rubber",
+      "machineId": "particle_accelerator",
+      "durationSec": 20,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 40
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "rubber",
+          "amount": 50
+        }
+      ]
+    },
+    "repan_recipe_recoveredsilica": {
+      "id": "repan_recipe_recoveredsilica",
+      "name": "Recovered Silica",
+      "machineId": "blender",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "heavy_oil_residue",
+          "amount": 3
+        },
+        {
+          "itemId": "water",
+          "amount": 8
+        },
+        {
+          "itemId": "petroleum_coke",
+          "amount": 9
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "silica",
+          "amount": 18
+        }
+      ]
+    },
+    "repan_recipe_refinedsam": {
+      "id": "repan_recipe_refinedsam",
+      "name": "Refined SAM",
+      "machineId": "converter",
+      "durationSec": 2,
+      "isAlternate": true,
+      "tier": 9,
+      "inputs": [
+        {
+          "itemId": "sam",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "reanimated_sam",
+          "amount": 2
+        },
+        {
+          "itemId": "excited_photonic_matter",
+          "amount": 2.5
+        }
+      ]
+    },
+    "repan_recipe_regeneratedacid": {
+      "id": "repan_recipe_regeneratedacid",
+      "name": "Regenerated Acid",
+      "machineId": "refinery",
+      "durationSec": 6,
+      "isAlternate": true,
+      "tier": 7,
+      "inputs": [
+        {
+          "itemId": "compacted_coal",
+          "amount": 6
+        },
+        {
+          "itemId": "water",
+          "amount": 8
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 9
+        },
+        {
+          "itemId": "petroleum_coke",
+          "amount": 6
+        }
+      ]
+    },
+    "repan_recipe_reprocesseduranium": {
+      "id": "repan_recipe_reprocesseduranium",
+      "name": "Reprocessed Uranium",
+      "machineId": "blender",
+      "durationSec": 40,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "uranium_waste",
+          "amount": 30
+        },
+        {
+          "itemId": "encased_uranium_cell",
+          "amount": 2
+        },
+        {
+          "itemId": "nitric_acid",
+          "amount": 16
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "non_fissile_uranium",
+          "amount": 100
+        },
+        {
+          "itemId": "nitric_acid",
+          "amount": 6
+        }
+      ]
+    },
+    "repan_recipe_residualresin": {
+      "id": "repan_recipe_residualresin",
+      "name": "Residual Resin",
+      "machineId": "refinery",
+      "durationSec": 4,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "heavy_oil_residue",
+          "amount": 6
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 6
+        },
+        {
+          "itemId": "fuel",
+          "amount": 1
+        }
+      ]
+    },
+    "repan_recipe_syntheticquartz": {
+      "id": "repan_recipe_syntheticquartz",
+      "name": "Synthetic Quartz Crystal",
+      "machineId": "blender",
+      "durationSec": 8,
+      "isAlternate": true,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "raw_quartz",
+          "amount": 12
+        },
+        {
+          "itemId": "limestone",
+          "amount": 8
+        },
+        {
+          "itemId": "dissolved_silica",
+          "amount": 6
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "quartz_crystal",
+          "amount": 15
+        }
+      ]
+    },
+    "repan_recipe_turboplastic": {
+      "id": "repan_recipe_turboplastic",
+      "name": "Turboformed Plastic",
+      "machineId": "refinery",
+      "durationSec": 24,
+      "isAlternate": true,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "rubber",
+          "amount": 18
+        },
+        {
+          "itemId": "turbofuel",
+          "amount": 18
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "plastic",
+          "amount": 48
+        },
+        {
+          "itemId": "water",
+          "amount": 15
+        }
+      ]
+    },
+    "repan_recipe_turborubber": {
+      "id": "repan_recipe_turborubber",
+      "name": "Turboformed Rubber",
+      "machineId": "refinery",
+      "durationSec": 24,
+      "isAlternate": true,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "plastic",
+          "amount": 18
+        },
+        {
+          "itemId": "turbofuel",
+          "amount": 18
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "rubber",
+          "amount": 48
+        },
+        {
+          "itemId": "water",
+          "amount": 15
+        }
+      ]
+    },
+    "repan_recipe_urexcells": {
+      "id": "repan_recipe_urexcells",
+      "name": "UREX Cells",
+      "machineId": "refinery",
+      "durationSec": 50,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "non_fissile_uranium",
+          "amount": 75
+        },
+        {
+          "itemId": "sulfuric_acid",
+          "amount": 15
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "encased_uranium_cell",
+          "amount": 9
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ]
+    },
+    "repan_recipe_uvexposedlimiter": {
+      "id": "repan_recipe_uvexposedlimiter",
+      "name": "UV Etched Limiter",
+      "machineId": "particle_accelerator",
+      "durationSec": 40,
+      "isAlternate": true,
+      "tier": 8,
+      "inputs": [
+        {
+          "itemId": "aluminum_casing",
+          "amount": 5
+        },
+        {
+          "itemId": "caterium_ingot",
+          "amount": 30
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "ai_limiter",
+          "amount": 15
+        }
+      ]
+    },
+    "repan_recipe_vulcanizedrubber": {
+      "id": "repan_recipe_vulcanizedrubber",
+      "name": "Vulcanized Rubber",
+      "machineId": "foundry",
+      "durationSec": 12,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 4
+        },
+        {
+          "itemId": "sulfur",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "rubber",
+          "amount": 8
+        }
+      ]
+    }
+  }
+}
