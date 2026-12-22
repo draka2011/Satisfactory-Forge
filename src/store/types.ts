@@ -31,6 +31,9 @@ export interface CanvasSettings {
 
 export interface ProfileSlice {
   profileId: ModProfileId;
+  /** Pristine unmerged base profile (used when toggling Additional Mod layers on/off). */
+  rawBaseProfile: ModProfile | null;
+  /** Layer-merged profile before Game Rules (Power/Creative) are applied. */
   baseProfile: ModProfile | null;
   profile: ModProfile | null;
   profileLoading: boolean;

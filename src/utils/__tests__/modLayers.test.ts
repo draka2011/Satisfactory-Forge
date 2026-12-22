@@ -1,16 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
-import type { ModLayer, ModProfile } from '../../types/profile';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ModLayer, ModProfile, ModProfileId } from '../../types/profile';
 import { mergeModLayers } from '../modLayers';
 import { planProductionChain } from '../../wizard/planner';
 import { solveFactoryGraph } from '../../solver/engine';
+import { useFactoryStore } from '../../store/factoryStore';
 
 const PUBLIC_DIR = path.resolve(import.meta.dirname, '../../../public');
 
-function loadVanilla(): ModProfile {
+function loadProfileJson(id: ModProfileId): ModProfile {
   return JSON.parse(
-    fs.readFileSync(path.join(PUBLIC_DIR, 'profiles', 'vanilla', 'profile.json'), 'utf-8')
+    fs.readFileSync(path.join(PUBLIC_DIR, 'profiles', id, 'profile.json'), 'utf-8')
   ) as ModProfile;
 }
 
@@ -20,9 +21,29 @@ function loadLayer(id: string): ModLayer {
   ) as ModLayer;
 }
 
-describe('Additional Mod layers: merge', () => {
+function installPublicFetchMock() {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const raw = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url;
+    const rel = raw.replace(/^\/+/, '');
+    const filePath = path.join(PUBLIC_DIR, rel);
+    if (!fs.existsSync(filePath)) {
+      return new Response('Not found', { status: 404 });
+    }
+    const text = fs.readFileSync(filePath, 'utf-8');
+    return new Response(text, {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('Additional Mod layers: merge & store lifecycle', () => {
   it('merges the Ficsit Farming layer onto vanilla and plans a farm chain', async () => {
-    const vanilla = loadVanilla();
+    const vanilla = loadProfileJson('vanilla');
     const layer = loadLayer('ficsitfarming');
     const merged = mergeModLayers(vanilla, [layer]);
     expect(merged.error).toBeNull();
@@ -47,8 +68,18 @@ describe('Additional Mod layers: merge', () => {
     expect(solved.nodes[targetSink!.id].inputRates['corn']).toBeCloseTo(5, 2);
   });
 
+  it('merges the Ficsit Farming layer cleanly onto PEP', () => {
+    const pep = loadProfileJson('pep');
+    const layer = loadLayer('ficsitfarming');
+    const merged = mergeModLayers(pep, [layer]);
+    expect(merged.error).toBeNull();
+    expect(merged.profile?.id).toBe('pep');
+    expect(merged.profile?.items['wheat']?.name).toBe('Wheat');
+    expect(merged.profile?.machines['cooking_hub']).toBeDefined();
+  });
+
   it('rejects a layer with a clashing item id and a layer that is not compatible with the base', () => {
-    const vanilla = loadVanilla();
+    const vanilla = loadProfileJson('vanilla');
     const layer = loadLayer('ficsitfarming');
     const baseItem = Object.values(vanilla.items)[0];
     const clash: ModLayer = {
@@ -61,5 +92,51 @@ describe('Additional Mod layers: merge', () => {
 
     const sfPlusOnly: ModLayer = { ...layer, compatibleBaseProfiles: ['sf_plus'] };
     expect(mergeModLayers(vanilla, [sfPlusOnly]).error).toMatch(/does not work/i);
+  });
+
+  it('toggles a layer ON -> OFF -> ON cleanly in store, preserves across gameRules, and round-trips documents', async () => {
+    installPublicFetchMock();
+
+    await useFactoryStore.getState().loadProfile('vanilla', true, []);
+    expect(useFactoryStore.getState().enabledModLayerIds).toEqual([]);
+    expect(useFactoryStore.getState().profile?.items['wheat']).toBeUndefined();
+    const baseName = useFactoryStore.getState().rawBaseProfile?.name;
+
+    // Toggle ON
+    await useFactoryStore.getState().setEnabledModLayerIds(['ficsitfarming']);
+    expect(useFactoryStore.getState().modLayerError).toBeNull();
+    expect(useFactoryStore.getState().enabledModLayerIds).toEqual(['ficsitfarming']);
+    expect(useFactoryStore.getState().rawBaseProfile?.name).toBe(baseName);
+    expect(useFactoryStore.getState().profile?.items['wheat']?.name).toBe('Wheat');
+
+    // Game rules update preserves merged layer
+    useFactoryStore.getState().updateGameRules({ noPower: true });
+    expect(useFactoryStore.getState().profile?.items['wheat']?.name).toBe('Wheat');
+    expect(useFactoryStore.getState().profile?.machines['crop_plot']?.powerMW).toBe(0);
+    useFactoryStore.getState().resetGameRules();
+    expect(useFactoryStore.getState().profile?.machines['crop_plot']?.powerMW).toBe(10);
+
+    // Export document includes modLayerIds
+    const exported = useFactoryStore.getState().exportDocument();
+    expect(exported.modLayerIds).toEqual(['ficsitfarming']);
+
+    // Toggle OFF — must actually remove layer records!
+    await useFactoryStore.getState().setEnabledModLayerIds([]);
+    expect(useFactoryStore.getState().modLayerError).toBeNull();
+    expect(useFactoryStore.getState().enabledModLayerIds).toEqual([]);
+    expect(useFactoryStore.getState().profile?.items['wheat']).toBeUndefined();
+    expect(useFactoryStore.getState().profile?.machines['crop_plot']).toBeUndefined();
+
+    // Toggle back ON — must NOT clash with previous merge!
+    await useFactoryStore.getState().setEnabledModLayerIds(['ficsitfarming']);
+    expect(useFactoryStore.getState().modLayerError).toBeNull();
+    expect(useFactoryStore.getState().profile?.items['wheat']?.name).toBe('Wheat');
+
+    // Toggle OFF again, then import saved doc with modLayerIds -> restores Ficsit Farming
+    await useFactoryStore.getState().setEnabledModLayerIds([]);
+    expect(useFactoryStore.getState().profile?.items['wheat']).toBeUndefined();
+    await useFactoryStore.getState().importDocument(exported);
+    expect(useFactoryStore.getState().enabledModLayerIds).toEqual(['ficsitfarming']);
+    expect(useFactoryStore.getState().profile?.items['wheat']?.name).toBe('Wheat');
   });
 });

@@ -130,6 +130,7 @@ export function createProfileSlice(
 ): ProfileSlice {
   return {
     profileId: loadSavedProfileId(),
+    rawBaseProfile: null,
     baseProfile: null,
     profile: null,
     profileLoading: false,
@@ -151,21 +152,29 @@ export function createProfileSlice(
       try {
         const fetchedBase = await fetchModProfile(id);
         if (myLoadSeq !== profileLoadSeq) return;
-        const catalog = id === 'live' ? [] : await fetchModLayerCatalog();
-        const requestedLayers = (layerIds ?? loadEnabledModLayerIds(id)).filter((lid) =>
-          catalog.some((l) => l.id === lid)
-        );
-        const layers = (
-          await Promise.all(requestedLayers.map((lid) => fetchModLayer(lid)))
-        ).filter((l): l is ModLayer => l !== null);
-        const merged = id === 'live' ? { profile: fetchedBase, error: null } : mergeModLayers(fetchedBase, layers);
-        const activeBase = merged.profile ?? fetchedBase;
-        const enabledLayers = merged.profile ? requestedLayers.filter((lid) => layers.some((l) => l.id === lid)) : [];
-        if (myLoadSeq !== profileLoadSeq) return;
         const saved = resetGraph
           ? (id === 'live' ? (await loadInGameSave()) ?? loadAutosave(id) : loadAutosave(id))
           : null;
         if (myLoadSeq !== profileLoadSeq) return;
+        const catalog = id === 'live' ? [] : await fetchModLayerCatalog();
+        if (myLoadSeq !== profileLoadSeq) return;
+        const rawRequested = layerIds ?? saved?.modLayerIds ?? loadEnabledModLayerIds(id);
+        const requestedLayers = Array.from(
+          new Set(rawRequested.filter((lid) => catalog.some((l) => l.id === lid)))
+        );
+        const layers = (
+          await Promise.all(requestedLayers.map((lid) => fetchModLayer(lid)))
+        ).filter((l): l is ModLayer => l !== null);
+        if (myLoadSeq !== profileLoadSeq) return;
+        const merged =
+          id === 'live' ? { profile: fetchedBase, error: null } : mergeModLayers(fetchedBase, layers);
+        const activeBase = merged.profile ?? fetchedBase;
+        const enabledLayers = merged.profile
+          ? requestedLayers.filter((lid) => layers.some((l) => l.id === lid))
+          : [];
+        if (id !== 'live' && layerIds !== undefined) {
+          saveEnabledModLayerIds(id, enabledLayers);
+        }
         const resolvedRules = saved?.gameRules ? sanitizeGameRules(saved.gameRules) : get().gameRules;
         const profile = applyGameRulesToProfile(activeBase, resolvedRules);
         applyProfileTheme(profile, get().colorMode);
@@ -185,6 +194,7 @@ export function createProfileSlice(
 
         set({
           profileId: id,
+          rawBaseProfile: fetchedBase,
           baseProfile: activeBase,
           profile,
           modLayerCatalog: catalog,
@@ -214,21 +224,31 @@ export function createProfileSlice(
     },
 
     setEnabledModLayerIds: async (ids) => {
-      if (get().profileId === 'live') return;
-      const base = get().baseProfile;
-      if (!base) return;
+      const targetProfileId = get().profileId;
+      if (targetProfileId === 'live') return;
+      const rawBase = get().rawBaseProfile ?? get().baseProfile;
+      if (!rawBase) return;
+      const myLoadSeq = ++profileLoadSeq;
       const catalog =
         get().modLayerCatalog.length > 0 ? get().modLayerCatalog : await fetchModLayerCatalog();
-      const valid = ids.filter((lid) => catalog.some((l) => l.id === lid));
-      const layers = (
-        await Promise.all(valid.map((lid) => fetchModLayer(lid)))
-      ).filter((l): l is ModLayer => l !== null);
-      const merged = mergeModLayers(base, layers);
+      if (myLoadSeq !== profileLoadSeq || get().profileId !== targetProfileId) return;
+      const valid = Array.from(new Set(ids.filter((lid) => catalog.some((l) => l.id === lid))));
+      const fetched = await Promise.all(
+        valid.map(async (lid) => ({ lid, layer: await fetchModLayer(lid) }))
+      );
+      if (myLoadSeq !== profileLoadSeq || get().profileId !== targetProfileId) return;
+      const missing = fetched.find((f) => f.layer === null);
+      if (missing) {
+        set({ modLayerError: `Failed to load mod layer "${missing.lid}".` });
+        return;
+      }
+      const layers = fetched.map((f) => f.layer as ModLayer);
+      const merged = mergeModLayers(rawBase, layers);
       if (!merged.profile) {
         set({ modLayerError: merged.error });
         return;
       }
-      saveEnabledModLayerIds(get().profileId, valid);
+      saveEnabledModLayerIds(targetProfileId, valid);
       const profile = applyGameRulesToProfile(merged.profile, get().gameRules);
       set({
         modLayerCatalog: catalog,

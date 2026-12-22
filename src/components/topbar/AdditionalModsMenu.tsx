@@ -8,7 +8,9 @@ import { useFactoryStore } from '../../store/factoryStore';
  */
 export function AdditionalModsMenu() {
   const profileId = useFactoryStore((s) => s.profileId);
+  const rawBaseProfile = useFactoryStore((s) => s.rawBaseProfile);
   const baseProfile = useFactoryStore((s) => s.baseProfile);
+  const baseName = rawBaseProfile?.name ?? baseProfile?.name;
   const catalog = useFactoryStore((s) => s.modLayerCatalog);
   const enabledIds = useFactoryStore((s) => s.enabledModLayerIds);
   const modLayerError = useFactoryStore((s) => s.modLayerError);
@@ -85,7 +87,7 @@ export function AdditionalModsMenu() {
           <div className="px-1 pb-1.5">
             <div className="text-xs font-bold">Additional Mods</div>
             <div className="text-[10px] text-[var(--theme-text-muted)]">
-              Extra mods added on top of {baseProfile?.name ?? 'this profile'}.
+              Extra mods added on top of {baseName ?? 'this profile'}.
             </div>
           </div>
           <ul className="space-y-1">
@@ -101,7 +103,7 @@ export function AdditionalModsMenu() {
                     title={
                       compatible
                         ? layer.description
-                        : `${layer.name} is not compatible with ${baseProfile?.name ?? profileId}.`
+                        : `${layer.name} is not compatible with ${baseName ?? profileId}.`
                     }
                   >
                     <input
@@ -122,7 +124,7 @@ export function AdditionalModsMenu() {
                       <span className="block text-[10px] text-[var(--theme-text-muted)]">
                         {compatible
                           ? layer.description
-                          : `Not compatible with ${baseProfile?.name ?? profileId}.`}
+                          : `Not compatible with ${baseName ?? profileId}.`}
                       </span>
                     </span>
                   </label>
