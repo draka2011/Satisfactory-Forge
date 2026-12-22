@@ -1,4 +1,5 @@
-import type { ModProfile, ModProfileId } from '../../types/profile';
+import type { ModLayer, ModLayerSummary, ModProfile, ModProfileId } from '../../types/profile';
+import { mergeModLayers } from '../../utils/modLayers';
 import { fetchLiveGameProfile, loadInGameSave } from '../../bridge/inGameBridge';
 import { assetUrl } from '../../utils/assets';
 import { getMaxProfileTier } from '../../utils/search';
@@ -10,10 +11,12 @@ import {
 } from '../../types/plannerConstraints';
 import {
   loadAutosave,
+  loadEnabledModLayerIds,
   loadGameRules,
   loadPlannerConstraints,
   loadSavedProfileId,
   saveActiveProfileId,
+  saveEnabledModLayerIds,
   saveGameRules,
   savePlannerConstraints,
 } from '../persistence';
@@ -27,7 +30,41 @@ import type {
 } from '../types';
 
 const profileCache = new Map<ModProfileId, ModProfile>();
+const modLayerCatalogCache: { value: ModLayerSummary[] | null } = { value: null };
+const modLayerCache = new Map<string, ModLayer>();
 let profileLoadSeq = 0;
+
+/** Catalog of toggleable Additional Mod layers (/mods/index.json). Missing catalog = no layers. */
+export async function fetchModLayerCatalog(): Promise<ModLayerSummary[]> {
+  if (modLayerCatalogCache.value) return modLayerCatalogCache.value;
+  try {
+    const resp = await fetch(assetUrl('mods/index.json'));
+    if (!resp.ok) return [];
+    const data = (await resp.json()) as { layers?: ModLayerSummary[] };
+    const layers = Array.isArray(data.layers) ? data.layers : [];
+    modLayerCatalogCache.value = layers;
+    return layers;
+  } catch {
+    return [];
+  }
+}
+
+/** Load one Additional Mod layer data file (/mods/<id>/layer.json). */
+export async function fetchModLayer(id: string): Promise<ModLayer | null> {
+  const cached = modLayerCache.get(id);
+  if (cached) return cached;
+  try {
+    const resp = await fetch(assetUrl(`mods/${id}/layer.json`));
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as ModLayer;
+    for (const item of Object.values(data.items)) item.icon = assetUrl(item.icon);
+    for (const machine of Object.values(data.machines)) machine.icon = assetUrl(machine.icon);
+    modLayerCache.set(id, data);
+    return data;
+  } catch {
+    return null;
+  }
+}
 
 export async function fetchModProfile(id: ModProfileId): Promise<ModProfile> {
   if (id === 'live') {
@@ -97,6 +134,9 @@ export function createProfileSlice(
     profile: null,
     profileLoading: false,
     profileError: null,
+    modLayerCatalog: [],
+    enabledModLayerIds: [],
+    modLayerError: null,
     gameRules: loadGameRules(),
     plannerConstraints: loadPlannerConstraints(),
     selectedBeltTierId: 'belt_mk5',
@@ -104,19 +144,30 @@ export function createProfileSlice(
     maxUnlockedTier: 9,
     allowAlternates: true,
 
-    loadProfile: async (id, resetGraph = true) => {
+    loadProfile: async (id, resetGraph = true, layerIds) => {
       const myLoadSeq = ++profileLoadSeq;
       saveActiveProfileId(id);
       set({ profileId: id, profileLoading: true, profileError: null });
       try {
         const fetchedBase = await fetchModProfile(id);
         if (myLoadSeq !== profileLoadSeq) return;
+        const catalog = id === 'live' ? [] : await fetchModLayerCatalog();
+        const requestedLayers = (layerIds ?? loadEnabledModLayerIds(id)).filter((lid) =>
+          catalog.some((l) => l.id === lid)
+        );
+        const layers = (
+          await Promise.all(requestedLayers.map((lid) => fetchModLayer(lid)))
+        ).filter((l): l is ModLayer => l !== null);
+        const merged = id === 'live' ? { profile: fetchedBase, error: null } : mergeModLayers(fetchedBase, layers);
+        const activeBase = merged.profile ?? fetchedBase;
+        const enabledLayers = merged.profile ? requestedLayers.filter((lid) => layers.some((l) => l.id === lid)) : [];
+        if (myLoadSeq !== profileLoadSeq) return;
         const saved = resetGraph
           ? (id === 'live' ? (await loadInGameSave()) ?? loadAutosave(id) : loadAutosave(id))
           : null;
         if (myLoadSeq !== profileLoadSeq) return;
         const resolvedRules = saved?.gameRules ? sanitizeGameRules(saved.gameRules) : get().gameRules;
-        const profile = applyGameRulesToProfile(fetchedBase, resolvedRules);
+        const profile = applyGameRulesToProfile(activeBase, resolvedRules);
         applyProfileTheme(profile, get().colorMode);
         const defaultBelt =
           profile.logistics.belts[profile.logistics.belts.length - 1]?.id ?? 'belt_mk5';
@@ -134,8 +185,11 @@ export function createProfileSlice(
 
         set({
           profileId: id,
-          baseProfile: fetchedBase,
+          baseProfile: activeBase,
           profile,
+          modLayerCatalog: catalog,
+          enabledModLayerIds: enabledLayers,
+          modLayerError: merged.error,
           gameRules: resolvedRules,
           profileLoading: false,
           selectedBeltTierId: saved?.selectedBeltTierId ?? defaultBelt,
@@ -157,6 +211,33 @@ export function createProfileSlice(
           profileError: err instanceof Error ? err.message : String(err),
         });
       }
+    },
+
+    setEnabledModLayerIds: async (ids) => {
+      if (get().profileId === 'live') return;
+      const base = get().baseProfile;
+      if (!base) return;
+      const catalog =
+        get().modLayerCatalog.length > 0 ? get().modLayerCatalog : await fetchModLayerCatalog();
+      const valid = ids.filter((lid) => catalog.some((l) => l.id === lid));
+      const layers = (
+        await Promise.all(valid.map((lid) => fetchModLayer(lid)))
+      ).filter((l): l is ModLayer => l !== null);
+      const merged = mergeModLayers(base, layers);
+      if (!merged.profile) {
+        set({ modLayerError: merged.error });
+        return;
+      }
+      saveEnabledModLayerIds(get().profileId, valid);
+      const profile = applyGameRulesToProfile(merged.profile, get().gameRules);
+      set({
+        modLayerCatalog: catalog,
+        enabledModLayerIds: valid,
+        modLayerError: null,
+        baseProfile: merged.profile,
+        profile,
+      });
+      ctx.scheduleSolve();
     },
 
     updateGameRules: (patch) => {

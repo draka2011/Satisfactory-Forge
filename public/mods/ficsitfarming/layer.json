@@ -1,0 +1,2207 @@
+{
+  "id": "ficsitfarming",
+  "name": "Ficsit Farming",
+  "version": "2026.3.18",
+  "description": "Adds dirt mining, seeds, crops, cooking and composting to the base game.",
+  "color": "#65a30d",
+  "compatibleBaseProfiles": [
+    "vanilla",
+    "pep"
+  ],
+  "items": {
+    "jar_of_dirt": {
+      "id": "jar_of_dirt",
+      "name": "Jar of Dirt",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_jar_of_dirt.svg",
+      "isRawResource": true
+    },
+    "jar_of_wet_dirt": {
+      "id": "jar_of_wet_dirt",
+      "name": "Jar of Wet Dirt",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_jar_of_wet_dirt.svg"
+    },
+    "fertilizer": {
+      "id": "fertilizer",
+      "name": "Fertilizer",
+      "form": "fluid",
+      "sinkPoints": 0,
+      "stackSize": 50000,
+      "icon": "/mods/ficsitfarming/icons/item_fertilizer.svg"
+    },
+    "jar_of_peat_soil": {
+      "id": "jar_of_peat_soil",
+      "name": "Jar of Peat Soil",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_jar_of_peat_soil.svg"
+    },
+    "carrot_seed": {
+      "id": "carrot_seed",
+      "name": "Carrot Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_carrot_seed.svg"
+    },
+    "corn_seed": {
+      "id": "corn_seed",
+      "name": "Corn Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_corn_seed.svg"
+    },
+    "potato_seed": {
+      "id": "potato_seed",
+      "name": "Potato Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_potato_seed.svg"
+    },
+    "wheat_seed": {
+      "id": "wheat_seed",
+      "name": "Wheat Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_wheat_seed.svg"
+    },
+    "apple_seed": {
+      "id": "apple_seed",
+      "name": "Apple Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_apple_seed.svg"
+    },
+    "banana_seed": {
+      "id": "banana_seed",
+      "name": "Banana Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_banana_seed.svg"
+    },
+    "yosse_seed": {
+      "id": "yosse_seed",
+      "name": "Yosse Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_yosse_seed.svg"
+    },
+    "cotton_seed": {
+      "id": "cotton_seed",
+      "name": "Cotton Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_cotton_seed.svg"
+    },
+    "mycelia_seed": {
+      "id": "mycelia_seed",
+      "name": "Mycelia Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_mycelia_seed.svg"
+    },
+    "pumpkin_seed": {
+      "id": "pumpkin_seed",
+      "name": "Pumpkin Seed",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_pumpkin_seed.svg"
+    },
+    "wheat": {
+      "id": "wheat",
+      "name": "Wheat",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_wheat.svg"
+    },
+    "biomass_capsule": {
+      "id": "biomass_capsule",
+      "name": "Biomass Capsule",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_biomass_capsule.svg"
+    },
+    "carrot": {
+      "id": "carrot",
+      "name": "Carrot",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_carrot.svg"
+    },
+    "corn": {
+      "id": "corn",
+      "name": "Corn",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_corn.svg"
+    },
+    "potato": {
+      "id": "potato",
+      "name": "Potato",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_potato.svg"
+    },
+    "cotton": {
+      "id": "cotton",
+      "name": "Cotton",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_cotton.svg"
+    },
+    "pumpkin": {
+      "id": "pumpkin",
+      "name": "Pumpkin",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_pumpkin.svg"
+    },
+    "yosse_berry": {
+      "id": "yosse_berry",
+      "name": "Yosse Berry",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_yosse_berry.svg"
+    },
+    "apple": {
+      "id": "apple",
+      "name": "Apple",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_apple.svg"
+    },
+    "banana": {
+      "id": "banana",
+      "name": "Banana",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_banana.svg"
+    },
+    "bread": {
+      "id": "bread",
+      "name": "Bread",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_bread.svg"
+    },
+    "banana_bread": {
+      "id": "banana_bread",
+      "name": "Banana Bread",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_banana_bread.svg"
+    },
+    "wheat_muffin": {
+      "id": "wheat_muffin",
+      "name": "Wheat Muffin",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_wheat_muffin.svg"
+    },
+    "corn_muffin": {
+      "id": "corn_muffin",
+      "name": "Corn Muffin",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_corn_muffin.svg"
+    },
+    "yosse_muffin": {
+      "id": "yosse_muffin",
+      "name": "Yosse Muffin",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_yosse_muffin.svg"
+    },
+    "apple_pie": {
+      "id": "apple_pie",
+      "name": "Apple Pie",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_apple_pie.svg"
+    },
+    "banana_pie": {
+      "id": "banana_pie",
+      "name": "Banana Pie",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_banana_pie.svg"
+    },
+    "berry_pie": {
+      "id": "berry_pie",
+      "name": "Berry Pie",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_berry_pie.svg"
+    },
+    "pumpkin_pie": {
+      "id": "pumpkin_pie",
+      "name": "Pumpkin Pie",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_pumpkin_pie.svg"
+    },
+    "doggo_chow": {
+      "id": "doggo_chow",
+      "name": "Doggo Chow",
+      "form": "solid",
+      "sinkPoints": 10,
+      "stackSize": 100,
+      "icon": "/mods/ficsitfarming/icons/item_doggo_chow.svg"
+    }
+  },
+  "machines": {
+    "seed_extractor": {
+      "id": "seed_extractor",
+      "name": "Seed Extractor",
+      "category": "production",
+      "powerMW": 25,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "modular_frame",
+          "amount": 20
+        },
+        {
+          "itemId": "rotor",
+          "amount": 18
+        },
+        {
+          "itemId": "cable",
+          "amount": 25
+        }
+      ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 16,
+        "heightM": 12
+      },
+      "icon": "/mods/ficsitfarming/icons/machine_seed_extractor.svg"
+    },
+    "composter": {
+      "id": "composter",
+      "name": "Composter",
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "modular_frame",
+          "amount": 12
+        },
+        {
+          "itemId": "cable",
+          "amount": 20
+        },
+        {
+          "itemId": "rotor",
+          "amount": 12
+        }
+      ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 10
+      },
+      "icon": "/mods/ficsitfarming/icons/machine_composter.svg"
+    },
+    "cooking_hub": {
+      "id": "cooking_hub",
+      "name": "Cooking Hub",
+      "category": "production",
+      "powerMW": 28,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "steel_beam",
+          "amount": 20
+        },
+        {
+          "itemId": "cable",
+          "amount": 20
+        },
+        {
+          "itemId": "encased_industrial_beam",
+          "amount": 12
+        }
+      ],
+      "footprint": {
+        "widthM": 16,
+        "lengthM": 16,
+        "heightM": 12
+      },
+      "icon": "/mods/ficsitfarming/icons/machine_cooking_hub.svg"
+    },
+    "crop_plot": {
+      "id": "crop_plot",
+      "name": "Crop Plot",
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "jar_of_dirt",
+          "amount": 40
+        },
+        {
+          "itemId": "reinforced_iron_plate",
+          "amount": 8
+        }
+      ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 6
+      },
+      "icon": "/mods/ficsitfarming/icons/machine_crop_plot.svg"
+    },
+    "mycelia_plot": {
+      "id": "mycelia_plot",
+      "name": "Mycelia Plot",
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "jar_of_dirt",
+          "amount": 40
+        },
+        {
+          "itemId": "reinforced_iron_plate",
+          "amount": 8
+        }
+      ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 6
+      },
+      "icon": "/mods/ficsitfarming/icons/machine_mycelia_plot.svg"
+    },
+    "tree_plot": {
+      "id": "tree_plot",
+      "name": "Tree Plot",
+      "category": "production",
+      "powerMW": 10,
+      "somersloopSlots": 0,
+      "buildCost": [
+        {
+          "itemId": "jar_of_dirt",
+          "amount": 40
+        },
+        {
+          "itemId": "reinforced_iron_plate",
+          "amount": 8
+        }
+      ],
+      "footprint": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 8
+      },
+      "icon": "/mods/ficsitfarming/icons/machine_tree_plot.svg"
+    }
+  },
+  "recipes": {
+    "ff_ext_miner_mk1_dirt": {
+      "id": "ff_ext_miner_mk1_dirt",
+      "name": "Extract Jar of Dirt (Miner Mk.1)",
+      "machineId": "miner_mk_1",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "jar_of_dirt",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_ext_miner_mk2_dirt": {
+      "id": "ff_ext_miner_mk2_dirt",
+      "name": "Extract Jar of Dirt (Miner Mk.2)",
+      "machineId": "miner_mk_2",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "jar_of_dirt",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_ext_miner_mk3_dirt": {
+      "id": "ff_ext_miner_mk3_dirt",
+      "name": "Extract Jar of Dirt (Miner Mk.3)",
+      "machineId": "miner_mk_3",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "jar_of_dirt",
+          "amount": 4
+        }
+      ]
+    },
+    "ff_package_jar_of_wet_dirt": {
+      "id": "ff_package_jar_of_wet_dirt",
+      "name": "Jar of Wet Dirt",
+      "aliases": [
+        "Jar of Bog Earth"
+      ],
+      "machineId": "packager",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "jar_of_dirt",
+          "amount": 3
+        },
+        {
+          "itemId": "water",
+          "amount": 1.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "jar_of_wet_dirt",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_package_jar_of_peat_soil": {
+      "id": "ff_package_jar_of_peat_soil",
+      "name": "Jar of Peat Soil",
+      "aliases": [
+        "Jar of Peat Soil (Fertilised Dirt)"
+      ],
+      "machineId": "packager",
+      "durationSec": 3,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "jar_of_dirt",
+          "amount": 3
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 1.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "jar_of_peat_soil",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_seed_extract_dirt": {
+      "id": "ff_seed_extract_dirt",
+      "name": "Extract Seeds (Jar of Dirt)",
+      "machineId": "seed_extractor",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [
+        {
+          "itemId": "jar_of_dirt",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "carrot_seed",
+          "amount": 1
+        },
+        {
+          "itemId": "corn_seed",
+          "amount": 1
+        },
+        {
+          "itemId": "potato_seed",
+          "amount": 1
+        },
+        {
+          "itemId": "wheat_seed",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_seed_extract_peat_soil": {
+      "id": "ff_seed_extract_peat_soil",
+      "name": "Extract Seeds (Jar of Peat Soil)",
+      "machineId": "seed_extractor",
+      "durationSec": 1,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "jar_of_peat_soil",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "apple_seed",
+          "amount": 1
+        },
+        {
+          "itemId": "banana_seed",
+          "amount": 1
+        },
+        {
+          "itemId": "yosse_seed",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_seed_extract_wet_dirt": {
+      "id": "ff_seed_extract_wet_dirt",
+      "name": "Extract Seeds (Jar of Wet Dirt)",
+      "machineId": "seed_extractor",
+      "durationSec": 2,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "jar_of_wet_dirt",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "cotton_seed",
+          "amount": 1
+        },
+        {
+          "itemId": "mycelia_seed",
+          "amount": 1
+        },
+        {
+          "itemId": "pumpkin_seed",
+          "amount": 2
+        },
+        {
+          "itemId": "yosse_seed",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_wheat": {
+      "id": "ff_crop_wheat",
+      "name": "Wheat",
+      "aliases": [
+        "Wheat (Normal)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [
+        {
+          "itemId": "wheat_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "wheat",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_wheat_enriched": {
+      "id": "ff_crop_wheat_enriched",
+      "name": "Enriched Wheat",
+      "aliases": [
+        "Wheat (Water-Enriched)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "wheat_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "wheat",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_wheat_fertilized": {
+      "id": "ff_crop_wheat_fertilized",
+      "name": "Fertilized Wheat",
+      "aliases": [
+        "Fertilised Wheat",
+        "Wheat (Fertilized)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "wheat_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "wheat",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_crop_carrot": {
+      "id": "ff_crop_carrot",
+      "name": "Carrot",
+      "aliases": [
+        "Carrot (Normal)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [
+        {
+          "itemId": "carrot_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "carrot",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_carrot_enriched": {
+      "id": "ff_crop_carrot_enriched",
+      "name": "Enriched Carrot",
+      "aliases": [
+        "Carrot (Water-Enriched)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "carrot_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "carrot",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_carrot_fertilized": {
+      "id": "ff_crop_carrot_fertilized",
+      "name": "Fertilized Carrot",
+      "aliases": [
+        "Fertilised Carrot",
+        "Carrot (Fertilized)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "carrot_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "carrot",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_crop_corn": {
+      "id": "ff_crop_corn",
+      "name": "Corn",
+      "aliases": [
+        "Corn (Normal)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [
+        {
+          "itemId": "corn_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "corn",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_corn_enriched": {
+      "id": "ff_crop_corn_enriched",
+      "name": "Enriched Corn",
+      "aliases": [
+        "Corn (Water-Enriched)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "corn_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "corn",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_corn_fertilized": {
+      "id": "ff_crop_corn_fertilized",
+      "name": "Fertilized Corn",
+      "aliases": [
+        "Fertilised Corn",
+        "Corn (Fertilized)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "corn_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "corn",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_crop_potato": {
+      "id": "ff_crop_potato",
+      "name": "Potato",
+      "aliases": [
+        "Potato (Normal)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 2,
+      "inputs": [
+        {
+          "itemId": "potato_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "potato",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_potato_enriched": {
+      "id": "ff_crop_potato_enriched",
+      "name": "Enriched Potato",
+      "aliases": [
+        "Potato (Water-Enriched)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 3,
+      "inputs": [
+        {
+          "itemId": "potato_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "potato",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_potato_fertilized": {
+      "id": "ff_crop_potato_fertilized",
+      "name": "Fertilized Potato",
+      "aliases": [
+        "Fertilised Potato",
+        "Potato (Fertilized)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "potato_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "potato",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_crop_cotton": {
+      "id": "ff_crop_cotton",
+      "name": "Cotton",
+      "aliases": [
+        "Cotton (Normal)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "cotton_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "cotton",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_cotton_enriched": {
+      "id": "ff_crop_cotton_enriched",
+      "name": "Enriched Cotton",
+      "aliases": [
+        "Cotton (Water-Enriched)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "cotton_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "cotton",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_cotton_fertilized": {
+      "id": "ff_crop_cotton_fertilized",
+      "name": "Fertilized Cotton",
+      "aliases": [
+        "Fertilised Cotton",
+        "Cotton (Fertilized)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "cotton_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "cotton",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_crop_pumpkin": {
+      "id": "ff_crop_pumpkin",
+      "name": "Pumpkin",
+      "aliases": [
+        "Pumpkin (Normal)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "pumpkin_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "pumpkin",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_pumpkin_enriched": {
+      "id": "ff_crop_pumpkin_enriched",
+      "name": "Enriched Pumpkin",
+      "aliases": [
+        "Pumpkin (Water-Enriched)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "pumpkin_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "pumpkin",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_pumpkin_fertilized": {
+      "id": "ff_crop_pumpkin_fertilized",
+      "name": "Fertilized Pumpkin",
+      "aliases": [
+        "Fertilised Pumpkin",
+        "Pumpkin (Fertilized)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "pumpkin_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "pumpkin",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_crop_yosse_berry": {
+      "id": "ff_crop_yosse_berry",
+      "name": "Yosse Berry",
+      "aliases": [
+        "Yosse Berry (Normal)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "yosse_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "yosse_berry",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_yosse_berry_enriched": {
+      "id": "ff_crop_yosse_berry_enriched",
+      "name": "Enriched Yosse Berry",
+      "aliases": [
+        "Yosse Berry (Water-Enriched)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "yosse_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "yosse_berry",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_yosse_berry_fertilized": {
+      "id": "ff_crop_yosse_berry_fertilized",
+      "name": "Fertilized Yosse Berry",
+      "aliases": [
+        "Fertilised Yosse Berry",
+        "Yosse Berry (Fertilized)"
+      ],
+      "machineId": "crop_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "yosse_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "yosse_berry",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_crop_mycelia": {
+      "id": "ff_crop_mycelia",
+      "name": "Mycelia",
+      "aliases": [
+        "Mycelia (Normal)"
+      ],
+      "machineId": "mycelia_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "mycelia_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "mycelia",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_mycelia_enriched": {
+      "id": "ff_crop_mycelia_enriched",
+      "name": "Enriched Mycelia",
+      "aliases": [
+        "Mycelia (Water-Enriched)"
+      ],
+      "machineId": "mycelia_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "mycelia_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "mycelia",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_mycelia_fertilized": {
+      "id": "ff_crop_mycelia_fertilized",
+      "name": "Fertilized Mycelia",
+      "aliases": [
+        "Fertilised Mycelia",
+        "Mycelia (Fertilized)"
+      ],
+      "machineId": "mycelia_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "mycelia_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "mycelia",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_crop_apple": {
+      "id": "ff_crop_apple",
+      "name": "Apple",
+      "aliases": [
+        "Apple (Normal)"
+      ],
+      "machineId": "tree_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "apple_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "apple",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_apple_enriched": {
+      "id": "ff_crop_apple_enriched",
+      "name": "Enriched Apple",
+      "aliases": [
+        "Apple (Water-Enriched)"
+      ],
+      "machineId": "tree_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "apple_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "apple",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_apple_fertilized": {
+      "id": "ff_crop_apple_fertilized",
+      "name": "Fertilized Apple",
+      "aliases": [
+        "Fertilised Apple",
+        "Apple (Fertilized)"
+      ],
+      "machineId": "tree_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "apple_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "apple",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_crop_banana": {
+      "id": "ff_crop_banana",
+      "name": "Banana",
+      "aliases": [
+        "Banana (Normal)"
+      ],
+      "machineId": "tree_plot",
+      "durationSec": 12,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "banana_seed",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "banana",
+          "amount": 1
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_crop_banana_enriched": {
+      "id": "ff_crop_banana_enriched",
+      "name": "Enriched Banana",
+      "aliases": [
+        "Banana (Water-Enriched)"
+      ],
+      "machineId": "tree_plot",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "banana_seed",
+          "amount": 5
+        },
+        {
+          "itemId": "water",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "banana",
+          "amount": 2
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_crop_banana_fertilized": {
+      "id": "ff_crop_banana_fertilized",
+      "name": "Fertilized Banana",
+      "aliases": [
+        "Fertilised Banana",
+        "Banana (Fertilized)"
+      ],
+      "machineId": "tree_plot",
+      "durationSec": 30,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "banana_seed",
+          "amount": 15
+        },
+        {
+          "itemId": "fertilizer",
+          "amount": 7.5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "banana",
+          "amount": 10
+        },
+        {
+          "itemId": "biomass_capsule",
+          "amount": 5
+        }
+      ]
+    },
+    "ff_compost_wheat": {
+      "id": "ff_compost_wheat",
+      "name": "Compost: Wheat",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_carrot": {
+      "id": "ff_compost_carrot",
+      "name": "Compost: Carrot",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "carrot",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_corn": {
+      "id": "ff_compost_corn",
+      "name": "Compost: Corn",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "corn",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_potato": {
+      "id": "ff_compost_potato",
+      "name": "Compost: Potato",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "potato",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_pumpkin": {
+      "id": "ff_compost_pumpkin",
+      "name": "Compost: Pumpkin",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "pumpkin",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_yosse_berry": {
+      "id": "ff_compost_yosse_berry",
+      "name": "Compost: Yosse Berry",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "yosse_berry",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_apple": {
+      "id": "ff_compost_apple",
+      "name": "Compost: Apple",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "apple",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_banana": {
+      "id": "ff_compost_banana",
+      "name": "Compost: Banana",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "banana",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_cotton": {
+      "id": "ff_compost_cotton",
+      "name": "Compost: Cotton",
+      "machineId": "composter",
+      "durationSec": 10,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "cotton",
+          "amount": 2
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_mycelia": {
+      "id": "ff_compost_mycelia",
+      "name": "Compost: Mycelia",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "mycelia",
+          "amount": 4
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_leaves": {
+      "id": "ff_compost_leaves",
+      "name": "Compost: Leaves",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "leaves",
+          "amount": 12
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_wood": {
+      "id": "ff_compost_wood",
+      "name": "Compost: Wood",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "wood",
+          "amount": 6
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_fabric": {
+      "id": "ff_compost_fabric",
+      "name": "Compost: Fabric",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "fabric",
+          "amount": 6
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_compost_biomass": {
+      "id": "ff_compost_biomass",
+      "name": "Compost: Biomass",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "biomass",
+          "amount": 3
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 4
+        }
+      ]
+    },
+    "ff_compost_solid_biofuel": {
+      "id": "ff_compost_solid_biofuel",
+      "name": "Compost: Solid Biofuel",
+      "machineId": "composter",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "solid_biofuel",
+          "amount": 4
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fertilizer",
+          "amount": 4
+        }
+      ]
+    },
+    "ff_biomass_from_capsule": {
+      "id": "ff_biomass_from_capsule",
+      "name": "Biomass (Capsule)",
+      "machineId": "constructor",
+      "durationSec": 6,
+      "isAlternate": false,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "biomass_capsule",
+          "amount": 9
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "biomass",
+          "amount": 6
+        }
+      ]
+    },
+    "ff_biopolymer_resin": {
+      "id": "ff_biopolymer_resin",
+      "name": "Biopolymer Resin (Biomass Capsule)",
+      "machineId": "refinery",
+      "durationSec": 6,
+      "isAlternate": true,
+      "tier": 5,
+      "inputs": [
+        {
+          "itemId": "biomass_capsule",
+          "amount": 8
+        },
+        {
+          "itemId": "water",
+          "amount": 8
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "polymer_resin",
+          "amount": 3
+        }
+      ]
+    },
+    "ff_cook_bread": {
+      "id": "ff_cook_bread",
+      "name": "Bread",
+      "machineId": "cooking_hub",
+      "durationSec": 15,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 15
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "bread",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_cook_banana_bread": {
+      "id": "ff_cook_banana_bread",
+      "name": "Banana Bread",
+      "machineId": "cooking_hub",
+      "durationSec": 15,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 10
+        },
+        {
+          "itemId": "banana",
+          "amount": 10
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "banana_bread",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_cook_wheat_muffin": {
+      "id": "ff_cook_wheat_muffin",
+      "name": "Wheat Muffin",
+      "machineId": "cooking_hub",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 100
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "wheat_muffin",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_cook_corn_muffin": {
+      "id": "ff_cook_corn_muffin",
+      "name": "Corn Muffin",
+      "machineId": "cooking_hub",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 4,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 60
+        },
+        {
+          "itemId": "corn",
+          "amount": 40
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "corn_muffin",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_cook_yosse_muffin": {
+      "id": "ff_cook_yosse_muffin",
+      "name": "Yosse Muffin",
+      "machineId": "cooking_hub",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 60
+        },
+        {
+          "itemId": "yosse_berry",
+          "amount": 40
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "yosse_muffin",
+          "amount": 2
+        }
+      ]
+    },
+    "ff_cook_apple_pie": {
+      "id": "ff_cook_apple_pie",
+      "name": "Apple Pie",
+      "machineId": "cooking_hub",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 60
+        },
+        {
+          "itemId": "apple",
+          "amount": 80
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "apple_pie",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_cook_banana_pie": {
+      "id": "ff_cook_banana_pie",
+      "name": "Banana Pie",
+      "machineId": "cooking_hub",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 60
+        },
+        {
+          "itemId": "banana",
+          "amount": 80
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "banana_pie",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_cook_berry_pie": {
+      "id": "ff_cook_berry_pie",
+      "name": "Berry Pie",
+      "machineId": "cooking_hub",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 60
+        },
+        {
+          "itemId": "yosse_berry",
+          "amount": 80
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "berry_pie",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_cook_pumpkin_pie": {
+      "id": "ff_cook_pumpkin_pie",
+      "name": "Pumpkin Pie",
+      "machineId": "cooking_hub",
+      "durationSec": 120,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "wheat",
+          "amount": 60
+        },
+        {
+          "itemId": "pumpkin",
+          "amount": 80
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "pumpkin_pie",
+          "amount": 1
+        }
+      ]
+    },
+    "ff_cook_doggo_chow": {
+      "id": "ff_cook_doggo_chow",
+      "name": "Doggo Chow",
+      "machineId": "cooking_hub",
+      "durationSec": 60,
+      "isAlternate": false,
+      "tier": 6,
+      "inputs": [
+        {
+          "itemId": "yosse_berry",
+          "amount": 35
+        },
+        {
+          "itemId": "mycelia",
+          "amount": 35
+        },
+        {
+          "itemId": "water",
+          "amount": 20
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "doggo_chow",
+          "amount": 1
+        }
+      ]
+    }
+  }
+}

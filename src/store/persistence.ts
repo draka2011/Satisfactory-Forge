@@ -295,6 +295,32 @@ export function saveAutosave(doc: SavedFactoryDocument) {
   }
 }
 
+const MOD_LAYERS_KEY_PREFIX = 'sf_forge_mod_layers_v1_';
+
+/** Toggleable Additional Mod layer IDs remembered for a base profile. */
+export function loadEnabledModLayerIds(baseProfileId: ModProfileId): string[] {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return [];
+    const raw = storage.getItem(`${MOD_LAYERS_KEY_PREFIX}${baseProfileId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveEnabledModLayerIds(baseProfileId: ModProfileId, ids: string[]) {
+  try {
+    const storage = getBrowserStorage();
+    if (!storage) return;
+    storage.setItem(`${MOD_LAYERS_KEY_PREFIX}${baseProfileId}`, JSON.stringify(ids));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
 export function loadAutosave(id: ModProfileId): SavedFactoryDocument | null {
   try {
     const storage = getBrowserStorage();

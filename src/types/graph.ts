@@ -290,5 +290,7 @@ export interface SavedFactoryDocument {
   allowAlternates?: boolean;
   gameRules?: GameRulesSettings;
   plannerConstraints?: PlannerConstraints;
+  /** Toggleable Additional Mod layer IDs active when the factory was saved. */
+  modLayerIds?: string[];
   graph: FactoryGraph;
 }

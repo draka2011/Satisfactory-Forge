@@ -2,6 +2,7 @@ import { Grid3x3, PanelLeft, RefreshCw, Workflow } from 'lucide-react';
 import { isInGameMod } from '../../bridge/inGameBridge';
 import type { ModProfileId } from '../../types/profile';
 import { useFactoryStore } from '../../store/factoryStore';
+import { AdditionalModsMenu } from './AdditionalModsMenu';
 
 const PROFILE_OPTIONS: Array<{ id: ModProfileId; label: string; dotColor: string }> = [
   { id: 'vanilla', label: 'Vanilla 1.2', dotColor: '#f97316' },
@@ -138,6 +139,9 @@ export function ProfileAndViewBar() {
           </div>
         </>
       )}
+
+      {/* Toggleable Additional Mod layers (Farming, Power, ...) for the active base profile */}
+      <AdditionalModsMenu />
 
       {/* View Switcher: ALWAYS visible on mobile, tablet, and desktop! */}
       <div
